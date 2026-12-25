@@ -16,7 +16,11 @@ python3 scripts/verify.py
 
 Trois calculs publics, 14 grandeurs contrôlées. Voir le chemin du rapport JSON affiché dans le terminal. `NOT_RUN` signifie que Cast3M n’a pas été exécuté. Aucun programme, exemple officiel ou fichier d’installation du CEA n’est fourni.
 
-Cette publication est un instantané des sources `15b411674e82ebd494e5c5be5d1e77ea373bcf18`. Les [résultats historiques](paper.html) et le [relevé du catalogue](report/evidence/cast3m-2026-blackbox/PROVENANCE.md) décrivent des versions antérieures. Les chemins locaux sont anonymisés. L’historique privé, les journaux bruts et les revues internes sont exclus. Les scripts de reconstruction du rapport historique nécessitent ces archives et les anciens commits. Les commandes de vérification ci-dessus sont autonomes. Les scripts d’installation Linux ne conviennent pas à macOS.
+[Couverture de la version courante](COUVERTURE.md) · [Révision source](SOURCE_REVISION) · [Contrôles Linux et Mac](https://github.com/alaborderie/gibiane-rust/actions/workflows/mac.yml)
+
+Après revue Codex, la version filtrée passe par une branche temporaire `verification/`. La publication sur `main` exige les deux contrôles réussis sur le même commit. Pour actualiser un clone propre, lancer `git pull --ff-only`, puis recompiler le moteur.
+
+Les [résultats historiques](paper.html) et le [relevé du catalogue](report/evidence/cast3m-2026-blackbox/PROVENANCE.md) décrivent des versions antérieures. Les chemins locaux sont anonymisés. L’historique privé, les journaux bruts et les revues internes sont exclus. Les scripts de reconstruction du rapport historique nécessitent ces archives et les anciens commits. Les commandes de vérification ci-dessus sont autonomes. Les scripts d’installation Linux ne conviennent pas à macOS.
 
 <!-- end public guide -->
 <img src="assets/icon.svg" width="64" height="64" alt="">
