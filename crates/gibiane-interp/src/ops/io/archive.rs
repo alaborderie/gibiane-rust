@@ -63,7 +63,8 @@ macro_rules! codes {
 codes! {
     ElemKind {
         Poi1 = 0, Seg2 = 1, Seg3 = 2, Tri3 = 3, Tri6 = 4, Qua4 = 5, Qua8 = 6, Tet4 = 7, Pyr5 = 8, Pri6 = 9,
-        Cub8 = 10, Te10 = 11, Cu20 = 12,
+        Cub8 = 10, Te10 = 11, Cu20 = 12, Pr15 = 13, Py13 = 14, Tri7 = 15, Qua9 = 16, Te15 = 17, Py19 = 18,
+        Pr21 = 19, Cu27 = 20, Rac2 = 21, Rac3 = 22, Lia3 = 23, Lia4 = 24, Lia6 = 25, Lia8 = 26,
     }
     Nature { Undetermined = 0, Diffuse = 1, Discrete = 2 }
     Points { Constant = 0, Nodes = 1, Centre = 2, Gauss = 3 }
@@ -986,7 +987,7 @@ mod tests {
                 assert_eq!(back[2].data(), matrix[2].data());
             }
         }
-        assert_eq!(models, 13 * 13 * 8 * 7);
+        assert_eq!(models, 27 * 13 * 8 * 7);
     }
 
     #[test]

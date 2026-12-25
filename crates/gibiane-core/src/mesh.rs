@@ -50,10 +50,28 @@ pub enum ElemKind {
     Cub8,
     Te10,
     Cu20,
+    Pr15,
+    Py13,
+    /// Complete quadratic elements (`QUAF`): a node at the centre of each face and
+    /// of the solid as well.
+    Tri7,
+    Qua9,
+    Te15,
+    Py19,
+    Pr21,
+    Cu27,
+    /// Two facing lines (`RACC`) or surfaces (`LIAI`): the nodes of the first one,
+    /// then those of the second in the same order.
+    Rac2,
+    Rac3,
+    Lia3,
+    Lia4,
+    Lia6,
+    Lia8,
 }
 
 impl ElemKind {
-    const ALL: [(Self, &'static str, usize, usize); 13] = [
+    const ALL: [(Self, &'static str, usize, usize); 27] = [
         (Self::Poi1, "POI1", 1, 0),
         (Self::Seg2, "SEG2", 2, 1),
         (Self::Seg3, "SEG3", 3, 1),
@@ -67,6 +85,20 @@ impl ElemKind {
         (Self::Cub8, "CUB8", 8, 3),
         (Self::Te10, "TE10", 10, 3),
         (Self::Cu20, "CU20", 20, 3),
+        (Self::Pr15, "PR15", 15, 3),
+        (Self::Py13, "PY13", 13, 3),
+        (Self::Tri7, "TRI7", 7, 2),
+        (Self::Qua9, "QUA9", 9, 2),
+        (Self::Te15, "TE15", 15, 3),
+        (Self::Py19, "PY19", 19, 3),
+        (Self::Pr21, "PR21", 21, 3),
+        (Self::Cu27, "CU27", 27, 3),
+        (Self::Rac2, "RAC2", 4, 1),
+        (Self::Rac3, "RAC3", 6, 1),
+        (Self::Lia3, "LIA3", 6, 2),
+        (Self::Lia4, "LIA4", 8, 2),
+        (Self::Lia6, "LIA6", 12, 2),
+        (Self::Lia8, "LIA8", 16, 2),
     ];
 
     fn row(self) -> &'static (Self, &'static str, usize, usize) {
@@ -98,33 +130,90 @@ impl ElemKind {
     pub fn linear(self) -> Self {
         match self {
             Self::Seg3 => Self::Seg2,
-            Self::Tri6 => Self::Tri3,
-            Self::Qua8 => Self::Qua4,
-            Self::Te10 => Self::Tet4,
-            Self::Cu20 => Self::Cub8,
+            Self::Tri6 | Self::Tri7 => Self::Tri3,
+            Self::Qua8 | Self::Qua9 => Self::Qua4,
+            Self::Te10 | Self::Te15 => Self::Tet4,
+            Self::Py13 | Self::Py19 => Self::Pyr5,
+            Self::Pr15 | Self::Pr21 => Self::Pri6,
+            Self::Cu20 | Self::Cu27 => Self::Cub8,
+            Self::Rac3 => Self::Rac2,
+            Self::Lia6 => Self::Lia3,
+            Self::Lia8 => Self::Lia4,
             _ => self,
         }
     }
 
-    /// The element with the same corners and mid-side nodes, if there is one.
+    /// The element with the same corners and mid-side nodes only, if there is one.
     pub fn quadratic(self) -> Option<Self> {
-        Self::ALL.iter().map(|r| r.0).find(|k| k.is_quadratic() && k.linear() == self.linear())
+        Self::ALL
+            .iter()
+            .map(|r| r.0)
+            .find(|k| k.is_quadratic() && !k.has_centres() && k.linear() == self.linear())
+    }
+
+    /// The element of the `QUAF` family with the same corners. A line has no face:
+    /// its complete element is SEG3.
+    pub fn complete(self) -> Option<Self> {
+        match self.linear() {
+            Self::Seg2 => Some(Self::Seg3),
+            linear => Self::ALL.iter().map(|r| r.0).find(|k| k.has_centres() && k.linear() == linear),
+        }
+    }
+
+    /// Does the element have nodes at the centre of its faces? They follow the
+    /// nodes of the element that has mid-side nodes only.
+    pub fn has_centres(self) -> bool {
+        matches!(self, Self::Tri7 | Self::Qua9 | Self::Te15 | Self::Py19 | Self::Pr21 | Self::Cu27)
+    }
+
+    /// The element without its centre nodes; its nodes come first in this one.
+    pub fn without_centres(self) -> Self {
+        if self.has_centres() { self.quadratic().unwrap_or(self) } else { self }
+    }
+
+    /// Does the element join two facing lines or surfaces?
+    pub fn is_interface(self) -> bool {
+        matches!(self, Self::Rac2 | Self::Rac3 | Self::Lia3 | Self::Lia4 | Self::Lia6 | Self::Lia8)
+    }
+
+    /// The element that joins two of this one, facing each other.
+    pub fn interface(self) -> Option<Self> {
+        Some(match self {
+            Self::Seg2 => Self::Rac2,
+            Self::Seg3 => Self::Rac3,
+            Self::Tri3 => Self::Lia3,
+            Self::Qua4 => Self::Lia4,
+            Self::Tri6 => Self::Lia6,
+            Self::Qua8 => Self::Lia8,
+            _ => return None,
+        })
+    }
+
+    /// Are there shape functions, hence finite elements, for this one?
+    pub fn has_shape_functions(self) -> bool {
+        !(self.has_centres() || self.is_interface() || matches!(self, Self::Pr15 | Self::Py13))
     }
 
     /// Local nodes that are corners, in the order of the linear element.
     pub fn corners(self) -> &'static [usize] {
         match self {
             Self::Seg3 => &[0, 2],
-            Self::Tri6 => &[0, 2, 4],
-            Self::Qua8 => &[0, 2, 4, 6],
-            Self::Te10 => &[0, 2, 4, 9],
-            Self::Cu20 => &[0, 2, 4, 6, 12, 14, 16, 18],
+            Self::Tri6 | Self::Tri7 => &[0, 2, 4],
+            Self::Qua8 | Self::Qua9 => &[0, 2, 4, 6],
+            Self::Te10 | Self::Te15 => &[0, 2, 4, 9],
+            Self::Py13 | Self::Py19 => &[0, 2, 4, 6, 12],
+            Self::Pr15 | Self::Pr21 => &[0, 2, 4, 9, 11, 13],
+            Self::Cu20 | Self::Cu27 => &[0, 2, 4, 6, 12, 14, 16, 18],
+            Self::Rac3 => &[0, 2, 3, 5],
+            Self::Lia6 => &[0, 2, 4, 6, 8, 10],
+            Self::Lia8 => &[0, 2, 4, 6, 8, 10, 12, 14],
             _ => &[0, 1, 2, 3, 4, 5, 6, 7][..self.nodes()],
         }
     }
 
     /// Local nodes of each face of a solid, turning counterclockwise seen from
     /// outside a positively oriented element, corners and mid-side nodes in turn.
+    /// The centre of the face, if it has a node, comes last.
     pub fn faces(self) -> &'static [&'static [usize]] {
         match self {
             Self::Tet4 => &[&[0, 2, 1], &[0, 1, 3], &[1, 2, 3], &[2, 0, 3]],
@@ -144,6 +233,48 @@ impl ElemKind {
                 &[4, 5, 6, 11, 18, 17, 16, 10],
                 &[6, 7, 0, 8, 12, 19, 18, 11],
             ],
+            Self::Py13 => &[
+                &[0, 7, 6, 5, 4, 3, 2, 1],
+                &[0, 1, 2, 9, 12, 8],
+                &[2, 3, 4, 10, 12, 9],
+                &[4, 5, 6, 11, 12, 10],
+                &[6, 7, 0, 8, 12, 11],
+            ],
+            Self::Pr15 => &[
+                &[0, 5, 4, 3, 2, 1],
+                &[9, 10, 11, 12, 13, 14],
+                &[0, 1, 2, 7, 11, 10, 9, 6],
+                &[2, 3, 4, 8, 13, 12, 11, 7],
+                &[4, 5, 0, 6, 9, 14, 13, 8],
+            ],
+            Self::Te15 => &[
+                &[0, 5, 4, 3, 2, 1, 10],
+                &[0, 1, 2, 7, 9, 6, 11],
+                &[2, 3, 4, 8, 9, 7, 12],
+                &[4, 5, 0, 6, 9, 8, 13],
+            ],
+            Self::Py19 => &[
+                &[0, 7, 6, 5, 4, 3, 2, 1, 13],
+                &[0, 1, 2, 9, 12, 8, 14],
+                &[2, 3, 4, 10, 12, 9, 15],
+                &[4, 5, 6, 11, 12, 10, 16],
+                &[6, 7, 0, 8, 12, 11, 17],
+            ],
+            Self::Pr21 => &[
+                &[0, 5, 4, 3, 2, 1, 15],
+                &[9, 10, 11, 12, 13, 14, 16],
+                &[0, 1, 2, 7, 11, 10, 9, 6, 17],
+                &[2, 3, 4, 8, 13, 12, 11, 7, 18],
+                &[4, 5, 0, 6, 9, 14, 13, 8, 19],
+            ],
+            Self::Cu27 => &[
+                &[0, 7, 6, 5, 4, 3, 2, 1, 20],
+                &[12, 13, 14, 15, 16, 17, 18, 19, 21],
+                &[0, 1, 2, 9, 14, 13, 12, 8, 22],
+                &[2, 3, 4, 10, 16, 15, 14, 9, 23],
+                &[4, 5, 6, 11, 18, 17, 16, 10, 24],
+                &[6, 7, 0, 8, 12, 19, 18, 11, 25],
+            ],
             _ => &[],
         }
     }
@@ -162,9 +293,9 @@ impl ElemKind {
             Self::Seg2 => &[&[0, 1]],
             Self::Seg3 => &[&[0, 1, 2]],
             Self::Tri3 => &[&[0, 1], &[1, 2], &[2, 0]],
-            Self::Tri6 => &[&[0, 1, 2], &[2, 3, 4], &[4, 5, 0]],
+            Self::Tri6 | Self::Tri7 => &[&[0, 1, 2], &[2, 3, 4], &[4, 5, 0]],
             Self::Qua4 => &[&[0, 1], &[1, 2], &[2, 3], &[3, 0]],
-            Self::Qua8 => &[&[0, 1, 2], &[2, 3, 4], &[4, 5, 6], &[6, 7, 0]],
+            Self::Qua8 | Self::Qua9 => &[&[0, 1, 2], &[2, 3, 4], &[4, 5, 6], &[6, 7, 0]],
             Self::Tet4 => &[&[0, 1], &[1, 2], &[2, 0], &[0, 3], &[1, 3], &[2, 3]],
             Self::Pyr5 => &[&[0, 1], &[1, 2], &[2, 3], &[3, 0], &[0, 4], &[1, 4], &[2, 4], &[3, 4]],
             Self::Pri6 => &[&[0, 1], &[1, 2], &[2, 0], &[3, 4], &[4, 5], &[5, 3], &[0, 3], &[1, 4], &[2, 5]],
@@ -182,8 +313,10 @@ impl ElemKind {
                 &[2, 6],
                 &[3, 7],
             ],
-            Self::Te10 => &[&[0, 1, 2], &[2, 3, 4], &[4, 5, 0], &[0, 6, 9], &[2, 7, 9], &[4, 8, 9]],
-            Self::Cu20 => &[
+            Self::Te10 | Self::Te15 => {
+                &[&[0, 1, 2], &[2, 3, 4], &[4, 5, 0], &[0, 6, 9], &[2, 7, 9], &[4, 8, 9]]
+            }
+            Self::Cu20 | Self::Cu27 => &[
                 &[0, 1, 2],
                 &[2, 3, 4],
                 &[4, 5, 6],
@@ -196,6 +329,43 @@ impl ElemKind {
                 &[2, 9, 14],
                 &[4, 10, 16],
                 &[6, 11, 18],
+            ],
+            Self::Py13 | Self::Py19 => &[
+                &[0, 1, 2],
+                &[2, 3, 4],
+                &[4, 5, 6],
+                &[6, 7, 0],
+                &[0, 8, 12],
+                &[2, 9, 12],
+                &[4, 10, 12],
+                &[6, 11, 12],
+            ],
+            Self::Pr15 | Self::Pr21 => &[
+                &[0, 1, 2],
+                &[2, 3, 4],
+                &[4, 5, 0],
+                &[9, 10, 11],
+                &[11, 12, 13],
+                &[13, 14, 9],
+                &[0, 6, 9],
+                &[2, 7, 11],
+                &[4, 8, 13],
+            ],
+            // Those of both lines or surfaces, none across the gap.
+            Self::Rac2 => &[&[0, 1], &[2, 3]],
+            Self::Rac3 => &[&[0, 1, 2], &[3, 4, 5]],
+            Self::Lia3 => &[&[0, 1], &[1, 2], &[2, 0], &[3, 4], &[4, 5], &[5, 3]],
+            Self::Lia4 => &[&[0, 1], &[1, 2], &[2, 3], &[3, 0], &[4, 5], &[5, 6], &[6, 7], &[7, 4]],
+            Self::Lia6 => &[&[0, 1, 2], &[2, 3, 4], &[4, 5, 0], &[6, 7, 8], &[8, 9, 10], &[10, 11, 6]],
+            Self::Lia8 => &[
+                &[0, 1, 2],
+                &[2, 3, 4],
+                &[4, 5, 6],
+                &[6, 7, 0],
+                &[8, 9, 10],
+                &[10, 11, 12],
+                &[12, 13, 14],
+                &[14, 15, 8],
             ],
         }
     }
@@ -240,7 +410,8 @@ impl Zone {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Mesh {
     pub zones: Vec<Zone>,
-    /// Sides remembered by the operator that built a surface (`COTE`).
+    /// Sides remembered by the operator that built a surface (`COTE`), or the first
+    /// and last faces of a swept volume (`FACE`).
     pub sides: Vec<Rc<Mesh>>,
 }
 
@@ -255,6 +426,11 @@ impl Mesh {
 
     pub fn element_count(&self) -> usize {
         self.zones.iter().map(Zone::len).sum()
+    }
+
+    /// The zones that hold elements. An empty one says nothing of the mesh.
+    pub fn filled(&self) -> impl Iterator<Item = &Zone> {
+        self.zones.iter().filter(|z| !z.is_empty())
     }
 
     /// Distinct nodes in order of first appearance.

@@ -1,5 +1,5 @@
 use crate::mesh_error;
-use gibiane_core::mesh::{MAX_CONNECTIVITY, connectivity, norm, sub};
+use gibiane_core::mesh::{MAX_CONNECTIVITY, add, connectivity, norm, scale, sub};
 use gibiane_core::{ElemKind, Error, Mesh, NodeId, NodeStore, Result, Zone};
 use std::collections::hash_map::Entry;
 use std::collections::{HashMap, HashSet};
@@ -44,6 +44,35 @@ pub fn reverse(mesh: &Mesh) -> Mesh {
                 ElemKind::Cu20 => {
                     let swaps = [(2, 6), (1, 7), (3, 5), (9, 11), (14, 18), (13, 19), (15, 17)];
                     swap(&mut elements, &swaps);
+                }
+                ElemKind::Py13 => swap(&mut elements, &[(1, 7), (2, 6), (3, 5), (9, 11)]),
+                ElemKind::Pr15 => swap(&mut elements, &[(1, 5), (2, 4), (7, 8), (10, 14), (11, 13)]),
+                // The centre of a surface stays last.
+                ElemKind::Tri7 | ElemKind::Qua9 => {
+                    let ring = z.kind.nodes() - 1;
+                    elements.iter_mut().for_each(|e| e[1..ring].reverse());
+                }
+                ElemKind::Te15 => swap(&mut elements, &[(2, 4), (1, 5), (7, 8), (11, 13)]),
+                ElemKind::Py19 => {
+                    swap(&mut elements, &[(1, 7), (2, 6), (3, 5), (9, 11), (14, 17), (15, 16)]);
+                }
+                ElemKind::Pr21 => {
+                    swap(&mut elements, &[(1, 5), (2, 4), (7, 8), (10, 14), (11, 13), (17, 19)]);
+                }
+                ElemKind::Cu27 => {
+                    let swaps =
+                        [(2, 6), (1, 7), (3, 5), (9, 11), (14, 18), (13, 19), (15, 17), (22, 25), (23, 24)];
+                    swap(&mut elements, &swaps);
+                }
+                // Both sides turn, and keep their places.
+                ElemKind::Rac2 => swap(&mut elements, &[(0, 1), (2, 3)]),
+                ElemKind::Rac3 => swap(&mut elements, &[(0, 2), (3, 5)]),
+                ElemKind::Lia3 | ElemKind::Lia4 | ElemKind::Lia6 | ElemKind::Lia8 => {
+                    let half = z.kind.nodes() / 2;
+                    for e in &mut elements {
+                        e[1..half].reverse();
+                        e[half + 1..].reverse();
+                    }
                 }
             }
             Zone { conn: elements.concat(), ..z.clone() }
@@ -211,64 +240,221 @@ fn known_middles(mesh: &Mesh) -> Result<HashMap<EdgeEnds, NodeId>> {
     Ok(middles)
 }
 
-/// `CHAN` with an element type, `LINE` or `QUAD`. An element raised to
+/// Place of the centre of an element: the weight of each corner, and for each edge
+/// how much the centre follows its middle when the middle leaves the straight line.
+/// This is where the shape functions send the centre of the reference element, the
+/// centre of gravity when the element is straight.
+fn centre_weights(kind: ElemKind) -> (Vec<f64>, Vec<f64>) {
+    let mixed = |corners: &[(f64, usize)], edges: &[(f64, usize)]| {
+        let spread =
+            |list: &[(f64, usize)]| list.iter().flat_map(|&(w, n)| std::iter::repeat_n(w, n)).collect();
+        (spread(corners), spread(edges))
+    };
+    match kind.linear() {
+        ElemKind::Tri3 => mixed(&[(1.0 / 3.0, 3)], &[(4.0 / 9.0, 3)]),
+        ElemKind::Qua4 => mixed(&[(0.25, 4)], &[(0.5, 4)]),
+        ElemKind::Tet4 => mixed(&[(0.25, 4)], &[(0.25, 6)]),
+        // A quarter of the way up from the base.
+        ElemKind::Pyr5 => mixed(&[(3.0 / 16.0, 4), (0.25, 1)], &[(9.0 / 32.0, 4), (3.0 / 16.0, 4)]),
+        ElemKind::Pri6 => mixed(&[(1.0 / 6.0, 6)], &[(2.0 / 9.0, 6), (1.0 / 3.0, 3)]),
+        _ => mixed(&[(0.125, 8)], &[(0.25, 12)]),
+    }
+}
+
+/// Adds the centre of an element of `kind`, which has middle nodes and no centre.
+fn add_centre(nodes: &mut NodeStore, kind: ElemKind, element: &[NodeId]) -> Result<NodeId> {
+    let (corners, edges) = centre_weights(kind);
+    let (mut at, mut density) = ([0.0; 3], 0.0);
+    for (&i, &w) in kind.corners().iter().zip(&corners) {
+        at = add(at, scale(nodes.xyz(element[i]), w));
+        density += w * nodes.density(element[i]);
+    }
+    for (edge, &w) in kind.edges().iter().zip(&edges) {
+        let [a, m, b] = [0, 1, 2].map(|i| nodes.xyz(element[edge[i]]));
+        at = add(at, scale(sub(m, scale(add(a, b), 0.5)), w));
+    }
+    nodes.add(at, density)
+}
+
+/// Corners of a face or of a surface element, whatever way it turns.
+fn face_key(corners: impl Iterator<Item = NodeId>) -> Vec<NodeId> {
+    let mut key: Vec<NodeId> = corners.collect();
+    key.sort_unstable();
+    key
+}
+
+/// Local corners and centre of each face with a centre: those of a complete solid,
+/// or a complete surface element itself.
+fn centred_faces(kind: ElemKind) -> Vec<(Vec<usize>, usize)> {
+    if kind.dim() == 2 {
+        return vec![(kind.corners().to_vec(), kind.nodes() - 1)];
+    }
+    kind.faces()
+        .iter()
+        .map(|f| (f[..f.len() - 1].iter().step_by(2).copied().collect(), f[f.len() - 1]))
+        .collect()
+}
+
+/// The centres that the complete elements of `mesh` give to its faces.
+fn known_centres(mesh: &Mesh) -> Result<HashMap<Vec<NodeId>, NodeId>> {
+    let mut centres = HashMap::new();
+    let mut rivals = HashSet::new();
+    let (complete, others): (Vec<_>, Vec<_>) = mesh.zones.iter().partition(|z| z.kind.has_centres());
+    if complete.is_empty() {
+        return Ok(centres);
+    }
+    for zone in complete {
+        let faces = centred_faces(zone.kind);
+        for e in zone.elements() {
+            for (corners, centre) in &faces {
+                let key = face_key(corners.iter().map(|&i| e[i]));
+                if *centres.entry(key.clone()).or_insert(e[*centre]) != e[*centre] {
+                    rivals.insert(key);
+                }
+            }
+        }
+    }
+    for zone in others {
+        let Some(faces) = zone.kind.complete().filter(|k| k.has_centres()).map(centred_faces) else {
+            continue;
+        };
+        // Local corners of the complete element as nodes of this one.
+        let places: HashMap<usize, usize> = zone
+            .kind
+            .complete()
+            .into_iter()
+            .flat_map(|k| k.corners().iter().copied().zip(zone.kind.corners().iter().copied()))
+            .collect();
+        for e in zone.elements() {
+            for (corners, _) in &faces {
+                if rivals.contains(&face_key(corners.iter().map(|i| e[places[i]]))) {
+                    return Err(mesh_error(
+                        "CHAN : une face d'un element sans centre a deja 2 centres ; les confondre par ELIM",
+                    ));
+                }
+            }
+        }
+    }
+    Ok(centres)
+}
+
+/// The elements of `zone` with middle nodes. An edge has one middle in `middles`.
+fn raised(
+    nodes: &mut NodeStore,
+    zone: &Zone,
+    to: ElemKind,
+    middles: &mut HashMap<EdgeEnds, NodeId>,
+) -> Result<Vec<NodeId>> {
+    let mut conn = connectivity(to, zone.len())?;
+    for e in zone.elements() {
+        // Edges shared with another element may already have their node. A
+        // degenerate element repeats an edge, which gets one node.
+        let edges = zone.kind.edges();
+        let new: HashSet<_> =
+            edges.iter().map(|edge| edge_ends(e, edge)).filter(|k| !middles.contains_key(k)).collect();
+        nodes.reserve(new.len())?;
+        let first = conn.len();
+        conn.resize(first + to.nodes(), 0);
+        for (&at, &n) in to.corners().iter().zip(e) {
+            conn[first + at] = n;
+        }
+        for (edge, place) in edges.iter().zip(to.edges()) {
+            let ends @ (a, b) = edge_ends(e, edge);
+            conn[first + place[1]] = match middles.entry(ends) {
+                Entry::Occupied(slot) => *slot.get(),
+                Entry::Vacant(slot) => {
+                    let (p, q) = (nodes.xyz(a), nodes.xyz(b));
+                    let density = 0.5 * (nodes.density(a) + nodes.density(b));
+                    *slot.insert(nodes.add([0, 1, 2].map(|i| 0.5 * (p[i] + q[i])), density)?)
+                }
+            };
+        }
+    }
+    Ok(conn)
+}
+
+/// The elements of `conn`, of kind `from` with middle nodes, with their centres. A
+/// face has one centre in `centres`.
+fn completed(
+    nodes: &mut NodeStore,
+    from: ElemKind,
+    conn: &[NodeId],
+    centres: &mut HashMap<Vec<NodeId>, NodeId>,
+) -> Result<Vec<NodeId>> {
+    let to = from.complete().ok_or_else(|| mesh_error("CHAN QUAF : element sans forme complete"))?;
+    let flat = |corners: usize| if corners == 3 { ElemKind::Tri6 } else { ElemKind::Qua8 };
+    let faces = centred_faces(to);
+    let mut out = connectivity(to, conn.len() / from.nodes())?;
+    for e in conn.chunks_exact(from.nodes()) {
+        let first = out.len();
+        out.extend_from_slice(e);
+        out.resize(first + to.nodes(), 0);
+        for (f, (corners, centre)) in faces.iter().enumerate() {
+            let entry = centres.entry(face_key(corners.iter().map(|&i| e[i])));
+            out[first + centre] = match entry {
+                Entry::Occupied(slot) => *slot.get(),
+                Entry::Vacant(slot) => {
+                    let face: Vec<NodeId> = match from.faces().get(f) {
+                        Some(face) => face.iter().map(|&i| e[i]).collect(),
+                        None => e.to_vec(),
+                    };
+                    *slot.insert(add_centre(nodes, flat(corners.len()), &face)?)
+                }
+            };
+        }
+        if to.dim() == 3 {
+            out[first + to.nodes() - 1] = add_centre(nodes, from, e)?;
+        }
+    }
+    Ok(out)
+}
+
+/// `CHAN` with an element type, `LINE`, `QUAD` or `QUAF`. An element raised to
 /// quadratic takes the middles, curved or not, of the quadratic elements that
-/// share its edges.
+/// share its edges, and a complete one the centres of the complete elements that
+/// share its faces.
 pub fn change_kind(nodes: &mut NodeStore, mesh: &Mesh, target: &str) -> Result<Mesh> {
-    let raises = target == "QUAD" || ElemKind::from_name(target).is_some_and(ElemKind::is_quadratic);
+    let named = ElemKind::from_name(target);
+    let completes = target == "QUAF" || named.is_some_and(ElemKind::has_centres);
+    let raises = completes || target == "QUAD" || named.is_some_and(ElemKind::is_quadratic);
     let mut middles = if raises { known_middles(mesh)? } else { HashMap::new() };
+    let mut centres = if completes { known_centres(mesh)? } else { HashMap::new() };
     let mut out = Mesh::default();
     for zone in &mesh.zones {
-        let wanted = match (target, zone.kind) {
-            ("LINE", kind) => kind.linear(),
-            ("QUAD", kind) => kind.quadratic().ok_or_else(|| {
-                Error::unsupported(format!("CHAN QUAD : pas d'element quadratique pour {}", kind.name()))
-            })?,
-            (name, _) => {
-                ElemKind::from_name(name).ok_or_else(|| Error::unsupported(format!("CHAN vers {name}")))?
-            }
+        let family = |found: Option<ElemKind>, what: &str| {
+            found.ok_or_else(|| {
+                let name = zone.kind.name();
+                Error::unsupported(format!("CHAN {target} : pas d'element {what} pour {name}"))
+            })
         };
-        let conn = match (zone.kind, wanted) {
+        let from = zone.kind;
+        let wanted = match target {
+            "LINE" => from.linear(),
+            "QUAD" => family(from.quadratic(), "quadratique")?,
+            "QUAF" => family(from.complete(), "complet")?,
+            name => named.ok_or_else(|| Error::unsupported(format!("CHAN vers {name}")))?,
+        };
+        let middle = from.quadratic();
+        let conn = match (from, wanted) {
             (a, b) if a == b => zone.conn.clone(),
             (ElemKind::Qua4, ElemKind::Tri3) => {
                 zone.elements().flat_map(|e| [e[0], e[1], e[2], e[0], e[2], e[3]]).collect()
             }
-            (from, to) if to == from.linear() => {
+            (_, to) if to == from.linear() => {
                 zone.elements().flat_map(|e| from.corners().iter().map(|&i| e[i])).collect()
             }
-            (from, to) if from.quadratic() == Some(to) => {
-                let mut conn = connectivity(wanted, zone.len())?;
-                for e in zone.elements() {
-                    // Edges shared with another element may already have their node.
-                    // A degenerate element repeats an edge, which gets one node.
-                    let new: HashSet<_> = zone
-                        .kind
-                        .edges()
-                        .iter()
-                        .map(|edge| edge_ends(e, edge))
-                        .filter(|k| !middles.contains_key(k))
-                        .collect();
-                    nodes.reserve(new.len())?;
-                    let first = conn.len();
-                    conn.resize(first + to.nodes(), 0);
-                    for (&at, &n) in to.corners().iter().zip(e) {
-                        conn[first + at] = n;
-                    }
-                    for (edge, place) in from.edges().iter().zip(to.edges()) {
-                        let ends @ (a, b) = edge_ends(e, edge);
-                        conn[first + place[1]] = match middles.entry(ends) {
-                            Entry::Occupied(slot) => *slot.get(),
-                            Entry::Vacant(slot) => {
-                                let (p, q) = (nodes.xyz(a), nodes.xyz(b));
-                                let density = 0.5 * (nodes.density(a) + nodes.density(b));
-                                *slot.insert(nodes.add([0, 1, 2].map(|i| 0.5 * (p[i] + q[i])), density)?)
-                            }
-                        };
-                    }
-                }
-                conn
+            (_, to) if from.has_centres() && middle == Some(to) => {
+                zone.elements().flat_map(|e| e[..to.nodes()].iter().copied()).collect()
             }
-            (from, to) => {
+            (_, to) if middle == Some(to) => raised(nodes, zone, to, &mut middles)?,
+            (_, to) if from.complete() == Some(to) => match middle {
+                Some(middle) if middle != from => {
+                    let conn = raised(nodes, zone, middle, &mut middles)?;
+                    completed(nodes, middle, &conn, &mut centres)?
+                }
+                _ => completed(nodes, from, &zone.conn, &mut centres)?,
+            },
+            (_, to) => {
                 return Err(Error::unsupported(format!("CHAN de {} vers {}", from.name(), to.name())));
             }
         };

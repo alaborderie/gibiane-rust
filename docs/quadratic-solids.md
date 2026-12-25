@@ -46,11 +46,11 @@ those of a `CU20` by least squares.
 
 ## Refusals
 
-- `VOLU` from `TRI6` without `TE10` (it needs `PR15`), from `QUA8` with `TE10`,
-  or from a surface that mixes linear and quadratic elements.
+- `VOLU` from `QUA8` with `TE10`, or from a surface that mixes linear and quadratic elements.
 - `VOLU` when the surface and `OPTI ELEM` disagree on the degree. A linear surface
   with a linear or surface element keeps its former behaviour.
-- `CHAN QUAD` of `PRI6` and `PYR5`: no `PR15` or `PY13` here.
+- `MODE` on `PR15` (from `VOLU` or `CHAN QUAD`), `PY13` and the elements of
+  `CHAN QUAF`: these are meshes only.
 - `CHAN QUAD` of a linear element on an edge that has two middles, even at the
   same place, or whose middle is a corner of that element. Nothing is merged by
   position: use `ELIM` to close a slit. The slit is kept when only quadratic

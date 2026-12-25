@@ -224,7 +224,11 @@ fn names_and_limits_of_quadratic_solids() {
         ("OPTI DIME 3 ELEM TET10 ;".to_owned(), ErrorKind::Unsupported, "TE10"),
         ("OPTI DIME 3 ELEM CUB20 ;".to_owned(), ErrorKind::Unsupported, "CU20"),
         ("OPTI DIME 3 ; M = MANU TE10 (0. 0. 0.) ;".to_owned(), ErrorKind::Operand, "10 noeud"),
-        (format!("{} {sweep}", base("TRI6")), ErrorKind::Unsupported, "PR15"),
+        (
+            format!("{} {sweep} MO = MODE V MECANIQUE ELASTIQUE ;", base("TRI6")),
+            ErrorKind::Unsupported,
+            "pas d'element fini sur PR15",
+        ),
         (format!("{} OPTI ELEM TE10 ; {sweep}", base("QUA8")), ErrorKind::Unsupported, "TRI6"),
         (format!("{} OPTI ELEM CU20 ; {sweep}", base("QUA4")), ErrorKind::Operand, "lineaire"),
         (format!("{} OPTI ELEM CUB8 ; {sweep}", base("QUA8")), ErrorKind::Operand, "quadratique"),

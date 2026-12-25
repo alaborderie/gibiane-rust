@@ -12,8 +12,8 @@
   "sha256sums_sha256": "9e8b95ddf0920a1ef89315c94b62bb270850cc4e18f5639b6a08dca9f0591955",
   "rust_dispatch": {
    "file": "crates/gibiane-interp/src/ops/mod.rs",
-   "sha256": "2af19ff7551ddb87143bcc51c7fe0f25c35edca8dda78de25a902060050f7875",
-   "registered_operators": 166
+   "sha256": "dafe5494d12f5d1cf13d8a7a57fdf726cff9869e2e73eaf080a8647c27f3a7bb",
+   "registered_operators": 169
   },
   "coverage": {
    "file": "inventory/coverage-v1.json",
@@ -26,15 +26,15 @@
   "notice_files": 1099,
   "v1_items": 207,
   "dispatch_status": {
-   "exact_match": 145,
+   "exact_match": 148,
    "exact_name_semantic_conflict": 2,
    "intended_four_letter_alias": 1,
    "refused_prefix_collision": 39,
    "four_letter_prefix_collision": 0,
-   "not_in_rust": 912
+   "not_in_rust": 909
   },
-  "intended_name_dispatch": 146,
-  "raw_lookup_hits": 148,
+  "intended_name_dispatch": 149,
+  "raw_lookup_hits": 151,
   "v1_items_with_notice": 108,
   "v1_items_by_match": {
    "name_match": 106,
@@ -4020,9 +4020,9 @@
    "name": "face",
    "file": "face.notice",
    "sha256": "b2dfd89615c884359c0c12f437bd5d620ee68915c9d0c962d0d98cbfa626349e",
-   "dispatch_status": "not_in_rust",
-   "raw_rust_lookup_kind": "none",
-   "raw_rust_lookup_target": null,
+   "dispatch_status": "exact_match",
+   "raw_rust_lookup_kind": "exact",
+   "raw_rust_lookup_target": "FACE",
    "v1_ids": []
   },
   {
@@ -5911,9 +5911,9 @@
    "name": "liai",
    "file": "liai.notice",
    "sha256": "55ec38074f0f0ecbf84680d3fe6761e4924a89d269f98fbb7afdc12d0a7a9aa1",
-   "dispatch_status": "not_in_rust",
-   "raw_rust_lookup_kind": "none",
-   "raw_rust_lookup_target": null,
+   "dispatch_status": "exact_match",
+   "raw_rust_lookup_kind": "exact",
+   "raw_rust_lookup_target": "LIAI",
    "v1_ids": []
   },
   {
@@ -7925,9 +7925,9 @@
    "name": "racc",
    "file": "racc.notice",
    "sha256": "fbc586dcdede9eaf01627912a174912d4f597ffd0f9be0915783f8e4a3a1ffc7",
-   "dispatch_status": "not_in_rust",
-   "raw_rust_lookup_kind": "none",
-   "raw_rust_lookup_target": null,
+   "dispatch_status": "exact_match",
+   "raw_rust_lookup_kind": "exact",
+   "raw_rust_lookup_target": "RACC",
    "v1_ids": []
   },
   {

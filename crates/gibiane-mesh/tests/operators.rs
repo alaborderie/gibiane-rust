@@ -216,7 +216,10 @@ fn degenerate_triangle_reserves_one_node_per_edge() {
 #[test]
 fn every_element_kind_reverses_to_a_permutation_and_back() {
     use ElemKind::*;
-    for kind in [Poi1, Seg2, Seg3, Tri3, Tri6, Qua4, Qua8, Tet4, Pyr5, Pri6, Cub8, Te10, Cu20] {
+    for kind in [
+        Poi1, Seg2, Seg3, Tri3, Tri6, Qua4, Qua8, Tet4, Pyr5, Pri6, Cub8, Te10, Cu20, Pr15, Py13, Tri7, Qua9,
+        Te15, Py19, Pr21, Cu27, Rac2, Rac3, Lia3, Lia4, Lia6, Lia8,
+    ] {
         let conn: Vec<NodeId> = (0..kind.nodes()).collect();
         let once = reverse(&Mesh::single(Zone::new(kind, "DEFA", conn.clone())));
         let mut sorted = once.zones[0].conn.clone();
@@ -344,7 +347,7 @@ fn changing_solids_between_linear_and_quadratic() {
         assert_eq!(up.zones[0].kind, kind);
         assert_eq!(nodes.len() - before, to_lines(&linear).element_count(), "one new node per edge");
         close(volume(&nodes, &up), 1.0);
-        assert_eq!(change_kind(&mut nodes, &up, "LINE").unwrap(), linear);
+        assert_eq!(change_kind(&mut nodes, &up, "LINE").unwrap().zones, linear.zones);
         assert_eq!(change_kind(&mut nodes, &up, kind.name()).unwrap(), up);
         assert_eq!(
             change_kind(&mut nodes, &linear, kind.name()).unwrap().element_count(),
@@ -482,13 +485,12 @@ fn quadratic_sweeps_that_do_not_exist_are_refused() {
         let ids = (0..kind.nodes()).map(|i| point(&mut nodes, x + (i as f64).cos(), (i as f64).sin(), 0.0));
         Mesh::single(Zone::new(kind, "DEFA", ids.collect()))
     };
-    let (tri, quad, flat) = (face(ElemKind::Tri6, 0.0), face(ElemKind::Qua8, 3.0), face(ElemKind::Qua4, 6.0));
+    let (centred, quad, flat) =
+        (face(ElemKind::Tri7, 0.0), face(ElemKind::Qua8, 3.0), face(ElemKind::Qua4, 6.0));
     for (base, tetrahedra, word) in
-        [(&tri, false, "PR15"), (&quad, true, "TRI6"), (&quad.union(&flat), false, "melant")]
+        [(&quad, true, "TRI6"), (&quad.union(&flat), false, "melant"), (&centred, false, "TRI6 et QUA8")]
     {
         let e = sweep_surface(&mut nodes, base, p, Grading::count(1), tetrahedra, "DEFA").unwrap_err();
         assert!(e.to_string().contains(word), "{e}");
     }
-    let prism = Mesh::single(Zone::new(ElemKind::Pri6, "DEFA", (0..6).collect()));
-    assert!(change_kind(&mut nodes, &prism, "QUAD").is_err());
 }

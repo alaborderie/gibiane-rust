@@ -4,8 +4,56 @@ use crate::mesh_error;
 use gibiane_core::mesh::{add, cross, dot, norm, scale, sub, unit};
 use gibiane_core::{ElemKind, Mesh, NodeStore, Result};
 
-/// Linear simplices covering an element, as local node numbers.
-pub fn simplices(kind: ElemKind) -> &'static [&'static [usize]] {
+/// Linear simplices covering an element, as local node numbers. Every node is a
+/// vertex of one. None for the elements that join two lines or surfaces.
+pub fn simplices(kind: ElemKind) -> Vec<Vec<usize>> {
+    match kind {
+        ElemKind::Tri7 | ElemKind::Qua9 => {
+            let (centre, n) = (kind.nodes() - 1, kind.nodes() - 1);
+            (0..n).map(|i| vec![centre, i, (i + 1) % n]).collect()
+        }
+        ElemKind::Te15 | ElemKind::Py19 | ElemKind::Pr21 | ElemKind::Cu27 => around_the_centre(kind),
+        ElemKind::Pr15 | ElemKind::Py13 => around_the_middles(kind),
+        _ => tabulated(kind).iter().map(|s| s.to_vec()).collect(),
+    }
+}
+
+/// Tetrahedra from the centre of a complete solid to the triangles that share the
+/// centre of each face.
+fn around_the_centre(kind: ElemKind) -> Vec<Vec<usize>> {
+    let centre = kind.nodes() - 1;
+    let mut out = Vec::new();
+    for face in kind.faces() {
+        let (ring, middle) = face.split_at(face.len() - 1);
+        out.extend((0..ring.len()).map(|i| vec![centre, middle[0], ring[i], ring[(i + 1) % ring.len()]]));
+    }
+    out
+}
+
+/// The corners of a solid with middle nodes, each cut off along the middles around
+/// it, then the core of these middles cut from one of them.
+fn around_the_middles(kind: ElemKind) -> Vec<Vec<usize>> {
+    let first = kind.edges()[0][1];
+    let mut out = Vec::new();
+    let mut fan = |apex: usize, polygon: &[usize]| {
+        if !polygon.contains(&apex) {
+            out.extend(polygon[1..].windows(2).map(|p| vec![apex, polygon[0], p[0], p[1]]));
+        }
+    };
+    for &corner in kind.corners() {
+        // In the order of the edges, which turns around the apex of a pyramid.
+        let around: Vec<usize> = kind.edges().iter().filter(|e| e.contains(&corner)).map(|e| e[1]).collect();
+        fan(corner, &around);
+        fan(first, &around);
+    }
+    for face in kind.faces() {
+        let middles: Vec<usize> = face.iter().skip(1).step_by(2).copied().collect();
+        fan(first, &middles);
+    }
+    out
+}
+
+fn tabulated(kind: ElemKind) -> &'static [&'static [usize]] {
     match kind {
         ElemKind::Seg2 => &[&[0, 1]],
         ElemKind::Seg3 => &[&[0, 1], &[1, 2]],
@@ -55,14 +103,15 @@ pub fn simplices(kind: ElemKind) -> &'static [&'static [usize]] {
             &[1, 10, 3, 5],
             &[1, 15, 10, 17],
         ],
-        ElemKind::Poi1 => &[],
+        // The others are cut above; a joint has no volume of its own.
+        _ => &[],
     }
 }
 
 /// `BARY`: centre of gravity of the elements of highest dimension, weighted by
 /// their length, area or volume. A mesh of points gives their mean.
 pub fn centroid(nodes: &NodeStore, mesh: &Mesh) -> Result<[f64; 3]> {
-    let dim = mesh.zones.iter().map(|z| z.kind.dim()).max().ok_or_else(|| mesh_error("maillage vide"))?;
+    let dim = mesh.filled().map(|z| z.kind.dim()).max().ok_or_else(|| mesh_error("maillage vide"))?;
     if dim == 0 {
         let points = mesh.nodes();
         if points.is_empty() {
@@ -80,8 +129,9 @@ pub fn centroid(nodes: &NodeStore, mesh: &Mesh) -> Result<[f64; 3]> {
         .ok_or_else(|| mesh_error("maillage vide"))?;
     let (mut total, mut moment) = (0.0, [0.0; 3]);
     for zone in mesh.zones.iter().filter(|z| z.kind.dim() == dim) {
+        let pieces = simplices(zone.kind);
         for element in zone.elements() {
-            for simplex in simplices(zone.kind) {
+            for simplex in &pieces {
                 let p: Vec<[f64; 3]> = simplex.iter().map(|&i| sub(nodes.xyz(element[i]), origin)).collect();
                 let e: Vec<[f64; 3]> = p[1..].iter().map(|&q| sub(q, p[0])).collect();
                 let measure = match dim {

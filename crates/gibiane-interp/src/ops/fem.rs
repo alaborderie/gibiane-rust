@@ -15,6 +15,21 @@ pub(super) fn model_error(message: impl Into<String>) -> Error {
     Error::new(ErrorKind::Model, message)
 }
 
+/// Some meshes have no finite element to stand on: `CHAN` turns them back into some.
+fn check_element(kind: ElemKind) -> Result<()> {
+    if kind.has_shape_functions() {
+        return Ok(());
+    }
+    let how = match () {
+        () if kind.has_centres() && kind.quadratic().is_some_and(ElemKind::has_shape_functions) => {
+            " (CHAN 'QUAD' ou 'LINE' le permet)"
+        }
+        () if !kind.is_interface() => " (CHAN 'LINE' le permet)",
+        () => "",
+    };
+    Err(Error::unsupported(format!("MODE : pas d'element fini sur {}{how}", kind.name())))
+}
+
 /// `MODE geometry formulation behaviour... elements...`
 pub fn model(it: &mut Interp, args: &mut Args) -> Out {
     let mesh = args.need_mesh()?;
@@ -99,6 +114,7 @@ pub fn model(it: &mut Interp, args: &mut Args) -> Out {
     }
     let mut out = Model::default();
     for zone in mesh.zones.iter().filter(|z| !z.is_empty()) {
+        check_element(zone.kind)?;
         let (kind, name) = (zone.kind, zone.kind.name());
         let shell = match kind {
             ElemKind::Tri3 => Some(Physics::Dkt),
@@ -247,6 +263,7 @@ fn pressure_model(it: &Interp, mesh: &Mesh, physics: Physics, elements: &[String
     }
     let mut out = Model::default();
     for zone in mesh.zones.iter().filter(|z| !z.is_empty()) {
+        check_element(zone.kind)?;
         let (dim, name) = (zone.kind.dim(), zone.kind.name());
         if !kinds.is_empty() && !kinds.contains(&zone.kind) {
             return Err(model_error(format!("aucun element fini demande ne s'appuie sur {name}")));

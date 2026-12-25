@@ -148,6 +148,12 @@ pub fn shape(kind: ElemKind, [r, s, t]: [f64; 3]) -> Result<(Vec<f64>, Vec<[f64;
             d.push([0.0, 0.0, 1.0]);
             (n, d)
         }
+        _ => {
+            return Err(gibiane_core::Error::unsupported(format!(
+                "element fini {} : pas de fonctions de forme",
+                kind.name()
+            )));
+        }
     })
 }
 
@@ -225,6 +231,8 @@ pub fn quadrature(kind: ElemKind) -> Vec<RulePoint> {
         ElemKind::Cub8 => cube(g2),
         ElemKind::Te10 => four_points(),
         ElemKind::Cu20 => cube(g3),
+        // One point, for `shape` to refuse the element: no point would give zero.
+        _ => vec![(centre(kind), 1.0)],
     }
 }
 

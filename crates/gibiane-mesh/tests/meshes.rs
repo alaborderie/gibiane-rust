@@ -138,7 +138,8 @@ fn arc_keeps_radius() {
     let c = nodes.add([1.0, 1.0, 0.0], 0.0).unwrap();
     let a = nodes.add([3.0, 1.0, 0.0], 0.0).unwrap();
     let b = nodes.add([1.0, 3.0, 0.0], 0.0).unwrap();
-    let mesh = arc(&mut nodes, (a, c, b), Grading::count(6), &style(ElemKind::Seg2)).unwrap();
+    let (mesh, gap) = arc(&mut nodes, (a, c, b), Grading::count(6), &style(ElemKind::Seg2)).unwrap();
+    assert_eq!(gap, None);
     for n in mesh.nodes() {
         assert!((nodes.distance(c, n) - 2.0).abs() < 1e-12);
     }

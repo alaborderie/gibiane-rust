@@ -1,13 +1,14 @@
 //! Sweeps, transition meshes and free triangulation.
 
-use crate::build::{Grading, Style, check_unfolded, line_mesh, side_chain, sweep};
-use crate::topology::{area_vector, signed_volume, turns_back};
+use crate::build::{CROSSED, Grading, Style, check_unfolded, line_mesh, side_chain, sweep};
+use crate::overlap::check_continuation;
+use crate::topology::{SolidCheck, area_vector, signed_volume, turns_back};
 use crate::{change_kind, mesh_error, polyline, reverse};
 use gibiane_core::mesh::{
     MAX_NODES, add, check_connectivity, connectivity, cross, dot, norm, scale, sub, unit,
 };
 use gibiane_core::{ElemKind, Error, Mesh, NodeId, NodeStore, Result, Zone};
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::rc::Rc;
 
 /// Rotation by `angle` degrees about the axis through `centre` along `axis`.
@@ -98,6 +99,11 @@ fn split_prism(element: [NodeId; 6], rank: [usize; 3]) -> [[NodeId; 4]; 3] {
     [[a, b, c, f], [a, b, f, e], [a, e, f, d]]
 }
 
+/// Do the tetrahedra of [`split_prism`] turn the other way than their prism?
+fn split_turns([a, b, c]: [usize; 3]) -> bool {
+    (a > b) ^ (b > c) ^ (a > c)
+}
+
 /// Places of the ten nodes of a TE10 as pairs of corners: a corner twice, or the
 /// two ends of an edge.
 const TE10_PAIRS: [[usize; 2]; 10] =
@@ -115,6 +121,7 @@ pub fn swept_elements(base: &Mesh, layers: usize, tetrahedra: bool) -> Vec<(Elem
                 (true, face) => (ElemKind::Tet4, 3 * (face.nodes() - 2)),
                 (false, ElemKind::Qua4) => (ElemKind::Cub8, 1),
                 (false, ElemKind::Qua8) => (ElemKind::Cu20, 1),
+                (false, ElemKind::Tri6) => (ElemKind::Pr15, 1),
                 (false, _) => (ElemKind::Pri6, 1),
             };
             let faces = zone.conn.len() / zone.kind.nodes();
@@ -123,17 +130,8 @@ pub fn swept_elements(base: &Mesh, layers: usize, tetrahedra: bool) -> Vec<(Elem
         .collect()
 }
 
-/// `VOLU`: the volume swept by a surface. TRI3 and QUA4 give prisms and
-/// hexahedra, or tetrahedra when `tetrahedra` is set. QUA8 gives CU20, and TRI6
-/// gives TE10 when `tetrahedra` is set; mid-side nodes follow the path.
-pub fn sweep_surface(
-    nodes: &mut NodeStore,
-    base: &Mesh,
-    path: Path,
-    grading: Grading,
-    tetrahedra: bool,
-    color: &str,
-) -> Result<Mesh> {
+/// Checks that `VOLU` can sweep this surface; tells whether it has middle nodes.
+fn check_swept(base: &Mesh, tetrahedra: bool) -> Result<bool> {
     let quadratic = base.zones.iter().any(|z| z.kind.is_quadratic());
     for zone in &base.zones {
         match (tetrahedra, zone.kind) {
@@ -142,12 +140,7 @@ pub fn sweep_surface(
                     "VOLU d'une surface melant elements lineaires et quadratiques",
                 ));
             }
-            (_, ElemKind::Qua4 | ElemKind::Tri3) | (true, ElemKind::Tri6) | (false, ElemKind::Qua8) => {}
-            (false, ElemKind::Tri6) => {
-                return Err(Error::unsupported(
-                    "VOLU a partir de TRI6 sans OPTI ELEM TE10 : le prisme quadratique PR15 n'existe pas ici",
-                ));
-            }
+            (_, ElemKind::Qua4 | ElemKind::Tri3 | ElemKind::Tri6) | (false, ElemKind::Qua8) => {}
             (true, ElemKind::Qua8) => {
                 return Err(Error::unsupported("VOLU en TE10 a partir de QUA8 : mailler la surface en TRI6"));
             }
@@ -158,14 +151,175 @@ pub fn sweep_surface(
             }
         }
     }
+    if base.element_count() == 0 {
+        return Err(mesh_error("VOLU : surface vide"));
+    }
+    Ok(quadratic)
+}
+
+/// `VOLU` with `TRAN` or `ROTA`: the volume swept by a surface. TRI3 and QUA4 give
+/// prisms and hexahedra, or tetrahedra when `tetrahedra` is set. TRI6 and QUA8 give
+/// PR15 and CU20, or TE10 for TRI6 when it is set; mid-side nodes follow the path.
+/// A volume goes on from its second face.
+pub fn sweep_surface(
+    nodes: &mut NodeStore,
+    base: &Mesh,
+    path: Path,
+    grading: Grading,
+    tetrahedra: bool,
+    color: &str,
+) -> Result<Mesh> {
+    if is_solid(base) {
+        let added = sweep_surface(nodes, &*face(base, 2)?, path, grading, tetrahedra, color)?;
+        return joined(nodes, base, &added);
+    }
+    let base = &without_empty_zones(base);
+    check_swept(base, tetrahedra)?;
     let base_nodes = base.nodes();
     let fractions = grading.fractions(path.length(nodes, &base_nodes)?)?;
-    let closed = path.is_full_turn();
-    let layers_count = fractions.len() - 1;
-    if closed && layers_count < 3 {
+    // A full turn ends on the surface it started from.
+    let last = path.is_full_turn().then(|| base_nodes.iter().map(|&n| (n, n)).collect());
+    if last.is_some() && fractions.len() < 4 {
         return Err(mesh_error("un tour complet demande au moins 3 elements"));
     }
-    // Halfway through a quadratic layer, a CU20 has nodes above its corners and
+    let style = Solids { tetrahedra, color, checked: false };
+    extrude(nodes, base, last, &fractions, &style, |_, xyz, t| path.at(xyz, t))
+}
+
+fn is_solid(mesh: &Mesh) -> bool {
+    mesh.filled().any(|z| z.kind.dim() == 3)
+}
+
+fn without_empty_zones(mesh: &Mesh) -> Mesh {
+    Mesh { zones: mesh.filled().cloned().collect(), sides: mesh.sides.clone() }
+}
+
+/// The volumes `a` then `b`, which starts from the last face of `a` and must stay
+/// outside it.
+fn joined(nodes: &NodeStore, a: &Mesh, b: &Mesh) -> Result<Mesh> {
+    check_continuation(nodes, a, b)?;
+    let mut out = crate::unite(a, b)?;
+    out.sides = vec![face(a, 1)?, face(b, 2)?];
+    Ok(out)
+}
+
+/// `FACE`: face 1 of a swept volume is the surface it started from, face 2 the one it
+/// ended on, face 3 all the others, their normals outward.
+pub fn face(volume: &Mesh, rank: i64) -> Result<Rc<Mesh>> {
+    if volume.element_count() == 0 || volume.filled().any(|z| z.kind.dim() != 3) {
+        return Err(mesh_error("FACE : le maillage doit etre un volume"));
+    }
+    let [first, last] = volume.sides.as_slice() else {
+        return Err(mesh_error("FACE : ce volume n'a pas de faces, il ne sort pas directement de VOLU"));
+    };
+    match rank {
+        1 => Ok(first.clone()),
+        2 => Ok(last.clone()),
+        3 => {
+            let [first, last] = [first, last].map(|f| f.nodes().into_iter().collect::<HashSet<_>>());
+            let within = |e: &[NodeId], face: &HashSet<NodeId>| e.iter().all(|n| face.contains(n));
+            let around = crate::select_elements(&crate::envelope(volume)?, |e| {
+                !within(e, &first) && !within(e, &last)
+            });
+            if around.zones.is_empty() {
+                return Err(mesh_error("FACE : ce volume n'a pas de face laterale"));
+            }
+            Ok(Rc::new(around))
+        }
+        _ => Err(mesh_error(format!("FACE {rank} : un volume de VOLU a les faces 1, 2 et 3"))),
+    }
+}
+
+/// Matches the nodes of two surfaces that have the same elements in the same order.
+fn homeomorphic(base: &Mesh, top: &Mesh) -> Result<HashMap<NodeId, NodeId>> {
+    let refuse =
+        |why: &str| Err(mesh_error(format!("VOLU : les deux surfaces ne se correspondent pas, {why}")));
+    let kinds = |m: &Mesh| m.zones.iter().map(|z| z.kind).collect::<BTreeSet<_>>();
+    if kinds(base) != kinds(top) {
+        return refuse("elles n'ont pas les memes types d'elements");
+    }
+    let mut map = HashMap::new();
+    let mut taken = HashSet::new();
+    for kind in kinds(base) {
+        let conn = |m: &Mesh| -> Vec<NodeId> {
+            m.zones.iter().filter(|z| z.kind == kind).flat_map(|z| z.conn.iter().copied()).collect()
+        };
+        let (from, to) = (conn(base), conn(top));
+        if from.len() != to.len() {
+            return refuse(&format!("elles n'ont pas le meme nombre de {}", kind.name()));
+        }
+        for (&a, &b) in from.iter().zip(&to) {
+            let new = !map.contains_key(&a);
+            if *map.entry(a).or_insert(b) != b || (new && !taken.insert(b)) {
+                return refuse("leurs elements ne sont pas relies dans le meme ordre");
+            }
+            if a == b {
+                return refuse("elles ont des noeuds communs");
+            }
+        }
+    }
+    if map.values().any(|b| map.contains_key(b)) {
+        return refuse("elles ont des noeuds communs");
+    }
+    Ok(map)
+}
+
+/// `VOLU` between two surfaces with the same elements in the same order, along the
+/// straight lines that join their nodes. A first volume goes on from its second face,
+/// and a second one is reached by its first face. Refused when the surfaces touch,
+/// cross or are twisted, however little.
+pub fn ruled_volume(
+    nodes: &mut NodeStore,
+    base: &Mesh,
+    top: &Mesh,
+    grading: Grading,
+    tetrahedra: bool,
+    color: &str,
+) -> Result<Mesh> {
+    if is_solid(base) {
+        let added = ruled_volume(nodes, &*face(base, 2)?, top, grading, tetrahedra, color)?;
+        return joined(nodes, base, &added);
+    }
+    if is_solid(top) {
+        let added = ruled_volume(nodes, base, &*face(top, 1)?, grading, tetrahedra, color)?;
+        return joined(nodes, &added, top);
+    }
+    let (base, top) = (&without_empty_zones(base), &without_empty_zones(top));
+    check_swept(base, tetrahedra)?;
+    let last = homeomorphic(base, top)?;
+    let start = base.zones[0].conn[0];
+    let fractions = grading.fractions(nodes.distance(start, last[&start]))?;
+    let ends: HashMap<NodeId, [f64; 3]> = last.iter().map(|(&a, &b)| (a, nodes.xyz(b))).collect();
+    let style = Solids { tetrahedra, color, checked: true };
+    extrude(nodes, base, Some(last), &fractions, &style, |n, xyz, t| {
+        Ok(add(xyz, scale(sub(ends[&n], xyz), t)))
+    })
+}
+
+/// What [`extrude`] builds.
+struct Solids<'a> {
+    tetrahedra: bool,
+    color: &'a str,
+    /// Refuse the elements whose Jacobian changes sign, and neighbours of opposite
+    /// orientations.
+    checked: bool,
+}
+
+/// Layers of solids over a surface that [`check_swept`] accepts. `at` places a node of
+/// the base, at its position, at a fraction of the way. `last` gives the nodes of the
+/// last layer when they exist already.
+fn extrude(
+    nodes: &mut NodeStore,
+    base: &Mesh,
+    last: Option<HashMap<NodeId, NodeId>>,
+    fractions: &[f64],
+    &Solids { tetrahedra, color, checked }: &Solids,
+    at: impl Fn(NodeId, [f64; 3], f64) -> Result<[f64; 3]>,
+) -> Result<Mesh> {
+    let quadratic = base.zones.iter().any(|z| z.kind.is_quadratic());
+    let base_nodes = base.nodes();
+    let layers_count = fractions.len() - 1;
+    // Halfway through a quadratic layer, CU20 and PR15 have nodes above their corners and
     // a TE10 above every node of its base.
     let halfway: Vec<NodeId> = if !quadratic {
         Vec::new()
@@ -179,7 +333,7 @@ pub fn sweep_surface(
             .collect();
         base_nodes.iter().copied().filter(|n| corners.contains(n)).collect()
     };
-    let new_nodes = base_nodes.len().saturating_mul(layers_count - usize::from(closed));
+    let new_nodes = base_nodes.len().saturating_mul(layers_count - usize::from(last.is_some()));
     nodes.reserve(new_nodes.saturating_add(halfway.len().saturating_mul(layers_count)))?;
     let sizes = swept_elements(base, layers_count, tetrahedra);
     // Zones of one kind may end up in one connectivity list.
@@ -191,30 +345,35 @@ pub fn sweep_surface(
     let mut lift = |from: &[NodeId], t: f64| -> Result<HashMap<NodeId, NodeId>> {
         from.iter()
             .map(|&n| {
-                let (xyz, density) = (path.at(nodes.xyz(n), t)?, nodes.density(n));
+                let (xyz, density) = (at(n, nodes.xyz(n), t)?, nodes.density(n));
                 Ok((n, nodes.add(xyz, density)?))
             })
             .collect()
     };
-    let mut layers = vec![identity.clone()];
+    let mut layers = vec![identity];
     let mut middles = Vec::with_capacity(layers_count);
     for (j, pair) in fractions.windows(2).enumerate() {
         middles.push(lift(&halfway, 0.5 * (pair[0] + pair[1]))?);
-        layers.push(if closed && j + 1 == layers_count {
-            identity.clone()
-        } else {
-            lift(&base_nodes, pair[1])?
+        layers.push(match &last {
+            Some(last) if j + 1 == layers_count => last.clone(),
+            _ => lift(&base_nodes, pair[1])?,
         });
     }
     let rank: HashMap<NodeId, usize> = base_nodes.iter().enumerate().map(|(i, &n)| (n, i)).collect();
     let mut out = Mesh::default();
+    // Of the elements over each one of the base, before any is turned.
+    let mut signs: Vec<f64> = Vec::new();
     for (zone, (kind, elements)) in base.zones.iter().zip(sizes) {
         let mut conn = connectivity(kind, elements)?;
+        // Of each prism cut in three.
+        let mut turned_over: Vec<bool> = Vec::new();
         for (pair, middle) in layers.windows(2).zip(&middles) {
             for e in zone.elements() {
                 if kind == ElemKind::Te10 {
                     // Positions in the prism: corner of the TRI6 and level.
-                    let split = split_prism([0, 1, 2, 3, 4, 5], [0, 2, 4].map(|i| rank[&e[i]]));
+                    let ranks = [0, 2, 4].map(|i| rank[&e[i]]);
+                    turned_over.push(split_turns(ranks));
+                    let split = split_prism([0, 1, 2, 3, 4, 5], ranks);
                     for corners in split {
                         conn.extend(TE10_PAIRS.map(|ends| {
                             let [(a, low), (b, high)] = ends.map(|i| (corners[i] % 3, corners[i] / 3));
@@ -239,7 +398,24 @@ pub fn sweep_surface(
                 for k in 1..turned.len() - 1 {
                     let tri = [turned[0], turned[k], turned[k + 1]];
                     let prism = [0, 1, 2, 3, 4, 5].map(|i| pair[i / 3][&tri[i % 3]]);
-                    conn.extend(split_prism(prism, tri.map(|n| rank[&n])).concat());
+                    let ranks = tri.map(|n| rank[&n]);
+                    turned_over.push(split_turns(ranks));
+                    conn.extend(split_prism(prism, ranks).concat());
+                }
+            }
+        }
+        if checked {
+            let check = SolidCheck::new(kind);
+            let per = elements / (zone.len() * layers_count);
+            let from = signs.len();
+            signs.resize(from + zone.len(), 0.0);
+            for (i, element) in conn.chunks_exact(kind.nodes()).enumerate() {
+                let points: Vec<_> = element.iter().map(|&n| nodes.xyz(n)).collect();
+                let known = &mut signs[from + i / per % zone.len()];
+                let turned = turned_over.get(i / 3).is_some_and(|&t| t);
+                match check.sign(&points).map(|sign| if turned { -sign } else { sign }) {
+                    Some(sign) if *known == 0.0 || *known == sign => *known = sign,
+                    _ => return Err(twisted()),
                 }
             }
         }
@@ -251,7 +427,56 @@ pub fn sweep_surface(
         }
         out = out.union(&Mesh::single(Zone::new(kind, color, conn)));
     }
+    if checked {
+        check_same_side(base, &signs)?;
+    }
+    let first = if tetrahedra { cut_like_solids(base, &rank) } else { base.clone() };
+    let end = &layers[layers_count];
+    let image = |z: &Zone| Zone { conn: z.conn.iter().map(|n| end[n]).collect(), ..z.clone() };
+    let top = Mesh { zones: first.zones.iter().map(image).collect(), sides: Vec::new() };
+    out.sides = vec![Rc::new(Mesh { sides: Vec::new(), ..first }), Rc::new(top)];
     Ok(out)
+}
+
+fn twisted() -> Error {
+    mesh_error(
+        "VOLU : elements plats ou retournes, les deux surfaces se touchent, se croisent, sont de sens opposes \
+         (INVE) ou leurs noeuds ne se font pas face",
+    )
+}
+
+/// The faces of the tetrahedra on their base: a quadrilateral is cut in two.
+fn cut_like_solids(base: &Mesh, rank: &HashMap<NodeId, usize>) -> Mesh {
+    let cut = |z: &Zone| {
+        if z.kind != ElemKind::Qua4 {
+            return z.clone();
+        }
+        let halves = z.elements().flat_map(|e| {
+            let low = (0..4).min_by_key(|&i| rank[&e[i]]).unwrap_or(0);
+            [0, 1, 2, 0, 2, 3].map(|i| e[(low + i) % 4])
+        });
+        Zone { kind: ElemKind::Tri3, conn: halves.collect(), ..z.clone() }
+    };
+    Mesh { zones: base.zones.iter().map(cut).collect(), sides: Vec::new() }
+}
+
+/// Where a surface crosses the other, the solids turn over from one element to the
+/// next. Neighbours of the base that turn the same way must give the same sign.
+fn check_same_side(base: &Mesh, signs: &[f64]) -> Result<()> {
+    // How many elements share each edge, and the sum of their sides.
+    let mut edges: HashMap<(NodeId, NodeId), (usize, f64)> = HashMap::new();
+    let elements = base.zones.iter().flat_map(|z| z.elements().map(move |e| (z.kind.corners(), e)));
+    for ((corners, e), &sign) in elements.zip(signs) {
+        for (i, &at) in corners.iter().enumerate() {
+            let (a, b) = (e[at], e[corners[(i + 1) % corners.len()]]);
+            // Neighbours that turn the same way run along their edge in opposite ways.
+            let around = edges.entry((a.min(b), a.max(b))).or_default();
+            around.0 += 1;
+            around.1 += if a < b { sign } else { -sign };
+        }
+    }
+    // More than two elements around an edge say nothing of each other.
+    if edges.values().any(|&(count, sum)| count == 2 && sum != 0.0) { Err(twisted()) } else { Ok(()) }
 }
 
 /// Point at normalised arc length `s` of a polyline.
@@ -355,7 +580,7 @@ pub fn transition(
     if conn.is_empty() {
         return Err(mesh_error("COUT : les deux lignes sont confondues"));
     }
-    check_unfolded(nodes, "COUT", ElemKind::Tri3, &conn)?;
+    check_unfolded(nodes, "COUT", CROSSED, ElemKind::Tri3, &conn)?;
     let right: Vec<NodeId> = rows.iter().map(|r| r.0[r.0.len() - 1]).collect();
     let left: Vec<NodeId> = rows.iter().rev().map(|r| r.0[0]).collect();
     let top: Vec<NodeId> = cb.iter().rev().copied().collect();
@@ -577,7 +802,7 @@ fn neighbours_meet(a: Side, b: Side, depth: usize) -> bool {
 pub fn triangulate(nodes: &mut NodeStore, contour: &Mesh, style: &Style) -> Result<Mesh> {
     let linear = Style { elem: Some(ElemKind::Tri3), color: style.color.clone() };
     let quadratic = style.elem.is_some_and(ElemKind::is_quadratic);
-    let curved = quadratic && contour.zones.iter().all(|z| z.kind == ElemKind::Seg3);
+    let curved = quadratic && contour.filled().all(|z| z.kind == ElemKind::Seg3);
     let (mut chain, mut middles): (Vec<NodeId>, Vec<NodeId>) = if curved {
         let line = polyline(contour)?;
         (line.iter().copied().step_by(2).collect(), line.into_iter().skip(1).step_by(2).collect())

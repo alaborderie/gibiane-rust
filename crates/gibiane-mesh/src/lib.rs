@@ -2,17 +2,24 @@
 
 mod build;
 mod generate;
+mod join;
 mod measure;
+mod overlap;
 mod select;
 mod topology;
 mod transform;
 
-pub use build::{Grading, Style, arc, close_or_extend, line, ruled, surface, translate_line};
-pub use generate::{Path, revolve_line, rotation, sweep_surface, swept_elements, transition, triangulate};
+pub use build::{
+    Grading, Style, arc, arc_about, arc_through, close_or_extend, line, ruled, surface, translate_line,
+};
+pub use generate::{
+    Path, face, revolve_line, rotation, ruled_volume, sweep_surface, swept_elements, transition, triangulate,
+};
+pub use join::{Joined, join};
 pub use measure::{Target, centroid, projection, simplices};
 pub use select::{
     Surface, boundary, closest, containing, element, elements_of_color, elements_of_kind, end_points,
-    lying_on, on_surface, polyline, segment_between, select_elements,
+    lying_on, on_surface, polyline, polylines, segment_between, select_elements,
 };
 pub use topology::{area_vector, difference, envelope, intersection, orient, signed_volume};
 pub use transform::{

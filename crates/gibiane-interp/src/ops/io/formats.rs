@@ -26,7 +26,17 @@ fn ucd_cell(kind: ElemKind) -> (&'static str, &'static [usize]) {
         ElemKind::Te10 => ("tet", kind.corners()),
         ElemKind::Pyr5 => ("pyr", &[4, 0, 1, 2, 3]),
         ElemKind::Pri6 => ("prism", &[0, 1, 2, 3, 4, 5]),
-        ElemKind::Cub8 | ElemKind::Cu20 => ("hex", kind.corners()),
+        ElemKind::Cub8 | ElemKind::Cu20 | ElemKind::Cu27 => ("hex", kind.corners()),
+        ElemKind::Tri7 => ("tri", kind.corners()),
+        ElemKind::Qua9 => ("quad", kind.corners()),
+        ElemKind::Te15 => ("tet", kind.corners()),
+        ElemKind::Py13 | ElemKind::Py19 => ("pyr", &[12, 0, 2, 4, 6]),
+        ElemKind::Pr15 | ElemKind::Pr21 => ("prism", kind.corners()),
+        // The outline goes round both sides.
+        ElemKind::Rac2 => ("quad", &[0, 1, 3, 2]),
+        ElemKind::Rac3 => ("quad", &[0, 2, 5, 3]),
+        ElemKind::Lia3 | ElemKind::Lia6 => ("prism", kind.corners()),
+        ElemKind::Lia4 | ElemKind::Lia8 => ("hex", kind.corners()),
     }
 }
 

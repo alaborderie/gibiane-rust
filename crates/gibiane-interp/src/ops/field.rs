@@ -976,14 +976,14 @@ pub fn project(it: &mut Interp, args: &mut Args) -> Out {
     if target.len().saturating_mul(source.element_count()) > 100_000_000 {
         return Err(Error::value("PROI : maillages trop grands"));
     }
-    if source.zones.iter().any(|z| matches!(z.kind, ElemKind::Te10 | ElemKind::Cu20)) {
-        it.warn("PROI : interpolation lineaire par morceaux dans les TE10 et CU20");
+    if source.zones.iter().any(|z| z.kind.dim() == 3 && z.kind.is_quadratic()) {
+        it.warn("PROI : interpolation lineaire par morceaux dans les solides quadratiques");
     }
     let mut pieces: Vec<Vec<NodeId>> = Vec::new();
     for zone in &source.zones {
+        let simplices = gibiane_mesh::simplices(zone.kind);
         for e in zone.elements() {
-            pieces
-                .extend(gibiane_mesh::simplices(zone.kind).iter().map(|s| s.iter().map(|&i| e[i]).collect()));
+            pieces.extend(simplices.iter().map(|s| s.iter().map(|&i| e[i]).collect()));
         }
     }
     let mut out = NodeField::new(field.nature);

@@ -9,9 +9,7 @@ pub fn polyline(mesh: &Mesh) -> Result<Vec<NodeId>> {
     if elements.is_empty() {
         return Err(mesh_error("ligne vide"));
     }
-    if mesh.zones.iter().any(|z| z.kind.dim() != 1) {
-        return Err(mesh_error("le maillage doit etre une ligne"));
-    }
+    check_line(mesh)?;
     let last = |e: &[NodeId]| e[e.len() - 1];
     let mut from: HashMap<NodeId, usize> = HashMap::new();
     for (i, e) in elements.iter().enumerate() {
@@ -33,10 +31,76 @@ pub fn polyline(mesh: &Mesh) -> Result<Vec<NodeId>> {
     if used == elements.len() { Ok(out) } else { Err(mesh_error("ligne discontinue ou mal orientee")) }
 }
 
+/// An element that joins two lines has no travel order.
+fn check_line(mesh: &Mesh) -> Result<()> {
+    if mesh.filled().any(|z| z.kind.dim() != 1 || z.kind.is_interface()) {
+        return Err(mesh_error("le maillage doit etre une ligne"));
+    }
+    Ok(())
+}
+
+/// Nodes of each connected part of a line, middle nodes included. A line in one
+/// piece runs as [`polyline`] says. Otherwise each part runs the way of its first
+/// segment, and the segments of the other way are turned round.
+pub fn polylines(mesh: &Mesh) -> Result<Vec<Vec<NodeId>>> {
+    check_line(mesh)?;
+    if let Ok(chain) = polyline(mesh) {
+        return Ok(vec![chain]);
+    }
+    let elements: Vec<&[NodeId]> = mesh.zones.iter().flat_map(Zone::elements).collect();
+    if elements.is_empty() {
+        return Err(mesh_error("ligne vide"));
+    }
+    let ends = |i: usize| (elements[i][0], elements[i][elements[i].len() - 1]);
+    let mut around: HashMap<NodeId, Vec<usize>> = HashMap::new();
+    for i in 0..elements.len() {
+        let (a, b) = ends(i);
+        if a == b {
+            return Err(mesh_error("ligne : un segment a ses deux extremites confondues"));
+        }
+        for n in [a, b] {
+            let near = around.entry(n).or_default();
+            near.push(i);
+            if near.len() > 2 {
+                return Err(mesh_error("ligne ramifiee"));
+            }
+        }
+    }
+    let mut used = vec![false; elements.len()];
+    // The nodes met after the segment `from` when it is left by the node `at`.
+    let follow = |mut from: usize, mut at: NodeId, used: &mut Vec<bool>| {
+        let mut met = Vec::new();
+        while let Some(&next) = around[&at].iter().find(|&&i| i != from && !used[i]) {
+            used[next] = true;
+            let inner = &elements[next][1..elements[next].len() - 1];
+            let (a, b) = ends(next);
+            met.extend_from_slice(inner);
+            at = if a == at { b } else { a };
+            met.push(at);
+            from = next;
+        }
+        met
+    };
+    let mut out = Vec::new();
+    for first in 0..elements.len() {
+        if used[first] {
+            continue;
+        }
+        used[first] = true;
+        let (a, b) = ends(first);
+        let after = follow(first, b, &mut used);
+        let mut chain = follow(first, a, &mut used);
+        chain.reverse();
+        chain.extend_from_slice(elements[first]);
+        chain.extend(after);
+        out.push(chain);
+    }
+    Ok(out)
+}
+
 /// First and last point of a line or of a list of points.
 pub fn end_points(mesh: &Mesh) -> Result<(NodeId, NodeId)> {
-    let chain =
-        if mesh.zones.iter().all(|z| z.kind == ElemKind::Poi1) { mesh.nodes() } else { polyline(mesh)? };
+    let chain = if mesh.filled().all(|z| z.kind == ElemKind::Poi1) { mesh.nodes() } else { polyline(mesh)? };
     match (chain.first(), chain.last()) {
         (Some(&a), Some(&b)) => Ok((a, b)),
         _ => Err(mesh_error("maillage vide")),
@@ -139,24 +203,52 @@ pub fn lying_on(mesh: &Mesh, support: &HashSet<NodeId>, strict: bool) -> Mesh {
     })
 }
 
-/// `ELEM COMP`: part of a line between two of its points.
+/// `ELEM COMP`: part of a line between two of its points, described from `a` to `b`.
+///
+/// Two paths join the points of a closed line: the one that follows the line from `a` is
+/// taken. Swapping the points gives the other one.
 pub fn segment_between(mesh: &Mesh, a: NodeId, b: NodeId) -> Result<Mesh> {
     let chain = polyline(mesh)?;
     let find = |n| {
         chain.iter().position(|&c| c == n).ok_or_else(|| mesh_error("ELEM COMP : point hors de la ligne"))
     };
     let (i, j) = (find(a)?, find(b)?);
+    if chain[0] == chain[chain.len() - 1] && i != j {
+        return follow_ring(mesh, a, b);
+    }
     let part: HashSet<NodeId> = chain[i.min(j)..=i.max(j)].iter().copied().collect();
     let out = lying_on(mesh, &part, true);
     Ok(if i <= j { out } else { crate::reverse(&out) })
+}
+
+/// Elements met from `a` to `b` along a closed line whose segments all run the same way.
+fn follow_ring(mesh: &Mesh, a: NodeId, b: NodeId) -> Result<Mesh> {
+    let from: HashMap<NodeId, (&Zone, &[NodeId])> =
+        mesh.zones.iter().flat_map(|z| z.elements().map(move |e| (e[0], (z, e)))).collect();
+    let mut out = Mesh::default();
+    let mut at = a;
+    for _ in 0..from.len() {
+        let Some(&(zone, e)) = from.get(&at) else { break };
+        match out.zones.last_mut() {
+            Some(last) if last.kind == zone.kind && last.color == zone.color => {
+                last.conn.extend_from_slice(e)
+            }
+            _ => out.zones.push(Zone::new(zone.kind, &zone.color, e.to_vec())),
+        }
+        at = e[e.len() - 1];
+        if at == b {
+            return Ok(out);
+        }
+    }
+    Err(mesh_error("ELEM COMP : les points doivent etre aux bouts des segments de la ligne"))
 }
 
 /// `CONT`: edges belonging to a single surface element, chained in order.
 pub fn boundary(mesh: &Mesh) -> Result<Mesh> {
     let mut edges: HashMap<(NodeId, NodeId), usize> = HashMap::new();
     let mut all: Vec<Vec<NodeId>> = Vec::new();
-    for zone in &mesh.zones {
-        if zone.kind.dim() != 2 {
+    for zone in mesh.filled() {
+        if zone.kind.dim() != 2 || zone.kind.is_interface() {
             return Err(mesh_error("CONT : le maillage doit etre une surface"));
         }
         for e in zone.elements() {
@@ -172,7 +264,7 @@ pub fn boundary(mesh: &Mesh) -> Result<Mesh> {
         let (a, b) = (n[0], n[n.len() - 1]);
         edges[&(a.min(b), a.max(b))] == 1
     });
-    let color = mesh.zones.first().map_or("DEFA", |z| z.color.as_str());
+    let color = mesh.filled().next().map_or("DEFA", |z| z.color.as_str());
     let mut ordered: Vec<Vec<NodeId>> = Vec::with_capacity(all.len());
     while !all.is_empty() {
         let next = ordered

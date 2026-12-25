@@ -1,7 +1,9 @@
-use crate::topology::{area_vector, turns_back};
-use crate::{mesh_error, polyline};
+use crate::topology::{area_vector, side_normals, turns_back};
+use crate::{mesh_error, polyline, polylines, rotation};
 use gibiane_core::mesh::{MAX_NODES, add, connectivity, cross, dot, norm, scale, sub, unit};
 use gibiane_core::{ElemKind, Mesh, NodeId, NodeStore, Result, Zone};
+use std::collections::HashMap;
+use std::f64::consts::PI;
 use std::rc::Rc;
 
 /// Element family and colour requested by `OPTI`.
@@ -21,7 +23,8 @@ impl Style {
     }
 
     fn triangles(&self) -> bool {
-        matches!(self.elem, Some(ElemKind::Tri3 | ElemKind::Tri6 | ElemKind::Te10))
+        use ElemKind::{Pr15, Pri6, Te10, Tri3, Tri6};
+        matches!(self.elem, Some(Tri3 | Tri6 | Pri6 | Pr15 | Te10))
     }
 }
 
@@ -131,18 +134,51 @@ pub fn close_or_extend(
     Ok(existing.union(&added))
 }
 
-/// `CERC`: arc from `a` to `b` around `centre`, the short way round.
+/// Refuses an arc cut so coarsely that a chord spans half a turn or more, or so
+/// finely that the ends of an element are one point. The chords of a SEG3 join its
+/// middle to its ends. `reach` is the size of the coordinates.
+fn check_cut(grading: Grading, (radius, angle): (f64, f64), reach: f64, style: &Style) -> Result<()> {
+    let chords = (style.line_kind().nodes() - 1) as f64;
+    for pair in grading.fractions(radius * angle)?.windows(2) {
+        let turn = (pair[1] - pair[0]) * angle;
+        if turn / chords >= PI * (1.0 - 1e-9) {
+            return Err(mesh_error(
+                "CERC : trop peu d'elements, l'un d'eux couvre un demi-tour ou plus (un tour complet demande \
+                 au moins 3 SEG2 ou 2 SEG3)",
+            ));
+        }
+        if 2.0 * radius * (0.5 * turn / chords).sin() <= 1e-12 * reach {
+            return Err(mesh_error("CERC : elements de longueur nulle"));
+        }
+    }
+    Ok(())
+}
+
+/// Largest difference between the distances of the two ends of an arc to its centre,
+/// relative to the first one, that rounded coordinates may explain.
+const RADIUS_GAP: f64 = 1e-3;
+/// Below this one, the difference is that of the last digits.
+const SAME_RADIUS: f64 = 1e-6;
+
+/// `CERC 'CENTR'`: arc from `a` to `b` around `centre`, the short way round. When the
+/// ends are not quite at the same distance of the centre, as rounded coordinates
+/// give, the radius goes evenly from one to the other; the second result is then
+/// their relative difference.
 pub fn arc(
     nodes: &mut NodeStore,
     (a, centre, b): (NodeId, NodeId, NodeId),
     grading: Grading,
     style: &Style,
-) -> Result<Mesh> {
+) -> Result<(Mesh, Option<f64>)> {
     let c = nodes.xyz(centre);
     let (ra, rb) = (sub(nodes.xyz(a), c), sub(nodes.xyz(b), c));
     let radius = nodes.distance(centre, a);
-    if (radius - nodes.distance(centre, b)).abs() > 1e-6 * radius {
-        return Err(mesh_error("CERC : les deux points ne sont pas a egale distance du centre"));
+    let gap = nodes.distance(centre, b) - radius;
+    if gap.abs() > RADIUS_GAP * radius {
+        return Err(mesh_error(format!(
+            "CERC : les deux points ne sont pas a egale distance du centre ({radius:e} et {:e})",
+            radius + gap
+        )));
     }
     let normal = cross(ra, rb);
     if dot(normal, normal).sqrt() <= 1e-9 * radius * radius {
@@ -150,10 +186,73 @@ pub fn arc(
     }
     let tangent = unit(cross(normal, ra))?;
     let angle = dot(tangent, rb).atan2(dot(unit(ra)?, rb));
+    check_cut(grading, (radius, angle), radius + norm(c), style)?;
+    let gap = (gap.abs() > SAME_RADIUS * radius).then(|| gap / radius);
     let chain = chain(nodes, (a, b), radius * angle, grading, style, |t| {
         let (sin, cos) = (t * angle).sin_cos();
-        add(c, add(scale(ra, cos), scale(tangent, radius * sin)))
+        let on_circle = add(scale(ra, cos), scale(tangent, radius * sin));
+        add(c, gap.map_or(on_circle, |gap| scale(on_circle, 1.0 + gap * t)))
     })?;
+    Ok((line_mesh(&chain, style), gap.map(f64::abs)))
+}
+
+/// `CERC 'PASS'`: arc from `a` to `b` through `middle`.
+pub fn arc_through(
+    nodes: &mut NodeStore,
+    (a, middle, b): (NodeId, NodeId, NodeId),
+    grading: Grading,
+    style: &Style,
+) -> Result<Mesh> {
+    let start = nodes.xyz(a);
+    let (u, v) = (sub(nodes.xyz(middle), start), sub(nodes.xyz(b), start));
+    let normal = cross(u, v);
+    let (uu, vv, nn) = (dot(u, u), dot(v, v), dot(normal, normal));
+    if nn.sqrt() <= 1e-9 * uu.max(vv) {
+        return Err(mesh_error("CERC PASS : les trois points sont alignes ou confondus"));
+    }
+    // Centre of the circle round the triangle, seen from its first corner.
+    let to_centre = scale(add(scale(cross(v, normal), uu), scale(cross(normal, u), vv)), 0.5 / nn);
+    let centre = add(start, to_centre);
+    let (ra, rb) = (scale(to_centre, -1.0), sub(v, to_centre));
+    // About this normal, the three points follow each other counterclockwise.
+    let tangent = cross(unit(normal)?, ra);
+    let turn = dot(tangent, rb).atan2(dot(ra, rb));
+    let angle = if turn > 0.0 { turn } else { turn + 2.0 * PI };
+    check_cut(grading, (norm(ra), angle), norm(ra) + norm(centre), style)?;
+    let chain = chain(nodes, (a, b), norm(ra) * angle, grading, style, |t| {
+        let (sin, cos) = (t * angle).sin_cos();
+        add(centre, add(scale(ra, cos), scale(tangent, sin)))
+    })?;
+    Ok(line_mesh(&chain, style))
+}
+
+/// `CERC 'ROTA'`: arc that `start` describes about an axis, by `angle` degrees. Its end
+/// is a new point, or `start` itself after a full turn when `closed` is set.
+pub fn arc_about(
+    nodes: &mut NodeStore,
+    start: NodeId,
+    (centre, axis, angle): ([f64; 3], [f64; 3], f64),
+    closed: bool,
+    grading: Grading,
+    style: &Style,
+) -> Result<Mesh> {
+    if angle == 0.0 || angle.is_nan() || angle.abs() > 360.0 {
+        return Err(mesh_error("CERC ROTA : angle nul ou superieur a 360 degres"));
+    }
+    if closed && angle.abs() != 360.0 {
+        return Err(mesh_error("CERC ROTA : ELIM demande un angle de 360 degres"));
+    }
+    let from = nodes.xyz(start);
+    let arm = sub(from, centre);
+    let radius = norm(cross(arm, unit(axis)?));
+    if radius <= 1e-9 * norm(arm) || radius == 0.0 {
+        return Err(mesh_error("CERC ROTA : le point est sur l'axe de rotation"));
+    }
+    let length = radius * angle.abs().to_radians();
+    check_cut(grading, (radius, angle.abs().to_radians()), radius + norm(from), style)?;
+    let at = |t: f64| rotation(centre, axis, angle * t).map(|turn| turn(from));
+    let end = if closed { start } else { nodes.add(at(1.0)?, nodes.density(start))? };
+    let chain = chain(nodes, (start, end), length, grading, style, |t| at(t).unwrap_or(from))?;
     Ok(line_mesh(&chain, style))
 }
 
@@ -232,13 +331,18 @@ fn patch_new_nodes(style: &Style, (columns, rows): (usize, usize), cells: (usize
 
 /// Checks that a side was meshed with the family now requested.
 pub(crate) fn side_chain(side: &Mesh, style: &Style) -> Result<Vec<NodeId>> {
-    if side.zones.iter().any(|z| z.kind != style.line_kind()) {
+    check_family(side, style)?;
+    polyline(side)
+}
+
+fn check_family(side: &Mesh, style: &Style) -> Result<()> {
+    if side.filled().any(|z| z.kind != style.line_kind()) {
         return Err(mesh_error(format!(
             "cote non compose de {} alors que OPTI ELEM l'exige",
             style.line_kind().name()
         )));
     }
-    polyline(side)
+    Ok(())
 }
 
 /// `DALL`: structured patch inside four sides.
@@ -368,7 +472,8 @@ pub(crate) fn sweep(
     Ok(Grid { rows })
 }
 
-/// `TRAN`: surface swept by a line. A surface is continued from its third side.
+/// `TRAN`: surface swept by a line, or by each part of a line in several pieces. A
+/// surface is continued from its third side.
 pub fn translate_line(
     nodes: &mut NodeStore,
     base: &Mesh,
@@ -376,7 +481,7 @@ pub fn translate_line(
     grading: Grading,
     style: &Style,
 ) -> Result<Mesh> {
-    if base.zones.iter().any(|z| z.kind.dim() == 2) {
+    if base.filled().any(|z| z.kind.dim() == 2) {
         let side = base.sides.get(2).ok_or_else(|| mesh_error("TRAN : cette surface n'a pas de cote 3"))?;
         let added = translate_line(nodes, &crate::reverse(side), vector, grading, style)?;
         let mut out = base.union(&added);
@@ -385,23 +490,48 @@ pub fn translate_line(
         out.sides.push(added.sides[3].clone());
         return Ok(out);
     }
-    let chain = side_chain(base, style)?;
-    let length = dot(vector, vector).sqrt();
+    check_family(base, style)?;
+    let length = norm(vector);
     if length == 0.0 {
         return Err(mesh_error("vecteur de translation nul"));
     }
     let fractions = grading.fractions(length)?;
-    let start: Vec<_> = chain.iter().map(|&n| nodes.xyz(n)).collect();
-    let grid = sweep(nodes, &chain, None, &fractions, style, |i, t| Ok(add(start[i], scale(vector, t))))?;
-    grid.surface(style)
+    let mut out: Option<Mesh> = None;
+    for chain in polylines(base)? {
+        let start: Vec<_> = chain.iter().map(|&n| nodes.xyz(n)).collect();
+        let grid = sweep(nodes, &chain, None, &fractions, style, |i, t| Ok(add(start[i], scale(vector, t))))?;
+        let part = grid.surface(style)?;
+        // Parts apart may face opposite ways; the elements of each one may not.
+        let zone = &part.zones[0];
+        check_unfolded(
+            nodes,
+            "TRAN",
+            "la ligne suit le vecteur ou revient sur elle-meme",
+            zone.kind,
+            &zone.conn,
+        )?;
+        out = Some(match out {
+            None => part,
+            // Each side gathers those of the parts.
+            Some(all) => {
+                let sides = all.sides.iter().zip(&part.sides).map(|(a, b)| Rc::new(a.union(b))).collect();
+                Mesh { sides, ..all.union(&part) }
+            }
+        });
+    }
+    out.ok_or_else(|| mesh_error("ligne vide"))
 }
 
+/// What makes the elements between two lines flat or turned back.
+pub(crate) const CROSSED: &str = "les deux lignes se touchent, se croisent ou sont de sens opposes (INVE)";
+
 /// Refuses the surface that crossed or coincident lines give: its elements have no
-/// area, lose a side or turn back on themselves. On a flat surface they must also
-/// all turn the same way.
+/// area, lose a side, turn back on themselves or fold back onto their neighbour. On a
+/// flat surface they must also all turn the same way.
 pub(crate) fn check_unfolded(
     nodes: &NodeStore,
     operator: &str,
+    cause: &str,
     kind: ElemKind,
     conn: &[NodeId],
 ) -> Result<()> {
@@ -418,20 +548,43 @@ pub(crate) fn check_unfolded(
             .zip(corners.iter().cycle().skip(1))
             .any(|(&i, &j)| norm(sub(at[i], at[j])).powi(2) <= 1e-24 * size)
     };
-    let flat = areas.iter().all(|&a| norm(cross(a, areas[0])) <= 1e-9 * norm(a) * norm(areas[0]));
+    let flat = areas.iter().all(|&a| norm(cross(a, areas[0])) <= 1e-9 * norm(a) * norm(areas[0]))
+        && elements.iter().flatten().all(|&p| dot(p, areas[0]).abs() <= 1e-9 * size.sqrt() * norm(areas[0]));
     let wrong = elements.iter().zip(&areas).any(|(at, &area)| {
         norm(area) <= 1e-12 * size
             || loses_a_side(at)
             || (flat && dot(area, areas[0]) < 0.0)
             || turns_back(kind, at, area)
     });
-    if wrong {
-        return Err(mesh_error(format!(
-            "{operator} : elements plats ou retournes, les deux lignes se touchent, se croisent ou sont de \
-             sens opposes (INVE)"
-        )));
+    if wrong || folds_back(kind, conn, &elements) {
+        return Err(mesh_error(format!("{operator} : elements plats ou retournes, {cause}")));
     }
     Ok(())
+}
+
+/// Do two elements leave a side they share in the same direction? The normals at its
+/// middle are then opposite; any other fold of a surface in space is sound.
+fn folds_back(kind: ElemKind, conn: &[NodeId], elements: &[Vec<[f64; 3]>]) -> bool {
+    // Two curved sides may join the same corners: the middle node tells them apart.
+    let mut around: HashMap<[NodeId; 3], Vec<[f64; 3]>> = HashMap::new();
+    for (e, at) in conn.chunks_exact(kind.nodes()).zip(elements) {
+        for (side, normal) in kind.edges().iter().zip(side_normals(kind, at)) {
+            let (a, b) = (e[side[0]], e[side[side.len() - 1]]);
+            let middle = if kind.is_quadratic() { e[side[1]] } else { a.max(b) };
+            // As if all ran along the side the same way: neighbours of a smooth surface
+            // then have opposite normals.
+            let normal = if a < b { normal } else { scale(normal, -1.0) };
+            let known = around.entry([a.min(b), a.max(b), middle]).or_default();
+            if known.iter().any(|&other| {
+                let lengths = norm(normal) * norm(other);
+                dot(normal, other) > 0.0 && norm(cross(normal, other)) <= 1e-7 * lengths
+            }) {
+                return true;
+            }
+            known.push(normal);
+        }
+    }
+    false
 }
 
 /// `REGL`: ruled surface between two lines with the same number of nodes.
@@ -446,7 +599,7 @@ pub fn ruled(nodes: &mut NodeStore, a: &Mesh, b: &Mesh, grading: Grading, style:
     let grid =
         sweep(nodes, &ca, Some(&cb), &fractions, style, |i, t| Ok(add(pa[i], scale(sub(pb[i], pa[i]), t))))?;
     let out = grid.surface(style)?;
-    check_unfolded(nodes, "REGL", out.zones[0].kind, &out.zones[0].conn)?;
+    check_unfolded(nodes, "REGL", CROSSED, out.zones[0].kind, &out.zones[0].conn)?;
     Ok(out)
 }
 

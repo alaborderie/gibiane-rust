@@ -27,7 +27,33 @@ fn cell(kind: ElemKind) -> (u8, &'static [usize]) {
         ElemKind::Te10 => (24, &[0, 2, 4, 9, 1, 3, 5, 6, 7, 8]),
         // Corners, then the middles of the lower, upper and rising edges.
         ElemKind::Cu20 => (25, &[0, 2, 4, 6, 12, 14, 16, 18, 1, 3, 5, 7, 13, 15, 17, 19, 8, 9, 10, 11]),
+        ElemKind::Pr15 => (26, &[0, 2, 4, 9, 11, 13, 1, 3, 5, 10, 12, 14, 6, 7, 8]),
+        ElemKind::Py13 => (27, &[0, 2, 4, 6, 12, 1, 3, 5, 7, 8, 9, 10, 11]),
+        ElemKind::Tri7 => (34, &[0, 2, 4, 1, 3, 5, 6]),
+        ElemKind::Qua9 => (28, &[0, 2, 4, 6, 1, 3, 5, 7, 8]),
+        // Like CU20, then the faces x-, x+, y-, y+, z-, z+ of the reference cube.
+        ElemKind::Cu27 => (
+            29,
+            &[
+                0, 2, 4, 6, 12, 14, 16, 18, 1, 3, 5, 7, 13, 15, 17, 19, 8, 9, 10, 11, 25, 23, 22, 24, 20, 21,
+                26,
+            ],
+        ),
+        // No VTK cell has these nodes: see `without_nodes`.
+        ElemKind::Te15 | ElemKind::Py19 | ElemKind::Pr21 => cell(kind.without_centres()),
+        // The outline goes round both sides.
+        ElemKind::Rac2 => (9, &[0, 1, 3, 2]),
+        ElemKind::Rac3 => (30, &[0, 2, 5, 3, 1, 4]),
+        ElemKind::Lia3 => (13, &[0, 1, 2, 3, 4, 5]),
+        ElemKind::Lia4 => (12, &[0, 1, 2, 3, 4, 5, 6, 7]),
+        ElemKind::Lia6 => (31, &[0, 2, 4, 6, 8, 10, 1, 3, 5, 7, 9, 11]),
+        ElemKind::Lia8 => (12, kind.corners()),
     }
+}
+
+/// Is a node of the element left out of its VTK cell?
+fn without_nodes(kind: ElemKind) -> bool {
+    cell(kind).1.len() < kind.nodes()
 }
 
 /// A data set name without blanks, nor the comma that ends a UCD label.
@@ -127,8 +153,14 @@ pub(crate) fn element_values(
 }
 
 /// `SORT VTK`
-pub fn grid(it: &Interp, args: &mut Args) -> Result<String> {
+pub fn grid(it: &mut Interp, args: &mut Args) -> Result<String> {
     let Export { mesh, nodal, cells, .. } = collect(args)?;
+    if let Some(zone) = mesh.zones.iter().find(|z| without_nodes(z.kind)) {
+        it.warn(format!(
+            "SORT VTK : pas de cellule a tous les noeuds de {}, les autres noeuds ne sont pas relies",
+            zone.kind.name()
+        ));
+    }
     let points = mesh.nodes();
     let index: HashMap<NodeId, usize> = points.iter().enumerate().map(|(i, &n)| (n, i)).collect();
     let mut out = String::from("# vtk DataFile Version 3.0\ngibiane\nASCII\nDATASET UNSTRUCTURED_GRID\n");

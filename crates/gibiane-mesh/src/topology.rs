@@ -5,7 +5,7 @@ use gibiane_core::mesh::{add, cross, dot, norm, scale, sub};
 use gibiane_core::{ElemKind, Mesh, NodeId, NodeStore, Result, Zone};
 use std::collections::{HashMap, HashSet, VecDeque};
 
-fn sorted(nodes: &[NodeId]) -> Vec<NodeId> {
+pub(crate) fn sorted(nodes: &[NodeId]) -> Vec<NodeId> {
     let mut key = nodes.to_vec();
     key.sort_unstable();
     key
@@ -15,7 +15,7 @@ fn sorted(nodes: &[NodeId]) -> Vec<NodeId> {
 pub fn envelope(mesh: &Mesh) -> Result<Mesh> {
     let mut count: HashMap<Vec<NodeId>, usize> = HashMap::new();
     let mut found: Vec<(Vec<NodeId>, &str)> = Vec::new();
-    for zone in &mesh.zones {
+    for zone in mesh.filled() {
         if zone.kind.dim() != 3 {
             return Err(mesh_error("ENVE : le maillage doit etre un volume"));
         }
@@ -29,9 +29,10 @@ pub fn envelope(mesh: &Mesh) -> Result<Mesh> {
     }
     found.retain(|f| count[&sorted(&f.0)] == 1);
     let mut out = Mesh::default();
-    for (kind, len) in
-        [ElemKind::Tri3, ElemKind::Qua4, ElemKind::Tri6, ElemKind::Qua8].map(|k| (k, k.nodes()))
-    {
+    // The number of nodes tells the kind of a face.
+    let kinds =
+        [ElemKind::Tri3, ElemKind::Qua4, ElemKind::Tri6, ElemKind::Qua8, ElemKind::Tri7, ElemKind::Qua9];
+    for (kind, len) in kinds.map(|k| (k, k.nodes())) {
         let conn: Vec<NodeId> =
             found.iter().filter(|f| f.0.len() == len).flat_map(|f| f.0.iter().copied()).collect();
         if let (false, Some(first)) = (conn.is_empty(), found.first()) {
@@ -45,7 +46,8 @@ pub fn envelope(mesh: &Mesh) -> Result<Mesh> {
 pub fn signed_volume(nodes: &NodeStore, kind: ElemKind, element: &[NodeId]) -> f64 {
     let origin = nodes.xyz(element[0]);
     let mut six = 0.0;
-    for face in kind.faces() {
+    // Around the outline of the faces.
+    for face in kind.without_centres().faces() {
         let p: Vec<[f64; 3]> = face.iter().map(|&i| sub(nodes.xyz(element[i]), origin)).collect();
         let centre = scale(p.iter().copied().fold([0.0; 3], add), 1.0 / p.len() as f64);
         for i in 0..p.len() {
@@ -69,6 +71,62 @@ pub fn area_vector(points: &[[f64; 3]]) -> [f64; 3] {
     scale(sum, 0.5)
 }
 
+/// A surface element as a function of the square `u, v`, one side of which a triangle
+/// shrinks to a corner: its corners, and how far each middle node stands from the
+/// middle of its straight side.
+struct Patch {
+    corners: Vec<[f64; 3]>,
+    bulges: Vec<[f64; 3]>,
+}
+
+impl Patch {
+    fn new(kind: ElemKind, points: &[[f64; 3]]) -> Self {
+        let corners: Vec<[f64; 3]> = kind.corners().iter().map(|&i| points[i]).collect();
+        let n = corners.len();
+        let bulge = |i: usize| match kind.is_quadratic() {
+            true => sub(points[2 * i + 1], scale(add(corners[i], corners[(i + 1) % n]), 0.5)),
+            false => [0.0; 3],
+        };
+        let bulges = (0..n).map(bulge).collect();
+        Self { corners, bulges }
+    }
+
+    fn bent(&self, straight: [f64; 3], weights: &[f64]) -> [f64; 3] {
+        self.bulges.iter().zip(weights).fold(straight, |sum, (&b, w)| add(sum, scale(b, 4.0 * w)))
+    }
+
+    fn at(&self, u: f64, v: f64) -> [f64; 3] {
+        let straight = |weights: &[f64]| {
+            self.corners.iter().zip(weights).fold([0.0; 3], |sum, (&c, &w)| add(sum, scale(c, w)))
+        };
+        let (x, y) = (1.0 - u, 1.0 - v);
+        if self.corners.len() == 4 {
+            self.bent(straight(&[x * y, u * y, u * v, x * v]), &[u * x * y, u * y * v, u * x * v, x * y * v])
+        } else {
+            let (r, s) = (u, v * x);
+            let l = 1.0 - r - s;
+            self.bent(straight(&[l, r, s]), &[l * r, r * s, s * l])
+        }
+    }
+
+    /// Derivatives along the two axes of the reference element.
+    fn tangents(&self, u: f64, v: f64) -> ([f64; 3], [f64; 3]) {
+        let mixed = |a: [f64; 3], b: [f64; 3], t: f64| add(scale(a, 1.0 - t), scale(b, t));
+        let (a, b, c) = (self.corners[0], self.corners[1], self.corners[2]);
+        if let Some(&d) = self.corners.get(3) {
+            let (x, y) = (1.0 - u, 1.0 - v);
+            (
+                self.bent(mixed(sub(b, a), sub(c, d), v), &[(x - u) * y, v * y, (x - u) * v, -v * y]),
+                self.bent(mixed(sub(d, a), sub(c, b), u), &[-u * x, (y - v) * u, u * x, (y - v) * x]),
+            )
+        } else {
+            let (r, s) = (u, v * (1.0 - u));
+            let l = 1.0 - r - s;
+            (self.bent(sub(b, a), &[l - r, s, -s]), self.bent(sub(c, a), &[-r, r, l - s]))
+        }
+    }
+}
+
 /// Does a curved surface element cover some of its area backwards, seen along
 /// `normal`? The Jacobian is bounded everywhere, not only at integration points: on
 /// the square `u, v` (one side of which a triangle shrinks to a corner) it is a
@@ -77,31 +135,9 @@ pub fn area_vector(points: &[[f64; 3]]) -> [f64; 3] {
 /// what rounding may hide: a flattened corner, such as middle nodes at the quarter of
 /// a side give, is refused with the crossed ones.
 pub(crate) fn turns_back(kind: ElemKind, points: &[[f64; 3]], normal: [f64; 3]) -> bool {
-    let corners: Vec<[f64; 3]> = kind.corners().iter().map(|&i| points[i]).collect();
-    let n = corners.len();
-    // How far each middle node stands from the middle of its straight side.
-    let bulge = |i: usize| match kind.is_quadratic() {
-        true => sub(points[2 * i + 1], scale(add(corners[i], corners[(i + 1) % n]), 0.5)),
-        false => [0.0; 3],
-    };
-    let bulges: Vec<[f64; 3]> = (0..n).map(bulge).collect();
-    let bent = |straight: [f64; 3], weights: &[f64]| {
-        bulges.iter().zip(weights).fold(straight, |sum, (&b, w)| add(sum, scale(b, 4.0 * w)))
-    };
-    let mixed = |a: [f64; 3], b: [f64; 3], t: f64| add(scale(a, 1.0 - t), scale(b, t));
+    let patch = Patch::new(kind, points);
     let jacobian = |u: f64, v: f64| {
-        let (a, b, c) = (corners[0], corners[1], corners[2]);
-        let (along, across) = if let Some(&d) = corners.get(3) {
-            let (x, y) = (1.0 - u, 1.0 - v);
-            (
-                bent(mixed(sub(b, a), sub(c, d), v), &[(x - u) * y, v * y, (x - u) * v, -v * y]),
-                bent(mixed(sub(d, a), sub(c, b), u), &[-u * x, (y - v) * u, u * x, (y - v) * x]),
-            )
-        } else {
-            let (r, s) = (u, v * (1.0 - u));
-            let l = 1.0 - r - s;
-            (bent(sub(b, a), &[l - r, s, -s]), bent(sub(c, a), &[-r, r, l - s]))
-        };
+        let (along, across) = patch.tangents(u, v);
         dot(cross(along, across), normal)
     };
     // Rounding is relative to the products of lengths, far above the area of a sliver.
@@ -138,6 +174,169 @@ pub(crate) fn turns_back(kind: ElemKind, points: &[[f64; 3]], normal: [f64; 3]) 
     false
 }
 
+/// Normal at the middle of each side of a surface element, in the order of its corners.
+pub(crate) fn side_normals(kind: ElemKind, points: &[[f64; 3]]) -> Vec<[f64; 3]> {
+    let patch = Patch::new(kind, points);
+    let middles: &[(f64, f64)] = match patch.corners.len() {
+        4 => &[(0.5, 0.0), (1.0, 0.5), (0.5, 1.0), (0.0, 0.5)],
+        _ => &[(0.5, 0.0), (0.5, 1.0), (0.0, 0.5)],
+    };
+    let normal = |&(u, v): &(f64, f64)| {
+        let (along, across) = patch.tangents(u, v);
+        cross(along, across)
+    };
+    middles.iter().map(normal).collect()
+}
+
+/// Refuses the solids whose Jacobian is not of one sign, however small the part of
+/// the element where it is not. As in [`turns_back`], the Jacobian is a polynomial of
+/// the cube `u, v, w`, and it is bounded by its Bernstein coefficients.
+pub(crate) struct SolidCheck {
+    kind: ElemKind,
+    /// Of the Jacobian, in each variable.
+    degree: usize,
+    /// From the values at the fractions `i / degree` to the coefficients.
+    coefficients: Vec<Vec<f64>>,
+}
+
+impl SolidCheck {
+    /// For the elements that sweeping a surface gives.
+    pub(crate) fn new(kind: ElemKind) -> Self {
+        let degree = match kind {
+            ElemKind::Tet4 => 1,
+            ElemKind::Te10 => 3,
+            ElemKind::Pri6 | ElemKind::Cub8 => 2,
+            _ => 5,
+        };
+        let n = degree + 1;
+        // Gauss-Jordan on the values of the Bernstein polynomials.
+        let mut rows: Vec<Vec<f64>> = (0..n)
+            .map(|i| {
+                let t = i as f64 / degree as f64;
+                let mut choose = 1.0;
+                let mut row = Vec::with_capacity(2 * n);
+                for k in 0..n {
+                    row.push(choose * t.powi(k as i32) * (1.0 - t).powi((degree - k) as i32));
+                    choose *= (degree - k) as f64 / (k + 1) as f64;
+                }
+                row.extend((0..n).map(|k| f64::from(u8::from(k == i))));
+                row
+            })
+            .collect();
+        for k in 0..n {
+            // The largest coefficient of polynomial `k` is on the diagonal.
+            let pivot: Vec<f64> = rows[k].iter().map(|v| v / rows[k][k]).collect();
+            for (i, row) in rows.iter_mut().enumerate() {
+                let factor = row[k];
+                row.iter_mut().zip(&pivot).for_each(|(v, p)| *v = if i == k { *p } else { *v - factor * p });
+            }
+        }
+        Self { kind, degree, coefficients: rows.into_iter().map(|r| r[n..].to_vec()).collect() }
+    }
+
+    /// The sign of the Jacobian all over an element, if it has one.
+    pub(crate) fn sign(&self, points: &[[f64; 3]]) -> Option<f64> {
+        let local: Vec<[f64; 3]> = points.iter().map(|&p| sub(p, points[0])).collect();
+        let size = local.iter().fold(0.0, |m: f64, &d| m.max(norm(d)));
+        let det = |[a, b, c]: [[f64; 3]; 3]| dot(cross(a, b), c);
+        if matches!(self.kind, ElemKind::Tet4 | ElemKind::Te10) {
+            let corners = self.kind.corners();
+            let mut slopes: Vec<([usize; 2], [f64; 3])> = Vec::new();
+            if self.kind == ElemKind::Te10 {
+                for edge in self.kind.edges() {
+                    let ends = [edge[0], edge[2]].map(|n| corners.iter().position(|&c| c == n).unwrap_or(0));
+                    slopes.push((ends, local[edge[1]]));
+                }
+            }
+            let quadratic = !slopes.is_empty();
+            return self.constant_sign(size, |u, v, w| {
+                let (b, c) = (v * (1.0 - u), w * (1.0 - u) * (1.0 - v));
+                let l = [1.0 - u - b - c, u, b, c];
+                // Derivative along each barycentric coordinate.
+                let mut d = [0, 1, 2, 3]
+                    .map(|i| scale(local[corners[i]], if quadratic { 4.0 * l[i] - 1.0 } else { 1.0 }));
+                for &([i, j], middle) in &slopes {
+                    d[i] = add(d[i], scale(middle, 4.0 * l[j]));
+                    d[j] = add(d[j], scale(middle, 4.0 * l[i]));
+                }
+                det([1, 2, 3].map(|i| sub(d[i], d[0])))
+            });
+        }
+        // A lower and an upper surface, and the middles of the edges between them.
+        let face = match self.kind {
+            ElemKind::Pri6 => ElemKind::Tri3,
+            ElemKind::Pr15 => ElemKind::Tri6,
+            ElemKind::Cub8 => ElemKind::Qua4,
+            _ => ElemKind::Qua8,
+        };
+        let (low, high) = (&local[..face.nodes()], &local[local.len() - face.nodes()..]);
+        let (low, high) = (Patch::new(face, low), Patch::new(face, high));
+        let rising = &local[face.nodes()..local.len() - face.nodes()];
+        let none = vec![[0.0; 3]; low.corners.len()];
+        let bulge = |i: usize| match rising.get(i) {
+            Some(&m) => sub(m, scale(add(low.corners[i], high.corners[i]), 0.5)),
+            None => [0.0; 3],
+        };
+        let rise = Patch { corners: (0..none.len()).map(bulge).collect(), bulges: none };
+        self.constant_sign(size, |u, v, w| {
+            let ((a0, b0), (a1, b1), (a, b)) = (low.tangents(u, v), high.tangents(u, v), rise.tangents(u, v));
+            let mixed = |x: [f64; 3], y: [f64; 3], z: [f64; 3]| {
+                add(add(scale(x, 1.0 - w), scale(y, w)), scale(z, 4.0 * w * (1.0 - w)))
+            };
+            let up = add(sub(high.at(u, v), low.at(u, v)), scale(rise.at(u, v), 4.0 * (1.0 - 2.0 * w)));
+            det([mixed(a0, a1, a), mixed(b0, b1, b), up])
+        })
+    }
+
+    fn constant_sign(&self, size: f64, jacobian: impl Fn(f64, f64, f64) -> f64) -> Option<f64> {
+        /// Boxes looked at before an element is given up as too close to flat.
+        const BUDGET: usize = 20_000;
+        let middle = jacobian(0.5, 0.5, 0.5);
+        // Beyond what rounding may hide.
+        let floor = 1e-9 * middle.abs() + 1e-13 * size.powi(3);
+        let positive = |j: f64| j > floor;
+        if !positive(middle.abs()) {
+            return None;
+        }
+        let n = self.degree + 1;
+        let mut boxes = vec![(0.0, 0.0, 0.0, 1.0)];
+        let mut seen = 0;
+        while let Some((u, v, w, size)) = boxes.pop() {
+            seen += 1;
+            let at = |i: usize| size * i as f64 / self.degree as f64;
+            let mut values = Vec::with_capacity(n * n * n);
+            for (k, j, i) in (0..n * n * n).map(|p| (p / (n * n), p / n % n, p % n)) {
+                values.push(middle.signum() * jacobian(u + at(i), v + at(j), w + at(k)));
+            }
+            // The corner coefficients are values of the Jacobian.
+            let ends = [0, n - 1];
+            let corner = |k: usize, j: usize, i: usize| values[(k * n + j) * n + i];
+            if ends.iter().any(|&k| ends.iter().any(|&j| ends.iter().any(|&i| !positive(corner(k, j, i))))) {
+                return None;
+            }
+            for stride in [1, n, n * n] {
+                for start in (0..values.len()).filter(|p| p / stride % n == 0) {
+                    let line: Vec<f64> = (0..n).map(|i| values[start + i * stride]).collect();
+                    for (i, row) in self.coefficients.iter().enumerate() {
+                        values[start + i * stride] = row.iter().zip(&line).map(|(a, b)| a * b).sum();
+                    }
+                }
+            }
+            if !values.into_iter().all(positive) {
+                if size < 1e-3 || seen > BUDGET {
+                    return None;
+                }
+                let h = 0.5 * size;
+                for p in 0..8 {
+                    let shift = |bit: usize| if p & bit == 0 { 0.0 } else { h };
+                    boxes.push((u + shift(1), v + shift(2), w + shift(4), h));
+                }
+            }
+        }
+        Some(middle.signum())
+    }
+}
+
 fn flipped(kind: ElemKind, element: &[NodeId]) -> Vec<NodeId> {
     reverse(&Mesh::single(Zone::new(kind, "DEFA", element.to_vec()))).zones[0].conn.clone()
 }
@@ -146,7 +345,7 @@ fn flipped(kind: ElemKind, element: &[NodeId]) -> Vec<NodeId> {
 /// surface is then turned along `toward`; without it, a closed surface points
 /// outward and an open one towards +Z (or -Y, -X when seen edge on).
 pub fn orient(nodes: &NodeStore, mesh: &Mesh, toward: Option<[f64; 3]>) -> Result<Mesh> {
-    if mesh.zones.iter().any(|z| z.kind.dim() < 2) {
+    if mesh.filled().any(|z| z.kind.dim() < 2 || z.kind.is_interface()) {
         return Err(mesh_error("ORIE : le maillage doit etre une surface ou un volume"));
     }
     let mut out = mesh.clone();

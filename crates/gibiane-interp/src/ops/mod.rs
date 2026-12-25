@@ -130,6 +130,9 @@ const OPERATORS: &[Operator] = &[
     op("SURF", mesh::triangulate),
     op("COUT", mesh::transition),
     op("DENS", mesh::density),
+    op("FACE", mesh::face),
+    op("RACC", mesh::join_lines),
+    op("LIAI", mesh::join_surfaces),
     // Field algebra and integration.
     op("NORM", field::norm),
     op("PSCA", field::scalar_product),

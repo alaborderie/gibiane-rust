@@ -375,7 +375,7 @@ fn paint(it: &Interp, shapes: &[Shape], field: &Paint, figure: &mut Figure) -> R
                 let pick = |local: &[usize]| -> Vec<usize> { local.iter().map(|&i| element[i]).collect() };
                 match zone.kind.dim() {
                     3 => {
-                        for face in zone.kind.faces() {
+                        for face in zone.kind.without_centres().faces() {
                             let nodes = pick(face);
                             let mut key = nodes.clone();
                             key.sort_unstable();
@@ -383,7 +383,11 @@ fn paint(it: &Interp, shapes: &[Shape], field: &Paint, figure: &mut Figure) -> R
                             outlines.push((2, nodes, index, true));
                         }
                     }
-                    dim => outlines.push((dim, element.to_vec(), index, false)),
+                    // The centre of a surface is not on its outline.
+                    dim => {
+                        let outline = &element[..zone.kind.without_centres().nodes()];
+                        outlines.push((dim, outline.to_vec(), index, false));
+                    }
                 }
                 index += 1;
             }

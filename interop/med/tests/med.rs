@@ -525,3 +525,17 @@ fn selections_keep_bare_nodes_and_point_elements_apart() {
         assert_eq!((after.coords.len() as i64, written), (2 * nodes, points), "{body}");
     }
 }
+
+/// Elements MED has no agreed order for here: nothing is written.
+#[test]
+fn refuses_the_elements_without_a_med_order() {
+    let solid = "OPTI DIME 3 ELEM QUA4 ; A = 0. 0. 0. ; B = 1. 0. 0. ; S = (DROI 1 A B) TRAN 1 (0. 1. 0.) ;
+                 T = S PLUS (0. 0. 1.) ; OPTI ELEM CUB8 ; V = S VOLU 1 T ;";
+    for (mesh, name) in [("CHAN QUAF V", "CU27"), ("CHAN QUAF S", "QUA9"), ("LIAI 1.5 S T", "LIA4")] {
+        let path = scratch(name);
+        let r = program(&format!("{solid} M = {mesh} ; OPTI SORT '{path}' ; SORT MED M ;"));
+        let error = r.error.expect(name).to_string();
+        assert!(error.contains(&format!("SORT MED : elements {name}")), "{error}");
+        assert!(!std::path::Path::new(&path).exists());
+    }
+}

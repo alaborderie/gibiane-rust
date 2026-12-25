@@ -5,20 +5,20 @@ Cast3M 2026 macOS arm64 notices (`dd882fe9…`). `inventory/notices-2026/build.p
 verifies all 1,099 `.notice` files against `SHA256SUMS` and `inventory.json`.
 The metadata reconciliation is in
 [`reconciliation.json`](../inventory/notices-2026/reconciliation.json). Of the
-1,099 notice names, **146 reach the Rust operator of the same name**: 145 by an
+1,099 notice names, **149 reach the Rust operator of the same name**: 148 by an
 exact name and one, `PASAPAS`, by its intended four-letter form `PASA`. The
 others are not coverage:
 
 | `dispatch_status` | Notices | Meaning |
 | --- | ---: | --- |
-| `exact_match` | 145 | Same name as a registered operator. |
+| `exact_match` | 148 | Same name as a registered operator. |
 | `intended_four_letter_alias` | 1 | `PASAPAS` to `PASA`. |
 | `exact_name_semantic_conflict` | 2 | `PREC` and `DIAG`: same name, different operation. |
 | `refused_prefix_collision` | 39 | An unrelated name that the four-letter rule would send to another operator, e.g. `CONTINU` to `CONT`, `LIREFLOT` to `LIRE`, `TABLO2D` to `TABL`, `TRANSFER` to `TRAN`. Since Wave 11-A the dispatch refuses each by name as unavailable. |
 | `four_letter_prefix_collision` | 0 | The same, not refused. The tests require zero. |
-| `not_in_rust` | 912 | No registered operator. |
+| `not_in_rust` | 909 | No registered operator. |
 
-The raw lookup result (148 hits: 147 exact, 1 by four letters) is kept per
+The raw lookup result (151 hits: 150 exact, 1 by four letters) is kept per
 notice in `raw_rust_lookup_kind` and `raw_rust_lookup_target` as a diagnostic.
 `exact_match` is a name match only and says nothing about behaviour. Separately,
 108 of the 207 v1 baseline items have an exact notice-stem match.
@@ -122,6 +122,64 @@ Merged after Waves 11-A and 11-B; details and limits are in
   there.
 - `TRAN` takes `LIGNE` to draw the line swept by a point.
 
+## Done in Wave 11-C
+
+Mesh operators, with the points where the notices left a choice. None of it is
+checked against Cast3M: the oracle is still `BLOCKED`.
+
+- **`VOLU`** between two surfaces, with a count or densities, and from or towards a
+  volume. The elements of both surfaces must be listed in the same order: no other
+  match is searched. An element whose Jacobian changes sign anywhere is refused (a
+  proof on its Bernstein coefficients, not a sample), and so are neighbours that
+  turn opposite ways. Surfaces that share an axis, whose elements are meant to be
+  flattened by `ELIM` and `REGE`, are refused, as `VOLU ROTA` does. A volume goes on
+  outside itself only: the new elements must share its faces one for one (no
+  tetrahedra on `CUB8`), lie on the other side of them, and enter none of its
+  elements. Curved elements are compared as their shape functions make them, not as
+  their nodes alone would. Overlaps less deep than some 1e-6 of an element may pass.
+  Far from zero, faces are first drawn in by the rounding of the coordinates, without
+  which closed rings there would be refused. An overlap may then pass if no ball wider
+  than about two last digits of the coordinates fits in it (four, if they are large on
+  all three axes), or than the lesser of seven digits and 1/128 of the element. At
+  1e14 the last digit is 1/64: for elements of size 1, a wedge 0.075 wide and 0.04
+  deep may pass, or 0.1 wide and 0.05 deep with three large coordinates. There too, a
+  ring closed by three sweeps or more, each of which rounds anew, is refused at times.
+  Not done: the inside of an envelope, thickness, `GENE`, `PROG`, grids given with
+  their corners.
+- **`FACE`**: 1 is the surface `VOLU` started from, 2 the one it ended on, 3 all the
+  others in one mesh, outward. Without a number it gives the three. The faces
+  belong to the result of `VOLU`: they follow a move, not an `ET` or a `CHAN`.
+- **`CHAN 'QUAF'`** gives `SEG3`, `TRI7`, `QUA9`, `TE15`, `PY19`, `PR21` and `CU27`;
+  `'QUAD'` now gives `PR15` and `PY13` too. Middles, face centres and cell centres are
+  the points of the shape functions, and are shared between neighbours. A script of
+  the external suite checks that `INVE` and `ORIE` commute with these conversions,
+  and its solids and surfaces pass. The order of the face centres inside an element
+  (the order of its faces, then the cell) is ours.
+- **No finite element** stands on `PR15`, `PY13`, the `QUAF` elements or the joints:
+  `MODE` refuses them by name. `SORT MED` refuses them too. `SORT VTK` leaves the
+  centres of `TE15`, `PY19` and `PR21` and the middles of `LIA8` out of the cells,
+  with a warning.
+- **`CERC`**: `PASS`, `ROTA` (with `ELIM` for a closed circle), and lines at the start,
+  at the end or to be closed. The notice gives no tolerance on the radius. The scripts
+  have ends up to 9.4e-4 apart in relative distance: up to 1e-3 is accepted, the radius
+  going evenly from one to the other, with a warning above 1e-6. An arc with a chord
+  over half a turn or more is refused: a full circle takes 3 `SEG2` or 2 `SEG3`.
+- **`TRAN`** takes a line in several parts, or whose segments do not all run the same
+  way. Its elements are now checked like those of `REGL`, and a line that folds back
+  onto itself is refused in space as in the plane. A branching line is refused.
+- **`ELEM 'COMP'`** on a closed line follows it from the first point to the second.
+  It used to cut the line at its first node, and could go the long way round, which
+  made `TRAN` fail. 36 of the 37 such calls that the scripts reach give the shorter way.
+- **`RACC`** joins lines (`RAC2`, `RAC3`). The notices give surfaces to another
+  operator, **`LIAI`** (`LIA3`, `LIA4`, `LIA6`, `LIA8`), added with it. Each element takes
+  the nearest one across, both ways; those left alone are counted in a warning. The
+  default distance is a tenth of the density. Three meshes (porous joints), collapsed
+  elements and facing elements that share a node are refused.
+- **`OPTI ELEM`** `PRI6` and `PR15` now give triangles to the surface operators.
+
+On the 1,545 external scripts, one more runs to its end (`ortho-cu20`) and none
+fewer. The others stop further on, mostly at models, not at these operators.
+
 ## Wave 11 alignment queue
 
 1. **Stop wrong dispatch first.** Split `PREC` from `PRECONT`: a script that calls
@@ -137,7 +195,7 @@ Merged after Waves 11-A and 11-B; details and limits are in
 4. **Align model/material vocabulary.** Add the official fluid/porous element
    aliases and the missing `LIQUIDE`/`POREUX` keys. The coupled-formulation order,
    porous `VISC` and the negative-`ATRA` regimes are done.
-5. **Then widen coverage.** Implement mesh `RACCORD` and the
+5. **Then widen coverage.** Implement the
    notice-listed `RIGI`/`OPTI` branches, then the remaining `SORT`/`LIRE`
    formats and `PASAPAS` keys as separate verified units. Keep every new
    syntax case analytical or oracle-gated; do not award compatibility credit

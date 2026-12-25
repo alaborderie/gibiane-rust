@@ -74,10 +74,12 @@ pub fn options(it: &mut Interp, args: &mut Args) -> Out {
             },
             "ELEM" => {
                 let name = value.as_word().map(short).ok_or_else(refused)?;
-                it.options.elem = Some(
-                    ElemKind::from_name(&name)
-                        .ok_or_else(|| Error::unsupported(format!("OPTI ELEM {name}{}", hint(&name))))?,
-                );
+                let kind = ElemKind::from_name(&name)
+                    .ok_or_else(|| Error::unsupported(format!("OPTI ELEM {name}{}", hint(&name))))?;
+                if kind.has_centres() {
+                    return Err(Error::unsupported(format!("OPTI ELEM {name} : le creer par CHAN 'QUAF'")));
+                }
+                it.options.elem = Some(kind);
             }
             "MODE" => it.options.space = mode(it, args, &value)?,
             "ECHO" => match value.value {

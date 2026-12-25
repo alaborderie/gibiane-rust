@@ -32,6 +32,8 @@ fn med_order(kind: ElemKind) -> &'static [usize] {
         ElemKind::Cub8 => &[0, 3, 2, 1, 4, 7, 6, 5],
         ElemKind::Te10 => &[0, 4, 2, 9, 5, 3, 1, 6, 8, 7],
         ElemKind::Cu20 => &[0, 6, 4, 2, 12, 18, 16, 14, 7, 5, 3, 1, 19, 17, 15, 13, 8, 11, 10, 9],
+        // `document` refuses the others.
+        _ => &[],
     }
 }
 
@@ -83,6 +85,9 @@ fn document(it: &Interp, export: &Export) -> Result<(Document, Vec<&'static str>
     let points = mesh.nodes();
     if points.is_empty() {
         return Err(Error::value("SORT MED : maillage vide"));
+    }
+    if let Some(zone) = mesh.zones.iter().find(|z| med_order(z.kind).is_empty()) {
+        return Err(Error::unsupported(format!("SORT MED : elements {}", zone.kind.name())));
     }
     let dim = it.options.dim;
     let mut coords = Vec::with_capacity(points.len() * dim);

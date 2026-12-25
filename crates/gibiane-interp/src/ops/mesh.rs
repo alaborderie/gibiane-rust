@@ -89,22 +89,124 @@ fn line_alone(it: &mut Interp, args: &mut Args) -> Out {
 }
 
 pub fn arc(it: &mut Interp, args: &mut Args) -> Out {
-    chained(it, args, arc_alone)
+    if rotation_keyword(args).is_some() { arc_about(it, args) } else { chained(it, args, arc_alone) }
 }
 
+/// `CERC (N) ('DINI' d) ('DFIN' d) ('CENTR') P1 C P3 | 'PASS' P1 P2 P3 |
+/// 'ROTA' angle P1 C1 (C2) ('ELIM')`. A line may stand for P1 or P3: the arc extends
+/// it; alone, it is closed by the arc.
 fn arc_alone(it: &mut Interp, args: &mut Args) -> Out {
-    let (a, c, b) = (args.need_point()?, args.need_point()?, args.need_point()?);
-    let g = grading(it, args, (Some(a), Some(b)))?;
+    let syntax = args.keyword(&["CENT", "PASS"]);
     let style = style(it);
-    mesh_value(gm::arc(&mut it.nodes, (a, c, b), g, &style)?)
+    let is_end = |i: &Item| matches!(i.value, Value::Point(_) | Value::Mesh(_));
+    let start = args.items.iter().position(is_end).ok_or_else(|| args.missing("POINT ou ligne"))?;
+    let start = args.remove(start).value;
+    let middle = args.need_point()?;
+    let end = args.items.iter().position(is_end).map(|at| args.remove(at).value);
+    // The points at both ends of the arc, and the lines it extends.
+    let (before, a) = match &start {
+        Value::Point(p) => (None, *p),
+        Value::Mesh(l) => (Some(l.clone()), gm::end_points(l)?.1),
+        _ => return Err(args.missing("POINT ou ligne")),
+    };
+    let (after, b) = match (&end, &before) {
+        (Some(Value::Point(p)), _) => (None, *p),
+        (Some(Value::Mesh(l)), _) => (Some(l.clone()), gm::end_points(l)?.0),
+        (_, Some(l)) => (None, gm::end_points(l)?.0),
+        _ => return Err(args.missing("POINT ou ligne")),
+    };
+    let g = grading(it, args, (Some(a), Some(b)))?;
+    no_stray_number(args)?;
+    let mut arc = if syntax == Some("PASS") {
+        gm::arc_through(&mut it.nodes, (a, middle, b), g, &style)?
+    } else {
+        let (arc, gap) = gm::arc(&mut it.nodes, (a, middle, b), g, &style)?;
+        if let Some(gap) = gap {
+            it.warn(format!(
+                "CERC : les extremites sont a des distances du centre differentes de {gap:.1e} en relatif, \
+                 le rayon passe de l'une a l'autre"
+            ));
+        }
+        arc
+    };
+    if let Some(line) = before {
+        arc = gm::unite(&line, &arc)?;
+    }
+    if let Some(line) = after {
+        arc = gm::unite(&arc, &line)?;
+    }
+    mesh_value(arc)
+}
+
+/// Where `ROTA` stands as the keyword of `CERC`: before any operand but numbers and
+/// the densities. Further on, it is the next operator.
+fn rotation_keyword(args: &Args) -> Option<usize> {
+    args.items
+        .iter()
+        .enumerate()
+        .skip(args.split)
+        .take_while(|(_, i)| {
+            number(i).is_some()
+                || i.as_word().is_some_and(|w| ["DINI", "DFIN", "ROTA"].contains(&short(w).as_str()))
+        })
+        .find(|(_, i)| i.as_word().is_some_and(|w| short(w) == "ROTA"))
+        .map(|(at, _)| at)
+}
+
+fn arc_about(it: &mut Interp, args: &mut Args) -> Out {
+    let at = rotation_keyword(args).ok_or_else(|| args.missing("MOT (ROTA)"))?;
+    args.remove(at);
+    // The keyword ELIM is also an operator, which takes operands.
+    let word = |i: &Item| i.as_word().is_some_and(|w| short(w) == "ELIM");
+    let closing = args
+        .items
+        .iter()
+        .position(word)
+        .filter(|&at| args.items.get(at + 1).is_none_or(|next| matches!(next.value, Value::Word(_))));
+    if let Some(at) = closing {
+        args.remove(at);
+    }
+    chained(it, args, |it, args| {
+        // The angle follows the keyword, or stands anywhere as a FLOTTANT.
+        let next = args.items.get(at).filter(|i| number(i).is_some()).map(|_| at);
+        let at = next.or_else(|| args.items.iter().position(|i| matches!(i.value, Value::Real(_))));
+        let angle = at.map(|at| args.remove(at)).as_ref().and_then(number);
+        let angle = angle.ok_or_else(|| args.missing("FLOTTANT (angle)"))?;
+        let is_end = |i: &Item| matches!(i.value, Value::Point(_) | Value::Mesh(_));
+        let start = args.items.iter().position(is_end).map(|at| args.remove(at).value);
+        let (before, start) = match &start {
+            Some(Value::Point(p)) => (None, *p),
+            Some(Value::Mesh(l)) => (Some(l.clone()), gm::end_points(l)?.1),
+            _ => return Err(args.missing("POINT ou ligne")),
+        };
+        let centre = it.nodes.xyz(args.need_point()?);
+        let axis = if it.options.dim == 3 {
+            sub(it.nodes.xyz(args.need_point()?), centre)
+        } else {
+            // The notice allows a second point there, without effect.
+            args.point();
+            [0.0, 0.0, 1.0]
+        };
+        let g = grading(it, args, (Some(start), Some(start)))?;
+        no_stray_number(args)?;
+        let style = style(it);
+        let arc = gm::arc_about(&mut it.nodes, start, (centre, axis, angle), closing.is_some(), g, &style)?;
+        mesh_value(match before {
+            Some(line) => gm::unite(&line, &arc)?,
+            None => arc,
+        })
+    })
 }
 
 /// Fails before meshing when `OPTI ELEM` names no surface element.
 fn surface_style(it: &Interp) -> Result<Style> {
     match it.options.elem {
         Some(k)
-            if k.dim() == 2
-                || matches!(k, ElemKind::Cub8 | ElemKind::Pri6 | ElemKind::Te10 | ElemKind::Cu20) =>
+            if (k.dim() == 2 && !k.is_interface())
+                || matches!(
+                    k,
+                    ElemKind::Cub8 | ElemKind::Pri6 | ElemKind::Te10 | ElemKind::Cu20 | ElemKind::Pr15
+                ) =>
         {
             Ok(style(it))
         }
@@ -188,27 +290,54 @@ fn swept_rotation(it: &Interp, args: &mut Args) -> Result<gm::Path> {
     Ok(gm::Path::Rotation { centre, axis, angle })
 }
 
+/// `VOLU surface (n) ('DINI' d) ('DFIN' d) 'TRAN' vector | 'ROTA' angle axis |
+/// surface`: the volume swept by a surface, or between two.
 pub fn volume(it: &mut Interp, args: &mut Args) -> Out {
     // These keywords are also operators: they go before the operands end.
-    let mode = args.keyword(&["TRAN", "ROTA"]).ok_or_else(|| Error::unsupported("VOLU sans TRAN ni ROTA"))?;
+    let mode = args.keyword(&["TRAN", "ROTA"]);
     chained(it, args, |it, args| sweep(it, args, mode))
 }
 
-fn sweep(it: &mut Interp, args: &mut Args, mode: &str) -> Out {
+fn sweep(it: &mut Interp, args: &mut Args, mode: Option<&str>) -> Out {
+    if let Some(word) = args.keyword(&["GENE", "PROG", "VERB"]) {
+        return Err(Error::unsupported(format!("VOLU '{word}'")));
+    }
     let base = args.need_mesh()?;
-    let (grading, path) = if mode == "TRAN" {
-        let vector = args.need_point()?;
-        let g = grading(it, args, (base.nodes().first().copied(), Some(vector)))?;
-        (g, gm::Path::Translation(it.nodes.xyz(vector)))
-    } else {
+    let first = |m: &Mesh| m.nodes().first().copied();
+    // A volume goes on from its second face.
+    let solid = |m: &Mesh| m.filled().any(|z| z.kind.dim() == 3);
+    let start = if solid(&base) { gm::face(&base, 2)? } else { base.clone() };
+    enum Way {
+        Path(gm::Path),
+        To(Rc<Mesh>),
+    }
+    let (grading, way) = match mode {
+        Some("TRAN") => {
+            let vector = args.need_point()?;
+            let g = grading(it, args, (first(&start), Some(vector)))?;
+            (g, Way::Path(gm::Path::Translation(it.nodes.xyz(vector))))
+        }
         // `VOLU surface 'ROTA' n angle p1 p2`
-        let start = base.nodes().first().copied();
-        let g = grading(it, args, (start, start))?;
-        (g, swept_rotation(it, args)?)
+        Some(_) => {
+            let g = grading(it, args, (first(&start), first(&start)))?;
+            (g, Way::Path(swept_rotation(it, args)?))
+        }
+        None => {
+            let Some(top) = args.mesh() else {
+                return Err(Error::unsupported(
+                    "VOLU d'une seule surface sans TRAN ni ROTA (interieur d'une enveloppe, epaisseur)",
+                ));
+            };
+            if args.point().is_some() {
+                return Err(Error::unsupported("VOLU entre deux grilles donnees avec leurs coins"));
+            }
+            let end = if solid(&top) { first(&*gm::face(&top, 1)?) } else { first(&top) };
+            (grading(it, args, (first(&start), end))?, Way::To(top))
+        }
     };
     no_stray_number(args)?;
     let tetrahedra = matches!(it.options.elem, Some(ElemKind::Tet4 | ElemKind::Te10));
-    let quadratic = base.zones.iter().any(|z| z.kind.is_quadratic());
+    let quadratic = start.filled().any(|z| z.kind.is_quadratic());
     // A linear surface under a linear or surface element keeps giving CUB8, PRI6
     // or TET4. Any other mismatch would leave out or invent mid-side nodes.
     if let Some(k) = it.options.elem
@@ -221,7 +350,53 @@ fn sweep(it: &mut Interp, args: &mut Args, mode: &str) -> Out {
         )));
     }
     let color = it.options.color.clone();
-    mesh_value(gm::sweep_surface(&mut it.nodes, &base, path, grading, tetrahedra, &color)?)
+    mesh_value(match way {
+        Way::Path(path) => gm::sweep_surface(&mut it.nodes, &base, path, grading, tetrahedra, &color)?,
+        Way::To(top) => gm::ruled_volume(&mut it.nodes, &base, &top, grading, tetrahedra, &color)?,
+    })
+}
+
+/// `FACE (n) volume`: a face of a volume built by `VOLU`, or all three.
+pub fn face(it: &mut Interp, args: &mut Args) -> Out {
+    chained(it, args, |_, args| {
+        let rank = args.int();
+        let volume = args.need_mesh()?;
+        no_stray_number(args)?;
+        let ranks = rank.map_or(vec![1, 2, 3], |n| vec![n]);
+        ranks.into_iter().map(|n| gm::face(&volume, n).map(Value::Mesh)).collect()
+    })
+}
+
+/// `RACC (distance) line1 line2`: elements RAC2 or RAC3 between facing segments.
+pub fn join_lines(it: &mut Interp, args: &mut Args) -> Out {
+    chained(it, args, |it, args| join(it, args, "RACC", 1))
+}
+
+/// `LIAI (distance) surface1 surface2`: elements LIA3, LIA4, LIA6 or LIA8.
+pub fn join_surfaces(it: &mut Interp, args: &mut Args) -> Out {
+    chained(it, args, |it, args| join(it, args, "LIAI", 2))
+}
+
+fn join(it: &mut Interp, args: &mut Args, name: &str, dim: usize) -> Out {
+    let (a, b) = (args.need_mesh()?, args.need_mesh()?);
+    if args.mesh().is_some() {
+        return Err(Error::unsupported(format!("{name} de trois maillages (element poreux)")));
+    }
+    let other = if dim == 1 { ("surfaces", 2, "LIAI") } else { ("lignes", 1, "RACC") };
+    if [&a, &b].iter().all(|m| m.zones.iter().all(|z| z.kind.dim() == other.1)) {
+        return Err(Error::operand(format!("{name} : pour des {}, employer {}", other.0, other.2)));
+    }
+    // An ENTIER is no distance: it would be the count of another operator.
+    let given = args.items.iter().position(|i| matches!(i.value, Value::Real(_)));
+    let given = given.map(|at| args.remove(at)).as_ref().and_then(number);
+    let tolerance = distance_or_density(it, given)?;
+    no_stray_number(args)?;
+    let joined = gm::join(&it.nodes, name, &a, &b, dim, tolerance, &it.options.color)?;
+    if joined.alone != (0, 0) {
+        let (first, second) = joined.alone;
+        it.warn(format!("{name} : {first} et {second} elements des deux maillages restent sans vis-a-vis"));
+    }
+    mesh_value(joined.mesh)
 }
 
 /// `ROTA`: with an element count, the surface swept by a line
@@ -414,6 +589,9 @@ fn within(it: &Interp, args: &mut Args, mesh: &Mesh, test: &str) -> Result<Vec<N
 
 pub fn side(_: &mut Interp, args: &mut Args) -> Out {
     let mesh = args.need_mesh()?;
+    if mesh.zones.iter().any(|z| z.kind.dim() == 3) {
+        return Err(Error::operand("COTE attend une surface ; pour un volume, employer FACE"));
+    }
     let Some(n) = args.int() else {
         return Ok(mesh.sides.iter().map(|s| Value::Mesh(s.clone())).collect());
     };

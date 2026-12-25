@@ -120,6 +120,6 @@ remaining difference.
   elements is refused, not cut more finely.
 - **`REGL`, `COUT`:** an element that turns back on itself is found on any surface, two
   neighbours folded on each other on a flat one only. `COUT` does not sew volumes.
-- **`DALL`, `TRAN`, `ROTA`** do not check their elements for folds.
+- **`DALL`, `ROTA`** do not check their elements for folds.
 - **`COUL`:** the sides (`COTE`) of a coloured surface keep their colour. A CHPOINT has
   none.
