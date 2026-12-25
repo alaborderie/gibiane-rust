@@ -809,7 +809,7 @@
    "item": "viscoelasticity",
    "file": "neg_ve_maxwell.dgibi",
    "input_sha256": "3c79cfb01e7655ee935d95ef685b88b0611ff450e480ab1cc9c0ca5f468acf42",
-   "expected_error": "comportement ou element VISC"
+   "expected_error": "comportement VISCOELASTIQUE dans MODE"
   },
   {
    "name": "neg_ve_no_visq",
