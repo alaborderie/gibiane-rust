@@ -85,10 +85,10 @@ pub fn noise(it: &mut Interp, args: &mut Args) -> Out {
     let checked = |v: f64| if v.is_finite() { Ok(v) } else { Err(Error::value("BRUI : valeur infinie")) };
     if let Some(x) = args.reals() {
         let at = args.items.iter().position(|i| i.as_word().is_some_and(|w| is_color(&short(w))));
-        at.map(|at| args.remove(at));
+        let color = at.and_then(|at| args.remove(at).as_word().map(short)).unwrap_or_default();
         first(it, args)?;
         let y = x.iter().map(|_| checked(next(it))).collect::<Result<_>>()?;
-        let curve = Curve { x_name: String::new(), y_name: String::new(), x: x.to_vec(), y };
+        let curve = Curve { x_name: String::new(), y_name: String::new(), x: x.to_vec(), y, color };
         return Ok(vec![Value::Evolution(Rc::new(Evolution { curves: vec![curve] }))]);
     }
     if let Some(mesh) = args.geometry() {

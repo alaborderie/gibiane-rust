@@ -78,17 +78,17 @@ fn check_blanks(args: &Args) -> Result<()> {
 }
 
 /// The table entry `key`, or an error naming it.
-fn entry(table: &Table, key: &str) -> Result<Value> {
+pub(super) fn entry(table: &Table, key: &str) -> Result<Value> {
     table
         .get(&Key::Word(key.to_owned()))
         .cloned()
-        .ok_or_else(|| Error::value(format!("EXTR_RESU : la TABLE n'a pas d'indice {key}")))
+        .ok_or_else(|| Error::value(format!("la TABLE de resultats n'a pas d'indice {key}")))
 }
 
 /// Entries `0, 1, 2...` (or from 1) of a result sub-table.
-fn steps(value: &Value, name: &str) -> Result<Vec<(i64, Value)>> {
+pub(super) fn steps(value: &Value, name: &str) -> Result<Vec<(i64, Value)>> {
     let Value::Table(t) = value else {
-        return Err(Error::operand(format!("EXTR_RESU : {name} n'est pas une TABLE")));
+        return Err(Error::operand(format!("resultats : {name} n'est pas une TABLE")));
     };
     let out: Vec<(i64, Value)> = t
         .borrow()
@@ -99,9 +99,25 @@ fn steps(value: &Value, name: &str) -> Result<Vec<(i64, Value)>> {
         })
         .collect();
     if out.is_empty() {
-        return Err(Error::value(format!("EXTR_RESU : {name} n'a aucun pas")));
+        return Err(Error::value(format!("resultats : {name} n'a aucun pas")));
     }
     Ok(out)
+}
+
+/// The times of a table of results, by step.
+pub(super) fn instants(table: &Table) -> Result<Vec<(i64, f64)>> {
+    let times: Vec<(i64, f64)> = steps(&entry(table, "TEMPS")?, "TEMPS")?
+        .into_iter()
+        .map(|(i, v)| match v {
+            Value::Real(t) => Ok((i, t.value())),
+            Value::Int(t) => Ok((i, t as f64)),
+            _ => Err(Error::operand("resultats : un temps n'est pas un nombre")),
+        })
+        .collect::<Result<_>>()?;
+    if times.windows(2).any(|p| p[0].1 >= p[1].1) {
+        return Err(Error::value("resultats : les temps ne croissent pas"));
+    }
+    Ok(times)
 }
 
 /// Results of a step-by-step table such as that of `PASAPAS`: `T.TEMPS.i` and
@@ -115,18 +131,7 @@ fn steps(value: &Value, name: &str) -> Result<Vec<(i64, Value)>> {
 pub fn extract_results(_: &mut Interp, args: &mut Args) -> Out {
     let table = args.need_table()?;
     let table = table.borrow().clone();
-    let times = entry(&table, "TEMPS")?;
-    let times: Vec<(i64, f64)> = steps(&times, "TEMPS")?
-        .into_iter()
-        .map(|(i, v)| match v {
-            Value::Real(t) => Ok((i, t.value())),
-            Value::Int(t) => Ok((i, t as f64)),
-            _ => Err(Error::operand("EXTR_RESU : un temps n'est pas un nombre")),
-        })
-        .collect::<Result<_>>()?;
-    if times.windows(2).any(|p| p[0].1 >= p[1].1) {
-        return Err(Error::value("EXTR_RESU : les temps ne croissent pas"));
-    }
+    let times = instants(&table)?;
     let Some(name) = args.word() else {
         let summary = Interp::new_table();
         if let Value::Table(s) = &summary {
@@ -160,8 +165,13 @@ pub fn extract_results(_: &mut Interp, args: &mut Args) -> Out {
     };
     if let Some(component) = args.word() {
         let node = args.need_point()?;
-        let mut curve =
-            Curve { x_name: "TEMPS".into(), y_name: component.clone(), x: Vec::new(), y: Vec::new() };
+        let mut curve = Curve {
+            x_name: "TEMPS".into(),
+            y_name: component.clone(),
+            x: Vec::new(),
+            y: Vec::new(),
+            ..Curve::default()
+        };
         for &(i, t) in &times {
             let value = field_at(i)?.comp(&component).and_then(|v| v.get(&node)).copied();
             curve.x.push(t);
@@ -232,8 +242,13 @@ pub fn thermal_loading(_: &mut Interp, args: &mut Args) -> Out {
                 let Some(Value::Reals(y)) = items.next().map(|i| i.value) else {
                     return Err(Error::operand("CHARTHER : LISTREEL des temps sans LISTREEL des valeurs"));
                 };
-                let curve =
-                    Curve { x_name: "TEMPS".into(), y_name: found.into(), x: x.to_vec(), y: y.to_vec() };
+                let curve = Curve {
+                    x_name: "TEMPS".into(),
+                    y_name: found.into(),
+                    x: x.to_vec(),
+                    y: y.to_vec(),
+                    ..Curve::default()
+                };
                 Rc::new(Evolution { curves: vec![curve] })
             }
             _ => return Err(Error::operand("CHARTHER : il manque l'evolution en temps")),

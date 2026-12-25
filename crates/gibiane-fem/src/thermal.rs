@@ -711,7 +711,8 @@ mod tests {
         let list = [("K", 1.6), ("C", 2000.0)].map(|(n, v)| (n.to_owned(), v));
         let mut material = characteristics(&model, &list);
         let (x, y) = (vec![250.0, 310.0], vec![1025.0, 1025.0]);
-        let curve = gibiane_core::Curve { x_name: "T".into(), y_name: "RHO".into(), x, y };
+        let curve =
+            gibiane_core::Curve { x_name: "T".into(), y_name: "RHO".into(), x, y, ..Default::default() };
         material.zones[0].curves.push(("RHO".into(), Rc::new(curve)));
         let options = HeatOptions { theta: 1.0, zero: 0.0, precision: 1e-10 };
         let mut heat = Heat::new(&nodes, &model, material, Stiffness::default(), &options).unwrap();
@@ -755,7 +756,8 @@ mod tests {
             let mut material = characteristics::<f64>(&model, &[]);
             let y = vec![1.0, 1.0, 2.0, (1_u64 << 47) as f64];
             let x = vec![250.0, 260.0, 340.0 - ulps * 2.0_f64.powi(-44), 340.0];
-            let curve = gibiane_core::Curve { x_name: "T".into(), y_name: "K".into(), x, y };
+            let curve =
+                gibiane_core::Curve { x_name: "T".into(), y_name: "K".into(), x, y, ..Default::default() };
             material.zones[0].curves.push(("K".into(), Rc::new(curve)));
             let options = HeatOptions { theta: 1.0, zero: 0.0, precision: 1e-10 };
             let heat = Heat::new(&nodes, &model, material, Stiffness::default(), &options).unwrap();
@@ -823,7 +825,8 @@ mod tests {
         let mut material = characteristics::<f64>(&model, &[]);
         let y = vec![1.0, 1.0, 2.0, (1_u64 << 47) as f64];
         let x = vec![250.0, 260.0, 340.0 - 4.0 * 2.0_f64.powi(-44), 340.0];
-        let curve = gibiane_core::Curve { x_name: "T".into(), y_name: "K".into(), x, y };
+        let curve =
+            gibiane_core::Curve { x_name: "T".into(), y_name: "K".into(), x, y, ..Default::default() };
         material.zones[0].curves.push(("K".into(), Rc::new(curve)));
         let options = HeatOptions { theta: 1.0, zero: 0.0, precision: 1e-8 };
         let heat = Heat::new(&nodes, &model, material, Stiffness::default(), &options).unwrap();

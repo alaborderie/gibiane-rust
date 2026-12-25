@@ -645,7 +645,7 @@ pub fn color_operand(it: &Interp, args: &mut Args) -> Result<String> {
 }
 
 /// `COUL object colour`: a copy of a mesh, of the support of a MCHAML, of a
-/// DEFORME or of a VECTEUR in that colour.
+/// DEFORME, of a VECTEUR or of an EVOLUTIO in that colour.
 pub fn color(it: &mut Interp, args: &mut Args) -> Out {
     let at =
         args.items.iter().position(|i| !matches!(i.value, Value::Word(_)) && !matches!(i.value, Value::Null));
@@ -670,20 +670,22 @@ pub fn color(it: &mut Interp, args: &mut Args) -> Out {
             out.iter_mut().for_each(|a| a.color.clone_from(&color));
             Value::Vectors(Rc::new(out))
         }
-        Value::NodeField(_) | Value::Evolution(_) => {
-            return Err(Error::unsupported(format!(
-                "COUL : un {} n'a pas de couleur ici",
-                object.describe()
-            )));
+        Value::Evolution(e) => {
+            let mut out = (**e).clone();
+            out.curves.iter_mut().for_each(|c| c.color.clone_from(&color));
+            Value::Evolution(Rc::new(out))
         }
+        Value::NodeField(_) => return Err(Error::unsupported("COUL : un CHPOINT n'a pas de couleur ici")),
         _ => return Err(Error::operand(format!("COUL refuse {}", object.describe()))),
     }])
 }
 
+/// Whether a name cut by `short` is a colour of Cast3M 2026.
 pub(super) fn is_color(name: &str) -> bool {
-    const COLORS: [&str; 16] = [
+    const COLORS: [&str; 31] = [
         "DEFA", "BLEU", "ROUG", "ROSE", "VERT", "TURQ", "JAUN", "BLAN", "NOIR", "VIOL", "ORAN", "AZUR",
-        "OCEA", "CYAN", "OLIV", "GRIS",
+        "OCEA", "CYAN", "OLIV", "GRIS", "POUR", "BRUN", "BRIQ", "CORA", "BEIG", "OR", "MARI", "BOUT", "LIME",
+        "LAVA", "BRON", "KAKI", "PEAU", "CARA", "INDI",
     ];
     COLORS.contains(&name)
 }

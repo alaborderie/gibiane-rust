@@ -40,6 +40,7 @@ const OUTSIDE: &[&str] = &["TE", "TECO", "TERA"];
 const RESULTS: &[&str] = &[
     "TEMPS",
     "TEMPERATURES",
+    "REACTIONS_THERMIQUES",
     "CONCENTRATIONS",
     "REACTIONS_DIFFUSIONS",
     "DEPLACEMENTS",
@@ -366,13 +367,19 @@ fn histories(it: &Interp, settings: &Settings, known: &[&str]) -> Result<Histori
 
 struct Analysis {
     loads: Histories,
-    heat: Option<(gf::Heat, gf::HeatState)>,
+    heat: Option<Conduction>,
     diffusion: Option<Diffusion>,
     mechanics: Option<(gf::Mechanics, gf::State)>,
     expansion: Option<Expansion>,
     porous: Option<(gf::Consolidation, gf::PorousState)>,
     /// Restitution of `DYN_NL`.
     restitution: Option<f64>,
+}
+
+struct Conduction {
+    solver: gf::Heat,
+    blocked: Stiffness,
+    state: gf::HeatState,
 }
 
 struct Diffusion {
@@ -550,7 +557,7 @@ impl Analysis {
         material: &ElemField,
         initial: Option<&NodeField>,
         start: f64,
-    ) -> Result<(gf::Heat, gf::HeatState)> {
+    ) -> Result<Conduction> {
         let options = gf::HeatOptions {
             theta: settings.real(it, "RELAXATION_THETA")?.unwrap_or(1.0),
             zero: if settings.logical(it, "CELSIUS")? { CELSIUS } else { 0.0 },
@@ -559,7 +566,7 @@ impl Analysis {
         };
         let blocked = settings.stiffness(it, "BLOCAGES_THERMIQUES")?;
         let blocked = blocked.as_deref().cloned().unwrap_or_default();
-        let heat = gf::Heat::new(&it.nodes, model, material.clone(), blocked, &options)?;
+        let heat = gf::Heat::new(&it.nodes, model, material.clone(), blocked.clone(), &options)?;
         if heat.changes_phase() {
             it.warn("PASAPAS : QLAT lue par unite de masse (J/kg), convention non verifiee avec Cast3M");
         }
@@ -576,7 +583,7 @@ impl Analysis {
             None => NodeField::default(),
         };
         let state = heat.start(&it.nodes, start, &initial, &self.supply(start))?;
-        Ok((heat, state))
+        Ok(Conduction { solver: heat, blocked, state })
     }
 
     fn new_diffusion(
@@ -709,7 +716,7 @@ impl Analysis {
     /// Temperature at a time, between those of `from` and the current ones when
     /// they are computed.
     fn temperature(&self, time: f64, from: Option<&gf::HeatState>) -> Option<NodeField> {
-        let Some((_, now)) = &self.heat else { return self.loads.at(&["T"], time) };
+        let Some(Conduction { state: now, .. }) = &self.heat else { return self.loads.at(&["T"], time) };
         Some(match from {
             Some(from) if time < now.time => {
                 let share = (time - from.time) / (now.time - from.time);
@@ -747,9 +754,9 @@ impl Analysis {
         }
         let supply = self.supply(to);
         let mut before = None;
-        if let Some((heat, state)) = &mut self.heat {
-            let next = heat.advance(nodes, state, to, &supply)?;
-            before = Some(std::mem::replace(state, next));
+        if let Some(h) = &mut self.heat {
+            let next = h.solver.advance(nodes, &h.state, to, &supply)?;
+            before = Some(std::mem::replace(&mut h.state, next));
         }
         if let Some(mut d) = self.diffusion.take() {
             d.state = d.solver.advance(nodes, &d.state, to, &self.entering(&d.species, to))?;
@@ -773,8 +780,10 @@ impl Analysis {
             out.push(("DEPLACEMENTS", nodal(solution)));
             return Ok(out);
         }
-        if let Some((_, state)) = &self.heat {
-            out.push(("TEMPERATURES", nodal(state.solution())));
+        if let Some(h) = &self.heat {
+            let solution = h.state.solution();
+            out.push(("REACTIONS_THERMIQUES", nodal(gf::reactions(&h.blocked, &solution)?)));
+            out.push(("TEMPERATURES", nodal(solution)));
         } else if let Some(t) = self.temperature(time, None) {
             out.push(("TEMPERATURES", nodal(t)));
         }

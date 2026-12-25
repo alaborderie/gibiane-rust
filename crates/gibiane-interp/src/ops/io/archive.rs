@@ -7,6 +7,7 @@
 
 use super::{file_error, named};
 use crate::eval::Interp;
+use crate::ops::mesh::is_color;
 use crate::ops::text;
 use gibiane_core::ast::Expr;
 use gibiane_core::matrix::{self, Constraint, ElementBlock, Sense, StiffBlock};
@@ -483,8 +484,13 @@ impl Writer {
                 }
             }
             Value::Evolution(e) => {
-                self.token("EV");
+                // `EC` came with the colours: other curves are written as before.
+                let colored = e.curves.iter().any(|c| !c.color.is_empty());
+                self.token(if colored { "EC" } else { "EV" });
                 self.evolution(e);
+                if colored {
+                    e.curves.iter().for_each(|c| self.word(&c.color));
+                }
             }
             Value::Loading(loads) => {
                 // Older readers know loadings without followers only (`CF` adds
@@ -808,7 +814,7 @@ impl<'a> Reader<'a> {
         if x.len() != y.len() {
             return Err(corrupt());
         }
-        Ok(Curve { x_name, y_name, x, y })
+        Ok(Curve { x_name, y_name, x, y, ..Curve::default() })
     }
 
     /// Reads what the first version of the format did not hold.
@@ -930,7 +936,17 @@ impl<'a> Reader<'a> {
                 }
                 Value::Table(table)
             }
-            "EV" => Value::Evolution(Rc::new(self.evolution()?)),
+            tag @ ("EV" | "EC") => {
+                let colored = tag == "EC";
+                let mut evolution = self.evolution()?;
+                for curve in evolution.curves.iter_mut().filter(|_| colored) {
+                    curve.color = self.word()?;
+                    if !curve.color.is_empty() && !is_color(&curve.color) {
+                        return Err(corrupt());
+                    }
+                }
+                Value::Evolution(Rc::new(evolution))
+            }
             // `CONFIGUR` was saved under `CF` before it got `CG`. Loads go on with
             // their count and a name, a `CONFIGUR` with its dimension and a flag.
             "CF" if self.tokens.clone().nth(1).is_some_and(|t| !t.starts_with('s')) => {
@@ -1121,8 +1137,13 @@ mod tests {
         zone.comps = vec![("YOUN".into(), vec![2e11])];
         zone.given =
             vec![("YOUN".into(), Real::literal("2.E11").unwrap()), ("NU".into(), (1.0 / 3.0).into())];
-        let curve =
-            Curve { x_name: "EPSI".into(), y_name: "SIGM".into(), x: vec![0.0, 1e-3], y: vec![0.0, 2e8] };
+        let curve = Curve {
+            x_name: "EPSI".into(),
+            y_name: "SIGM".into(),
+            x: vec![0.0, 1e-3],
+            y: vec![0.0, 2e8],
+            ..Curve::default()
+        };
         zone.curves = vec![("TRAC".into(), Rc::new(curve))];
         let field = ElemField { zones: vec![zone], subtype: "CARACTERISTIQUES".into() };
         let Value::ElemField(back) = round_trip(&Value::ElemField(Rc::new(field.clone()))) else {
@@ -1136,8 +1157,39 @@ mod tests {
     }
 
     #[test]
+    fn curve_colours_survive_and_the_former_tag_is_unchanged() {
+        let curve = |color: &str| Curve {
+            x_name: "T".into(),
+            y_name: "F".into(),
+            x: vec![0.0],
+            y: vec![1.0],
+            color: color.into(),
+        };
+        let written = |curves: Vec<Curve>| {
+            let value = Value::Evolution(Rc::new(Evolution { curves: curves.clone() }));
+            let Value::Evolution(back) = round_trip(&value) else { panic!("not curves") };
+            assert_eq!(back.curves, curves);
+            let mut writer = Writer::default();
+            writer.value(&value).unwrap();
+            writer.body.trim().to_owned()
+        };
+        assert!(written(vec![curve("ROUG"), curve("")]).starts_with("EC"));
+        let plain = written(vec![curve("")]);
+        assert_eq!(plain, "EV 1 s54 s46 1 0e0 1 1e0");
+        for bad in ["EC 1 s54 s46 1 0e0 1 1e0", "EC 1 s54 s46 1 0e0 1 1e0 s42"] {
+            assert!(Reader::new(bad).value().is_err());
+        }
+    }
+
+    #[test]
     fn follower_loads_survive() {
-        let curve = Curve { x_name: "T".into(), y_name: "F".into(), x: vec![0.0, 1.0], y: vec![0.0, 1.0] };
+        let curve = Curve {
+            x_name: "T".into(),
+            y_name: "F".into(),
+            x: vec![0.0, 1.0],
+            y: vec![0.0, 1.0],
+            ..Curve::default()
+        };
         let load = |name: &str, follows| Load {
             name: name.into(),
             field: Rc::new(NodeField::scalar("P", [(0, 2.0), (1, 2.0)].into(), Nature::Diffuse)),
@@ -1154,7 +1206,8 @@ mod tests {
 
     #[test]
     fn libre_loads_survive_and_the_former_tags_are_unchanged() {
-        let curve = Curve { x_name: "T".into(), y_name: "F".into(), x: vec![0.0], y: vec![1.0] };
+        let curve =
+            Curve { x_name: "T".into(), y_name: "F".into(), x: vec![0.0], y: vec![1.0], ..Curve::default() };
         let load = |libre| Load {
             name: "MECA".into(),
             field: Rc::new(NodeField::scalar("FX", [(0, 2.0)].into(), Nature::Discrete)),

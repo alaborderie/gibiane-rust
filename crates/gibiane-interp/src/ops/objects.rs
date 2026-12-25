@@ -3,7 +3,7 @@
 use crate::args::{Args, exact_number, short};
 use crate::eval::Interp;
 use crate::ops::list::interpolation;
-use crate::ops::mesh::color_operand;
+use crate::ops::mesh::{color_operand, is_color};
 use gibiane_core::{
     Arrows, Curve, Error, Evolution, Key, Load, Nature, NodeField, Real, Result, Shape, Table, Value,
 };
@@ -69,7 +69,7 @@ pub fn loading(_: &mut Interp, args: &mut Args) -> Out {
 }
 
 fn curve(x: Vec<f64>, y: Vec<f64>) -> Rc<Evolution> {
-    let curve = Curve { x_name: "TEMPS".into(), y_name: "FACTEUR".into(), x, y };
+    let curve = Curve { x_name: "TEMPS".into(), y_name: "FACTEUR".into(), x, y, ..Curve::default() };
     Rc::new(Evolution { curves: vec![curve] })
 }
 
@@ -174,60 +174,121 @@ pub fn sample(_: &mut Interp, args: &mut Args) -> Out {
     Ok(vec![Value::NodeField(Rc::new(sum))])
 }
 
+/// The factor that draws the largest of the `sizes` as a tenth of the box that
+/// holds the nodes.
+fn visible(it: &Interp, nodes: &[usize], sizes: impl Iterator<Item = f64>) -> f64 {
+    let span = |k: usize| {
+        // A quarter of each: neither the spans nor the diagonal can overflow.
+        let values = nodes.iter().map(|&n| it.nodes.xyz(n)[k] / 4.0);
+        let low = values.clone().fold(f64::INFINITY, f64::min);
+        (values.fold(f64::NEG_INFINITY, f64::max) - low).max(0.0)
+    };
+    let size = span(0).hypot(span(1)).hypot(span(2));
+    let largest = sizes.fold(0.0, f64::max);
+    let factor = 0.4 * size / largest;
+    if largest > 0.0 && factor > 0.0 && factor.is_finite() { factor } else { 1.0 }
+}
+
 /// `DEFO mesh field [factor] [colour]`. Without a factor the largest
 /// displacement is drawn as a tenth of the mesh.
 pub fn deformed(it: &mut Interp, args: &mut Args) -> Out {
     let mesh = args.need_mesh()?;
     let field = args.node_field();
-    let factor = match args.real() {
-        Some(f) => f,
-        None => {
-            // The diagonal of the box that holds the mesh.
-            let nodes = mesh.nodes();
-            let span = |k: usize| {
-                let values = nodes.iter().map(|&n| it.nodes.xyz(n)[k]);
-                let low = values.clone().fold(f64::INFINITY, f64::min);
-                (values.fold(f64::NEG_INFINITY, f64::max) - low).max(0.0)
-            };
-            let size = span(0).hypot(span(1)).hypot(span(2));
-            let largest = field
-                .iter()
-                .flat_map(|f| f.comps.iter().filter(|c| c.0.starts_with('U')))
-                .flat_map(|c| c.1.values())
-                .fold(0.0f64, |m, v| m.max(v.abs()));
-            if largest > 0.0 { 0.1 * size / largest } else { 1.0 }
-        }
-    };
+    let factor = args.real().unwrap_or_else(|| {
+        let moves = field.iter().flat_map(|f| f.comps.iter().filter(|c| c.0.starts_with('U')));
+        visible(it, &mesh.nodes(), moves.flat_map(|c| c.1.values()).map(|v| v.abs()))
+    });
     let color = color_operand(it, args)?;
     Ok(vec![Value::Deformed(Rc::new(vec![Shape { mesh, field, factor, color }]))])
 }
 
-/// `VECT field [factor] [names] [colour]`
+/// The field with `comps` divided by the largest absolute value they hold.
+fn reduced(mut field: Rc<NodeField>, comps: &[String]) -> Rc<NodeField> {
+    let drawn = || field.comps.iter().filter(|c| comps.contains(&c.0));
+    let largest = drawn().flat_map(|c| c.1.values()).fold(0.0, |m: f64, v| m.max(v.abs()));
+    if largest > 0.0 && largest.is_finite() {
+        let scaled = Rc::make_mut(&mut field).comps.iter_mut().filter(|c| comps.contains(&c.0));
+        scaled.flat_map(|c| c.1.values_mut()).for_each(|v| *v /= largest);
+    }
+    field
+}
+
+/// `VECT field [factor] ['DEPL' | 'FORC' | names] [colour]`, the names being a
+/// `LISTMOTS` or one word per axis. Without a factor the longest arrow is drawn
+/// as a tenth of the box that holds the points.
 pub fn arrows(it: &mut Interp, args: &mut Args) -> Out {
-    let field = args.need_node_field()?;
-    let factor = args.real().unwrap_or(1.0);
+    let Some(field) = args.node_field() else {
+        if args.elem_field().is_some() {
+            return Err(Error::unsupported("VECT d'un MCHAML (seul un CHPOINT est accepte)"));
+        }
+        return Err(args.missing("CHPOINT"));
+    };
+    let factor = args.real();
+    if factor.is_some_and(|f| !f.is_finite()) {
+        return Err(Error::value("VECT : coefficient d'amplification infini ou indefini"));
+    }
+    let list = args.words();
+    let mut words = Vec::new();
+    for item in args.take_all() {
+        match item.as_word() {
+            Some(w) => words.push(w.trim_end().to_owned()),
+            None => return Err(Error::operand(format!("VECT refuse {}", item.describe()))),
+        }
+    }
+    let mut words = words.into_iter().peekable();
     let dim = it.options.dim.max(1);
-    let names = args.words();
-    let named = names.is_some();
-    let comps: Vec<String> = match names {
-        Some(list) => list.to_vec(),
-        None => {
-            let names: &[&str] = match () {
-                () if field.comp("FX").is_some() => &["FX", "FY", "FZ"],
-                () if field.comp("FR").is_some() => &["FR", "FZ"],
-                () if field.comp("UR").is_some() => &["UR", "UZ"],
-                () => &["UX", "UY", "UZ"],
-            };
-            names.iter().take(dim).map(|s| (*s).to_owned()).collect()
+    let has = |name: &str| field.comp(name).is_some();
+    let displacements = || if has("UR") { ["UR", "UZ", "UT"] } else { ["UX", "UY", "UZ"] };
+    let forces = || if has("FR") { ["FR", "FZ", "FT"] } else { ["FX", "FY", "FZ"] };
+    let own = |names: [&str; 3]| names.iter().take(dim).map(|s| (*s).to_owned()).collect::<Vec<_>>();
+    // A field may lack a direction in which nothing acts, but a name that was
+    // written must be there: the arrows would be wrong without a word.
+    let (comps, named) = if let Some(list) = list {
+        (list.to_vec(), true)
+    } else if let Some(group) = words.next_if(|w| !has(w) && matches!(short(w).as_str(), "DEPL" | "FORC")) {
+        (own(if short(&group) == "DEPL" { displacements() } else { forces() }), false)
+    } else {
+        // A component comes before a colour of the same name, up to one an axis.
+        let mut names = Vec::new();
+        while let Some(name) = words.next_if(|w| !is_color(&short(w)) || (names.len() < dim && has(w))) {
+            names.push(name);
+        }
+        match names.is_empty() {
+            true if has("FX") || has("FR") => (own(forces()), false),
+            true => (own(displacements()), false),
+            false => (names, true),
         }
     };
-    // An unknown component would draw arrows of zero length.
-    let known = |name: &String| field.comp(name).is_some();
-    let drawable = if named { comps.iter().all(known) } else { comps.iter().any(known) };
-    if !drawable {
-        return Err(Error::value(format!("VECT : composantes {} absentes du champ", comps.join(" "))));
+    let absent: Vec<&str> = comps.iter().map(String::as_str).filter(|c| !has(c)).collect();
+    if comps.is_empty() || (named && !absent.is_empty()) || absent.len() == comps.len() {
+        return Err(Error::value(format!("VECT : composantes {} absentes du champ", absent.join(" "))));
     }
-    let color = color_operand(it, args)?;
+    if comps.len() > dim {
+        return Err(Error::value(format!("VECT : {} composantes en dimension {dim}", comps.len())));
+    }
+    let color = match words.next() {
+        Some(w) if is_color(&short(&w)) => short(&w),
+        Some(w) => return Err(Error::value(format!("VECT : couleur inconnue : {w}"))),
+        None => it.options.color.clone(),
+    };
+    if let Some(w) = words.next() {
+        return Err(Error::operand(format!("VECT : MOT '{w}' en trop")));
+    }
+    let (field, factor) = factor.map_or_else(
+        || {
+            // The field is kept as a fraction of its largest value: the factor of
+            // values near the ends of the range of numbers is not itself a number.
+            let field = reduced(field.clone(), &comps);
+            let nodes: Vec<usize> = field.nodes().into_iter().collect();
+            let length = |&n: &usize| {
+                let [x, y, z] = offsets(&field, &comps, n);
+                x.hypot(y).hypot(z)
+            };
+            let factor = visible(it, &nodes, nodes.iter().map(length));
+            (field, factor)
+        },
+        |given| (field.clone(), given),
+    );
     Ok(vec![Value::Vectors(Rc::new(vec![Arrows { field, factor, comps, color }]))])
 }
 

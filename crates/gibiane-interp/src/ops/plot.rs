@@ -86,6 +86,22 @@ fn css(color: &str) -> &'static str {
         "ORAN" => "#e07b0a",
         "AZUR" | "OCEA" => "#2a7fbf",
         "OLIV" => "#6b7a1f",
+        // Dark enough to be seen on a white page.
+        "POUR" => "#b01e78",
+        "BRUN" => "#8b4513",
+        "BRIQ" => "#b22222",
+        "CORA" => "#e8683c",
+        "BEIG" => "#b59b6a",
+        "OR" => "#c9a400",
+        "MARI" => "#000080",
+        "BOUT" => "#006400",
+        "LIME" => "#5fbf00",
+        "LAVA" => "#8f8fc8",
+        "BRON" => "#b5851a",
+        "KAKI" => "#a59a4a",
+        "PEAU" => "#e08a98",
+        "CARA" => "#b9773a",
+        "INDI" => "#4b0082",
         _ => "#777777",
     }
 }
@@ -470,6 +486,8 @@ pub fn draw(it: &mut Interp, args: &mut Args) -> Out {
                         let from = it.nodes.xyz(n);
                         // Components along r and z are the two axes of the plane.
                         let to = add(from, scale(offsets(&arrows.field, &arrows.comps, n), arrows.factor));
+                        // A negative factor makes the arrow end at the node instead.
+                        let (from, to) = if arrows.factor < 0.0 { (to, from) } else { (from, to) };
                         let (a, b) = (view(it.options.dim, from), view(it.options.dim, to));
                         let (dx, dy) = (b[0] - a[0], b[1] - a[1]);
                         let barb = |side: f64| {
@@ -514,7 +532,8 @@ pub fn graph(it: &mut Interp, args: &mut Args) -> Out {
         evolutions.iter().flat_map(|e| &e.curves).filter(|c| !c.x.is_empty() && !c.y.is_empty()).collect();
     for (i, c) in curves.iter().enumerate() {
         let points = c.x.iter().zip(&c.y).map(|(&x, &y)| [x, y]).collect();
-        figure.lines.push(Line { points, color: rgb(PALETTE[i % PALETTE.len()]) });
+        let color = if c.color.is_empty() { PALETTE[i % PALETTE.len()] } else { css(&c.color) };
+        figure.lines.push(Line { points, color: rgb(color) });
         figure.labels.push(([WIDTH - 200.0, 24.0 + 16.0 * i as f64], format!("{} / {}", c.y_name, c.x_name)));
     }
     let values = |pick: fn(&gibiane_core::Curve) -> &Vec<f64>| {

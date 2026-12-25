@@ -82,12 +82,14 @@ impl Eq for Key {}
 
 pub type Table = BTreeMap<Key, Value>;
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Curve {
     pub x_name: String,
     pub y_name: String,
     pub x: Vec<f64>,
     pub y: Vec<f64>,
+    /// Empty when none was chosen: a drawing then picks one by rank.
+    pub color: String,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -118,7 +120,8 @@ pub struct Shape {
     pub color: String,
 }
 
-/// `VECTEUR`: arrows of length `factor` times some components of a field.
+/// `VECTEUR`: arrows of length `factor` times some components of a field. When
+/// `VECT` chose the factor, those components are fractions of their largest value.
 #[derive(Clone, Debug)]
 pub struct Arrows {
     pub field: Rc<NodeField>,

@@ -1,9 +1,11 @@
+mod curves;
 mod exact;
 
 use crate::args::{Args, Item, Origin, number, short};
 use crate::eval::Interp;
+pub use curves::evolution;
 use exact::{Dyadic, quotient};
-use gibiane_core::{Curve, Error, Evolution, Key, Mesh, NodeField, Result, Value};
+use gibiane_core::{Error, Evolution, Key, Mesh, NodeField, Result, Value};
 use std::cell::RefCell;
 use std::cmp::Ordering;
 use std::collections::HashSet;
@@ -850,57 +852,6 @@ pub fn sort(_: &mut Interp, args: &mut Args) -> Out {
         out.reverse();
     }
     Ok(vec![Value::Ints(Rc::new(out))])
-}
-
-pub fn evolution(it: &mut Interp, args: &mut Args) -> Out {
-    match args.keyword(&["MANU", "CHPO"]) {
-        Some("MANU") => {
-            let mut names = Vec::new();
-            let mut lists = Vec::new();
-            for item in args.take_all() {
-                match &item.value {
-                    Value::Reals(v) => lists.push(v.to_vec()),
-                    Value::Word(w) => names.push((lists.len(), w.trim_end().to_owned())),
-                    _ => return Err(Error::operand(format!("operande refuse : {}", item.describe()))),
-                }
-            }
-            let [x, y] = <[Vec<f64>; 2]>::try_from(lists)
-                .map_err(|_| Error::operand("EVOL MANU attend deux LISTREEL"))?;
-            if x.len() != y.len() {
-                return Err(Error::value("EVOL MANU : abscisses et ordonnees de longueurs differentes"));
-            }
-            // The word just before a list is its name; an earlier one is a colour.
-            let name = |i: usize| {
-                let found = names.iter().rev().find(|n| n.0 == i);
-                found.map_or(String::new(), |n| n.1.clone())
-            };
-            Ok(vec![Value::Evolution(Rc::new(Evolution {
-                curves: vec![Curve { x_name: name(0), y_name: name(1), x, y }],
-            }))])
-        }
-        Some(_) => {
-            let field = args.need_node_field()?;
-            let line = args.need_mesh()?;
-            let name = match args.word() {
-                Some(name) => name,
-                None if field.comps.len() == 1 => field.comps[0].0.clone(),
-                None => return Err(args.missing("MOT (nom de composante)")),
-            };
-            let values = component(&field, &name)?;
-            let mut curve =
-                Curve { x_name: "ABS".into(), y_name: name.clone(), x: Vec::new(), y: Vec::new() };
-            let mut previous = None;
-            let mut s = 0.0;
-            for n in gibiane_mesh::polyline(&line)? {
-                s += previous.map_or(0.0, |p| it.nodes.distance(p, n));
-                previous = Some(n);
-                curve.x.push(s);
-                curve.y.push(*values.get(&n).ok_or_else(|| absent(it, &name, n))?);
-            }
-            Ok(vec![Value::Evolution(Rc::new(Evolution { curves: vec![curve] }))])
-        }
-        None => Err(Error::unsupported("cette option de EVOL (MANU et CHPO sont disponibles)")),
-    }
 }
 
 pub fn interpolate(_: &mut Interp, args: &mut Args) -> Out {

@@ -20,7 +20,7 @@ const TPHA: f64 = 1.4;
 
 fn law(name: &str, table: Table) -> (String, Rc<Curve>) {
     let (x, y) = table.iter().copied().unzip();
-    (name.to_owned(), Rc::new(Curve { x_name: "T".into(), y_name: name.into(), x, y }))
+    (name.to_owned(), Rc::new(Curve { x_name: "T".into(), y_name: name.into(), x, y, ..Curve::default() }))
 }
 
 fn at(table: Table, t: f64) -> f64 {

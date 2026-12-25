@@ -351,7 +351,9 @@ pub fn deconvolution(it: &mut Interp, args: &mut Args) -> Out {
     let motion = gf::deconvolve(&column, &curve.y, dt, cutoff, control)?;
 
     let evolution = |x_name: &str, y_name: &str, x: Vec<f64>, y: Vec<f64>| {
-        Rc::new(Evolution { curves: vec![Curve { x_name: x_name.into(), y_name: y_name.into(), x, y }] })
+        Rc::new(Evolution {
+            curves: vec![Curve { x_name: x_name.into(), y_name: y_name.into(), x, y, ..Curve::default() }],
+        })
     };
     let in_time = |name: &str, y: Vec<f64>| evolution("TEMPS", name, curve.x.clone(), y);
     let load = |field: NodeField, name: &str, shares: &[(gf::Place, gf::Share)]| {
@@ -485,7 +487,7 @@ pub fn spectrum(_: &mut Interp, args: &mut Args) -> Out {
         let largest =
             |&f: &f64| gf::Oscillator::new(f, ratio)?.peak(&base.x, &base.y, response, instants.as_deref());
         let y = x.iter().map(largest).collect::<Result<_>>()?;
-        curves.push(Curve { x_name: "FREQ".into(), y_name: kind.into(), x, y });
+        curves.push(Curve { x_name: "FREQ".into(), y_name: kind.into(), x, y, ..Curve::default() });
     }
     Ok(vec![Value::Evolution(Rc::new(Evolution { curves }))])
 }

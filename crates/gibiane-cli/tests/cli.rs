@@ -47,6 +47,82 @@ FIN ;\n";
 }
 
 #[test]
+fn heat_of_supports_coloured_curves_and_named_arrows() {
+    let source = b"OPTI ECHO 0 ; OPTI DIME 2 ELEM QUA4 ;
+A = 0. 0. ; B = 2. 0. ; L = DROI 4 A B ; S = L TRAN 2 (0. 1.) ; G = S POIN DROI A (0. 1.) 1.E-6 ;
+MO = MODE S THERMIQUE ; MA = MATE MO K 3. ; CL = BLOQ T G ; EV = EVOL BLEU MANU (PROG 0. 1.) (PROG 0. 1.) ;
+TAB = TABL ; TAB.MODELE = MO ; TAB.CARACTERISTIQUES = MA ; TAB.BLOCAGES_THERMIQUES = CL ;
+TAB.CHARGEMENT = CHAR Q (SOUR MO 7. S) EV ; TAB.TEMPS_CALCULES = PROG 0. 1. ; PASAPAS TAB ;
+R = TAB.REACTIONS_THERMIQUES. 1 ; TOTAL = MAXI (RESU R) ; FIRST = MAXI (TAB.REACTIONS_THERMIQUES. 0) ABS ;
+E = EVOL ROUG CHPO (TAB.TEMPERATURES. 1) L ; HOT = MAXI (EXTR E ORDO) ;
+H = EVOL VERT TEMP TAB TEMPERATURES B ; LAST = EXTR (EXTR H ORDO) 2 ;
+F = MANU CHPO S 2 'FX' 1. 'FY' 2. ; V = VECT F 0.1 'FX' 'FY' ROUG ; KIND = TYPE V ;
+FIN ;\n";
+    let out = gibiane(&[&program("heat.dgibi", source), "--json-summary"]);
+    let json = text(&out.stdout);
+    assert!(out.status.success(), "{json}");
+    // 7 over an area of 2 leaves through the support; q L^2 / 2 K is the hottest.
+    assert!((scalar_of(&json, "TOTAL") + 14.0).abs() < 1e-12);
+    assert_eq!(scalar_of(&json, "FIRST"), 0.0);
+    assert!((scalar_of(&json, "HOT") - 14.0 / 3.0).abs() < 1e-12);
+    assert_eq!(scalar_of(&json, "HOT"), scalar_of(&json, "LAST"));
+    assert!(json.contains("\"KIND\":\"VECTEUR"), "{json}");
+
+    let wrong =
+        program("wrong.dgibi", b"OPTI ECHO 0 ; E = EVOL BIDON MANU (PROG 0. 1.) (PROG 0. 1.) ;\nFIN ;\n");
+    let out = gibiane(&[&wrong]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(text(&out.stdout).contains("BIDO"));
+}
+
+#[test]
+fn a_history_reads_only_the_chosen_steps() {
+    let run = |name: &str, step: usize| {
+        let source = format!(
+            "OPTI ECHO 0 ; OPTI DIME 2 ELEM SEG2 ; A = 0. 0. ; B = 2. 0. ; L = DROI 1 A B ;
+TAB = TABL ; TAB.TEMPS = TABL ; TAB.DEPLACEMENTS = TABL ; TAB.TEMPS. 0 = 0. ; TAB.TEMPS. 1 = 0.5 ;
+TAB.DEPLACEMENTS. 1 = MANU CHPO L 1 'UX' 7. ; E = EVOL TEMP TAB (LECT {step}) 'UX' A ;
+T = EXTR (EXTR E ABSC) 1 ; U = EXTR (EXTR E ORDO) 1 ;\nFIN ;\n"
+        );
+        let out = gibiane(&[&program(name, source.as_bytes()), "--json-summary"]);
+        (out.status.code(), text(&out.stdout))
+    };
+    let (code, json) = run("step1.dgibi", 1);
+    assert_eq!(code, Some(0), "{json}");
+    assert_eq!((scalar_of(&json, "T"), scalar_of(&json, "U")), (0.5, 7.0));
+    let (code, json) = run("step0.dgibi", 0);
+    assert_eq!(code, Some(1));
+    assert!(json.contains("au pas 0"), "{json}");
+}
+
+#[test]
+fn arrows_of_any_size_are_drawn() {
+    let page = |value: &str| {
+        let svg = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("arrows{value}.svg"));
+        let source = format!(
+            "OPTI ECHO 0 ; OPTI DIME 2 ELEM SEG2 ; A = 0. 0. ; B = 2. 0. ; L = DROI 1 A B ;
+F = MANU CHPO L 1 'FX' {value} ;\nOPTI TRAC '{}' ;\nTRAC L (VECT F FX) ;\nFIN ;\n",
+            svg.display()
+        );
+        let out = gibiane(&[&program(&format!("arrows{value}.dgibi"), source.as_bytes())]);
+        assert!(out.status.success(), "{}", text(&out.stdout));
+        std::fs::read_to_string(svg).unwrap()
+    };
+    let one = page("1.");
+    assert_eq!(one.matches("<polyline").count(), 5);
+    for value in ["1.E-300", "1.E-310", "5.E-324", "1.E308"] {
+        assert_eq!(page(value), one, "{value}");
+    }
+    assert_eq!(page("0.").matches("<polyline").count(), 1);
+}
+
+/// A number of the summary.
+fn scalar_of(json: &str, name: &str) -> f64 {
+    let rest = json.split(&format!("\"{name}\":")).nth(1).unwrap_or_else(|| panic!("no {name} in {json}"));
+    rest.split([',', '}']).next().unwrap().parse().unwrap()
+}
+
+#[test]
 fn failure_is_printed_and_changes_the_exit_code() {
     let file = program("bad.dgibi", b"OPTI ECHO 0 ;\nMESS 'debut' ;\nX = 1 + ZZ ;\nMESS 'jamais' ;\nFIN ;\n");
     let out = gibiane(&[&file, "--json-summary"]);

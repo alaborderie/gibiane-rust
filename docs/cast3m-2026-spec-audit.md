@@ -301,6 +301,33 @@ None of it is checked against Cast3M: the oracle is still `BLOCKED`.
 - **`PSUI`/`FSUI`** keep working, without a warning. They are engine extensions
   for loads whose direction turns with the structure, and refuse `LIBRE`.
 
+## Done in Wave 16-B
+
+None of it is checked against Cast3M: the oracle is still `BLOCKED`.
+
+- **`PASAPAS`** writes `REACTIONS_THERMIQUES` at every saved step of a run with a
+  thermal model, alone or beside a structure or species: the nodal `Q` that
+  `BLOCAGES_THERMIQUES` bring, positive when heat enters. It is zero at step 0 and,
+  with `RELAXATION_THETA` below 1, the mean power over the step, which closes the
+  theta balance. Tests assemble that balance by hand to `1e-12`.
+- **`EVOL`** takes a colour before the option only; any other word there is
+  refused. A colour stays with its curve through `ET`, `COUL`, `DESS` and
+  `SAUV`/`REST` (tag `EC`; curves without a colour are still written as `EV`).
+  Curves inside a `CHARGEMENT` or a material lose it when saved.
+  - `CHPO` without a component gives one curve for each component on the line.
+  - `TEMP` is new: a `PASAPAS` table or a `LISTCHPO` with a `LISTREEL`, optional
+    steps, components, points or a mesh. Our choices: curves go component by
+    component, then point by point, and a list of colours must have one a curve.
+    The Gauss point form and `DYNAMIC`/`EXEC` tables are refused.
+  - `COMP`, `SOLU`, `RECO` and `PJBA` are refused by name. `MANU` still does not
+    interpret `TYPE`, `LEGE`, `STYL`, `MARQ` and `TAIL`.
+- **`VECT`** reads component names (words or a `LISTMOTS`) or `DEPL`/`FORC`, then a
+  colour. A written component must exist on the field, and there is at most one an
+  axis. A negative factor makes arrows end at the nodes. Without a factor the
+  longest arrow is a tenth of the box of the points (our choice; it was 1 before).
+  The `MCHAML` forms are refused.
+- The 31 colours of the 2026 palette are known to every operator that takes one.
+
 ## Wave 11 alignment queue
 
 1. **Stop wrong dispatch first.** Done: `PREC` is split from `PRECONT` (15-A),
