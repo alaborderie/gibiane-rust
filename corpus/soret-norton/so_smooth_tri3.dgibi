@@ -1,0 +1,22 @@
+* gibiane-rust original case so_smooth_tri3.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 2 'ELEM' 'TRI3' 'MODE' 'PLAN' 'DEFO' ;
+A = 0.0 0. ; B = 1.0 0. ;
+V = ('DROI' 10 A B) 'TRAN' 10 (0. 1.0) ;
+X = 'COOR' 1 V ; Y = 'COOR' 2 V ;
+LEFT = 'POIN' V 'DROI' A (0.0 1.0) 1.E-6 ;
+RIGHT = 'POIN' V 'DROI' B (1.0 1.0) 1.E-6 ;
+MO = 'MODE' V 'DIFFUSION' 'FICK' ;
+MA = 'MATE' MO 'KD' 0.7 ;
+H = 'NOMC' 'H' ((0.6 * X) + (-0.9 * Y)) ;
+KC = 'MANU' 'CHML' MO 'K' 2.0 ;
+S = 'SORET' MO MA KC H ;
+KT = ('COND' MO MA) 'ET' S ;
+CL = 'BLOQ' 'CO' A ;
+C = 'RESO' (KT 'ET' CL) ('DEPI' CL 5.0) ;
+V_error = 'MAXI' ('ABS' (('EXCO' C 'CO') - (5. * ('EXP' ((-1.2 * X) + (1.8 * Y)))))) ;
+'MESS' 'GBM error =' ('CHAI' 'FORMAT' '(E23.15)' V_error) ;
+V_enters = 'MAXI' ('RESU' ('EXCO' ('REAC' CL C) 'QCO')) ;
+'MESS' 'GBM enters =' ('CHAI' 'FORMAT' '(E23.15)' V_enters) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

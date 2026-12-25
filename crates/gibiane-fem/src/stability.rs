@@ -60,7 +60,7 @@ use crate::dd::{Dd, Real};
 use crate::eigen::eigenvalues;
 use crate::ldlt::{Ldlt, SingularAt};
 use crate::modular::{exact_terms, finite_solutions, same_place};
-use crate::solve::{MAX_ERROR as MAX_ROUNDED, System};
+use crate::solve::{MAX_ERROR as MAX_ROUNDED, System, need_symmetric};
 use crate::sparse::Csr;
 use gibiane_core::matrix::{ElementBlock, MULTIPLIER, StiffBlock};
 use gibiane_core::{Decimal, Error, NodeStore, Real as Scale, Result, Sense, Stiffness};
@@ -106,6 +106,9 @@ pub fn check_step(
     dt: f64,
 ) -> Result<()> {
     let none = Stiffness::default();
+    for matrix in [stiffness, mass, damping.unwrap_or(&none)] {
+        need_symmetric(matrix, "integration en temps")?;
+    }
     let rounded = Rounded::new(blocked, [stiffness, mass, damping.unwrap_or(&none)], dt)?;
     let s = 2.0 / dt;
     let factors = [1.0, s * s, s];

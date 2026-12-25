@@ -94,8 +94,11 @@ pub fn check_value(model: &Model, name: &str, value: f64) -> Result<()> {
     if model.zones.iter().any(|z| z.behaviour.is_viscoelastic()) {
         crate::visco::check(name, value)?;
     }
-    if model.zones.iter().any(|z| z.behaviour.is_viscoplastic()) {
+    if model.zones.iter().any(|z| z.behaviour.is_viscoplastic() && z.behaviour != Behaviour::Norton) {
         crate::viscoplast::check(name, value)?;
+    }
+    if model.zones.iter().any(|z| z.behaviour == Behaviour::Norton) {
+        crate::norton::check(name, value)?;
     }
     if model.zones.iter().any(|z| z.physics.species().is_some()) {
         check_diffusion(name, value)?;

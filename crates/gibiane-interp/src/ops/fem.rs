@@ -9,6 +9,10 @@ use gibiane_fem as gf;
 use std::cell::RefCell;
 use std::rc::Rc;
 
+mod soret;
+
+pub use soret::soret;
+
 pub(super) type Out = Result<Vec<Value>>;
 
 pub(super) fn model_error(message: impl Into<String>) -> Error {
@@ -83,6 +87,7 @@ pub fn model(it: &mut Interp, args: &mut Args) -> Out {
             ("FLUA", _) if !thermal => return Err(contradiction(w)),
             ("MAXW", _) if creep && behaviour == Behaviour::Isotropic => behaviour = Behaviour::Maxwell,
             ("KELV", _) if creep && behaviour == Behaviour::Isotropic => behaviour = Behaviour::Kelvin,
+            ("NORT", _) if creep && behaviour == Behaviour::Isotropic => behaviour = Behaviour::Norton,
             // Elasticity, damage law or hardening, after the word before it.
             ("ISOT", _) if behaviour != Behaviour::Orthotropic => {
                 isotropic_named |= behaviour == Behaviour::Isotropic;
@@ -130,8 +135,8 @@ pub fn model(it: &mut Interp, args: &mut Args) -> Out {
     if behaviour == Behaviour::Damage && !damage_named {
         return Err(model_error("ENDOMMAGEMENT : preciser MAZARS (ou ISOTROPE, la meme loi)"));
     }
-    if creep && !behaviour.is_viscoelastic() {
-        return Err(Error::unsupported("FLUAGE : seuls MAXWELL et KELVIN sont disponibles"));
+    if creep && behaviour == Behaviour::Isotropic {
+        return Err(Error::unsupported("FLUAGE : seuls NORTON, MAXWELL et KELVIN sont disponibles"));
     }
     let space = it.options.space;
     if it.options.dim == 0 {
@@ -205,9 +210,7 @@ pub fn model(it: &mut Interp, args: &mut Args) -> Out {
                 Behaviour::Orthotropic => "ORTHOTROPE",
                 Behaviour::PhaseChange => "PHASE",
                 Behaviour::Damage => "ENDOMMAGEMENT",
-                Behaviour::Maxwell | Behaviour::Kelvin => "FLUAGE",
-                b if b.is_viscoplastic() => "VISCOPLASTIQUE",
-                _ => "PLASTIQUE",
+                b => b.time_law().unwrap_or("PLASTIQUE"),
             };
             return Err(Error::unsupported(format!("{law} pour {} sur {name}", physics.name())));
         }

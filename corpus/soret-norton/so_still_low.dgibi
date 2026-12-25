@@ -1,0 +1,28 @@
+* gibiane-rust original case so_still_low.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 1 'ELEM' 'SEG2' ;
+A = 'POIN' 0. ;
+B = 'POIN' 1.0 ;
+V = 'DROI' 10 A B ;
+X = 'COOR' 1 V ;
+LEFT = A ; RIGHT = B ;
+MO = 'MODE' V 'DIFFUSION' 'FICK' ;
+MA = 'MATE' MO 'KD' 0.7 ;
+H = 'NOMC' 'H' (0.09999999999999999 * X) ;
+KC = 'MANU' 'CHML' MO 'K' 2.0 ;
+S = 'SORET' MO MA KC H ;
+KT = ('COND' MO MA) 'ET' S ;
+CL = 'BLOQ' 'CO' LEFT ;
+C = 'RESO' (KT 'ET' CL) ('DEPI' CL 5.0) ;
+V_c1 = 'EXTR' C 'CO' ('POIN' V 'PROC' ('POIN' 0.1)) ;
+'MESS' 'GBM c1 =' ('CHAI' 'FORMAT' '(E23.15)' V_c1) ;
+V_c5 = 'EXTR' C 'CO' ('POIN' V 'PROC' ('POIN' 0.5)) ;
+'MESS' 'GBM c5 =' ('CHAI' 'FORMAT' '(E23.15)' V_c5) ;
+V_c10 = 'EXTR' C 'CO' ('POIN' V 'PROC' ('POIN' 1.0)) ;
+'MESS' 'GBM c10 =' ('CHAI' 'FORMAT' '(E23.15)' V_c10) ;
+V_error = 'MAXI' ('ABS' (('EXCO' C 'CO') - (5. * (0.9801980198019802 ** (X / 0.1))))) ;
+'MESS' 'GBM error =' ('CHAI' 'FORMAT' '(E23.15)' V_error) ;
+V_enters = 'MAXI' ('RESU' ('EXCO' ('REAC' CL C) 'QCO')) ;
+'MESS' 'GBM enters =' ('CHAI' 'FORMAT' '(E23.15)' V_enters) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

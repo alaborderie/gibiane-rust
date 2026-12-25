@@ -683,3 +683,82 @@ fn fluid_and_porous_matrices_hold_exact_integrals() {
         close(form(&h, &corners, &corners), 1.5 * square * volume, 1e-12);
     }
 }
+
+/// `SORET` of a uniform potential is made of exact zeros on skewed elements of every
+/// shape, however large the potential: rounding would leave a transport, and an
+/// unsymmetric matrix. A shift changes nothing either.
+#[test]
+fn a_uniform_potential_drives_no_thermodiffusion() {
+    use ElemKind::*;
+    let triangle = [[0.1, 0.0, 0.0], [1.3, 0.2, 0.0], [0.3, 1.1, 0.0]];
+    let square = [[0.1, 0.0, 0.0], [1.3, 0.2, 0.0], [1.1, 1.3, 0.0], [-0.1, 0.9, 0.0]];
+    let raised = |face: &[[f64; 3]]| {
+        let top = face.iter().map(|[x, y, _]| [0.9 * x + 0.1, y + 0.2, 1.1 + 0.1 * x]);
+        face.iter().copied().chain(top).collect::<Vec<_>>()
+    };
+    let tip = |face: &[[f64; 3]]| [face, &[[0.4, 0.3, 1.2]]].concat();
+    for kind in [Seg2, Seg3, Tri3, Tri6, Qua4, Qua8, Tet4, Pyr5, Pri6, Cub8, Te10, Cu20] {
+        let (space, corners) = match kind.linear() {
+            Seg2 => (Space::Line, vec![[0.1, 0.0, 0.0], [0.8, 0.0, 0.0]]),
+            Tri3 => (Space::PlaneStrain, triangle.to_vec()),
+            Qua4 => (Space::PlaneStrain, square.to_vec()),
+            Tet4 => (Space::Solid, tip(&triangle)),
+            Pyr5 => (Space::Solid, tip(&square)),
+            Pri6 => (Space::Solid, raised(&triangle)),
+            _ => (Space::Solid, raised(&square)),
+        };
+        let mut at = vec![[0.0; 3]; kind.nodes()];
+        kind.corners().iter().zip(&corners).for_each(|(&i, x)| at[i] = *x);
+        for edge in kind.edges().iter().filter(|e| e.len() == 3) {
+            at[edge[1]] = std::array::from_fn(|i| 0.5 * (at[edge[0]][i] + at[edge[2]][i]));
+        }
+        let mut nodes = NodeStore::default();
+        let ids: Vec<NodeId> = at.iter().map(|x| nodes.add(*x, 0.0).unwrap()).collect();
+        let m = model(kind, ids.clone(), Physics::Conduction, space);
+        let (mat, factor) = (params(&m, &[("K", 0.7)]), params(&m, &[("F", 2.0)]));
+        let terms = |h: &dyn Fn([f64; 3]) -> f64| {
+            let mut potential = NodeField::new(Nature::Diffuse);
+            ids.iter().zip(&at).for_each(|(n, x)| potential.accumulate("H", *n, h(*x)));
+            let k = soret(&nodes, &m, &mat, &factor, &potential).unwrap();
+            k.elements().flat_map(|b| b.unit.to_vec()).collect::<Vec<f64>>()
+        };
+        for level in [1.0, 1e16, -3.7e12, 1e300] {
+            assert!(terms(&|_| level).iter().all(|v| *v == 0.0), "{kind:?} {level:e}");
+        }
+        let slope = terms(&|[x, ..]| x);
+        assert!(slope.iter().any(|v| v.abs() > 1e-3), "{kind:?}");
+        let shifted = terms(&|[x, ..]| 1024.0 + x);
+        assert!(slope.iter().zip(&shifted).all(|(a, b)| (a - b).abs() < 1e-11), "{kind:?}");
+    }
+}
+
+/// Potentials and multipliers at both ends of the reals: the matrix is that of
+/// `H = -1, 1` times their product, and only a term beyond the reals is refused.
+#[test]
+fn thermodiffusion_survives_extreme_potentials_and_multipliers() {
+    let mut nodes = NodeStore::default();
+    let square = [[0.0, 0.0, 0.0], [10.0, 0.0, 0.0], [10.0, 10.0, 0.0], [0.0, 10.0, 0.0]];
+    let ids: Vec<NodeId> = square.iter().map(|x| nodes.add(*x, 0.0).unwrap()).collect();
+    let m = model(ElemKind::Qua4, ids.clone(), Physics::Conduction, Space::PlaneStrain);
+    let mat = params(&m, &[("K", 0.7)]);
+    let terms = |h: [f64; 4], k: f64| {
+        let mut potential = NodeField::new(Nature::Diffuse);
+        ids.iter().zip(h).for_each(|(n, v)| potential.accumulate("H", *n, v));
+        soret(&nodes, &m, &mat, &params(&m, &[("F", k)]), &potential)
+            .map(|k| k.elements().flat_map(|b| b.unit.to_vec()).collect::<Vec<f64>>())
+    };
+    let ramp = |a: f64| [-a, a, a, -a];
+    let unit = terms(ramp(1.0), 1.0).unwrap();
+    assert!(unit.iter().any(|v| v.abs() > 0.1));
+    for (a, k) in [(1e308, 1e-307), (1e-307, 1e308), (1.7e308, 1e-308), (f64::MAX, 1e-308), (5e-324, 1e308)] {
+        let product = a * k;
+        for (got, one) in terms(ramp(a), k).unwrap().iter().zip(&unit) {
+            assert!((got - product * one).abs() <= 1e-14 * product, "{a:e} {k:e}: {got:e} {one:e}");
+        }
+    }
+    for level in [1.0, 1e16, 1e300, 1e308, f64::MAX, -f64::MAX, 5e-324, -5e-324] {
+        assert!(terms([level; 4], 1e308).unwrap().iter().all(|v| *v == 0.0), "{level:e}");
+    }
+    let refused = terms(ramp(1e308), 1e10).unwrap_err();
+    assert_eq!(refused.kind, gibiane_core::ErrorKind::Value);
+}

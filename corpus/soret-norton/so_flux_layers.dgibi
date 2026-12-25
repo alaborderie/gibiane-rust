@@ -1,0 +1,26 @@
+* gibiane-rust original case so_flux_layers.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 1 'ELEM' 'SEG2' ;
+A = 'POIN' 0. ;
+B = 'POIN' 1.0 ;
+V = 'DROI' 8 A B ;
+X = 'COOR' 1 V ;
+LEFT = A ; RIGHT = B ;
+P1 = 'POIN' V 'PROC' ('POIN' 0.5) ;
+V1 = 'DROI' 4 A P1 ; V2 = 'DROI' 4 P1 B ;
+'ELIM' 1.E-6 (V1 'ET' V2) V ;
+M1 = 'MODE' V1 'DIFFUSION' ; M2 = 'MODE' V2 'DIFFUSION' ; MO = M1 'ET' M2 ;
+MA = ('MATE' M1 'KD' 0.5) 'ET' ('MATE' M2 'KD' 50.0) ;
+KC = ('MANU' 'CHML' M1 'K' 1.0) 'ET' ('MANU' 'CHML' M2 'K' 3.0) ;
+H = 'NOMC' 'H' (2.0 * X) ;
+KT = ('COND' MO MA) 'ET' ('SORET' MO MA KC H) ;
+C1 = 'BLOQ' 'CO' LEFT ; C2 = 'BLOQ' 'CO' RIGHT ;
+C = 'RESO' (KT 'ET' C1 'ET' C2) (('DEPI' C1 1.0) 'ET' ('DEPI' C2 4.0)) ;
+V_interface = 'EXTR' C 'CO' P1 ;
+'MESS' 'GBM interface =' ('CHAI' 'FORMAT' '(E23.15)' V_interface) ;
+V_enters = 'MAXI' ('RESU' ('EXCO' ('REAC' C1 C) 'QCO')) ;
+'MESS' 'GBM enters =' ('CHAI' 'FORMAT' '(E23.15)' V_enters) ;
+V_leaves = 'MAXI' ('RESU' ('EXCO' ('REAC' C2 C) 'QCO')) ;
+'MESS' 'GBM leaves =' ('CHAI' 'FORMAT' '(E23.15)' V_leaves) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

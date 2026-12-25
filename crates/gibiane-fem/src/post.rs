@@ -294,7 +294,7 @@ pub fn is_strain_or_stress(field: &ElemField) -> bool {
             || ["RTSS", "RTTT", "RTST", "N11", "N22", "N12", "M11", "M22", "M12"].contains(&n.as_str())
             || (n.len() == 4
                 && ["EP", "GA", "SM"].contains(&&n[..2])
-                && !["EPAI", "EPSE"].contains(&n.as_str()))
+                && !["EPAI", "EPSE", "SMAX"].contains(&n.as_str()))
     })
 }
 

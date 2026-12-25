@@ -40,9 +40,9 @@ struct Motion {
 
 /// `m 2^e`, with `1 <= |m| < 2`: a number that neither overflows nor underflows.
 #[derive(Clone, Copy, Debug)]
-struct Scaled {
-    m: f64,
-    e: i32,
+pub(crate) struct Scaled {
+    pub(crate) m: f64,
+    pub(crate) e: i32,
 }
 
 /// The base acceleration over a step, linear from `a` to `b`.
@@ -73,7 +73,7 @@ impl Scaled {
     const ZERO: Self = Self { m: 0.0, e: NOTHING };
 
     /// `x 2^e`.
-    fn new(x: f64, e: i32) -> Self {
+    pub(crate) fn new(x: f64, e: i32) -> Self {
         if x == 0.0 {
             return Self::ZERO;
         }
@@ -425,7 +425,7 @@ impl Oscillator {
 /// `x * 2^k` for a normal `x`, exact while the result is normal, zero or infinite
 /// far out of range. In three steps when `2^k` is not a number: only the last one
 /// may round.
-fn ldexp(x: f64, k: i32) -> f64 {
+pub(crate) fn ldexp(x: f64, k: i32) -> f64 {
     // `2^k`, from its bits.
     let power = |k: i32| f64::from_bits(((k + 1023) as u64) << 52);
     if (-1022..=1023).contains(&k) {

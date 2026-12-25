@@ -12,8 +12,8 @@
   "sha256sums_sha256": "9e8b95ddf0920a1ef89315c94b62bb270850cc4e18f5639b6a08dca9f0591955",
   "rust_dispatch": {
    "file": "crates/gibiane-interp/src/ops/mod.rs",
-   "sha256": "0fd2df11d1829d0774a265940fe82403ef215e365962e378b40b1b67275134ca",
-   "registered_operators": 184
+   "sha256": "71475f7a256a5bcc013ae1576e0b3f41ace09b0111470693ea4d00a2746f7ec6",
+   "registered_operators": 185
   },
   "coverage": {
    "file": "inventory/coverage-v1.json",
@@ -26,15 +26,15 @@
   "notice_files": 1099,
   "v1_items": 207,
   "dispatch_status": {
-   "exact_match": 164,
+   "exact_match": 165,
    "exact_name_semantic_conflict": 1,
    "intended_four_letter_alias": 1,
    "refused_prefix_collision": 41,
    "four_letter_prefix_collision": 0,
-   "not_in_rust": 892
+   "not_in_rust": 891
   },
-  "intended_name_dispatch": 165,
-  "raw_lookup_hits": 166,
+  "intended_name_dispatch": 166,
+  "raw_lookup_hits": 167,
   "v1_items_with_notice": 108,
   "v1_items_by_match": {
    "name_match": 106,
@@ -8682,9 +8682,9 @@
    "name": "sore",
    "file": "sore.notice",
    "sha256": "f319f810b20d5a164611282d6556285a12225c56cfc0c6f42567c55bb66822a5",
-   "dispatch_status": "not_in_rust",
-   "raw_rust_lookup_kind": "none",
-   "raw_rust_lookup_target": null,
+   "dispatch_status": "exact_match",
+   "raw_rust_lookup_kind": "exact",
+   "raw_rust_lookup_target": "SORE",
    "v1_ids": []
   },
   {

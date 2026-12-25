@@ -1,0 +1,22 @@
+* gibiane-rust original case so_ortho_2d_heat.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 2 'ELEM' 'QUA4' 'MODE' 'PLAN' 'DEFO' ;
+A = 0.0 0. ; B = 2.0 0. ;
+V = ('DROI' 4 A B) 'TRAN' 3 (0. 1.0) ;
+X = 'COOR' 1 V ; Y = 'COOR' 2 V ;
+LEFT = 'POIN' V 'DROI' A (0.0 1.0) 1.E-6 ;
+RIGHT = 'POIN' V 'DROI' B (2.0 1.0) 1.E-6 ;
+MO = 'MODE' V 'THERMIQUE' 'CONDUCTION' 'ORTHOTROPE' ;
+MA = 'MATE' MO 'K1' 0.7 'K2' 0.02 ;
+H = 'NOMC' 'H' ((0.8 * X) + (-1.5 * Y)) ;
+KC = 'MANU' 'CHML' MO 'K' 1.2 ;
+S = 'SORET' MO MA KC H ;
+KT = ('COND' MO MA) 'ET' S ;
+CL = 'BLOQ' 'T' A ;
+C = 'RESO' (KT 'ET' CL) ('DEPI' CL 5.0) ;
+V_error = 'MAXI' ('ABS' (('EXCO' C 'T') - (5. * (0.6129032258064516 ** (2.0 * X)) * (1.8571428571428574 ** (3.0 * Y))))) ;
+'MESS' 'GBM error =' ('CHAI' 'FORMAT' '(E23.15)' V_error) ;
+V_enters = 'MAXI' ('RESU' ('EXCO' ('REAC' CL C) 'Q')) ;
+'MESS' 'GBM enters =' ('CHAI' 'FORMAT' '(E23.15)' V_enters) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

@@ -1,0 +1,22 @@
+* gibiane-rust original case so_balance_qua4.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 2 'ELEM' 'QUA4' 'MODE' 'PLAN' 'DEFO' ;
+A = 0.0 0. ; B = 2.0 0. ;
+V = ('DROI' 5 A B) 'TRAN' 3 (0. 1.0) ;
+X = 'COOR' 1 V ; Y = 'COOR' 2 V ;
+LEFT = 'POIN' V 'DROI' A (0.0 1.0) 1.E-6 ;
+RIGHT = 'POIN' V 'DROI' B (2.0 1.0) 1.E-6 ;
+MO = 'MODE' V 'DIFFUSION' 'FICK' ;
+MA = 'MATE' MO 'KD' 0.7 ;
+H = 'NOMC' 'H' ((X * X) - (3. * X * Y)) ;
+KC = 'MANU' 'CHML' MO 'K' 0.4 ;
+S = 'SORET' MO MA KC H ;
+KT = ('COND' MO MA) 'ET' S ;
+CL = 'BLOQ' 'CO' LEFT ;
+FACE = ('CONT' V) 'ELEM' 'APPUYE' 'STRICTEMENT' RIGHT ;
+F = ('FLUX' MO 0.3 FACE) 'ET' ('SOUR' MO 1.5 V) ;
+C = 'RESO' (KT 'ET' CL) (('DEPI' CL 2.) 'ET' F) ;
+V_leaves = 'MAXI' ('RESU' ('EXCO' ('REAC' CL C) 'QCO')) ;
+'MESS' 'GBM leaves =' ('CHAI' 'FORMAT' '(E23.15)' V_leaves) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

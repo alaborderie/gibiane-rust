@@ -1,0 +1,22 @@
+* gibiane-rust original case so_ortho_3d_heat.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 3 'ELEM' 'QUA4' ;
+A = 0. 0. 0. ; B = 1. 0. 0. ;
+V = (('DROI' 3 A B) 'TRAN' 3 (0. 1. 0.)) 'VOLU' 3 'TRAN' (0. 0. 1.) ;
+X = 'COOR' 1 V ; Y = 'COOR' 2 V ; Z = 'COOR' 3 V ;
+LEFT = 'POIN' V 'PLAN' A (0. 1. 0.) (0. 0. 1.) 1.E-6 ;
+RIGHT = 'POIN' V 'PLAN' B (1. 1. 0.) (1. 0. 1.) 1.E-6 ;
+MO = 'MODE' V 'THERMIQUE' 'CONDUCTION' 'ORTHOTROPE' ;
+MA = 'MATE' MO 'K1' 0.7 'K2' 0.02 'K3' 5. ;
+H = 'NOMC' 'H' ((0.8 * X) + (-1.5 * Y) + (0.5 * Z)) ;
+KC = 'MANU' 'CHML' MO 'K' 1.2 ;
+S = 'SORET' MO MA KC H ;
+KT = ('COND' MO MA) 'ET' S ;
+CL = 'BLOQ' 'T' A ;
+C = 'RESO' (KT 'ET' CL) ('DEPI' CL 5.0) ;
+V_error = 'MAXI' ('ABS' (('EXCO' C 'T') - (5. * (0.7241379310344828 ** (3.0 * X)) * (1.8571428571428574 ** (3.0 * Y)) * (0.8181818181818181 ** (3.0 * Z))))) ;
+'MESS' 'GBM error =' ('CHAI' 'FORMAT' '(E23.15)' V_error) ;
+V_enters = 'MAXI' ('RESU' ('EXCO' ('REAC' CL C) 'Q')) ;
+'MESS' 'GBM enters =' ('CHAI' 'FORMAT' '(E23.15)' V_enters) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

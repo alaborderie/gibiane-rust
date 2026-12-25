@@ -1445,17 +1445,100 @@ fn forces_below_the_rounding_of_the_pressure_are_refused() {
     }
 }
 
-/// `neg_chaboche` once expected a refusal; its archived bytes now have to run.
+/// `neg_chaboche` and `neg_fluage_norton` once expected a refusal; their archived bytes
+/// now have to run.
 #[test]
-fn the_former_refusal_of_chaboche_runs() {
+fn the_former_refusals_of_chaboche_and_norton_run() {
     let corpus = concat!(env!("CARGO_MANIFEST_DIR"), "/../../corpus/viscoelasticity/");
-    let out = gibiane(&[&format!("{corpus}neg_chaboche.dgibi")]);
-    assert!(out.status.success() && text(&out.stdout).contains("GBM_END"));
     let manifest = std::fs::read_to_string(format!("{corpus}manifest.json")).unwrap();
     assert_eq!(manifest.matches("\"sha256\":").count(), 68);
-    let case = manifest.split_once("\"id\": \"neg_chaboche\"").unwrap().1.split_once("\"id\"").unwrap().0;
-    assert!(case.contains("fa0f2466e2c4cf8b89da3930090147d4c018c32d6a303b6a0993d44816fd22fb"));
-    assert!(case.contains("\"expected_acceptance\": true"));
+    assert_eq!(manifest.matches("\"expected_acceptance\": true").count(), 2);
+    for (name, digest) in [
+        ("neg_chaboche", "fa0f2466e2c4cf8b89da3930090147d4c018c32d6a303b6a0993d44816fd22fb"),
+        ("neg_fluage_norton", "e5072142d1480519e69ae727492e4d6f6dd1095831cb40c913418bc68dba864c"),
+    ] {
+        let out = gibiane(&[&format!("{corpus}{name}.dgibi")]);
+        assert!(out.status.success() && text(&out.stdout).contains("GBM_END"), "{name}");
+        let case = manifest.split_once(&format!("\"id\": \"{name}\"")).unwrap().1;
+        let case = case.split_once("\"id\"").unwrap().0;
+        assert!(case.contains(digest) && case.contains("\"expected_acceptance\": true"), "{name}");
+    }
+}
+
+/// A uniform potential, however large, drives nothing: the profile is that of `COND`
+/// alone, and the matrix stays symmetric for the conjugate gradient.
+#[test]
+fn a_uniform_soret_potential_changes_nothing() {
+    let plane = "V = (DROI 6 A B) TRAN 2 (0. 0.5) ; LEFT = POIN V DROI A (0. 0.5) 1.E-6 ;
+        RIGHT = POIN V DROI B (2. 0.5) 1.E-6 ;";
+    let solid = "V = ((DROI 2 A B) TRAN 2 (0. 0.5 0.)) VOLU 2 TRAN (0. 0. 1.) ;
+        LEFT = POIN V PLAN A (0. 1. 0.) (0. 0. 1.) 1.E-6 ;
+        RIGHT = POIN V PLAN B (2. 1. 0.) (2. 0. 1.) 1.E-6 ;";
+    for (elem, dim) in
+        [("TRI3", 2), ("QUA4", 2), ("TRI6", 2), ("QUA8", 2), ("CUB8", 3), ("TE10", 3), ("CU20", 3)]
+    {
+        let (z, mesh) = if dim == 2 { ("", plane) } else { ("0.", solid) };
+        for (at, level) in ["1.", "1.E16", "-3.7E12"].iter().enumerate() {
+            for (solve, how) in [("RESO", ""), ("KRES", "'CG'")] {
+                let source = format!(
+                    "OPTI ECHO 0 ; OPTI DIME {dim} ELEM {elem} ; A = 0. 0. {z} ; B = 2. 0. {z} ;
+{mesh}
+MO = MODE V DIFFUSION FICK ; MA = MATE MO 'KD' 0.7 ;
+H = NOMC 'H' ((0. * (COOR 1 V)) + ({level})) ;
+KT = (COND MO MA) ET (SORET MO MA (MANU CHML MO 'K' 2.) H) ;
+C1 = BLOQ 'CO' LEFT ; C2 = BLOQ 'CO' RIGHT ;
+C = {solve} (KT ET C1 ET C2) ((DEPI C1 1.) ET (DEPI C2 4.)) {how} ;
+MID = EXTR C 'CO' (POIN V PROC (1. 0. {z})) ;
+R1 = MAXI (RESU (EXCO (REAC C1 C) 'QCO')) ; R2 = MAXI (RESU (EXCO (REAC C2 C) 'QCO')) ;
+FIN ;
+"
+                );
+                let out = succeeds(&program(&format!("soret_{elem}_{solve}_{at}.dgibi"), source.as_bytes()));
+                // `D (4 - 1) / 2` through a section of 0.5.
+                for (name, expected) in [("MID", 2.5), ("R1", -0.525), ("R2", 0.525)] {
+                    let got = scalar(&out, name);
+                    assert!((got - expected).abs() < 1e-11, "{elem} {solve} {level} {name}: {got}");
+                }
+            }
+        }
+    }
+}
+
+/// Potentials whose differences overflow still give their finite matrix.
+#[test]
+fn a_soret_potential_wider_than_the_reals_is_accepted() {
+    let run = |name: &str, level: &str, k: &str| {
+        let source = format!(
+            "OPTI ECHO 0 ; OPTI DIME 2 ELEM QUA4 MODE PLAN DEFO ;
+V = (DROI 1 (0. 0.) (10. 0.)) TRAN 1 (0. 10.) ;
+MO = MODE V DIFFUSION FICK ; MA = MATE MO 'KD' 0.7 ;
+H = NOMC 'H' (((COOR 1 V) - 5.) * {level}) ;
+S = SORET MO MA (MANU CHML MO 'K' {k}) H ;
+CL = BLOQ 'CO' (POIN V DROI (0. 0.) (0. 10.) 1.E-6) ;
+C = RESO ((COND MO MA) ET S ET CL) (DEPI CL 1.) ;
+FAR = EXTR C 'CO' (POIN V PROC (10. 0.)) ;
+FIN ;
+"
+        );
+        gibiane(&[&program(name, source.as_bytes()), "--json-summary"])
+    };
+    // `q = K H' h / 2` is 10 throughout, the far value `(1 - q) / (1 + q)`.
+    for (name, level, k) in [
+        ("soret_unit.dgibi", "2.", "1."),
+        ("soret_huge.dgibi", "2.E307", "1.E-307"),
+        ("soret_tiny.dgibi", "2.E-308", "1.E308"),
+        ("soret_flat.dgibi", "0.", "1.E308"),
+    ] {
+        let out = run(name, level, k);
+        let stdout = text(&out.stdout);
+        assert!(out.status.success(), "{stdout}");
+        let expected = if level == "0." { 1.0 } else { -9.0 / 11.0 };
+        let got = scalar(&stdout, "FAR");
+        assert!((got - expected).abs() < 1e-12, "{name}: {got}");
+    }
+    let out = run("soret_beyond.dgibi", "2.E307", "1.E10");
+    let stdout = text(&out.stdout);
+    assert!(!out.status.success() && stdout.contains("depasse le plus grand reel"), "{stdout}");
 }
 
 #[test]

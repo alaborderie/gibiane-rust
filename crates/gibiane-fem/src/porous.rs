@@ -302,8 +302,7 @@ impl Consolidation {
         if let Some(z) = model.zones.iter().find(other) {
             let what = match z.behaviour {
                 b if b.is_plastic() => "PLASTIQUE",
-                b if b.is_viscoplastic() => "VISCOPLASTIQUE",
-                _ => z.physics.name(),
+                b => b.time_law().unwrap_or(z.physics.name()),
             };
             return Err(Error::unsupported(format!("PASAPAS : modele POREUX avec {what}")));
         }

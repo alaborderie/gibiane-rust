@@ -94,11 +94,9 @@ impl Body {
         if let Some(z) = model.zones.iter().find(small_only).filter(|_| large) {
             return Err(Error::unsupported(format!("GRANDS_DEPLACEMENTS pour {}", z.physics.name())));
         }
-        if large && model.zones.iter().any(|z| z.behaviour.is_viscoelastic()) {
-            return Err(Error::unsupported("GRANDS_DEPLACEMENTS avec FLUAGE"));
-        }
-        if large && model.zones.iter().any(|z| z.behaviour.is_viscoplastic()) {
-            return Err(Error::unsupported("GRANDS_DEPLACEMENTS avec VISCOPLASTIQUE"));
+        let timed = model.zones.iter().find_map(|z| z.behaviour.time_law());
+        if let Some(law) = timed.filter(|_| large) {
+            return Err(Error::unsupported(format!("GRANDS_DEPLACEMENTS avec {law}")));
         }
         if large && model.zones.iter().any(|z| matches!(z.space, Space::Fourier(_))) {
             return Err(Error::unsupported("GRANDS_DEPLACEMENTS en mode FOUR"));
@@ -843,11 +841,8 @@ pub fn tangent_stiffness(
         if zone.behaviour == Behaviour::Damage {
             return Err(Error::unsupported("KTAN d'un modele ENDOMMAGEMENT"));
         }
-        if zone.behaviour.is_viscoelastic() {
-            return Err(Error::unsupported("KTAN d'un modele FLUAGE"));
-        }
-        if zone.behaviour.is_viscoplastic() {
-            return Err(Error::unsupported("KTAN d'un modele VISCOPLASTIQUE"));
+        if let Some(law) = zone.behaviour.time_law() {
+            return Err(Error::unsupported(format!("KTAN d'un modele {law}")));
         }
         if !zone.behaviour.is_plastic() {
             out.blocks.extend(stiffness(nodes, &Model { zones: vec![zone.clone()] }, material)?.blocks);

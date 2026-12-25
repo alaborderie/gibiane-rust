@@ -1,0 +1,9 @@
+* gibiane-rust original case neg_norton_variable.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 2 'ELEM' 'QUA4' 'MODE' 'PLAN' 'CONT' ;
+V = ('DROI' 1 (0. 0.) (1. 0.)) 'TRAN' 1 (0. 1.) ;
+MO = 'MODE' V 'MECANIQUE' 'ELASTIQUE' 'ISOTROPE' 'FLUAGE' 'NORTON' ;
+EV = 'EVOL' 'MANU' 'T' ('PROG' 0. 1.) 'AF1' ('PROG' 1.E-4 2.E-4) ;
+MA = 'MATE' MO 'YOUN' 1000.0 'NU' 0.3 'AF1' EV 'AF2' 3.0 'AF3' 0.5 'SMAX' 10.0 ;
+'MESS' 'GBM_END' ;
+'FIN' ;

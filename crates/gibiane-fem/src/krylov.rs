@@ -7,7 +7,7 @@
 
 use crate::balance::Balanced;
 use crate::fluid::check_level;
-use crate::solve::System;
+use crate::solve::{System, is_unsymmetric};
 use crate::sparse::Csr;
 use gibiane_core::matrix::MULTIPLIER;
 use gibiane_core::{Error, NodeField, NodeStore, Result, Stiffness};
@@ -55,7 +55,22 @@ pub fn solve_iterative(
     if matrix.elements().any(|b| b.dofs.iter().any(|d| d.1 == "PI")) {
         return Err(Error::unsupported("solveur iteratif d'un modele LIQUIDE : employer RESO"));
     }
-    let (system, [elements]) = System::new(matrix, [matrix])?;
+    let mut options = options;
+    let (system, elements) = if is_unsymmetric(matrix, "resolution")? {
+        match options.method {
+            Method::Automatic => options.method = Method::Gmres,
+            Method::ConjugateGradient => {
+                return Err(Error::unsupported(
+                    "gradient conjugue d'une matrice non symetrique (SORET) : essayer GMRES",
+                ));
+            }
+            _ => {}
+        }
+        System::unsymmetric(matrix)?
+    } else {
+        let (system, [elements]) = System::new(matrix, [matrix])?;
+        (system, elements)
+    };
     let a = system.matrix(elements)?;
     system.check_resonance(nodes, &a)?;
     let a = Balanced::new(&a, &a.equilibration());

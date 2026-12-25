@@ -1,0 +1,24 @@
+* gibiane-rust original case so_flux_cub8_thermal.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 3 'ELEM' 'QUA4' ;
+A = 0. 0. 0. ; B = 1. 0. 0. ;
+V = (('DROI' 2 A B) 'TRAN' 2 (0. 1. 0.)) 'VOLU' 2 'TRAN' (0. 0. 1.) ;
+X = 'COOR' 1 V ; Y = 'COOR' 2 V ; Z = 'COOR' 3 V ;
+LEFT = 'POIN' V 'PLAN' A (0. 1. 0.) (0. 0. 1.) 1.E-6 ;
+RIGHT = 'POIN' V 'PLAN' B (1. 1. 0.) (1. 0. 1.) 1.E-6 ;
+MO = 'MODE' V 'THERMIQUE' 'CONDUCTION' ;
+MA = 'MATE' MO 'K' 0.7 ;
+H = 'NOMC' 'H' (0.75 * X) ;
+KC = 'MANU' 'CHML' MO 'K' 2.0 ;
+S = 'SORET' MO MA KC H ;
+KT = ('COND' MO MA) 'ET' S ;
+C1 = 'BLOQ' 'T' LEFT ; C2 = 'BLOQ' 'T' RIGHT ;
+C = 'RESO' (KT 'ET' C1 'ET' C2) (('DEPI' C1 1.0) 'ET' ('DEPI' C2 4.0)) ;
+V_enters = 'MAXI' ('RESU' ('EXCO' ('REAC' C1 C) 'Q')) ;
+'MESS' 'GBM enters =' ('CHAI' 'FORMAT' '(E23.15)' V_enters) ;
+V_leaves = 'MAXI' ('RESU' ('EXCO' ('REAC' C2 C) 'Q')) ;
+'MESS' 'GBM leaves =' ('CHAI' 'FORMAT' '(E23.15)' V_leaves) ;
+V_middle = 'EXTR' C 'T' ('POIN' V 'PROC' (0.5 0. 0.)) ;
+'MESS' 'GBM middle =' ('CHAI' 'FORMAT' '(E23.15)' V_middle) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

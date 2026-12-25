@@ -1,4 +1,5 @@
 //! Unified isotropic viscoplasticity: `VISCOPLASTIQUE PARFAIT` and `CHABOCHE`.
+//! `FLUAGE NORTON` shares all of it but the increment of `p`: see `norton`.
 //!
 //! With `J` the von Mises equivalent, both laws flow along `n = 3/2 (s - X) / J(s - X)`
 //! at the rate `dp/dt = <F / K>^N`, `F = J(s - X) - SIGY - R`. `PARFAIT` has neither
@@ -17,6 +18,7 @@
 //! [`gained`] and [`kept`].
 
 use crate::material::{Hooke, Matrix6, Properties, Property, Tensor, isotropic};
+use crate::norton::{self, Norton};
 use crate::plastic::{condensed, contract, deviator, minus, radial_tangent};
 use crate::shape::RulePoint;
 use gibiane_core::{Behaviour, Error, ModelZone, Physics, Result, Space};
@@ -29,6 +31,7 @@ pub fn is_parameter(behaviour: Behaviour, name: &str) -> bool {
     match behaviour {
         Behaviour::ViscoplasticPerfect => PERFECT.contains(&name),
         Behaviour::ViscoplasticChaboche => CHABOCHE.contains(&name),
+        Behaviour::Norton => norton::PARAMETERS.contains(&name),
         _ => false,
     }
 }
@@ -88,12 +91,14 @@ pub struct Viscoplasticity<'a> {
     zone: &'a ModelZone,
     young: Property<'a>,
     nu: Option<Property<'a>>,
-    /// In the order of `CHABOCHE`.
+    /// In the order of `CHABOCHE`, or of `norton::PARAMETERS`.
     parameters: Vec<Property<'a>>,
 }
 
 /// The law at one point.
 pub struct Point {
+    /// Replaces the overstress and the hardenings below, all null.
+    norton: Option<Norton>,
     bar: bool,
     planar: bool,
     young: f64,
@@ -174,8 +179,11 @@ fn gained(rate: f64, d: f64, covered: f64) -> f64 {
 
 impl<'a> Viscoplasticity<'a> {
     pub fn new(zone: &'a ModelZone, props: &Properties<'a>, rule: &[RulePoint]) -> Result<Self> {
-        let names: &[&str] =
-            if zone.behaviour == Behaviour::ViscoplasticChaboche { &CHABOCHE } else { &PERFECT };
+        let names: &[&str] = match zone.behaviour {
+            Behaviour::ViscoplasticChaboche => &CHABOCHE,
+            Behaviour::Norton => &norton::PARAMETERS,
+            _ => &PERFECT,
+        };
         Ok(Self {
             zone,
             young: props.require("YOUN", rule)?,
@@ -185,18 +193,25 @@ impl<'a> Viscoplasticity<'a> {
     }
 
     pub fn at(&self, e: usize, g: usize) -> Result<Point> {
+        let creeps = self.zone.behaviour == Behaviour::Norton;
         let read = |name: &str, p: &Property| {
             let value = p.at(e, g);
-            check(name, value).map(|()| value)
+            if creeps { norton::check(name, value) } else { check(name, value) }.map(|()| value)
         };
         let young = read("YOUN", &self.young)?;
         let nu = self.nu.as_ref().map_or(Ok(0.0), |nu| read("NU", nu))?;
         let mut given = [0.0; CHABOCHE.len()];
-        for ((out, name), p) in given.iter_mut().zip(CHABOCHE).zip(&self.parameters) {
+        let names: &[&str] = if creeps { &norton::PARAMETERS } else { &CHABOCHE };
+        for ((out, name), p) in given.iter_mut().zip(names).zip(&self.parameters) {
             *out = read(name, p)?;
         }
+        let norton = creeps.then(|| {
+            let [amplitude, exponent, hardening, ..] = std::mem::take(&mut given);
+            Norton { amplitude, exponent, hardening }
+        });
         let [threshold, viscosity, exponent, a, c, b, q] = given;
         Ok(Point {
+            norton,
             bar: self.nu.is_none(),
             planar: self.zone.space == Space::PlaneStress,
             young,
@@ -213,11 +228,15 @@ impl<'a> Viscoplasticity<'a> {
 }
 
 impl Point {
+    fn law(&self) -> &'static str {
+        if self.norton.is_some() { "FLUAGE NORTON" } else { "VISCOPLASTIQUE" }
+    }
+
     /// Stress for `strain`, less any thermal one, reached a time `lapse` after the
     /// state `old`. A null lapse is the instantaneous, elastic response.
     pub fn update(&self, strain: &Tensor, old: &State, lapse: f64) -> Result<Update> {
         if !(lapse >= 0.0 && lapse.is_finite()) {
-            return Err(Error::value(format!("VISCOPLASTIQUE : pas de temps {lapse:E} negatif ou non fini")));
+            return Err(Error::value(format!("{} : pas de temps {lapse:E} negatif ou non fini", self.law())));
         }
         if self.bar {
             self.uniaxial(strain[0], old, lapse)
@@ -234,6 +253,19 @@ impl Point {
     /// The unknown is `z = ln(F / F_trial)`: no power then overflows, and Newton's
     /// method sees two exponentials, whatever `N` and the length of the step.
     fn flow(&self, stiffness: f64, trial: Trial, old: &State, lapse: f64) -> Result<Option<Flow>> {
+        if let Some(law) = &self.norton {
+            let creep = law.creep(stiffness, trial.start, old.cumulated, lapse)?;
+            return Ok(creep.map(|creep| Flow {
+                increment: creep.increment,
+                recovered: 0.0,
+                kept: 1.0,
+                size: trial.start,
+                along: 0.0,
+                drop: stiffness * creep.increment + creep.stiffening,
+                others: creep.stiffening,
+                left: Some(creep.left),
+            }));
+        }
         let [a, c, b, saturation] = self.hardening;
         let threshold = self.threshold + saturation * (b * old.isotropic);
         let excess = trial.start - threshold;
@@ -336,6 +368,9 @@ impl Point {
 
     /// `H - S` where the least stress flows, `None` elsewhere: see `onset`.
     fn resistance(&self, start: f64, old: &State, lapse: f64) -> Option<f64> {
+        if let Some(law) = &self.norton {
+            return if start > 0.0 { None } else { law.resistance(old.cumulated, lapse) };
+        }
         let [a, c, b, saturation] = self.hardening;
         let part = b * old.isotropic;
         if lapse == 0.0 || start > 0.0 || self.threshold + saturation * part > 0.0 || self.exponent > 1.0 {
@@ -393,7 +428,7 @@ impl Point {
             out.yielding = self.gives_way(size.start, old, lapse);
             out.tangent[0][0] *= 1.0 - share;
         }
-        checked(out)
+        self.checked(out)
     }
 
     /// `bulk` is the modulus put in the tangent where matter flows.
@@ -417,7 +452,7 @@ impl Point {
             } else {
                 self.elastic.stiffness
             };
-            return checked(Update {
+            return self.checked(Update {
                 stress: trial,
                 tangent,
                 growth: None,
@@ -455,7 +490,7 @@ impl Point {
         let turn = lost * w * flow.kept * 2.0 * self.shear / flow.drop;
         let growth = (turn > 0.0 && size.square > 0.0)
             .then(|| [std::array::from_fn(|i| -turn * (back[i] - 2.0 / 3.0 * flow.along * n[i])), n]);
-        checked(Update { stress, tangent, growth, state, flowing: true, yielding: false })
+        self.checked(Update { stress, tangent, growth, state, flowing: true, yielding: false })
     }
 
     /// Finds the thickness strain that cancels `SMZZ` by Newton's method kept
@@ -490,7 +525,7 @@ impl Point {
                 full[2] - 2.0 * (sz / self.bulk + size.copysign(sz))
             };
         }
-        Err(Error::value("VISCOPLASTIQUE : contrainte plane non verifiee dans l'epaisseur"))
+        Err(Error::value(format!("{} : contrainte plane non verifiee dans l'epaisseur", self.law())))
     }
 
     /// Size of the elastic stresses whose difference is the stress: its rounding
@@ -503,6 +538,26 @@ impl Point {
             strain[2] += strain[0] + strain[1];
         }
         std::array::from_fn(|i| (0..6).map(|j| self.elastic.stiffness[i][j].abs() * strain[j]).sum())
+    }
+
+    fn checked(&self, out: Update) -> Result<Update> {
+        let finite = out
+            .stress
+            .iter()
+            .chain(&out.state.strain)
+            .chain(&out.state.kinematic)
+            .chain([&out.state.cumulated, &out.state.isotropic])
+            .chain(out.tangent.iter().flatten())
+            .chain(out.growth.iter().flatten().flatten())
+            .all(|v| v.is_finite());
+        if finite {
+            Ok(out)
+        } else {
+            Err(Error::value(format!(
+                "{} : contrainte ou etat interne hors des nombres representables",
+                self.law()
+            )))
+        }
     }
 
     /// Tangent before any flow.
@@ -543,23 +598,6 @@ fn condense(out: &mut Update, bulk: f64) {
     }
 }
 
-fn checked(out: Update) -> Result<Update> {
-    let finite = out
-        .stress
-        .iter()
-        .chain(&out.state.strain)
-        .chain(&out.state.kinematic)
-        .chain([&out.state.cumulated, &out.state.isotropic])
-        .chain(out.tangent.iter().flatten())
-        .chain(out.growth.iter().flatten().flatten())
-        .all(|v| v.is_finite());
-    if finite {
-        Ok(out)
-    } else {
-        Err(Error::value("VISCOPLASTIQUE : contrainte ou etat interne hors des nombres representables"))
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -571,6 +609,7 @@ mod tests {
     fn point(space: Space, [threshold, viscosity, exponent]: [f64; 3], hardening: [f64; 4]) -> Point {
         let (young, nu) = (1e5, 0.3);
         Point {
+            norton: None,
             bar: space == Space::Line,
             planar: space == Space::PlaneStress,
             young,
@@ -636,6 +675,70 @@ mod tests {
             }
         }
         assert!(flowed > 200 && unsymmetric > 100, "{flowed} {unsymmetric}");
+    }
+
+    /// The same for `FLUAGE NORTON`, bars included, from rest and from a crept state.
+    #[test]
+    fn norton_tangent_is_the_derivative_of_the_stress() {
+        let mut flowed = 0;
+        for space in [Space::Line].into_iter().chain(SPACES) {
+            for [exponent, hardening] in [[1.0, 1.0], [3.0, 1.0], [5.0, 0.4], [8.0, 0.2], [3.0, 1.6]] {
+                for lapse in [0.0, 1e-6, 1e-3, 1.0, 1e4] {
+                    for crept in [false, true] {
+                        let amplitude = 1e-3 / 200f64.powf(exponent);
+                        let norton = Some(Norton { amplitude, exponent, hardening });
+                        let at = Point { norton, ..point(space, [0.0; 3], NONE) };
+                        let missing = |j: usize| absent(space, j) || (space == Space::Line && j > 0);
+                        let mut first = [3e-3, -1e-3, 5e-4, 2e-3, -1e-3, 1e-3];
+                        let mut next = [4e-3, 1e-3, -2e-3, 5e-3, 2e-3, -3e-3];
+                        for j in (0..6).filter(|&j| missing(j)) {
+                            (first[j], next[j]) = (0.0, 0.0);
+                        }
+                        let mut old = State::default();
+                        if crept {
+                            old = at.update(&first, &old, 1e-2).unwrap().state;
+                        }
+                        let u = at.update(&next, &old, lapse).unwrap();
+                        flowed += usize::from(u.flowing);
+                        assert!(u.growth.is_none());
+                        let h = 2e-6;
+                        for j in (0..6).filter(|&j| !missing(j)) {
+                            let shifted = |by: f64| {
+                                let mut e = next;
+                                e[j] += by * h;
+                                at.update(&e, &old, lapse).unwrap().stress
+                            };
+                            let [a, b, c, d] = [-2.0, -1.0, 1.0, 2.0].map(shifted);
+                            for i in 0..6 {
+                                let slope = (a[i] - 8.0 * b[i] + 8.0 * c[i] - d[i]) / (12.0 * h);
+                                let gap = (slope - u.tangent[i][j]).abs() / at.young;
+                                assert!(gap < 1e-8, "{space:?} {norton:?} {lapse} ({i},{j}): {gap:e}");
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        assert!(flowed > 150, "{flowed}");
+    }
+
+    /// At rest the tangent is the limit of the scheme, or the elastic one where
+    /// nothing would be left.
+    #[test]
+    fn norton_tangent_at_rest() {
+        for (exponent, hardening, old, share) in [
+            (3.0, 0.5, 0.0, 1.0),
+            (1.0, 0.5, 0.0, 1.0 / (1.0 + 1e5 * 1e-5 * 2f64.sqrt())),
+            (2.0, 2.0, 1e-4, 1.0 / (1.0 + 1e5 * 1e-4 * 2.0 * 2.0 * 1e-5f64.sqrt() / 1e-2)),
+            (0.5, 1.0, 0.0, 1.0),
+        ] {
+            let norton = Some(Norton { amplitude: 1e-5, exponent, hardening });
+            let at = Point { norton, ..point(Space::Line, [0.0; 3], NONE) };
+            let old = State { cumulated: old, ..State::default() };
+            let u = at.update(&[0.0; 6], &old, 2.0).unwrap();
+            assert!((u.tangent[0][0] / (share * at.young) - 1.0).abs() < 1e-12, "{exponent} {hardening}");
+            assert_eq!(u.yielding, exponent < 1.0);
+        }
     }
 
     #[test]
@@ -955,12 +1058,13 @@ mod tests {
             |u| u.tangent[1][1] = f64::NAN,
             |u| u.growth = Some([[f64::NAN; 6], [0.0; 6]]),
         ];
+        let at = point(Space::Solid, [1.0; 3], NONE);
         for change in spoil {
             let mut u = Update { ..fine };
             change(&mut u);
-            assert_eq!(checked(u).err().unwrap().kind, gibiane_core::ErrorKind::Value);
+            assert_eq!(at.checked(u).err().unwrap().kind, gibiane_core::ErrorKind::Value);
         }
-        assert!(checked(fine).is_ok());
+        assert!(at.checked(fine).is_ok());
         for space in [Space::Line, Space::Solid, Space::PlaneStress] {
             let at = point(space, [1.0, 2.0, 1.0], HARD);
             let e = at.update(&[1e306, 0.0, 0.0, 0.0, 0.0, 0.0], &State::default(), 1.0).err().unwrap();

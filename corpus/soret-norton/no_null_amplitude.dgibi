@@ -1,0 +1,27 @@
+* gibiane-rust original case no_null_amplitude.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 2 'ELEM' 'QUA4' 'MODE' 'PLAN' 'CONT' ;
+A = 0. 0. ; B = 1. 0. ;
+L = 'DROI' 1 A B ;
+V = L 'TRAN' 1 (0. 1.) ;
+MO = 'MODE' V 'MECANIQUE' 'ELASTIQUE' 'ISOTROPE' 'FLUAGE' 'NORTON' ;
+MA = 'MATE' MO 'YOUN' 1000.0 'NU' 0.3 'AF1' 0.0 'AF2' 3.0 'AF3' 0.5 'SMAX' 10.0 ;
+CL = ('BLOQ' 'UX' ('COTE' 4 V)) 'ET' ('BLOQ' 'UY' L) ;
+FACE = 'COTE' 2 V ; TIP = 'POIN' FACE 'PROC' B ;
+F = 'PRES' 'MASS' MO -1. FACE ;
+TAB = 'TABL' ;
+TAB . 'MODELE' = MO ;
+TAB . 'CARACTERISTIQUES' = MA ;
+TAB . 'BLOCAGES_MECANIQUES' = CL ;
+TAB . 'CHARGEMENT' = 'CHAR' 'MECA' F ('EVOL' 'MANU' ('PROG' 0.0 1000000.0) ('PROG' 3.0 3.0)) ;
+TAB . 'TEMPS_CALCULES' = ('PROG' 0.0 1.0 1000000.0) ;
+TAB . 'PRECISION' = 1.E-10 ;
+PASAPAS TAB ;
+V_e2 = 'EXTR' (TAB . 'DEPLACEMENTS' . 2) 'UX' TIP ;
+'MESS' 'GBM e2 =' ('CHAI' 'FORMAT' '(E23.15)' V_e2) ;
+V_epse2_lo = 'MINI' ('EXCO' (TAB . 'VARIABLES_INTERNES' . 2) 'EPSE') ;
+'MESS' 'GBM epse2_lo =' ('CHAI' 'FORMAT' '(E23.15)' V_epse2_lo) ;
+V_epse2_hi = 'MAXI' ('EXCO' (TAB . 'VARIABLES_INTERNES' . 2) 'EPSE') ;
+'MESS' 'GBM epse2_hi =' ('CHAI' 'FORMAT' '(E23.15)' V_epse2_hi) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

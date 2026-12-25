@@ -5,20 +5,20 @@ Cast3M 2026 macOS arm64 notices (`dd882fe9…`). `inventory/notices-2026/build.p
 verifies all 1,099 `.notice` files against `SHA256SUMS` and `inventory.json`.
 The metadata reconciliation is in
 [`reconciliation.json`](../inventory/notices-2026/reconciliation.json). Of the
-1,099 notice names, **165 reach the Rust operator of the same name**: 164 by an
+1,099 notice names, **166 reach the Rust operator of the same name**: 165 by an
 exact name and one, `PASAPAS`, by its intended four-letter form `PASA`. The
 others are not coverage:
 
 | `dispatch_status` | Notices | Meaning |
 | --- | ---: | --- |
-| `exact_match` | 164 | Same name as a registered operator. |
+| `exact_match` | 165 | Same name as a registered operator. |
 | `intended_four_letter_alias` | 1 | `PASAPAS` to `PASA`. |
 | `exact_name_semantic_conflict` | 1 | `DIAG`: same name, different operation. |
 | `refused_prefix_collision` | 41 | An unrelated name that the four-letter rule would send to another operator, e.g. `CONTINU` to `CONT`, `LIREFLOT` to `LIRE`, `TABLO2D` to `TABL`, `TRANSFER` to `TRAN`. Since Wave 11-A the dispatch refuses each by name as unavailable. |
 | `four_letter_prefix_collision` | 0 | The same, not refused. The tests require zero. |
-| `not_in_rust` | 892 | No registered operator. |
+| `not_in_rust` | 891 | No registered operator. |
 
-The raw lookup result (166 hits: 165 exact, 1 by four letters) is kept per
+The raw lookup result (167 hits: 166 exact, 1 by four letters) is kept per
 notice in `raw_rust_lookup_kind` and `raw_rust_lookup_target` as a diagnostic.
 `exact_match` is a name match only and says nothing about behaviour. Separately,
 108 of the 207 v1 baseline items have an exact notice-stem match.
@@ -521,3 +521,57 @@ Each item is checked by analytical tests in
   and **`CHAN SURFACE`** gives every facet of the solids once.
   `CHAN` conversions such as `QUA8` to `TRI6` or `CU27` to `TET4` are still
   refused.
+
+## Done in Wave 19-A (2026-12-25)
+
+- **`SORET`** (dispatched as `SORE`): `RIG1 = SORET MODEL MAT K H`, for
+  `THERMIQUE CONDUCTION` and `DIFFUSION FICK`, isotropic or orthotropic, on every
+  element and mode that `COND` takes. The flux is `J = -D K grad(H) C`, and the matrix
+  adds to that of `COND`. The first `MCHAML` is the material, the second the
+  multiplier `K`, of one component. Of a potential with several components the first
+  is used, with a warning.
+- **Unsymmetric systems:** `RESO` used to keep the symmetric part of a computed
+  matrix. It now factorises an unsymmetric one by a sparse LU with pivoting and
+  refinement; `RESO ITER` and `KRES` use GMRES. Conjugate gradients, unilateral
+  conditions, `VIBR`, `DIAGNEG` and the harmonic and time analyses refuse such a
+  matrix instead of using half of it. Unsymmetric matrices given through `MANU` stay
+  refused as before.
+- **`MODE ... FLUAGE NORTON`**: `AF1`, `AF2`, `AF3`, `SMAX` in `MATE`, quasi-static
+  `PASAPAS`, bars, plane stress, plane strain, axisymmetry and solids; `SAUV`/`REST`
+  (code 11). The step is implicit and its tangent is the derivative of the discrete
+  stress.
+- Reading choices, which only a Cast3M run can settle:
+  - `AF1 s^AF2 t^AF3` is the creep **strain** under a constant stress, not its rate, and
+    the law hardens by the strain. A rate `a s^n t^m` is therefore `AF3 = m + 1`,
+    `AF1 = a/(m + 1)`, and `AF3 <= 0` is refused.
+  - `SMAX`, a reference stress, is required and checked, but this scheme does not need
+    it: it changes no result.
+  - `EPSE` holds the cumulated creep strain, as for the other laws of the engine.
+- **Limits of `SORET`:** no upwinding, so the solution oscillates when `K |grad H| h / 2`
+  exceeds 1 (`so_still_above_two` shows it). Steady only: `PASAPAS` does not assemble
+  this matrix, and `MODE DIFFUSION SORET` is still refused. No `PHASE` model.
+- **Limits of `NORTON`:** first order in time under a varying stress, exact under a
+  constant one. For `AF3 < 1` the first instants of a relaxation need small steps. Refused:
+  beams, shells, `FOUR`, porous media, `DYNAMIQUE`, `GRANDS_DEPLACEMENTS`, `KTAN`, an
+  initial state, orthotropy, parameters that vary with the temperature, and every
+  other creep law.
+- **Uniform potential:** the slope of `H` is taken from its differences with the first
+  node of each element. A uniform `H`, however large, gives a matrix of exact zeros,
+  and `COND` plus it stays symmetric.
+- **Creep far beyond the elastic strain:** with `NORTON` in `AXIS`, `PLAN DEFO` and
+  solids, the pressure is the bulk modulus `B` times a trace of strains that nearly
+  cancel, as creep keeps the volume. Its rounding, relative to the stress, is about
+  `1.1e-16 B p / s`, for a creep strain `p` under the stress `s`, whatever the load.
+  Once that exceeds `PRECISION`, displacements in double precision cannot show the
+  balance asked for, and `PASAPAS` says `pas de convergence`. On the unit ring and cube
+  with `E = 1000`, `NU = 0.3`, `AF2 = AF3 = 1` and 8 s, `PRECISION = 1e-10` is reached
+  at `AF1 = 100` and refused at `AF1 = 1000`; `1e-6` is reached at `1e6` and refused at
+  `1e8`. At `AF1 = 1e10` the rounding is 0.7 % of the stress. The tolerance is not
+  relaxed: only another formulation (mixed displacement and pressure) would lift this.
+  Bars and plane stress, where the thickness is free, are not concerned.
+- `neg_fluage_norton` of `corpus/viscoelasticity` expected the refusal of a law now
+  available. It is `ACCEPTANCE_ONLY` there, its bytes unchanged; the archived evidence
+  of that corpus still shows the former refusal.
+- Evidence: `corpus/soret-norton`, against closed forms or the exact solution of the
+  discrete equations. The oracle is `BLOCKED` (exit 77) on every case: nothing here
+  shows agreement with Cast3M.

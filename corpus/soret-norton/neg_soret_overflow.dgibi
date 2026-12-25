@@ -1,0 +1,17 @@
+* gibiane-rust original case neg_soret_overflow.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 1 'ELEM' 'SEG2' ;
+A = 'POIN' 0. ;
+B = 'POIN' 1.0 ;
+V = 'DROI' 4 A B ;
+X = 'COOR' 1 V ;
+LEFT = A ; RIGHT = B ;
+MO = 'MODE' V 'DIFFUSION' 'FICK' ;
+MA = 'MATE' MO 'KD' 0.7 'CDIF' 1. ;
+H = 'NOMC' 'H' (3. * X) ;
+KC = 'MANU' 'CHML' MO 'K' 2.0 ;
+S = 'SORET' MO MA KC H ;
+KT = ('COND' MO MA) 'ET' S ;
+S = 'SORET' MO MA ('MANU' 'CHML' MO 'K' 1.E200) (1.E200 * H) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

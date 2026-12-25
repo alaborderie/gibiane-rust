@@ -190,6 +190,7 @@ const OPERATORS: &[Operator] = &[
     op("CARA", fem::material),
     op("RIGI", fem::stiffness),
     op("COND", fem::conductivity),
+    op("SORE", fem::soret),
     op("CAPA", fem::capacity),
     op("CONV", fem::convection),
     op("MASS", fem::mass),

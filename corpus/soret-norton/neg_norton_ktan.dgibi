@@ -1,0 +1,10 @@
+* gibiane-rust original case neg_norton_ktan.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 2 'ELEM' 'QUA4' 'MODE' 'PLAN' 'CONT' ;
+V = ('DROI' 1 (0. 0.) (1. 0.)) 'TRAN' 1 (0. 1.) ;
+MO = 'MODE' V 'MECANIQUE' 'ELASTIQUE' 'ISOTROPE' 'FLUAGE' 'NORTON' ;
+MA = 'MATE' MO 'YOUN' 1000.0 'NU' 0.3 'AF1' 0.0001 'AF2' 3.0 'AF3' 0.5 'SMAX' 10.0 ;
+S = 'ZERO' MO 'CONTRAIN' ;
+K = 'KTAN' MO S MA ;
+'MESS' 'GBM_END' ;
+'FIN' ;

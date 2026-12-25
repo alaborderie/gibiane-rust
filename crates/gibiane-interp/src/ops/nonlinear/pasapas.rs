@@ -465,7 +465,7 @@ impl Analysis {
         let mechanical = model.zones.iter().any(|z| !z.physics.is_scalar());
         // `K` and `C` of `MATE` name a parameter of each.
         let shared = |z: &ModelZone| {
-            z.behaviour.is_viscoplastic()
+            z.behaviour.time_law() == Some("VISCOPLASTIQUE")
                 && model.zones.iter().any(|t| t.physics.is_thermal() && t.support.same_support(&z.support))
         };
         if model.zones.iter().any(shared) {
@@ -666,8 +666,7 @@ impl Analysis {
             }
             false => None,
             true if body.creeps() => {
-                let viscoplastic = model.zones.iter().any(|z| z.behaviour.is_viscoplastic());
-                let law = if viscoplastic { "VISCOPLASTIQUE" } else { "FLUAGE" };
+                let law = model.zones.iter().find_map(|z| z.behaviour.time_law()).unwrap_or("FLUAGE");
                 return Err(Error::unsupported(format!("PASAPAS : {law} avec DYNAMIQUE")));
             }
             true if body.softens() => {

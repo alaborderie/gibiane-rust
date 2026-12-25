@@ -1,0 +1,22 @@
+* gibiane-rust original case so_symmetric_without_k.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 1 'ELEM' 'SEG2' ;
+A = 'POIN' 0. ;
+B = 'POIN' 1.0 ;
+V = 'DROI' 10 A B ;
+X = 'COOR' 1 V ;
+LEFT = A ; RIGHT = B ;
+MO = 'MODE' V 'DIFFUSION' 'FICK' ;
+MA = 'MATE' MO 'KD' 0.7 ;
+H = 'NOMC' 'H' (0.0 * X) ;
+KC = 'MANU' 'CHML' MO 'K' 1.0 ;
+S = 'SORET' MO MA KC H ;
+KT = ('COND' MO MA) 'ET' S ;
+CL = 'BLOQ' 'CO' A ;
+P = 'POIN' V 'PROC' ('POIN' 0.2) ; Q = 'POIN' V 'PROC' ('POIN' 0.7) ;
+CP = 'RESO' (KT 'ET' CL) ('FORC' 'QCO' 1. P) ;
+CQ = 'RESO' (KT 'ET' CL) ('FORC' 'QCO' 1. Q) ;
+V_ratio = ('EXTR' CP 'CO' Q) / ('EXTR' CQ 'CO' P) ;
+'MESS' 'GBM ratio =' ('CHAI' 'FORMAT' '(E23.15)' V_ratio) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

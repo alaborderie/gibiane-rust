@@ -1,0 +1,24 @@
+* gibiane-rust original case so_flux_iter.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 1 'ELEM' 'SEG2' ;
+A = 'POIN' 0. ;
+B = 'POIN' 1.0 ;
+V = 'DROI' 20 A B ;
+X = 'COOR' 1 V ;
+LEFT = A ; RIGHT = B ;
+MO = 'MODE' V 'DIFFUSION' 'FICK' ;
+MA = 'MATE' MO 'KD' 0.7 ;
+H = 'NOMC' 'H' (2.0 * X) ;
+KC = 'MANU' 'CHML' MO 'K' 2.0 ;
+S = 'SORET' MO MA KC H ;
+KT = ('COND' MO MA) 'ET' S ;
+C1 = 'BLOQ' 'CO' LEFT ; C2 = 'BLOQ' 'CO' RIGHT ;
+C = 'RESO' 'ITER' (KT 'ET' C1 'ET' C2) (('DEPI' C1 1.0) 'ET' ('DEPI' C2 4.0)) ;
+V_error = 'MAXI' ('ABS' (('EXCO' C 'CO') - (4.055212564163801 + (-3.055212564163801 * (0.8181818181818181 ** (20.0 * X)))))) ;
+'MESS' 'GBM error =' ('CHAI' 'FORMAT' '(E23.15)' V_error) ;
+V_enters = 'MAXI' ('RESU' ('EXCO' ('REAC' C1 C) 'QCO')) ;
+'MESS' 'GBM enters =' ('CHAI' 'FORMAT' '(E23.15)' V_enters) ;
+V_leaves = 'MAXI' ('RESU' ('EXCO' ('REAC' C2 C) 'QCO')) ;
+'MESS' 'GBM leaves =' ('CHAI' 'FORMAT' '(E23.15)' V_leaves) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

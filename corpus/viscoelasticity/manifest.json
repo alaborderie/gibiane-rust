@@ -3511,6 +3511,15 @@
    ]
   },
   {
+   "id": "neg_fluage_norton",
+   "path": "neg_fluage_norton.dgibi",
+   "sha256": "e5072142d1480519e69ae727492e4d6f6dd1095831cb40c913418bc68dba864c",
+   "expected_acceptance": true,
+   "expected_markers": [
+    "GBM_END"
+   ]
+  },
+  {
    "id": "neg_norton",
    "path": "neg_norton.dgibi",
    "sha256": "dc35a7a39457222908e3d12f157c413bcec71dbde6a6b6b3d40cc34ff7ec8ccf",
@@ -3534,20 +3543,6 @@
     "contains": [
      "NON DISPONIBLE",
      "VISC"
-    ],
-    "demonstrates_category": true
-   }
-  },
-  {
-   "id": "neg_fluage_norton",
-   "path": "neg_fluage_norton.dgibi",
-   "sha256": "e5072142d1480519e69ae727492e4d6f6dd1095831cb40c913418bc68dba864c",
-   "expected_error": true,
-   "error_category": "unsupported",
-   "engine_diagnostic": {
-    "contains": [
-     "NON DISPONIBLE",
-     "NORT"
     ],
     "demonstrates_category": true
    }

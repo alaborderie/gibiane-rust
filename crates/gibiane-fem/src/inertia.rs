@@ -126,7 +126,7 @@ fn check_symmetry(matrix: &Stiffness) -> Result<()> {
 
 /// Whether the terms of `k` are symmetric but for the round-off of sums that nearly
 /// cancel, `error` relative to the rows and columns they are in.
-fn is_symmetric(k: &[f64], size: usize, error: f64) -> bool {
+pub(crate) fn is_symmetric(k: &[f64], size: usize, error: f64) -> bool {
     let pairs = (0..size).flat_map(|i| (0..i).map(move |j| (i, j)));
     let apart = pairs.filter_map(|(i, j)| {
         let (a, b) = (k[i * size + j], k[j * size + i]);

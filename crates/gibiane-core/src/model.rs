@@ -179,6 +179,8 @@ pub enum Behaviour {
     /// Viscoplasticity with isotropic and recovering kinematic hardening
     /// (`VISCOPLASTIQUE CHABOCHE`).
     ViscoplasticChaboche,
+    /// Norton's creep, hardened by the strain (`FLUAGE NORTON`).
+    Norton,
 }
 
 impl Behaviour {
@@ -186,8 +188,19 @@ impl Behaviour {
         matches!(self, Self::Maxwell | Self::Kelvin)
     }
 
+    /// Flows in time along the stress deviator, by the implicit scheme that
+    /// `VISCOPLASTIQUE` and `FLUAGE NORTON` share.
     pub fn is_viscoplastic(self) -> bool {
-        matches!(self, Self::ViscoplasticPerfect | Self::ViscoplasticChaboche)
+        matches!(self, Self::ViscoplasticPerfect | Self::ViscoplasticChaboche | Self::Norton)
+    }
+
+    /// Word of `MODE` before the name of a law that depends on time.
+    pub fn time_law(self) -> Option<&'static str> {
+        match self {
+            Self::Maxwell | Self::Kelvin | Self::Norton => Some("FLUAGE"),
+            Self::ViscoplasticPerfect | Self::ViscoplasticChaboche => Some("VISCOPLASTIQUE"),
+            _ => None,
+        }
     }
 
     pub fn is_plastic(self) -> bool {

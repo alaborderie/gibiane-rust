@@ -1,0 +1,7 @@
+* gibiane-rust original case neg_norton_poreux.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 2 'ELEM' 'QUA4' 'MODE' 'PLAN' 'DEFO' ;
+V = ('DROI' 1 (0. 0.) (1. 0.)) 'TRAN' 1 (0. 1.) ;
+MO = 'MODE' V 'POREUX' 'FLUAGE' 'NORTON' ;
+'MESS' 'GBM_END' ;
+'FIN' ;

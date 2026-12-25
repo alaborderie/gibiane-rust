@@ -4,7 +4,9 @@
 use crate::balance::{Balanced, too_large};
 use crate::dd::Dd;
 use crate::fluid::check_level;
+use crate::inertia::is_symmetric;
 use crate::ldlt::Ldlt;
+use crate::lu::{Lu, Singular};
 use crate::resonance::{Role, Sizes, undamped_mode};
 use crate::sparse::{Csr, sum_of_products};
 use crate::wide::Wide;
@@ -107,6 +109,29 @@ impl System {
         active: &[NodeId],
         matrices: [&Stiffness; N],
     ) -> Result<(Self, [Vec<Triplet>; N])> {
+        Self::build(blocked, active, matrices, true)
+    }
+
+    /// The system of `matrix` with every coefficient as it is, for the solvers that
+    /// do without symmetry.
+    pub(crate) fn unsymmetric(matrix: &Stiffness) -> Result<(Self, Vec<Triplet>)> {
+        let what = "d'une matrice non symetrique (SORET)";
+        if matrix.is_unilateral() {
+            return Err(Error::unsupported(format!("BLOQ MAXI ou MINI : resolution {what}")));
+        }
+        if is_harmonic(matrix) {
+            return Err(Error::unsupported(format!("calcul harmonique {what}")));
+        }
+        let (system, [elements]) = Self::build(matrix, &[], [matrix], false)?;
+        Ok((system, elements))
+    }
+
+    fn build<const N: usize>(
+        blocked: &Stiffness,
+        active: &[NodeId],
+        matrices: [&Stiffness; N],
+        symmetric: bool,
+    ) -> Result<(Self, [Vec<Triplet>; N])> {
         let mut unknowns = Unknowns::default();
         for block in matrices.iter().flat_map(|m| m.elements()) {
             block.check()?;
@@ -116,7 +141,7 @@ impl System {
         if harmonic && blocked.is_unilateral() {
             return Err(Error::unsupported("BLOQ MAXI ou MINI dans un calcul harmonique"));
         }
-        let values = matrices.map(|m| element_triplets(m.elements(), &mut unknowns));
+        let values = matrices.map(|m| element_triplets(m.elements(), &mut unknowns, symmetric));
         let given = blocked.constraints().flat_map(|c| &c.terms).map(|t| t.2);
         if !values.iter().flatten().map(|t| t.2).chain(given).all(f64::is_finite) {
             return Err(Error::value("la matrice contient des termes non finis"));
@@ -330,8 +355,61 @@ pub fn solve(
     loads: &[&NodeField],
     ignore_foreign: bool,
 ) -> Result<Vec<NodeField>> {
+    if is_unsymmetric(matrix, "resolution")? {
+        return solve_unsymmetric(nodes, matrix, loads, ignore_foreign);
+    }
     let mut solver = Solver::new(matrix.clone());
     loads.iter().map(|load| solver.solve(nodes, load, ignore_foreign)).collect()
+}
+
+/// The same by `L U`, for a computed matrix that is not symmetric.
+fn solve_unsymmetric(
+    nodes: &NodeStore,
+    matrix: &Stiffness,
+    loads: &[&NodeField],
+    ignore_foreign: bool,
+) -> Result<Vec<NodeField>> {
+    let (system, elements) = System::unsymmetric(matrix)?;
+    let a = system.matrix(elements)?;
+    let a = Balanced::new(&a, &system.equilibration(&a));
+    let factor = Lu::new(&a.a)?.map_err(|Singular(at)| system.singular(nodes, at))?;
+    let largest = |x: &[f64]| x.iter().fold(0.0, |m: f64, v| m.max(v.abs()));
+    let one = |load: &&NodeField| {
+        let rhs = system.second_member(load, ignore_foreign)?;
+        let x = a.solve_in_range(&rhs, |rhs| {
+            refined(factor.solve(rhs), |x| {
+                let correction = factor.solve(&a.a.residual(rhs, x));
+                let size = largest(x);
+                let step = if size > 0.0 { largest(&correction) / size } else { largest(&correction) };
+                (correction, step)
+            })
+        })?;
+        system.field(&x)
+    };
+    loads.iter().map(one).collect()
+}
+
+/// Whether a computed matrix is unsymmetric beyond its rounding, as that of `SORET`
+/// is. Given ones (`MANU`) are refused.
+pub(crate) fn is_unsymmetric(matrix: &Stiffness, operator: &str) -> Result<bool> {
+    let mut found = false;
+    for block in matrix.elements() {
+        block.check()?;
+        refuse_unsymmetric(block, operator)?;
+        let size = block.dofs.len();
+        // `IMPE` refuses such a matrix, and turns the signs of a sound one.
+        found |= !is_harmonic_block(block)
+            && !block.unit.chunks_exact(size * size).all(|k| is_symmetric(k, size, block.error));
+    }
+    Ok(found)
+}
+
+/// Refuses the matrices of `SORET` where only the symmetric part would be kept.
+pub(crate) fn need_symmetric(matrix: &Stiffness, operator: &str) -> Result<()> {
+    if is_unsymmetric(matrix, operator)? {
+        return Err(Error::unsupported(format!("{operator} d'une matrice non symetrique (SORET)")));
+    }
+    Ok(())
 }
 
 /// A matrix, its last factorisation, and the bounds that were reached.
@@ -549,6 +627,7 @@ struct Largest {
 fn element_triplets<'a>(
     blocks: impl Iterator<Item = &'a ElementBlock>,
     unknowns: &mut Unknowns,
+    symmetric: bool,
 ) -> Vec<Triplet> {
     let mut out = Vec::new();
     for block in blocks {
@@ -559,6 +638,11 @@ fn element_triplets<'a>(
             let ids: Vec<usize> = block.dofs.iter().map(|&(n, name)| unknowns.id(elem[n], name)).collect();
             let sign: Vec<f64> = block.dofs.iter().map(|d| equation_sign(d.1)).collect();
             let data = &all[e * size * size..(e + 1) * size * size];
+            if !symmetric {
+                let row = |r: usize| ids.iter().enumerate().map(move |(c, &j)| (r, c, j));
+                out.extend((0..size).flat_map(row).map(|(r, c, j)| (ids[r], j, data[r * size + c])));
+                continue;
+            }
             // Exactly symmetric: with a stiffness much larger than the shift of
             // `VIBR`, the round-off between both halves would show.
             for (r, &i) in ids.iter().enumerate() {
@@ -601,8 +685,8 @@ fn magnitudes(matrices: &[&Stiffness], unknowns: &mut Unknowns) -> Vec<(usize, u
     let blocks = |harmonic: bool| {
         matrices.iter().flat_map(|m| m.elements()).filter(move |b| is_harmonic_block(b) == harmonic)
     };
-    let harmonic = element_triplets(blocks(true), unknowns);
-    let mut ordinary = element_triplets(blocks(false), unknowns);
+    let harmonic = element_triplets(blocks(true), unknowns, true);
+    let mut ordinary = element_triplets(blocks(false), unknowns, true);
     let sum = Csr::from_triplets(unknowns.list.len(), &ordinary);
     // An ordinary coefficient may exceed the largest number, not the total. This
     // unit leaves room for any number of terms.
@@ -818,14 +902,22 @@ fn second_member(load: &NodeField, unknowns: &Unknowns, ignore_foreign: bool) ->
 /// member and solution are in the balanced units; a solution that overflows them
 /// is returned as such.
 fn refine(system: &Balanced, factor: &Ldlt, rhs: &[f64]) -> Result<Vec<f64>> {
-    let mut x = system.solve(factor, rhs);
-    let mut error = f64::INFINITY;
-    for _ in 0..10 {
-        let correction = system.solve(factor, &system.a.residual(rhs, &x));
-        x.iter_mut().zip(&correction).for_each(|(xi, d)| *xi += d);
+    refined(system.solve(factor, rhs), |x| {
+        let correction = system.solve(factor, &system.a.residual(rhs, x));
         // Compared in the equilibrated unknowns, where displacements, rotations
         // and multipliers have comparable magnitudes.
-        let step = system.relative_change(factor, &correction, &x);
+        let step = system.relative_change(factor, &correction, x);
+        (correction, step)
+    })
+}
+
+/// Refinement of `x` by `correct`, which gives a correction and its size relative
+/// to the solution.
+fn refined(mut x: Vec<f64>, correct: impl Fn(&[f64]) -> (Vec<f64>, f64)) -> Result<Vec<f64>> {
+    let mut error = f64::INFINITY;
+    for _ in 0..10 {
+        let (correction, step) = correct(&x);
+        x.iter_mut().zip(&correction).for_each(|(xi, d)| *xi += d);
         let improving = step < 0.5 * error;
         error = error.min(step);
         if !improving || step <= f64::EPSILON {

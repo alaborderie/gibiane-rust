@@ -1,0 +1,7 @@
+* gibiane-rust original case neg_norton_coq2.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 2 'ELEM' 'SEG2' 'MODE' 'AXIS' ;
+V = 'DROI' 1 (1. 0.) (1. 1.) ;
+MO = 'MODE' V 'MECANIQUE' 'ELASTIQUE' 'ISOTROPE' 'FLUAGE' 'NORTON' 'COQ2' ;
+'MESS' 'GBM_END' ;
+'FIN' ;

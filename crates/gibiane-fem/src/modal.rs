@@ -36,7 +36,7 @@ use crate::eigen::{inner, symmetric_eigen};
 use crate::energy::{Elements, Triplet};
 use crate::fluid::check_level;
 use crate::ldlt::Ldlt;
-use crate::solve::System;
+use crate::solve::{System, need_symmetric};
 use crate::sparse::Csr;
 use crate::wide::Wide;
 use gibiane_core::matrix::MULTIPLIER;
@@ -195,6 +195,8 @@ fn held_pressures(stiffness: &Stiffness) -> Result<usize> {
 impl<'a> Problem<'a> {
     fn new(nodes: &'a NodeStore, stiffness: &Stiffness, mass: &Stiffness) -> Result<Self> {
         check_level(nodes, &[stiffness, mass], stiffness.constraints(), None)?;
+        need_symmetric(stiffness, "VIBR")?;
+        need_symmetric(mass, "VIBR")?;
         let (system, _) = System::new(stiffness, [stiffness, mass])?;
         let mut elements = Elements::new(&system, stiffness);
         let (k, k_error) = elements.coefficients();

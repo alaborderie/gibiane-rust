@@ -373,7 +373,6 @@ def negatives():
     for name, words in (("norton", "'VISCOPLASTIQUE' 'NORTON'"),
                         ("viscoelastique", "'VISCOELASTIQUE' 'MAXWELL'")):
         yield f"neg_{name}", bare(f"{mode} {words}"), "unsupported", ["NON DISPONIBLE", "VISC"]
-    yield "neg_fluage_norton", bare(f"{mode} 'FLUAGE' 'NORTON'"), "unsupported", ["NON DISPONIBLE", "NORT"]
     yield "neg_fluage_alone", bare(f"{mode} 'FLUAGE'"), "unsupported", ["NON DISPONIBLE", "MAXWELL et KELVIN"]
     for name, words, word in (
             ("orthotrope_first", "'MECANIQUE' 'ELASTIQUE' 'ORTHOTROPE' 'FLUAGE' 'MAXWELL'", "FLUA"),
@@ -435,9 +434,11 @@ def negatives():
 
 def accepted():
     """Inputs once refused that Cast3M 2026 allows: they only have to run."""
-    # The law of Chaboche came after this corpus, which checks no value of it: see
-    # `corpus/viscoplasticity`. The bytes are those of the former refusal case.
+    # The laws of Chaboche and Norton came after this corpus, which checks no value of
+    # them: see `corpus/viscoplasticity` and `corpus/soret-norton`. The bytes are those
+    # of the former refusal cases.
     yield "neg_chaboche", bare("'MECANIQUE' 'ELASTIQUE' 'ISOTROPE' 'VISCOPLASTIQUE' 'CHABOCHE'")
+    yield "neg_fluage_norton", bare("'MECANIQUE' 'ELASTIQUE' 'ISOTROPE' 'FLUAGE' 'NORTON'")
 
 
 # --- lists -------------------------------------------------------------------

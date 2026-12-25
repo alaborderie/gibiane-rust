@@ -1,0 +1,24 @@
+* gibiane-rust original case so_flux_qua8.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 2 'ELEM' 'QUA8' 'MODE' 'PLAN' 'DEFO' ;
+A = 0.0 0. ; B = 2.0 0. ;
+V = ('DROI' 6 A B) 'TRAN' 2 (0. 0.5) ;
+X = 'COOR' 1 V ; Y = 'COOR' 2 V ;
+LEFT = 'POIN' V 'DROI' A (0.0 0.5) 1.E-6 ;
+RIGHT = 'POIN' V 'DROI' B (2.0 0.5) 1.E-6 ;
+MO = 'MODE' V 'DIFFUSION' 'FICK' ;
+MA = 'MATE' MO 'KD' 0.7 ;
+H = 'NOMC' 'H' (0.75 * X) ;
+KC = 'MANU' 'CHML' MO 'K' 2.0 ;
+S = 'SORET' MO MA KC H ;
+KT = ('COND' MO MA) 'ET' S ;
+C1 = 'BLOQ' 'CO' LEFT ; C2 = 'BLOQ' 'CO' RIGHT ;
+C = 'RESO' (KT 'ET' C1 'ET' C2) (('DEPI' C1 1.0) 'ET' ('DEPI' C2 4.0)) ;
+V_enters = 'MAXI' ('RESU' ('EXCO' ('REAC' C1 C) 'QCO')) ;
+'MESS' 'GBM enters =' ('CHAI' 'FORMAT' '(E23.15)' V_enters) ;
+V_leaves = 'MAXI' ('RESU' ('EXCO' ('REAC' C2 C) 'QCO')) ;
+'MESS' 'GBM leaves =' ('CHAI' 'FORMAT' '(E23.15)' V_leaves) ;
+V_middle = 'EXTR' C 'CO' ('POIN' V 'PROC' (1. 0.)) ;
+'MESS' 'GBM middle =' ('CHAI' 'FORMAT' '(E23.15)' V_middle) ;
+'MESS' 'GBM_END' ;
+'FIN' ;
