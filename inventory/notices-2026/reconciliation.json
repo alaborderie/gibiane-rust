@@ -17,7 +17,7 @@
   },
   "coverage": {
    "file": "inventory/coverage-v1.json",
-   "sha256": "f08797fd6b62e15cacce5cac1b52fe7ded9a2419185a0ffefaf1507ee7319c6b"
+   "sha256": "26e15edbd64beb81c158a6e61e29f9f4c21067c4ea5c9152a6242a03cee6e87f"
   },
   "archive": "Cast3M-2026-MacOS_arm64-Setup_0.tar"
  },

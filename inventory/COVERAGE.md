@@ -19,7 +19,7 @@ Authoritative machine-readable data: [`coverage-v1.json`](coverage-v1.json). Acc
 | `objects` | 22 | 0 | 1 | 21 | 0 | 0 | 0 | 0 | 21 | 95.5% | 22 | 100.0% |
 | `procedures` | 9 | 0 | 2 | 7 | 0 | 0 | 0 | 0 | 7 | 77.8% | 9 | 100.0% |
 | `operators_fields` | 29 | 0 | 2 | 27 | 0 | 0 | 0 | 0 | 27 | 93.1% | 29 | 100.0% |
-| `meshing` | 39 | 0 | 3 | 36 | 0 | 0 | 0 | 0 | 36 | 92.3% | 39 | 100.0% |
+| `meshing` | 39 | 0 | 2 | 37 | 0 | 0 | 0 | 0 | 37 | 94.9% | 39 | 100.0% |
 | `solvers` | 13 | 0 | 0 | 13 | 0 | 0 | 0 | 0 | 13 | 100.0% | 13 | 100.0% |
 | `materials_constitutive` | 23 | 0 | 1 | 22 | 0 | 0 | 0 | 0 | 22 | 95.7% | 23 | 100.0% |
 | `nonlinear` | 8 | 0 | 1 | 7 | 0 | 0 | 0 | 0 | 7 | 87.5% | 8 | 100.0% |
@@ -29,7 +29,7 @@ Authoritative machine-readable data: [`coverage-v1.json`](coverage-v1.json). Acc
 | `formats_io` | 11 | 0 | 1 | 10 | 0 | 0 | 0 | 0 | 10 | 90.9% | 11 | 100.0% |
 | `visualization` | 5 | 0 | 0 | 5 | 0 | 0 | 0 | 0 | 5 | 100.0% | 5 | 100.0% |
 | `negative_and_edge_cases` | 8 | 0 | 0 | 8 | 0 | 0 | 0 | 0 | 8 | 100.0% | 8 | 100.0% |
-| **TOTAL** | **207** | **0** | **14** | **193** | **0** | **0** | **0** | **0** | **193** | **93.2%** | **207** | **100.0%** |
+| **TOTAL** | **207** | **0** | **13** | **194** | **0** | **0** | **0** | **0** | **194** | **93.7%** | **207** | **100.0%** |
 
 ## Items by Domain
 
@@ -171,7 +171,7 @@ Geometry creation, mesh operations, element families, and mesh queries.
 | `meshing.ET` | `ET` | Object union/concatenation for compatible objects such as MAILLAGE, RIGIDITE, MMODEL, MCHAML, CHPOINT, and LISTREEL; also logical AND on LOGIQUE operands. | `verified_analytical` |
 | `meshing.DIFF` | `DIFF` | Mesh difference/Boolean operation. | `verified_analytical` |
 | `meshing.INTE` | `INTE` | Mesh intersection operation. | `verified_analytical` |
-| `meshing.COUL` | `COUL` | Duplicate an object (mesh or field) while assigning it a chosen display color. | `implemented_unverified` |
+| `meshing.COUL` | `COUL` | Duplicate an object (mesh or field) while assigning it a chosen display color. | `verified_analytical` |
 | `meshing.POI1` | `POI1` | POI1 single-node point element family. | `verified_analytical` |
 | `meshing.SEG2` | `SEG2` | SEG2 two-node linear segment element. | `verified_analytical` |
 | `meshing.SEG3` | `SEG3` | SEG3 three-node quadratic segment element. | `verified_analytical` |
