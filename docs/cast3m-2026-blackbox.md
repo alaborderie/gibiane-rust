@@ -1,8 +1,9 @@
 # Cast3M 2026 black-box campaign
 
-> This page holds four campaigns. The text below is the `29d3268` baseline, kept as
-> written. The latest results are in [Progression at `dbac498`](#progression-at-dbac498).
-> Before it: [`277b065`](#progression-at-277b065) and [`202b609`](#progression-at-202b609).
+> This page holds five campaigns. The text below is the `29d3268` baseline, kept as
+> written. The latest results are in [Progression at `6a0d5ac`](#progression-at-6a0d5ac).
+> Before it: [`dbac498`](#progression-at-dbac498), [`277b065`](#progression-at-277b065) and
+> [`202b609`](#progression-at-202b609).
 
 `gibiane` at `29d3268` was run on the 1,545 test scripts of the Cast3M 2026
 distribution. The scripts stay outside this repository, unmodified and
@@ -701,3 +702,193 @@ at `277b065`.
 Of the `277b065` top 25, three no longer appear as a first failure: `VISC`, now split
 by law, `EVOL` given `BLEU`, and `VOLU` of one surface. The other 22 are all still in
 this table. `SORE`, the varying `YOUN` and `CER3` are new to it.
+
+## Progression at `6a0d5ac`
+
+The same 1,545 scripts, with the same hashes, limits and isolation, were run on
+`6a0d5ac` (binary SHA-256
+`48fdf92026f55fa272a27e3baa622ff86e952107b48ba56f6ef33a051c2fe4a4`).
+**63 of 1,545 runs exit 0, against 53 at `dbac498`, 50 at `277b065`, 41 at `202b609`
+and 26 at `29d3268`. Exit 0 is not validation: no output has been compared with
+Cast3M, and stage 5 stays `BLOCKED`, 0/1,545.**
+
+Evidence: [`report/evidence/cast3m-2026-blackbox-6a0d5ac/`](../report/evidence/cast3m-2026-blackbox-6a0d5ac/PROVENANCE.md).
+The four earlier archives are unchanged. To repeat the run on this revision:
+
+```sh
+python3 scripts/run_cast3m_2026_blackbox.py --binary target/release/gibiane \
+  --out report/evidence/cast3m-2026-blackbox-6a0d5ac
+```
+
+### Stages, `29d3268` → `202b609` → `277b065` → `dbac498` → `6a0d5ac`
+
+The last column is the change from `dbac498` to `6a0d5ac`.
+
+| Stage | Outcome | `dgibi` (1,533) | `verification_Cast3M` (12) | Total | Change |
+|---|---|---:|---:|---:|---:|
+| 1 inventoried | listed, SHA-256 verified | 1533 → 1533 → 1533 → 1533 → 1533 | 12 → 12 → 12 → 12 → 12 | 1545 → 1545 → 1545 → 1545 → 1545 | 0 |
+| 2 parse only | `PASS` | 1114 → 1455 → 1455 → 1455 → 1455 | 10 → 12 → 12 → 12 → 12 | 1124 → 1467 → 1467 → 1467 → 1467 | 0 |
+| | `PARSE_ERROR` | 419 → 78 → 78 → 78 → 78 | 2 → 0 → 0 → 0 → 0 | 421 → 78 → 78 → 78 → 78 | 0 |
+| | `TIMEOUT` (5 s) | 0 → 0 → 0 → 0 → 0 | 0 → 0 → 0 → 0 → 0 | 0 → 0 → 0 → 0 → 0 | 0 |
+| 3 execute | `EXIT_0` | 25 → 39 → 48 → 50 → 60 | 1 → 2 → 2 → 3 → 3 | 26 → 41 → 50 → 53 → 63 | +10 |
+| | `RUNTIME_ERROR` | 1508 → 1494 → 1485 → 1483 → 1473 | 11 → 10 → 10 → 9 → 9 | 1519 → 1504 → 1495 → 1492 → 1482 | −10 |
+| | `TIMEOUT` (8 s) | 0 → 0 → 0 → 0 → 0 | 0 → 0 → 0 → 0 → 0 | 0 → 0 → 0 → 0 → 0 | 0 |
+| 4 internal check | `EXIT_0_UNCHECKED` | 24 → 36 → 41 → 42 → 52 | 0 → 1 → 1 → 1 → 1 | 24 → 37 → 42 → 43 → 53 | +10 |
+| | `EXIT_0_WITH_WARNINGS` | 1 → 3 → 7 → 8 → 8 | 1 → 1 → 1 → 2 → 2 | 2 → 4 → 8 → 10 → 10 | 0 |
+| | `ERRE_RAISED` | 9 → 3 → 4 → 3 → 5 | 1 → 0 → 0 → 0 → 0 | 10 → 3 → 4 → 3 → 5 | +2 |
+| | `ENGINE_DIAGNOSTIC` | 1499 → 1491 → 1481 → 1480 → 1468 | 10 → 10 → 10 → 9 → 9 | 1509 → 1501 → 1491 → 1489 → 1477 | −12 |
+| 5 Cast3M oracle | **`BLOCKED`** | 0/1533 → 0/1533 → 0/1533 → 0/1533 → 0/1533 | 0/12 → 0/12 → 0/12 → 0/12 → 0/12 | **0/1,545 → 0/1,545 → 0/1,545 → 0/1,545 → 0/1,545** | 0 |
+
+**Regressions against `dbac498`: none in these stages.** All 53 scripts that exited 0
+still do, with the same stage 4 outcome. No script went from `PASS` to `PARSE_ERROR`.
+No run crashed or hit a time limit.
+
+This compares outcomes, not computed values. On our own corpora, the
+[replay of the same revision](../report/evidence/final-6a0d5ac/PROVENANCE.md) has no
+failure, again without any comparison with Cast3M.
+
+### Scripts that newly exit 0
+
+None of these ten is validated.
+
+| Script (`dgibi/`) | What stopped it at `dbac498` (line) | Stage 4 | Stage 5 |
+|---|---|---|---|
+| `elas19` | `OPTI MODE PLAN GENE` (65) | unchecked | `BLOCKED`, **not validated** |
+| `plas6` | `INTG`: an `EVOLUTIO` where an `MMODEL` is expected (228) | unchecked | `BLOCKED`, **not validated** |
+| `plas7` | `INTG`: an `EVOLUTIO` where an `MMODEL` is expected (234) | unchecked | `BLOCKED`, **not validated** |
+| `posi` | missing `POSI` (28) | unchecked | `BLOCKED`, **not validated** |
+| `soret_2` | missing `SORE` (82) | unchecked | `BLOCKED`, **not validated** |
+| `soret_7` | missing `SORE` (83) | unchecked | `BLOCKED`, **not validated** |
+| `soret_8` | missing `SORE` (83) | unchecked | `BLOCKED`, **not validated** |
+| `soret_9` | missing `SORE` (83) | unchecked | `BLOCKED`, **not validated** |
+| `soret_10` | missing `SORE` (83) | unchecked | `BLOCKED`, **not validated** |
+| `test_pres_cham` | `CHAN`: a mesh where an `MMODEL` is expected (81) | unchecked | `BLOCKED`, **not validated** |
+
+Of the 63 scripts that exit 0, 28 contain the word `ERRE`. The other 35 check nothing
+that we can observe. Of the ten new ones, only `elas19`, `plas6` and `plas7` contain it.
+
+### Scripts that still fail
+
+1,482 scripts fail in both campaigns. 1,326 stop on the same error at the same line. The
+other 156 have a new first failure: 120 on a later line, 29 on the same line and 7 on an
+earlier line.
+
+These seven, `drop`, `nlin-mchaml`, `raft1`, `raft2`, `stokes_lagaug`, `trainee_2d` and
+`trainee_3d`, now stop inside a procedure written higher in the file and called later.
+
+The binary knows 185 notice names, against 177 at `dbac498`.
+
+**Two scripts now fail their own check.** `soret_1` and `ligne` stopped before on the
+missing `SORE` and `CER3`. They now reach an `ERRE 5`, at lines 107 and 210. This
+campaign does not say whether our result is wrong or something else differs. They should
+be looked at first.
+
+**Diffusion.** The 13 scripts that stopped on the missing `SORE` all get past it: 5 exit
+0, `soret_1` fails its own check, and 7 stop on `ERF`, which we do not have as a function.
+
+**Varying `YOUN`.** The 8 scripts that stopped on it still fail, all in `MATE`: 3 on a
+value out of bounds, 2 on an element or behaviour that does not accept it, 2 on a
+variable other than the temperature, and `vpparf1` on a `RHO` that varies.
+
+**`OPTI MODE PLAN GENE`.** Of the 9 scripts that stopped there, `elas19` exits 0. The
+other 8 stop on a behaviour or a material parameter.
+
+**`TRIA`.** None of the 9 scripts that stopped on it exits 0. Five now stop on its
+`TOPO` option.
+
+### Highlighted cases
+
+All are `BLOCKED` at stage 5. All pass the parse stage at `6a0d5ac`.
+
+| Script | Execute at `6a0d5ac` | First failure at `29d3268` (line) | At `202b609` (line) | At `277b065` (line) | At `dbac498` (line) | At `6a0d5ac` (line) |
+|---|---|---|---|---|---|---|
+| `traction` | `RUNTIME_ERROR` | `DROI`: one integer operand too many (79) | missing `ECRO` (144) | unchanged | unchanged | `ET`: a real joined to a `LISTREEL` (195) |
+| `waam6` | `RUNTIME_ERROR` | missing `POSI` (135) | unchanged | unchanged | unchanged | `-`: one integer operand too many (186) |
+| `vpparf1` | `RUNTIME_ERROR` | `MODE`: behaviour or element `VISC` (48) | unchanged | unchanged | `MATE`: `YOUN` that varies (119) | `MATE`: `RHO` that varies (119) |
+| `elas19` | **`EXIT_0`** | `OPTI MODE PLAN GENE` (65) | unchanged | unchanged | unchanged | none, **not validated** |
+| `tran8` | `EXIT_0`, with warnings | `LIST`: no result to assign (142) | unchanged | `ERRE 5` (192) | none | none, **not validated** |
+| `test_deconv1` | `EXIT_0` | `OPTI MODE FOUR` (30) | none | none | none | none, **not validated** |
+| `test_deconv2` | `EXIT_0` | `OPTI MODE FOUR` (30) | none | none | none | none, **not validated** |
+| `ortho-cu20` | `EXIT_0` | `VOLU` without `TRAN` or `ROTA` (58) | none | none | none | none, **not validated** |
+| `poutre1` | `RUNTIME_ERROR` | `PLASTIQUE` refused for the element (63) | unchanged | unchanged | unchanged | unchanged |
+| `waam1` | `RUNTIME_ERROR` | missing `BIBLIO` (109) | unchanged | unchanged | unchanged | unchanged |
+
+| `verification_Cast3M/` | Execute at `6a0d5ac` | First failure at `29d3268` (line) | At `202b609` (line) | At `277b065` (line) | At `dbac498` (line) | At `6a0d5ac` (line) |
+|---|---|---|---|---|---|---|
+| `HHO_Mooney_LRGTreloar_Traction` | `RUNTIME_ERROR` | `OPTI ELEM POLY` (43) | unchanged | unchanged | unchanged | unchanged |
+| `MPI/A3` | `RUNTIME_ERROR` | undefined word used with `*` (8) | unchanged | unchanged | unchanged | unchanged |
+| `MPI/A3_coll` | `RUNTIME_ERROR` | missing `COLL` (10) | unchanged | unchanged | unchanged | unchanged |
+| `TEST_HHO/NortonHHO` | `RUNTIME_ERROR` | `MODE`: behaviour or element `NON_` (27) | unchanged | unchanged | unchanged | unchanged |
+| `TEST_MFRONT/MaterialProperty/test` | `RUNTIME_ERROR` | `MANU CHML` (37) | `MANU CHML`: value of type `TABLE` (40) | unchanged | unchanged | unchanged |
+| `TEST_MFRONT/norton/LogarithmicStrainNortonCreepUniaxialTesting` | `RUNTIME_ERROR` | missing `VENV` (23) | `EXTR`: rank out of range (24) | unchanged | unchanged | unchanged |
+| `mpi` | `RUNTIME_ERROR` | missing `COLL` (1) | unchanged | unchanged | unchanged | unchanged |
+| `test_amplificateur_gui` | `EXIT_0`, with warnings | `MATE`: parameter `TALP` unknown (130) | missing `VARI` (186) | `VECT`: `FX` refused as a colour (207) | none | none, **not validated** |
+| `test_rest` | `RUNTIME_ERROR` | auxiliary file absent (6) | unchanged | unchanged | unchanged | unchanged |
+| `test_sauv` | `EXIT_0` | `ERRE 0` (106) | none | none | none | none, **not validated** |
+| `test_trac` | `EXIT_0`, with warnings | none | none | none | none | none, **not validated** |
+| `visco2d` | `RUNTIME_ERROR` | `MODE`: behaviour or element `VISC` (90) | unchanged | unchanged | `MODE`: `VISCOPLASTIQUE` law other than `PARFAIT` and `CHABOCHE` (90) | unchanged |
+
+No `verification_Cast3M` script changed since `dbac498`.
+
+### Failure categories
+
+The last column is the change from `dbac498` to `6a0d5ac`.
+
+| Category | `29d3268` | `202b609` | `277b065` | `dbac498` | `6a0d5ac` | Change |
+|---|---:|---:|---:|---:|---:|---:|
+| `unsupported_element_or_formulation` | 266 | 645 | 686 | 685 | 702 | +17 |
+| `missing_operator` | 301 | 352 | 284 | 299 | 266 | −33 |
+| `operator_gap_operand` | 257 | 207 | 177 | 173 | 172 | −1 |
+| `missing_keyword_or_option` | 276 | 89 | 115 | 121 | 123 | +2 |
+| `operator_gap_value` | 52 | 67 | 89 | 68 | 68 | 0 |
+| `operator_gap_mesh` | 61 | 41 | 54 | 50 | 55 | +5 |
+| `parse_syntax` | 215 | 24 | 28 | 28 | 31 | +3 |
+| `operator_gap_model` | 69 | 53 | 29 | 35 | 28 | −7 |
+| `undefined_word` | 7 | 17 | 21 | 22 | 24 | +2 |
+| `missing_file` | 4 | 5 | 5 | 5 | 5 | 0 |
+| `erre_raised` | 10 | 3 | 4 | 3 | 5 | +2 |
+| `operator_gap_singular` | 0 | 0 | 2 | 2 | 2 | 0 |
+| `operator_gap_arithmetic` | 1 | 1 | 1 | 1 | 1 | 0 |
+
+As before, a higher count is not a regression in itself: scripts freed from one
+blocker are counted under the next.
+
+### Top 25 remaining first-failure blockers
+
+| # | `6a0d5ac` | `dbac498` | `277b065` | `202b609` | `29d3268` | Category | Blocker |
+|---:|---:|---:|---:|---:|---:|---|---|
+| 1 | 169 | 163 | 160 | 145 | 0 | formulation | `MODE`: formulation `NAVI` |
+| 2 | 114 | 114 | 114 | 96 | 17 | formulation | `MODE`: formulation `EULE` |
+| 3 | 46 | 36 | 36 | 36 | 0 | formulation | `MODE`: formulation `DARC` |
+| 4 | 32 | 32 | 32 | 32 | 23 | formulation | `MODE`: behaviour or element `NON_` |
+| 5 | 27 | 27 | 27 | 27 | 7 | operator | `EXECRXT` |
+| 6 | 25 | 24 | 24 | 18 | 2 | operator | `DOMA` |
+| 7 | 16 | 15 | 15 | 13 | 8 | formulation | `MODE`: behaviour or element `CONS` |
+| 8 | 16 | 16 | 16 | 1 | 1 | formulation | `MODE`: behaviour or element `POLY` |
+| 9 | 13 | 13 | 13 | 4 | 3 | operator | `@REPERE` |
+| 10 | 13 | 12 | 12 | 8 | 0 | operator | `ININLIN` |
+| 11 | 13 | 13 | 12 | 10 | 4 | undefined word | name withheld |
+| 12 | 11 | 11 | 11 | 10 | 9 | operator | `TOPOPTIM` |
+| 13 | 11 | 10 | 10 | 7 | 4 | formulation | `MODE`: behaviour or element `TUYA` |
+| 14 | 10 | 6 | 2 | 2 | 1 | formulation | `MODE`: behaviour or element `BBAR` |
+| 15 | 9 | 9 | 9 | 7 | 1 | operator | `COMP` |
+| 16 | 9 | 9 | 9 | 2 | 1 | mesh gap | `COUT`: side not made of the `SEG2` that `OPTI ELEM` requires |
+| 17 | 9 | 9 | 9 | 7 | 6 | mesh gap | `SURF`: branched or badly oriented line |
+| 18 | 9 | 9 | 9 | 9 | 6 | formulation | `MODE`: formulation `CHAR` |
+| 19 | 8 | 8 | 8 | 4 | 0 | mesh gap | `CERC`: end points not equidistant from the centre |
+| 20 | 8 | 0 | 0 | 0 | 0 | operand gap | `-` between a real and the word `ERF` |
+| 21 | 8 | 8 | 8 | 8 | 8 | formulation | `MODE`: behaviour or element `CAVI` |
+| 22 | 7 | 2 | 2 | 2 | 2 | operator | `REGE` |
+| 23 | 7 | 7 | 7 | 7 | 0 | model gap | `MODE`: `ENDO` with a behaviour already given |
+| 24 | 7 | 7 | 7 | 6 | 1 | parse | unexpected character `£` |
+| 25 | 7 | 6 | 6 | 6 | 4 | formulation | `MODE`: behaviour or element `BETO` |
+
+These 25 are the first error of 604 scripts. One more blocker, the formulation `CONT`, also
+stops 7 scripts; as before, ties are in the order of `taxonomy.json`, whose full list has
+492 blockers. `NAVI`, `EULE` and `DARC` alone stop 329 scripts, against 313 at `dbac498`.
+
+Of the `dbac498` top 25, seven no longer appear as a first failure: `SORE`, `HOMO`,
+`TRIA`, `CER3`, `CHAN` given a mesh, `OPTI MODE PLAN GENE` and the varying `YOUN`.
+More specific refusals
+replace that of `YOUN`. `NORT` still stops one script,
+against 9. The other 17 are all still in this table.
