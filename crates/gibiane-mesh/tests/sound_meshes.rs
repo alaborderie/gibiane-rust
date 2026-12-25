@@ -433,3 +433,33 @@ fn prisms_stand_on_triangles() {
         assert_eq!((volume.zones[0].kind, volume.element_count()), (elem, 8));
     }
 }
+
+/// Arcs below, at and above half a turn, nearly closed ones and flat ones: every node
+/// is on the circle, at equal steps, and one of them is the point given.
+#[test]
+fn an_arc_through_three_points_stays_on_its_circle() {
+    for degrees in [0.001_f64, 1.0, 60.0, 179.0, 180.0, 181.0, 270.0, 359.0, 359.999] {
+        // In a tilted plane, about a point that is not the origin.
+        let (u, v, o) = ([0.8, 0.0, 0.6], [-0.36, 0.8, 0.48], [2.0, -1.0, 0.5]);
+        let at = |part: f64| {
+            let (sin, cos) = (part * degrees.to_radians()).sin_cos();
+            [0, 1, 2].map(|i| o[i] + cos * u[i] + sin * v[i])
+        };
+        for elem in [ElemKind::Seg2, ElemKind::Seg3] {
+            let nodes = &mut NodeStore::default();
+            let [a, middle, b] = [0.0, 0.25, 1.0].map(|part| nodes.add(at(part), 0.1).unwrap());
+            let line = arc_through(nodes, (a, middle, b), Grading::count(8), &style(elem)).unwrap();
+            let steps = 8 * (elem.nodes() - 1);
+            let chain = polyline(&line).unwrap();
+            assert_eq!(chain.len(), steps + 1);
+            // The points are known to a few last digits, and so is the circle: the less
+            // so the smaller the triangle they make.
+            let small = (0.25 * degrees.min(360.0 - degrees).to_radians()).min(0.5);
+            for (i, &n) in chain.iter().enumerate() {
+                let (got, wanted) = (nodes.xyz(n), at(i as f64 / steps as f64));
+                let off = (0..3).fold(0.0_f64, |m, k| m.max((got[k] - wanted[k]).abs()));
+                assert!(off <= 1e-15 / small, "{degrees} {elem:?} {i}: {off:e}");
+            }
+        }
+    }
+}

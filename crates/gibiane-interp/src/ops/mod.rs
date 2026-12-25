@@ -3,6 +3,7 @@
 mod arithmetic;
 mod clock;
 mod empty;
+mod evol_integral;
 mod fem;
 mod field;
 mod geometry;
@@ -13,12 +14,14 @@ mod mesh;
 mod nonlinear;
 mod objects;
 mod plot;
+mod posi;
 mod prec;
 mod precont;
 mod procedures;
 mod random;
 mod seismic;
 mod spectral;
+mod symt;
 mod text;
 
 use crate::args::{Args, short};
@@ -126,6 +129,10 @@ const OPERATORS: &[Operator] = &[
     op("PLUS", mesh::translate),
     op("MOIN", mesh::translate_back),
     op("TOUR", mesh::rotate),
+    op("HOMO", mesh::homothety),
+    op("CER3", mesh::arc_three_points),
+    op("SYMT", symt::symmetry_conditions),
+    op("POSI", posi::position),
     // Mesh generation, selection and orientation.
     op("ENVE", mesh::envelope),
     op("ORIE", mesh::orient),
@@ -237,7 +244,7 @@ const OPERATORS: &[Operator] = &[
 
 /// Real Cast3M operators this engine lacks. Naming them gives a clear refusal
 /// instead of a confusing operand error.
-const MISSING: &[&str] = &["ACCR", "CAPI", "COMP", "ELFE", "FILT", "INCL", "SYMT"];
+const MISSING: &[&str] = &["ACCR", "CAPI", "COMP", "ELFE", "FILT", "INCL"];
 
 /// Cast3M 2026 names whose first four letters are those of an unrelated operator
 /// above. `CONTINU` is not `CONT`: without this list it would run as such.

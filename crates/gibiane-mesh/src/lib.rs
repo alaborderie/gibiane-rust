@@ -3,6 +3,7 @@
 mod build;
 mod envelope;
 mod generate;
+mod homothety;
 mod join;
 mod measure;
 mod overlap;
@@ -20,6 +21,7 @@ pub use envelope::fill;
 pub use generate::{
     Path, face, revolve_line, rotation, ruled_volume, sweep_surface, swept_elements, transition, triangulate,
 };
+pub use homothety::homothety;
 pub use join::{Joined, join};
 pub use measure::{Measure, Target, centroid, edge_sizes, measure, projection, simplices};
 pub use select::{

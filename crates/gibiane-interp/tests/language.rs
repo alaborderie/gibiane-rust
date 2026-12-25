@@ -246,7 +246,7 @@ fn misuse_is_reported() {
     fails("A B = 1 ;", ErrorKind::Operand);
     fails("X*ENTIER = 1.5 ;", ErrorKind::Operand);
     fails("X = SIN 1. 2. ;", ErrorKind::Operand);
-    fails("TAB = SYMT 1 ;", ErrorKind::Unsupported);
+    fails("TAB = ACCR 1 ;", ErrorKind::Unsupported);
     let e = fails("TAB = 'VIBR' 'INTERVALLE' 1. 2. ;", ErrorKind::Operand);
     assert_eq!(e.operator.as_deref(), Some("VIBR"));
     fails("OPTI DIME 2 MODE PLAN GENE ;", ErrorKind::Unsupported);

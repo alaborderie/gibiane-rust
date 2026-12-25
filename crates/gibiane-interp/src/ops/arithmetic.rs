@@ -140,6 +140,12 @@ fn combine(op: Op, a: &Value, b: &Value) -> Result<Option<Value>> {
         return map_values(b, |x| op.real(k, x));
     }
     Ok(match (a, b) {
+        // `K * U` and `U * K`: the same matrix-vector product.
+        (Value::Stiffness(k), Value::NodeField(u)) | (Value::NodeField(u), Value::Stiffness(k))
+            if op == Op::Mul =>
+        {
+            Some(Value::NodeField(Rc::new(gibiane_fem::multiply(k, u)?)))
+        }
         (Value::Reals(x), Value::Reals(y)) => {
             same_length(x.len(), y.len())?;
             let out: Result<Vec<f64>> = x.iter().zip(y.iter()).map(|(&x, &y)| op.real(x, y)).collect();

@@ -5,20 +5,20 @@ Cast3M 2026 macOS arm64 notices (`dd882fe9…`). `inventory/notices-2026/build.p
 verifies all 1,099 `.notice` files against `SHA256SUMS` and `inventory.json`.
 The metadata reconciliation is in
 [`reconciliation.json`](../inventory/notices-2026/reconciliation.json). Of the
-1,099 notice names, **159 reach the Rust operator of the same name**: 158 by an
+1,099 notice names, **163 reach the Rust operator of the same name**: 162 by an
 exact name and one, `PASAPAS`, by its intended four-letter form `PASA`. The
 others are not coverage:
 
 | `dispatch_status` | Notices | Meaning |
 | --- | ---: | --- |
-| `exact_match` | 158 | Same name as a registered operator. |
+| `exact_match` | 162 | Same name as a registered operator. |
 | `intended_four_letter_alias` | 1 | `PASAPAS` to `PASA`. |
 | `exact_name_semantic_conflict` | 1 | `DIAG`: same name, different operation. |
 | `refused_prefix_collision` | 41 | An unrelated name that the four-letter rule would send to another operator, e.g. `CONTINU` to `CONT`, `LIREFLOT` to `LIRE`, `TABLO2D` to `TABL`, `TRANSFER` to `TRAN`. Since Wave 11-A the dispatch refuses each by name as unavailable. |
 | `four_letter_prefix_collision` | 0 | The same, not refused. The tests require zero. |
-| `not_in_rust` | 898 | No registered operator. |
+| `not_in_rust` | 894 | No registered operator. |
 
-The raw lookup result (160 hits: 159 exact, 1 by four letters) is kept per
+The raw lookup result (164 hits: 163 exact, 1 by four letters) is kept per
 notice in `raw_rust_lookup_kind` and `raw_rust_lookup_target` as a diagnostic.
 `exact_match` is a name match only and says nothing about behaviour. Separately,
 108 of the 207 v1 baseline items have an exact notice-stem match.
@@ -468,3 +468,24 @@ body digest and the Rust dispatch source; tests reject edited manifests,
 missing files, changed coverage inputs and copied notice text. The oracle
 remains `BLOCKED`, so every entry in this audit is a clean-room specification
 gap/alignment note, not a numerical validation result.
+
+## Wave 19-B: `HOMO`, `CER3`, `SYMT`, `POSI`, `INTG` of curves, `RIGIDITE * CHPOINT`
+
+Written from the notices `homo`, `cer3`, `symt`, `posi` and `intg`; no Cast3M
+run, so these are not compatibility results. Tests:
+`crates/gibiane-interp/tests/wave19b.rs` and one program in
+`crates/gibiane-cli/tests/cli.rs`.
+
+| Capability | Accepted | Choices and limits |
+| --- | --- | --- |
+| `GEO1 = GEO2 HOMO RAPP1 POIN1` | Points or meshes, several at once, sharing their nodes. Prefix order too. | Ratio 0 refused. In 3D a negative ratio reverses surface and volume elements, as `SYME` does, and drops their sides. Densities are not scaled. Each coordinate is rounded once from its exact value. |
+| `CER3 (N1) P1 P2 P3 ('DINI' d) ('DFIN' d)` | 2D and 3D, `SEG2` or `SEG3`, a line for P1 or P3 as `CERC` takes it. | Same circle and grading as `CERC 'PASS'`, whose errors it reports. P1 = P3 (a full turn) is refused, and so are points aligned but for the rounding of their coordinates. Nodes are placed from the chord, so a nearly straight arc keeps its rise. |
+| `SYMT ('DEPL') ('ROTA') P1 P2 (P3) GEO1 (FLOT1)` | Line in 2D, plane in 3D; `FLOT1` defaults to a tenth of the density. The distance is compared with it exactly. | In `AXIS` and `FOUR` the given line is applied to `UR`, `UZ`; only lines along or across the axis are true symmetries. `'ROTA'` is refused in `FOUR`. |
+| `POSI item 'DANS' list (FLOT1 \| 'NOCA') ('TOUS')` | Every form of the notice: integers, reals, words, characters of a word, points of a `POI1` mesh, and lists of items. | Without `FLOT1`, reals match within `4 eps` relative: the notice does not give the factor. In a word, blanks are characters; at the end of an item of a `LISTMOTS` they are ignored, as by `EGA`. |
+| `INTG EVOL1 ('ABS') ('BORN' a b \| 'INDI' i j)` | Scalars or lists of bounds; `NUAGE` for several curves over several intervals. | `'ABS'` integrates `\|y\|` exactly over each segment, zero crossings included. A bound outside the abscissas keeps the end value, with a warning. `'BORN'` needs monotonic abscissas. The integral is rounded once from its exact value; beyond 16 zero crossings, each keeps 192 binary digits before the sum. |
+| `K * U` and `U * K` | Any `RIGIDITE`, conditions and multipliers (`LX` to `FLX`) included. | Unknowns absent from `U` count as zero. Rows are summed in twice the working precision, exactly when their terms nearly cancel or when a product overflows or underflows. |
+
+With `K` the elements and `C` the conditions, `(K ET C) * U` gives the loads,
+`K * U` the loads plus reactions, and `C * U` minus the reactions on the
+unknowns. The `mult` notice describes the integer test `MULT`, not this product;
+`chan.notice` shows the `CHPOINT * RIGIDITE` order. `MULT` itself is not added.

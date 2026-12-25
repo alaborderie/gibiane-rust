@@ -51,7 +51,8 @@ mod wide;
 
 pub use absorbing::{Dashpots, Ground, GroundLayer};
 pub use algebra::{
-    bilinear, conditions_of, diagonal, diagonal_matrix, lump, with_exact_scales, without_cancellation,
+    bilinear, conditions_of, diagonal, diagonal_matrix, lump, multiply, with_exact_scales,
+    without_cancellation,
 };
 pub use body::{Body, Tangent, geometric_stiffness, tangent_stiffness};
 pub use column::{Control, Layer, Motion, Place, Share, deconvolve, rayleigh};

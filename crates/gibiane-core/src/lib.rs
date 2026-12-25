@@ -3,6 +3,7 @@
 
 pub mod ast;
 pub mod error;
+pub mod exact;
 pub mod field;
 pub mod format;
 pub mod matrix;
@@ -13,6 +14,7 @@ pub mod real;
 pub mod value;
 
 pub use error::{Error, ErrorKind, Result};
+pub use exact::Exact;
 pub use field::{ElemField, FieldZone, Nature, NodeField, Points};
 pub use matrix::{Constraint, ElementBlock, Sense, Species, StiffBlock, Stiffness, StiffnessKind};
 pub use mesh::{ElemKind, Mesh, NodeId, NodeStore, Zone};

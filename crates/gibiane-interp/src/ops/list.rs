@@ -1,11 +1,9 @@
 mod curves;
-mod exact;
 
 use crate::args::{Args, Item, Origin, number, short};
 use crate::eval::Interp;
 pub use curves::evolution;
-use exact::{Dyadic, quotient};
-use gibiane_core::{Error, Evolution, Key, Mesh, NodeField, Result, Value};
+use gibiane_core::{Error, Evolution, Exact, Key, Mesh, NodeField, Result, Value};
 use std::cell::RefCell;
 use std::cmp::Ordering;
 use std::collections::HashSet;
@@ -881,49 +879,80 @@ pub fn interpolate(_: &mut Interp, args: &mut Args) -> Out {
     Ok(vec![Value::real(at(args.need_real()?))])
 }
 
-/// Ordinate at `v`, strictly between the abscissas of `a` and `b`, `a` being the lower:
-/// `((b.0 - v) a.1 + (v - a.0) b.1) / (b.0 - a.0)`, rounded once from its exact value.
-/// Hence it neither leaves the segment nor loses the digits of ordinates that cancel.
-fn between(a: (f64, f64), b: (f64, f64), v: f64) -> f64 {
+/// A point `(x, y)` of a curve.
+type Place = (f64, f64);
+
+/// Ordinate at `v`, between the abscissas of `a` and `b`, `a` being the lower, as an exact
+/// quotient: `((b.0 - v) a.1 + (v - a.0) b.1) / (b.0 - a.0)`. The ordinates are finite.
+fn ratio(a: Place, b: Place, v: f64) -> (Exact, Exact) {
+    if a.1 == b.1 {
+        return (a.1.into(), 1.0.into());
+    }
+    let [xa, ya, xb, yb, v] = [a.0, a.1, b.0, b.1, v].map(Exact::from);
+    let numerator = &(xb.clone() - v.clone()) * &ya + &(v - xa.clone()) * &yb;
+    (numerator, xb - xa)
+}
+
+/// The same rounded once: it neither leaves the segment nor loses the digits of ordinates
+/// that cancel.
+fn between(a: Place, b: Place, v: f64) -> f64 {
     if a.1 == b.1 {
         return a.1;
     }
     if !(a.1.is_finite() && b.1.is_finite()) {
         return a.1 + b.1;
     }
-    let [xa, ya, xb, yb, v] = [a.0, a.1, b.0, b.1, v].map(binary);
-    let less = |a: Dyadic| (-a.0, a.1);
-    let times = |a: Dyadic, b: Dyadic| (a.0 * b.0, a.1 + b.1);
-    let numerator = [times(xb, ya), less(times(v, ya)), times(v, yb), less(times(xa, yb))];
-    quotient(&numerator, &[xb, less(xa)])
+    let (numerator, denominator) = ratio(a, b, v);
+    numerator.over(&denominator)
 }
 
-/// Piecewise linear function through the points, constant beyond its ends. Abscissas
-/// may grow or decrease.
-pub fn interpolation(x: &[f64], y: &[f64]) -> Result<impl Fn(f64) -> f64 + use<>> {
+/// The points of a function by growing abscissas. They may be given in decreasing order.
+fn ascending(x: &[f64], y: &[f64]) -> Result<Vec<Place>> {
     if x.len() != y.len() || x.is_empty() {
         return Err(Error::value("IPOL : listes vides ou de longueurs differentes"));
     }
     if x.iter().any(|v| !v.is_finite()) {
         return Err(Error::value("IPOL : abscisse infinie ou indefinie"));
     }
-    let mut points: Vec<(f64, f64)> = x.iter().copied().zip(y.iter().copied()).collect();
+    let mut points: Vec<Place> = x.iter().copied().zip(y.iter().copied()).collect();
     if points[0].0 > points[points.len() - 1].0 {
         points.reverse();
     }
     if points.windows(2).any(|p| p[0].0 >= p[1].0) {
         return Err(Error::value("IPOL : abscisses non monotones"));
     }
+    Ok(points)
+}
+
+/// The points on either side of `v`; twice the same where the ordinate is that of a point,
+/// exactly there or beyond the ends.
+fn around(points: &[Place], v: f64) -> (Place, Place) {
+    let i = points.partition_point(|p| p.0 < v);
+    match (i.checked_sub(1).map(|i| points[i]), points.get(i)) {
+        (Some(a), Some(&b)) if b.0 != v => (a, b),
+        (_, Some(&b)) => (b, b),
+        (Some(a), None) => (a, a),
+        (None, None) => ((v, f64::NAN), (v, f64::NAN)),
+    }
+}
+
+/// Piecewise linear function through the points, constant beyond its ends. Abscissas
+/// may grow or decrease.
+pub fn interpolation(x: &[f64], y: &[f64]) -> Result<impl Fn(f64) -> f64 + use<>> {
+    let points = ascending(x, y)?;
     Ok(move |v: f64| {
-        let i = points.partition_point(|p| p.0 < v);
-        match (i.checked_sub(1).map(|i| points[i]), points.get(i)) {
-            // Exactly the ordinate given there.
-            (_, Some(&b)) if b.0 == v => b.1,
-            (Some(a), Some(&b)) => between(a, b, v),
-            (None, Some(&b)) => b.1,
-            (Some(a), None) => a.1,
-            (None, None) => f64::NAN,
-        }
+        let (a, b) = around(&points, v);
+        between(a, b, v)
+    })
+}
+
+/// The same function before any rounding: numerator and positive denominator. The
+/// ordinates and `v` are finite.
+pub fn exact_interpolation(x: &[f64], y: &[f64]) -> Result<impl Fn(f64) -> (Exact, Exact) + use<>> {
+    let points = ascending(x, y)?;
+    Ok(move |v: f64| {
+        let (a, b) = around(&points, v);
+        ratio(a, b, v)
     })
 }
 
@@ -1093,7 +1122,7 @@ mod tests {
             let [xa, v, xb] = x.map(binary);
             let [ya, yb] = y.map(binary);
             // `factor * a * b`
-            let term = |factor: i128, a: Dyadic, b: Dyadic| (factor * a.0 * b.0, a.1 + b.1);
+            let term = |factor: i128, a: (i128, i32), b: (i128, i32)| (factor * a.0 * b.0, a.1 + b.1);
             for (other, side) in [(got.next_down(), Ordering::Less), (got.next_up(), Ordering::Greater)] {
                 if !other.is_finite() {
                     continue;

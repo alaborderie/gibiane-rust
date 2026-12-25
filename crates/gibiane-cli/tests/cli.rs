@@ -1457,3 +1457,70 @@ fn the_former_refusal_of_chaboche_runs() {
     assert!(case.contains("fa0f2466e2c4cf8b89da3930090147d4c018c32d6a303b6a0993d44816fd22fb"));
     assert!(case.contains("\"expected_acceptance\": true"));
 }
+
+#[test]
+fn homothety_arc_symmetry_positions_integrals_and_products_from_the_command_line() {
+    let source = b"OPTI ECHO 0 ; OPTI DIME 2 ELEM SEG2 ;
+O = 0. 0. ; A = 1. 0. ; B = 0. 1. ; C = -1. 0. ;
+L = CER3 8 A B C ; M = L HOMO 2. O ; LEN = (MESU M) / (MESU L) ;
+S = SYMT 'DEPL' O A M 1.E-6 ; KIND = TYPE S ;
+IJ = POSI 9 'DANS' (LECT 4 9) ;
+AREA = INTG (EVOL 'MANU' (PROG 0. 2.) (PROG 0. 4.)) ;
+K = RIGI UX 3. A ; F = K * (MANU CHPO A 1 'UX' 2.) ; FA = EXTR F 'FX' A ;
+FIN ;\n";
+    let out = gibiane(&[&program("wave19b.dgibi", source), "--json-summary"]);
+    assert!(out.status.success(), "{}", text(&out.stdout));
+    let json = text(&out.stdout);
+    for value in ["\"LEN\":2e0", "\"KIND\":\"RIGIDITE\"", "\"IJ\":2", "\"AREA\":4e0", "\"FA\":6e0"] {
+        assert!(json.contains(value), "{value} in {json}");
+    }
+    let bad = program("wave19b_bad.dgibi", b"OPTI DIME 2 ELEM SEG2 ; X = CER3 4 (0. 0.) (1. 0.) (2. 0.) ;\n");
+    let out = gibiane(&[&bad, "--json-summary"]);
+    assert!(!out.status.success());
+    assert!(text(&out.stdout).contains("CER3"), "{}", text(&out.stdout));
+}
+
+/// Results that rounding, overflow or trimming used to change without a word.
+#[test]
+fn wave_19b_digits_from_the_command_line() {
+    let source = b"OPTI ECHO 0 ; OPTI DIME 2 ELEM SEG2 ;
+R1 = INTG (EVOL 'MANU' (PROG 0. 1. 2.) (PROG 1.E16 1. -1.E16)) ;
+R2 = INTG (EVOL 'MANU' (PROG 0. 4.) (PROG -1.E308 4.E307)) 'ABS' ;
+R3 = INTG (EVOL 'MANU' (PROG 0. 5.E-324) (PROG -1.E308 1.E308)) 'ABS' ;
+P = 1.E12 1. ; R4 = TYPE (SYMT 'DEPL' (0. 0.) P P 0.01) ;
+R5 = COOR 1 ((0.00001 0.) HOMO 1. (1.E12 0.)) ;
+L = CER3 4 (0. 0.) (1. 3.E-9) (2. 0.) ; R6 = MAXI (COOR 2 L) ; R7 = MINI (COOR 2 L) ;
+R8 = POSI 'a ' 'DANS' 'ab a b' ; R9 = POSI ' ' 'DANS' 'a b' ;
+A = 0. 0. ; L = MANU SEG2 A (1. 0.) ;
+K = MANU RIGI L (MOTS UX) 'QUEL' (PROG 1.E-162 1.E-162 1.E-162 1.E-162) ;
+R10 = EXTR (K * (MANU CHPO L 1 'UX' 2.E-162)) 'FX' A ;
+R11 = INTG (EVOL 'MANU' (PROG 0. PAS 1. 18. 0.) (PROG 1.E100 -2.E100 1.E100 -2.E100 1.E100 -2.E100
+ 1.E100 -2.E100 1.E100 -2.E100 1.E100 -2.E100 1.E100 -2.E100 1.E100 -2.E100 1.E100 -2.E100 1.E100 -2.E100)) 'ABS' ;
+L = CER3 4 (0. 0.) (1.E30 1.E-300) (2.E30 0.) ; R12 = MAXI (COOR 2 L) ;
+M = CERC 4 'PASS' (0. 0.) (1.E30 1.E-300) (2.E30 0.) ; R13 = MAXI (COOR 2 M) ;
+FIN ;\n";
+    let out = gibiane(&[&program("wave19b_digits.dgibi", source), "--json-summary"]);
+    assert!(out.status.success(), "{}", text(&out.stdout));
+    let json = text(&out.stdout);
+    for value in [
+        "\"R1\":1e0",
+        "\"R2\":1.6571428571428572e308",
+        "\"R3\":2.4703282292062327e-16",
+        "\"R4\":\"RIGIDITE\"",
+        "\"R5\":1e-5",
+        "\"R6\":3e-9",
+        "\"R7\":0e0",
+        "\"R8\":4",
+        "\"R9\":2",
+        "\"R10\":5e-324",
+        "\"R11\":0e0",
+        "\"R12\":1e-300",
+        "\"R13\":1e-300",
+    ] {
+        assert!(json.contains(value), "{value} in {json}");
+    }
+    let off = b"OPTI DIME 2 ELEM SEG2 ; K = SYMT 'DEPL' (0. 0.) (1.E12 1.) (1.E12 0.) 0.01 ;\n";
+    let out = gibiane(&[&program("wave19b_off.dgibi", off), "--json-summary"]);
+    assert!(!out.status.success());
+    assert!(text(&out.stdout).contains("aucun noeud"), "{}", text(&out.stdout));
+}

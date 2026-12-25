@@ -1073,6 +1073,11 @@ fn on_model(field: &ElemField, model: &Model) -> Result<ElemField> {
 /// `INTG model field [name]`: one number per component. With `'ELEM'`, the
 /// integral over each element instead.
 pub fn integrate(it: &mut Interp, args: &mut Args) -> Out {
+    // `INTG EVOL1` integrates curves; with a model, `INTG` integrates a field.
+    let has = |wanted: fn(&Value) -> bool| args.items.iter().any(|i| wanted(&i.value));
+    if has(|v| matches!(v, Value::Evolution(_))) && !has(|v| matches!(v, Value::Model(_))) {
+        return super::evol_integral::integrate(it, args);
+    }
     let by_element = args.keyword(&["ELEM"]).is_some();
     let model = args.need_model()?;
     let field = match args.node_field() {

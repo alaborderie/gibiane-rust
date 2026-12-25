@@ -2,6 +2,8 @@
 
 use crate::model_error;
 use crate::modular::{exact_sum, same_place};
+use crate::sparse::number_from_products;
+use crate::wide::Wide;
 use gibiane_core::matrix::{MULTIPLIER, MULTIPLIER_DUAL, dual_of, primal_name, primal_of};
 use gibiane_core::{
     Decimal, ElemKind, ElementBlock, Error, Nature, NodeField, NodeId, Real, Result, Source, Species,
@@ -35,19 +37,107 @@ pub fn multiply_elements(matrix: &Stiffness, x: &NodeField) -> Result<NodeField>
     Ok(out)
 }
 
-/// `K x`, conditions and their multipliers included.
-pub fn multiply(matrix: &Stiffness, x: &NodeField) -> Result<NodeField> {
-    let mut out = multiply_elements(matrix, x)?;
+/// Sum of the products of one row of `K x`.
+#[derive(Clone, Copy, Default)]
+struct Row {
+    sum: f64,
+    lost: f64,
+    size: f64,
+    /// Some product, or its rounding error, is below the normal numbers.
+    underflow: bool,
+}
+
+/// Visits each term `(row, coefficient, value of x)` of `K x`, the rows being
+/// numbered as they first appear.
+fn product_terms(
+    matrix: &Stiffness,
+    x: &NodeField,
+    mut visit: impl FnMut((&'static str, NodeId), f64, f64),
+) -> Result<()> {
+    for block in matrix.elements() {
+        block.check()?;
+        let size = block.dofs.len();
+        let names = block.dofs.iter().map(|d| dual(d.1)).collect::<Result<Vec<_>>>()?;
+        for (elem, k) in block.support.elements().zip(block.data().chunks_exact(size * size)) {
+            let u: Vec<f64> = block.dofs.iter().map(|&(n, name)| read(x, name, elem[n])).collect();
+            for ((&(n, _), name), row) in block.dofs.iter().zip(&names).zip(k.chunks_exact(size)) {
+                for (&k, &u) in row.iter().zip(&u) {
+                    visit((name, elem[n]), k, u);
+                }
+            }
+        }
+    }
     for c in matrix.constraints() {
         let lambda = read(x, MULTIPLIER, c.multiplier);
-        let mut value = 0.0;
         for &(n, name, coef) in &c.terms {
-            value += coef * read(x, name, n);
-            out.accumulate(dual(name)?, n, coef * lambda);
+            visit((dual(name)?, n), coef, lambda);
+            visit((MULTIPLIER_DUAL, c.multiplier), coef, read(x, name, n));
         }
-        out.accumulate(MULTIPLIER_DUAL, c.multiplier, value);
+    }
+    Ok(())
+}
+
+/// Below this fraction of the sizes of its terms, a compensated sum may have no
+/// digit left.
+const DOUBTFUL: f64 = 1.0 / (1_u64 << 40) as f64;
+
+/// `K x`, conditions and their multipliers included. Unknowns that `x` does not
+/// give are zero. Each row is summed in twice the working precision, and exactly
+/// when its terms cancel almost entirely or leave the range of the doubles.
+pub fn multiply(matrix: &Stiffness, x: &NodeField) -> Result<NodeField> {
+    let mut index = HashMap::<(&'static str, NodeId), usize>::new();
+    let mut rows: Vec<((&'static str, NodeId), Row)> = Vec::new();
+    // The terms of a row come one after the other.
+    let mut current = None;
+    product_terms(matrix, x, |at, k, u| {
+        let i = match current {
+            Some((last, i)) if last == at => i,
+            _ => *index.entry(at).or_insert_with(|| {
+                rows.push((at, Row::default()));
+                rows.len() - 1
+            }),
+        };
+        current = Some((at, i));
+        let row = &mut rows[i].1;
+        let product = k * u;
+        let next = row.sum + product;
+        let kept = next - row.sum;
+        row.lost += (row.sum - (next - kept)) + (product - kept) + k.mul_add(u, -product);
+        row.sum = next;
+        row.size += product.abs();
+        row.underflow |= k != 0.0 && u != 0.0 && product.abs() < f64::MIN_POSITIVE / f64::EPSILON;
+    })?;
+    let doubtful = |r: &Row| {
+        let total = r.sum + r.lost;
+        // Overflow, underflow or cancellation.
+        !total.is_finite() || r.underflow || total.abs() < DOUBTFUL * r.size
+    };
+    let mut exact: HashMap<usize, Vec<(Wide, Wide)>> =
+        rows.iter().enumerate().filter(|r| doubtful(&r.1.1)).map(|r| (r.0, Vec::new())).collect();
+    if !exact.is_empty() {
+        product_terms(matrix, x, |at, k, u| {
+            if let Some(terms) = exact.get_mut(&index[&at]) {
+                terms.push((k.into(), u.into()));
+            }
+        })?;
+    }
+    let mut out = NodeField::new(Nature::Discrete);
+    for (i, &((name, node), row)) in rows.iter().enumerate() {
+        let value = match exact.get(&i) {
+            // Terms that are not numbers have no exact sum.
+            Some(terms) if row.size.is_finite() || terms.iter().all(finite) => number_from_products(terms),
+            _ => row.sum + row.lost,
+        };
+        if !value.is_finite() {
+            return Err(Error::value(format!("produit RIGIDITE * CHPOINT : composante {name} non finie")));
+        }
+        out.accumulate(name, node, value);
     }
     Ok(out)
+}
+
+fn finite(term: &(Wide, Wide)) -> bool {
+    term.0.value().is_finite() && term.1.value().is_finite()
 }
 
 /// `x^T A y`

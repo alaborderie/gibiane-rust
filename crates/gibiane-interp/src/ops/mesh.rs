@@ -97,6 +97,24 @@ pub fn arc(it: &mut Interp, args: &mut Args) -> Out {
 /// it; alone, it is closed by the arc.
 fn arc_alone(it: &mut Interp, args: &mut Args) -> Out {
     let syntax = args.keyword(&["CENT", "PASS"]);
+    arc_between(it, args, syntax)
+}
+
+/// `CER3 (N1) P1 P2 P3 ('DINI' d) ('DFIN' d)`: the arc from P1 to P3 through P2,
+/// which is `CERC 'PASS'`, lines standing for P1 or P3 included.
+pub fn arc_three_points(it: &mut Interp, args: &mut Args) -> Out {
+    chained(it, args, |it, args| {
+        for pair in args.items.windows(2) {
+            let density = pair[0].as_word().is_some_and(|w| ["DINI", "DFIN"].contains(&short(w).as_str()));
+            if density && number(&pair[1]).is_some_and(|d| !(d > 0.0 && d.is_finite())) {
+                return Err(Error::value("CER3 : DINI et DFIN attendent une densite positive et finie"));
+            }
+        }
+        arc_between(it, args, Some("PASS"))
+    })
+}
+
+fn arc_between(it: &mut Interp, args: &mut Args, syntax: Option<&str>) -> Out {
     let style = style(it);
     let is_end = |i: &Item| matches!(i.value, Value::Point(_) | Value::Mesh(_));
     let start = args.items.iter().position(is_end).ok_or_else(|| args.missing("POINT ou ligne"))?;
@@ -813,7 +831,7 @@ fn tolerance(it: &Interp, args: &mut Args) -> Result<f64> {
     distance_or_density(it, given)
 }
 
-fn distance_or_density(it: &Interp, given: Option<f64>) -> Result<f64> {
+pub(super) fn distance_or_density(it: &Interp, given: Option<f64>) -> Result<f64> {
     match given {
         Some(t) if t >= 0.0 => Ok(t),
         Some(t) => Err(Error::value(format!("critere de distance negatif : {t}"))),
@@ -1116,6 +1134,43 @@ pub fn translate(it: &mut Interp, args: &mut Args) -> Out {
 
 pub fn translate_back(it: &mut Interp, args: &mut Args) -> Out {
     shift(it, args, -1.0)
+}
+
+/// `GEO1 = GEO2 HOMO RAPP1 POIN1`: `O + k (P - O)` of each point. Several
+/// objects, all meshes or all points, are moved at once and keep sharing their
+/// nodes.
+pub fn homothety(it: &mut Interp, args: &mut Args) -> Out {
+    chained(it, args, |it, args| {
+        let ratio = args.need_real()?;
+        let at = args.items.iter().rposition(|i| matches!(i.value, Value::Point(_)));
+        let centre = match at.map(|at| args.remove(at).value) {
+            Some(Value::Point(p)) => it.nodes.xyz(p),
+            _ => return Err(args.missing("POINT (centre)")),
+        };
+        let items = args.take_all();
+        let points = items.iter().filter(|i| matches!(i.value, Value::Point(_))).count();
+        let meshes = items.iter().filter(|i| matches!(i.value, Value::Mesh(_))).count();
+        if items.is_empty() || (points != items.len() && meshes != items.len()) {
+            let found: Vec<String> = items.iter().map(Item::describe).collect();
+            return Err(Error::operand(format!(
+                "HOMO : les objets doivent etre tous des MAILLAGE ou tous des POINT, on a : {}",
+                found.join(", ")
+            )));
+        }
+        let objects: Vec<Rc<Mesh>> =
+            items.iter().filter_map(|i| crate::args::as_geometry(&i.value)).collect();
+        let objects: Vec<&Mesh> = objects.iter().map(Rc::as_ref).collect();
+        // A negative ratio reverses the space in odd dimensions.
+        let mirrored = ratio < 0.0 && it.options.dim == 3;
+        let images = gm::homothety(&mut it.nodes, &objects, centre, ratio, mirrored)?;
+        Ok(images
+            .into_iter()
+            .map(|m| match points {
+                0 => Value::Mesh(Rc::new(m)),
+                _ => Value::Point(m.zones[0].conn[0]),
+            })
+            .collect())
+    })
 }
 
 /// `TOUR`: rotation in degrees around a point, or an axis in 3D. The operands

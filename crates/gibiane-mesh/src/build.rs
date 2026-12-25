@@ -1,7 +1,7 @@
 use crate::topology::{area_vector, side_normals, turns_back};
 use crate::{mesh_error, polyline, polylines, rotation};
 use gibiane_core::mesh::{MAX_NODES, add, connectivity, cross, dot, norm, scale, sub, unit};
-use gibiane_core::{ElemKind, Mesh, NodeId, NodeStore, Result, Zone};
+use gibiane_core::{ElemKind, Mesh, NodeId, NodeStore, Result, Zone, exact};
 use std::collections::HashMap;
 use std::f64::consts::PI;
 use std::rc::Rc;
@@ -139,20 +139,25 @@ pub fn close_or_extend(
     Ok(existing.union(&added))
 }
 
+/// `sin(x) / x`.
+fn sinc(x: f64) -> f64 {
+    if x.abs() < 1e-8 { 1.0 } else { x.sin() / x }
+}
+
 /// Refuses an arc cut so coarsely that a chord spans half a turn or more, or so
 /// finely that the ends of an element are one point. The chords of a SEG3 join its
 /// middle to its ends. `reach` is the size of the coordinates.
-fn check_cut(grading: Grading, (radius, angle): (f64, f64), reach: f64, style: &Style) -> Result<()> {
+fn check_cut(grading: Grading, (length, angle): (f64, f64), reach: f64, style: &Style) -> Result<()> {
     let chords = (style.line_kind().nodes() - 1) as f64;
-    for pair in grading.fractions(radius * angle)?.windows(2) {
-        let turn = (pair[1] - pair[0]) * angle;
-        if turn / chords >= PI * (1.0 - 1e-9) {
+    for pair in grading.fractions(length)?.windows(2) {
+        let part = (pair[1] - pair[0]) / chords;
+        if part * angle >= PI * (1.0 - 1e-9) {
             return Err(mesh_error(
                 "CERC : trop peu d'elements, l'un d'eux couvre un demi-tour ou plus (un tour complet demande \
                  au moins 3 SEG2 ou 2 SEG3)",
             ));
         }
-        if 2.0 * radius * (0.5 * turn / chords).sin() <= 1e-12 * reach {
+        if part * length * sinc(0.5 * part * angle) <= 1e-12 * reach {
             return Err(mesh_error("CERC : elements de longueur nulle"));
         }
     }
@@ -191,7 +196,7 @@ pub fn arc(
     }
     let tangent = unit(cross(normal, ra))?;
     let angle = dot(tangent, rb).atan2(dot(unit(ra)?, rb));
-    check_cut(grading, (radius, angle), radius + norm(c), style)?;
+    check_cut(grading, (radius * angle, angle), radius + norm(c), style)?;
     let gap = (gap.abs() > SAME_RADIUS * radius).then(|| gap / radius);
     let chain = chain(nodes, (a, b), radius * angle, grading, style, |t| {
         let (sin, cos) = (t * angle).sin_cos();
@@ -208,25 +213,53 @@ pub fn arc_through(
     grading: Grading,
     style: &Style,
 ) -> Result<Mesh> {
-    let start = nodes.xyz(a);
-    let (u, v) = (sub(nodes.xyz(middle), start), sub(nodes.xyz(b), start));
-    let normal = cross(u, v);
-    let (uu, vv, nn) = (dot(u, u), dot(v, v), dot(normal, normal));
-    if nn.sqrt() <= 1e-9 * uu.max(vv) {
-        return Err(mesh_error("CERC PASS : les trois points sont alignes ou confondus"));
+    let [start, through, end] = [a, middle, b].map(|n| nodes.xyz(n));
+    let chord = sub(end, start);
+    if [start, through, end, chord].iter().flatten().any(|x| !x.is_finite()) {
+        return Err(mesh_error("CERC PASS : coordonnees non finies ou trop grandes"));
     }
-    // Centre of the circle round the triangle, seen from its first corner.
-    let to_centre = scale(add(scale(cross(v, normal), uu), scale(cross(normal, u), vv)), 0.5 / nn);
-    let centre = add(start, to_centre);
-    let (ra, rb) = (scale(to_centre, -1.0), sub(v, to_centre));
-    // About this normal, the three points follow each other counterclockwise.
-    let tangent = cross(unit(normal)?, ra);
-    let turn = dot(tangent, rb).atan2(dot(ra, rb));
-    let angle = if turn > 0.0 { turn } else { turn + 2.0 * PI };
-    check_cut(grading, (norm(ra), angle), norm(ra) + norm(centre), style)?;
-    let chain = chain(nodes, (a, b), norm(ra) * angle, grading, style, |t| {
-        let (sin, cos) = (t * angle).sin_cos();
-        add(centre, add(scale(ra, cos), scale(tangent, sin)))
+    let (before, after) = (exact::between(through, start), exact::between(through, end));
+    let facing = exact::dot(&before, &after);
+    let mut sizes = [0, 1, 2].map(|i| start[i].abs().max(through[i].abs()).max(end[i].abs()));
+    // The rounding of points that follow each other bends their arc very little. Out of
+    // that order, it would make a huge circle.
+    if !facing.is_negative() {
+        sizes = [sizes[0].max(sizes[1]).max(sizes[2]); 3];
+    }
+    let normal = exact::normal([start, through, end], sizes)
+        .ok_or_else(|| mesh_error("CERC PASS : les trois points sont alignes ou confondus"))?;
+    // Half the angle of the arc is what its inscribed angle, at `middle`, lacks to be flat.
+    // The centre is not used: it is far away when the arc is nearly straight.
+    let [x, y, z] = &normal;
+    let [x, y, z, cosine] = exact::scaled(&[x.clone(), y.clone(), z.clone(), facing.clone()]);
+    let across = x.hypot(y).hypot(z);
+    let half = across.atan2(-cosine);
+    let flat = half < 1e-8;
+    let whole = if flat { 1.0 } else { across / across.hypot(cosine) / half };
+    // So flat an arc is the parabola over its chord, to the last digit. Its angle may be
+    // below every double, so the bulge is taken from the points and not from the angle.
+    let bulge = flat.then(|| {
+        let under = -facing;
+        exact::cross(&exact::between(start, end), &normal).map(|c| c.over(&under))
+    });
+    // Across the chord and as long, on the side of `middle`.
+    let side = cross(chord, exact::unit(&normal));
+    // Without the squares of `norm`, which overflow or vanish first.
+    let size = |v: [f64; 3]| v[0].hypot(v[1]).hypot(v[2]);
+    let length = size(chord) / whole;
+    let reach = size(start) + if half < 0.5 * PI { size(chord) } else { length / half };
+    if !(length + reach).is_finite() {
+        return Err(mesh_error("CERC PASS : coordonnees non finies ou trop grandes"));
+    }
+    check_cut(grading, (length, 2.0 * half), reach, style)?;
+    let chain = chain(nodes, (a, b), length, grading, style, |t| {
+        // From the nearer end, at a fraction `t` of the arc from it.
+        let (end, chord, t) = if t <= 0.5 { (start, chord, t) } else { (end, scale(chord, -1.0), 1.0 - t) };
+        if let Some(bulge) = bulge {
+            return add(add(end, scale(chord, t)), scale(bulge, t * (1.0 - t)));
+        }
+        let (sin, cos) = ((1.0 - t) * half).sin_cos();
+        add(end, scale(add(scale(chord, cos), scale(side, sin)), t * sinc(t * half) / whole))
     })?;
     Ok(line_mesh(&chain, style))
 }
@@ -254,7 +287,7 @@ pub fn arc_about(
         return Err(mesh_error("CERC ROTA : le point est sur l'axe de rotation"));
     }
     let length = radius * angle.abs().to_radians();
-    check_cut(grading, (radius, angle.abs().to_radians()), radius + norm(from), style)?;
+    check_cut(grading, (length, angle.abs().to_radians()), radius + norm(from), style)?;
     let at = |t: f64| rotation(centre, axis, angle * t).map(|turn| turn(from));
     let end = if closed { start } else { nodes.add(at(1.0)?, nodes.density(start))? };
     let chain = chain(nodes, (start, end), length, grading, style, |t| at(t).unwrap_or(from))?;
