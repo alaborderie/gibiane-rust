@@ -1,7 +1,8 @@
 # Cast3M 2026 black-box campaign
 
-> This page holds two campaigns. The text below is the `29d3268` baseline, kept as
-> written. The latest results are in [Progression at `202b609`](#progression-at-202b609).
+> This page holds three campaigns. The text below is the `29d3268` baseline, kept as
+> written. The latest results are in [Progression at `277b065`](#progression-at-277b065).
+> [Progression at `202b609`](#progression-at-202b609) is the campaign before it.
 
 `gibiane` at `29d3268` was run on the 1,545 test scripts of the Cast3M 2026
 distribution. The scripts stay outside this repository, unmodified and
@@ -348,3 +349,174 @@ formulations, alone stop 277 scripts.
 Of the baseline top 25, 17 no longer appear as a first failure. The other eight
 are all still in this table: `VISC`, `VARI`, `NON_`, `EULE`, `DIFF`, `BRUI`,
 `HOMO`, `DEPL`.
+
+## Progression at `277b065`
+
+The same 1,545 scripts, with the same hashes, limits and isolation, were run on
+`277b065` (binary SHA-256
+`638fe533eba2861b7b1ddb311e2b28c3d0fad5e303b18a30f7a44aac0f9c462e`).
+**50 of 1,545 runs exit 0, against 41 at `202b609` and 26 at `29d3268`. Exit 0 is
+not validation: no output has been compared with Cast3M, and stage 5 stays
+`BLOCKED`, 0/1,545.**
+
+Evidence: [`report/evidence/cast3m-2026-blackbox-277b065/`](../report/evidence/cast3m-2026-blackbox-277b065/PROVENANCE.md).
+Both earlier archives are unchanged. To repeat the run on this revision:
+
+```sh
+python3 scripts/run_cast3m_2026_blackbox.py --binary target/release/gibiane \
+  --out report/evidence/cast3m-2026-blackbox-277b065
+```
+
+### Stages, `29d3268` → `202b609` → `277b065`
+
+The last column is the change from `202b609` to `277b065`.
+
+| Stage | Outcome | `dgibi` (1,533) | `verification_Cast3M` (12) | Total | Change |
+|---|---|---:|---:|---:|---:|
+| 1 inventoried | listed, SHA-256 verified | 1533 → 1533 → 1533 | 12 → 12 → 12 | 1545 → 1545 → 1545 | 0 |
+| 2 parse only | `PASS` | 1114 → 1455 → 1455 | 10 → 12 → 12 | 1124 → 1467 → 1467 | 0 |
+| | `PARSE_ERROR` | 419 → 78 → 78 | 2 → 0 → 0 | 421 → 78 → 78 | 0 |
+| | `TIMEOUT` (5 s) | 0 → 0 → 0 | 0 → 0 → 0 | 0 → 0 → 0 | 0 |
+| 3 execute | `EXIT_0` | 25 → 39 → 48 | 1 → 2 → 2 | 26 → 41 → 50 | +9 |
+| | `RUNTIME_ERROR` | 1508 → 1494 → 1485 | 11 → 10 → 10 | 1519 → 1504 → 1495 | −9 |
+| | `TIMEOUT` (8 s) | 0 → 0 → 0 | 0 → 0 → 0 | 0 → 0 → 0 | 0 |
+| 4 internal check | `EXIT_0_UNCHECKED` | 24 → 36 → 41 | 0 → 1 → 1 | 24 → 37 → 42 | +5 |
+| | `EXIT_0_WITH_WARNINGS` | 1 → 3 → 7 | 1 → 1 → 1 | 2 → 4 → 8 | +4 |
+| | `ERRE_RAISED` | 9 → 3 → 4 | 1 → 0 → 0 | 10 → 3 → 4 | +1 |
+| | `ENGINE_DIAGNOSTIC` | 1499 → 1491 → 1481 | 10 → 10 → 10 | 1509 → 1501 → 1491 | −10 |
+| 5 Cast3M oracle | **`BLOCKED`** | 0/1533 → 0/1533 → 0/1533 | 0/12 → 0/12 → 0/12 | **0/1,545 → 0/1,545 → 0/1,545** | 0 |
+
+**Regressions: none in these stages.** All 41 scripts that exited 0 at `202b609`
+still do, with the same stage 4 outcome, and so do the 26 of `29d3268`. No script
+went from `PASS` to `PARSE_ERROR`. No run crashed or hit a time limit.
+
+### Scripts that newly exit 0
+
+None of these nine is validated.
+
+| Script (`dgibi/`) | What stopped it at `202b609` (line) | Stage 4 |
+|---|---|---|
+| `bruipois` | missing `BRUI` (44) | unchecked |
+| `dyna9` | `LIST`: no result to assign (90) | unchecked |
+| `elas10` | missing `VARI` (186) | unchecked |
+| `elas11` | missing `VARI` (164) | unchecked |
+| `gdep2ma` | `MATE`: parameter `YOUNG` unknown (18) | with warnings |
+| `tran10` | `LIST`: no result to assign (144) | unchecked |
+| `tran12` | `LIST`: no result to assign (157) | with warnings |
+| `tran13` | `LIST`: no result to assign (158) | with warnings |
+| `tran14` | `LIST`: no result to assign (158) | with warnings |
+
+Of the 50 scripts that exit 0, 22 contain the word `ERRE`. The other 28 check
+nothing that we can observe.
+
+### Scripts that still fail
+
+1,495 scripts fail in both campaigns. 1,245 stop on the same error at the same
+line. The other 250 have a new first failure: 187 on a later line, 58 on the same
+line and 5 on an earlier line.
+
+These five now stop inside a procedure written higher in the file and called
+later: `kres_cd1`, `kres_cd2`, `kreslap2` and `nlin_te_unstat` on the missing
+`ININLIN`, `redumode` on the `MODE` behaviour `CONS`.
+
+The binary knows 177 notice names, against 168 at `202b609`.
+
+The added `ERRE_RAISED` is `tran8`, which stopped on `LIST` before. It now reaches
+its own final check and fails it with `ERRE 5` (192): our `PASAPAS` result table has
+no `REACTIONS_THERMIQUES` entry. The temperature it also checks is within the
+script's own tolerance.
+
+### Highlighted cases
+
+All are `BLOCKED` at stage 5. All pass the parse stage.
+
+| Script | Execute at `277b065` | First failure at `29d3268` (line) | At `202b609` (line) | At `277b065` (line) |
+|---|---|---|---|---|
+| `test_deconv1` | `EXIT_0` | `OPTI MODE FOUR` (30) | none | none, **not validated** |
+| `test_deconv2` | `EXIT_0` | `OPTI MODE FOUR` (30) | none | none, **not validated** |
+| `ortho-cu20` | `EXIT_0` | `VOLU` without `TRAN` or `ROTA` (58) | none | none, **not validated** |
+| `traction` | `RUNTIME_ERROR` | `DROI`: one integer operand too many (79) | missing `ECRO` (144) | unchanged |
+| `poutre1` | `RUNTIME_ERROR` | `PLASTIQUE` refused for the element (63) | unchanged | unchanged |
+| `waam1` | `RUNTIME_ERROR` | missing `BIBLIO` (109) | unchanged | unchanged |
+| `waam6` | `RUNTIME_ERROR` | missing `POSI` (135) | unchanged | unchanged |
+
+| `verification_Cast3M/` | Execute at `277b065` | First failure at `29d3268` (line) | At `202b609` (line) | At `277b065` (line) |
+|---|---|---|---|---|
+| `HHO_Mooney_LRGTreloar_Traction` | `RUNTIME_ERROR` | `OPTI ELEM POLY` (43) | unchanged | unchanged |
+| `MPI/A3` | `RUNTIME_ERROR` | undefined word used with `*` (8) | unchanged | unchanged |
+| `MPI/A3_coll` | `RUNTIME_ERROR` | missing `COLL` (10) | unchanged | unchanged |
+| `TEST_HHO/NortonHHO` | `RUNTIME_ERROR` | `MODE`: behaviour or element `NON_` (27) | unchanged | unchanged |
+| `TEST_MFRONT/MaterialProperty/test` | `RUNTIME_ERROR` | `MANU CHML` (37) | `MANU CHML`: value of type `TABLE` (40) | unchanged |
+| `TEST_MFRONT/norton/LogarithmicStrainNortonCreepUniaxialTesting` | `RUNTIME_ERROR` | missing `VENV` (23) | `EXTR`: rank out of range (24) | unchanged |
+| `mpi` | `RUNTIME_ERROR` | missing `COLL` (1) | unchanged | unchanged |
+| `test_amplificateur_gui` | `RUNTIME_ERROR` | `MATE`: parameter `TALP` unknown (130) | missing `VARI` (186) | `VECT`: `FX` refused as a colour (207) |
+| `test_rest` | `RUNTIME_ERROR` | auxiliary file absent (6) | unchanged | unchanged |
+| `test_sauv` | `EXIT_0` | `ERRE 0` (106) | none | none, **not validated** |
+| `test_trac` | `EXIT_0`, with warnings | none | none | none, **not validated** |
+| `visco2d` | `RUNTIME_ERROR` | `MODE`: behaviour or element `VISC` (90) | unchanged | unchanged |
+
+`visco2d` does not benefit from the viscoelasticity added since `202b609`: the
+`VISC` blocker still stops the same number of scripts, 57.
+
+### Failure categories
+
+The last column is the change from `202b609` to `277b065`.
+
+| Category | `29d3268` | `202b609` | `277b065` | Change |
+|---|---:|---:|---:|---:|
+| `unsupported_element_or_formulation` | 266 | 645 | 686 | +41 |
+| `missing_operator` | 301 | 352 | 284 | −68 |
+| `operator_gap_operand` | 257 | 207 | 177 | −30 |
+| `missing_keyword_or_option` | 276 | 89 | 115 | +26 |
+| `operator_gap_value` | 52 | 67 | 89 | +22 |
+| `operator_gap_mesh` | 61 | 41 | 54 | +13 |
+| `operator_gap_model` | 69 | 53 | 29 | −24 |
+| `parse_syntax` | 215 | 24 | 28 | +4 |
+| `undefined_word` | 7 | 17 | 21 | +4 |
+| `missing_file` | 4 | 5 | 5 | 0 |
+| `erre_raised` | 10 | 3 | 4 | +1 |
+| `operator_gap_singular` | 0 | 0 | 2 | +2 |
+| `operator_gap_arithmetic` | 1 | 1 | 1 | 0 |
+
+As before, a higher count is not a regression in itself: scripts freed from one
+blocker are counted under the next.
+
+### Top 25 remaining first-failure blockers
+
+| # | `277b065` | `202b609` | `29d3268` | Category | Blocker |
+|---:|---:|---:|---:|---|---|
+| 1 | 160 | 145 | 0 | formulation | `MODE`: formulation `NAVI` |
+| 2 | 114 | 96 | 17 | formulation | `MODE`: formulation `EULE` |
+| 3 | 57 | 57 | 38 | formulation | `MODE`: behaviour or element `VISC` |
+| 4 | 36 | 36 | 0 | formulation | `MODE`: formulation `DARC` |
+| 5 | 32 | 32 | 23 | formulation | `MODE`: behaviour or element `NON_` |
+| 6 | 27 | 27 | 7 | operator | `EXECRXT` |
+| 7 | 24 | 18 | 2 | operator | `DOMA` |
+| 8 | 16 | 1 | 1 | formulation | `MODE`: behaviour or element `POLY` |
+| 9 | 15 | 13 | 8 | formulation | `MODE`: behaviour or element `CONS` |
+| 10 | 13 | 4 | 3 | operator | `@REPERE` |
+| 11 | 12 | 8 | 0 | operator | `ININLIN` |
+| 12 | 12 | 0 | 0 | value gap | `EVOL`: component `BLEU` absent from the `CHPOINT` |
+| 13 | 12 | 10 | 4 | undefined word | name withheld |
+| 14 | 11 | 11 | 11 | operator | `HOMO` |
+| 15 | 11 | 10 | 9 | operator | `TOPOPTIM` |
+| 16 | 11 | 7 | 2 | operand gap | `CHAN`: a mesh where an `MMODEL` is expected |
+| 17 | 10 | 7 | 4 | formulation | `MODE`: behaviour or element `TUYA` |
+| 18 | 9 | 9 | 0 | keyword | `VOLU` of one surface without `TRAN` or `ROTA` |
+| 19 | 9 | 7 | 1 | operator | `COMP` |
+| 20 | 9 | 8 | 6 | operator | `TRIA` |
+| 21 | 9 | 2 | 1 | mesh gap | `COUT`: side not made of the `SEG2` that `OPTI ELEM` requires |
+| 22 | 9 | 7 | 6 | mesh gap | `SURF`: branched or badly oriented line |
+| 23 | 9 | 1 | 1 | formulation | `MODE`: behaviour or element `NORT` |
+| 24 | 9 | 9 | 6 | formulation | `MODE`: formulation `CHAR` |
+| 25 | 9 | 9 | 7 | formulation | `OPTI MODE PLAN GENE` |
+
+These 25 are the first error of 645 scripts. The full list of 462 blockers is in
+the new `taxonomy.json`. `NAVI`, `EULE` and `DARC` alone stop 310 scripts,
+against 277 at `202b609`.
+
+Of the `202b609` top 25, 13 no longer appear as a first failure: `VARI`, the
+`YOUNG` parameter, `BRUI`, `FLUA`, `DIFF`, `DEPL`, `TASS`, `NOMC` and `PROG` given a
+string, `MESU`, `VIDE`, `ARET`, and `COUT` given a point. The other 12 are all still
+in this table. Of the 18 scripts that stopped on the `DIFF` formulation, nine now
+stop on `EVOL`, which takes `BLEU` as a component name, and none exits 0.
