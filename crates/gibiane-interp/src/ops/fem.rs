@@ -44,8 +44,9 @@ pub fn model(it: &mut Interp, args: &mut Args) -> Out {
     if let Some((physics, elements)) = pressure_formulation(&words)? {
         return pressure_model(it, &mesh, physics, elements);
     }
-    let mut words = words.iter().map(String::as_str).peekable();
-    let thermal = match words.next() {
+    // Each word cut to four letters, and whole.
+    let mut words = words.iter().map(String::as_str).zip(given.iter().map(String::as_str)).peekable();
+    let thermal = match words.next().map(|w| w.0) {
         Some("MECA") => false,
         Some("THER") => true,
         Some(other) => return Err(Error::unsupported(format!("formulation {other}"))),
@@ -53,7 +54,7 @@ pub fn model(it: &mut Interp, args: &mut Args) -> Out {
     };
     // ELASTIQUE (ISOTROPE) is the default linear behaviour.
     if !thermal {
-        words.next_if_eq(&"ELAS");
+        words.next_if(|w| w.0 == "ELAS");
     }
     let mut behaviour = Behaviour::Isotropic;
     let mut damage_named = false;
@@ -64,11 +65,20 @@ pub fn model(it: &mut Interp, args: &mut Args) -> Out {
     let mut shells: Vec<Physics> = Vec::new();
     let mut exchange = None;
     let mut kinds: Vec<ElemKind> = Vec::new();
-    for w in words {
+    while let Some((w, whole)) = words.next() {
         let plastic = behaviour.is_plastic();
+        let timed = behaviour.is_viscoelastic() || behaviour.is_viscoplastic();
         match (w, ElemKind::from_name(w)) {
+            // Other behaviours share its first letters: `VISCO_EXTERNE`, `VISCOELASTIQUE`.
+            ("VISC", _) if !thermal && is_viscoplastic(whole) => {
+                if creep || behaviour != Behaviour::Isotropic {
+                    return Err(contradiction(w));
+                }
+                behaviour = viscoplastic_law(words.next())?;
+            }
+            ("VISC", _) => return Err(Error::unsupported(format!("comportement {whole} dans MODE"))),
             ("ISOT" | "ORTH" | "PLAS" | "ENDO" | "FLUA", _) if creep => return Err(contradiction(w)),
-            ("ORTH" | "PLAS" | "ENDO", _) if behaviour.is_viscoelastic() => return Err(contradiction(w)),
+            ("ORTH" | "PLAS" | "ENDO", _) if timed => return Err(contradiction(w)),
             ("FLUA", _) if !thermal && behaviour == Behaviour::Isotropic => creep = true,
             ("FLUA", _) if !thermal => return Err(contradiction(w)),
             ("MAXW", _) if creep && behaviour == Behaviour::Isotropic => behaviour = Behaviour::Maxwell,
@@ -196,6 +206,7 @@ pub fn model(it: &mut Interp, args: &mut Args) -> Out {
                 Behaviour::PhaseChange => "PHASE",
                 Behaviour::Damage => "ENDOMMAGEMENT",
                 Behaviour::Maxwell | Behaviour::Kelvin => "FLUAGE",
+                b if b.is_viscoplastic() => "VISCOPLASTIQUE",
                 _ => "PLASTIQUE",
             };
             return Err(Error::unsupported(format!("{law} pour {} sur {name}", physics.name())));
@@ -206,6 +217,25 @@ pub fn model(it: &mut Interp, args: &mut Args) -> Out {
         return Err(model_error("maillage vide"));
     }
     Ok(vec![Value::Model(Rc::new(out))])
+}
+
+/// `VISCOPLASTIQUE`, whole or cut.
+fn is_viscoplastic(word: &str) -> bool {
+    word == "VISC" || (word.starts_with("VISCOP") && "VISCOPLASTIQUE".starts_with(word))
+}
+
+/// The law named after `VISCOPLASTIQUE`.
+fn viscoplastic_law(word: Option<(&str, &str)>) -> Result<Behaviour> {
+    match word {
+        Some(("PARF", _)) => Ok(Behaviour::ViscoplasticPerfect),
+        Some(("CHAB", _)) => Ok(Behaviour::ViscoplasticChaboche),
+        other => {
+            let law = other.map_or("sans loi", |w| w.1);
+            Err(Error::unsupported(format!(
+                "VISCOPLASTIQUE {law} : seuls PARFAIT et CHABOCHE sont disponibles"
+            )))
+        }
+    }
 }
 
 /// `DIFFUSION (FICK) (ISOTROPE | ORTHOTROPE) (elements) (INCO primal (dual))`.

@@ -1,0 +1,8 @@
+* gibiane-rust original case neg_quaf. Coherent units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 2 'ELEM' 'QUA8' 'MODE' 'PLAN' 'DEFO' ;
+V = ('DROI' 1 (0. 0.) (1. 0.)) 'TRAN' 1 (0. 1.) ;
+W = 'CHAN' V 'QUAF' ;
+MO = 'MODE' W 'MECANIQUE' 'ELASTIQUE' 'ISOTROPE' 'VISCOPLASTIQUE' 'PARFAIT' ;
+'MESS' 'GBM_END' ;
+'FIN' ;

@@ -418,6 +418,18 @@ None of it is checked against Cast3M: the oracle is still `BLOCKED`.
 - **`SURF` with holes:** the manifest of `corpus/wave8-ops-procs` now expects
   `NON DISPONIBLE` for `neg_surf_trou`, as Wave 16-A made it.
 
+## Done in Wave 17-A
+
+- **`MODE ... VISCOPLASTIQUE`** takes `PARFAIT` and `CHABOCHE`, with the `MATE`
+  names and internal variables of the notice, in quasi-static `PASAPAS`. See
+  `viscoplasticity.md`.
+- Every other law of the group, and `VISCO_EXTERNE`, is refused by its full name.
+- Reading choice: the notice writes the flow of `PARFAIT` without the factor `3/2`
+  that it gives for `CHABOCHE`. The engine uses it in both, so that the uniaxial
+  rate is `((s - SIGY)/K)^N`. Only a Cast3M run can settle this.
+- `neg_chaboche` of `corpus/viscoelasticity` expected the refusal of a law now
+  available. Its bytes are unchanged, and it is `ACCEPTANCE_ONLY`: it has to run.
+
 ## Wave 11 alignment queue
 
 1. **Stop wrong dispatch first.** Done: `PREC` is split from `PRECONT` (15-A),

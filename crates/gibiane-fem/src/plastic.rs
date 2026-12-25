@@ -182,11 +182,11 @@ fn plastic_curve(curve: &[(f64, f64)], young: f64) -> Result<Vec<(f64, f64)>> {
 }
 
 /// Contraction of two stress-like tensors.
-fn contract(a: &Tensor, b: &Tensor) -> f64 {
+pub(crate) fn contract(a: &Tensor, b: &Tensor) -> f64 {
     (0..6).map(|i| if i < 3 { a[i] * b[i] } else { 2.0 * a[i] * b[i] }).sum()
 }
 
-fn deviator(s: &Tensor) -> Tensor {
+pub(crate) fn deviator(s: &Tensor) -> Tensor {
     let mean = (s[0] + s[1] + s[2]) / 3.0;
     [s[0] - mean, s[1] - mean, s[2] - mean, s[3], s[4], s[5]]
 }
@@ -197,7 +197,7 @@ pub fn equivalent(s: &Tensor) -> f64 {
     (1.5 * contract(&d, &d)).sqrt()
 }
 
-fn minus(a: &Tensor, b: &Tensor) -> Tensor {
+pub(crate) fn minus(a: &Tensor, b: &Tensor) -> Tensor {
     std::array::from_fn(|i| a[i] - b[i])
 }
 
@@ -264,21 +264,8 @@ impl J2 {
         Update { stress, state, tangent, yielding: true }
     }
 
-    /// `K 1x1 + 2 G radial I_dev - 2 G along n x n`, with `n` the unit normal,
-    /// here `sqrt(2/3)` times the flow direction.
     fn tangent(&self, flow: &Tensor, radial: f64, along: f64) -> Matrix6 {
-        let two_g = 2.0 * self.shear;
-        let mut out = [[0.0; 6]; 6];
-        for i in 0..6 {
-            for j in 0..6 {
-                out[i][j] = -two_g * along * 2.0 / 3.0 * flow[i] * flow[j];
-                if i < 3 && j < 3 {
-                    out[i][j] += self.bulk - two_g * radial / 3.0;
-                }
-            }
-            out[i][i] += two_g * radial * if i < 3 { 1.0 } else { 0.5 };
-        }
-        out
+        radial_tangent(self.shear, self.bulk, flow, radial, along)
     }
 
     /// Finds the thickness strain that cancels `SMZZ`, a monotonic function of
@@ -342,8 +329,25 @@ impl J2 {
     }
 }
 
+/// `K 1x1 + 2 G radial I_dev - 2 G along n x n`, with `n` the unit normal, here
+/// `sqrt(2/3)` times the flow direction.
+pub(crate) fn radial_tangent(shear: f64, bulk: f64, flow: &Tensor, radial: f64, along: f64) -> Matrix6 {
+    let two_g = 2.0 * shear;
+    let mut out = [[0.0; 6]; 6];
+    for i in 0..6 {
+        for j in 0..6 {
+            out[i][j] = -two_g * along * 2.0 / 3.0 * flow[i] * flow[j];
+            if i < 3 && j < 3 {
+                out[i][j] += bulk - two_g * radial / 3.0;
+            }
+        }
+        out[i][i] += two_g * radial * if i < 3 { 1.0 } else { 0.5 };
+    }
+    out
+}
+
 /// Static condensation of the thickness strain.
-fn condensed(full: &Matrix6) -> Matrix6 {
+pub(crate) fn condensed(full: &Matrix6) -> Matrix6 {
     let mut out = [[0.0; 6]; 6];
     for i in (0..6).filter(|i| *i != 2) {
         for j in (0..6).filter(|j| *j != 2) {

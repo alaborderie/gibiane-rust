@@ -46,6 +46,7 @@ mod tendon;
 mod thermal;
 mod varying;
 mod visco;
+mod viscoplast;
 mod wide;
 
 pub use absorbing::{Dashpots, Ground, GroundLayer};

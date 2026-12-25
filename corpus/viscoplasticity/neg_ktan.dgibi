@@ -1,0 +1,10 @@
+* gibiane-rust original case neg_ktan. Coherent units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 2 'ELEM' 'QUA4' 'MODE' 'PLAN' 'CONT' ;
+V = ('DROI' 1 (0. 0.) (1. 0.)) 'TRAN' 1 (0. 1.) ;
+MO = 'MODE' V 'MECANIQUE' 'ELASTIQUE' 'ISOTROPE' 'VISCOPLASTIQUE' 'PARFAIT' ;
+MA = 'MATE' MO 'YOUN' 1000.0 'NU' 0.3 'SIGY' 1.0 'K' 20.0 'N' 3.0 ;
+S = 'ZERO' MO 'CONTRAIN' ;
+K = 'KTAN' MO S MA ;
+'MESS' 'GBM_END' ;
+'FIN' ;

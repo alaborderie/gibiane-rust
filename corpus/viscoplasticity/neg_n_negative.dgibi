@@ -1,0 +1,21 @@
+* gibiane-rust original case neg_n_negative. Coherent units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 2 'ELEM' 'QUA4' 'MODE' 'PLAN' 'CONT' ;
+A = 0. 0. ; B = 1. 0. ;
+L = 'DROI' 1 A B ;
+V = L 'TRAN' 1 (0. 1.) ;
+MO = 'MODE' V 'MECANIQUE' 'ELASTIQUE' 'ISOTROPE' 'VISCOPLASTIQUE' 'PARFAIT' ;
+MA = 'MATE' MO 'YOUN' 1000.0 'NU' 0.3 'SIGY' 1.0 'K' 20.0 'N' -3. ;
+CL = ('BLOQ' 'UX' ('COTE' 4 V)) 'ET' ('BLOQ' 'UY' L) ;
+FACE = 'COTE' 2 V ; TIP = 'POIN' FACE 'PROC' B ;
+F = 'PRES' 'MASS' MO -1. FACE ;
+TAB = 'TABL' ;
+TAB . 'MODELE' = MO ;
+TAB . 'CARACTERISTIQUES' = MA ;
+TAB . 'BLOCAGES_MECANIQUES' = CL ;
+TAB . 'CHARGEMENT' = 'CHAR' 'MECA' F ('EVOL' 'MANU' ('PROG' 0.0 1.0) ('PROG' 3.0 3.0)) ;
+TAB . 'TEMPS_CALCULES' = ('PROG' 0.0 1.0) ;
+TAB . 'PRECISION' = 1.E-10 ;
+PASAPAS TAB ;
+'MESS' 'GBM_END' ;
+'FIN' ;

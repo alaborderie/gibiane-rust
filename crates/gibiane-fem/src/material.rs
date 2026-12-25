@@ -68,8 +68,10 @@ pub fn check_parameter(model: &Model, name: &str) -> Result<()> {
             Physics::Coq2 | Physics::Dkt | Physics::Coq4 => &["EPAI"],
             _ => section_names(z),
         };
-        // `VISQ` is another viscosity than that of the creep laws.
-        (base.contains(&name) && !(z.behaviour.is_viscoelastic() && name == "VISQ"))
+        // `VISQ` is another viscosity than that of the laws that depend on time.
+        let timed = z.behaviour.is_viscoelastic() || z.behaviour.is_viscoplastic();
+        (base.contains(&name) && !(timed && name == "VISQ"))
+            || crate::viscoplast::is_parameter(z.behaviour, name)
             || crate::visco::is_parameter(z.behaviour, name)
             || section.contains(&name)
             || (orthotropic && DIRECTIONS.contains(&name))
@@ -91,6 +93,9 @@ pub fn check_value(model: &Model, name: &str, value: f64) -> Result<()> {
     }
     if model.zones.iter().any(|z| z.behaviour.is_viscoelastic()) {
         crate::visco::check(name, value)?;
+    }
+    if model.zones.iter().any(|z| z.behaviour.is_viscoplastic()) {
+        crate::viscoplast::check(name, value)?;
     }
     if model.zones.iter().any(|z| z.physics.species().is_some()) {
         check_diffusion(name, value)?;

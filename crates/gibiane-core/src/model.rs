@@ -174,11 +174,20 @@ pub enum Behaviour {
     Maxwell,
     /// Kelvin-Voigt chain (`FLUAGE KELVIN`).
     Kelvin,
+    /// Perzyna viscoplasticity without hardening (`VISCOPLASTIQUE PARFAIT`).
+    ViscoplasticPerfect,
+    /// Viscoplasticity with isotropic and recovering kinematic hardening
+    /// (`VISCOPLASTIQUE CHABOCHE`).
+    ViscoplasticChaboche,
 }
 
 impl Behaviour {
     pub fn is_viscoelastic(self) -> bool {
         matches!(self, Self::Maxwell | Self::Kelvin)
+    }
+
+    pub fn is_viscoplastic(self) -> bool {
+        matches!(self, Self::ViscoplasticPerfect | Self::ViscoplasticChaboche)
     }
 
     pub fn is_plastic(self) -> bool {

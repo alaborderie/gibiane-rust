@@ -9,6 +9,7 @@ use crate::plastic::equivalent;
 use crate::post::{TensorField, bar_section, per_zone, tensor_names};
 use crate::shape::stiffness_rule;
 use crate::shell::{self, ShellLaw};
+use crate::viscoplast::variable_names;
 use gibiane_core::{Behaviour, ElemField, Error, FieldZone, Model, ModelZone, Physics, Points, Result};
 
 /// A zone at the integration points filled with `f(element, point)`.
@@ -128,6 +129,9 @@ pub fn zero(model: &Model, kind: &str) -> Result<ElemField> {
     per_zone(model, subtype, |zone| {
         let names = match column {
             None if zone.behaviour == Behaviour::Damage => strings(DAMAGE_VARIABLES),
+            None if zone.behaviour.is_viscoplastic() => {
+                variable_names(zone.behaviour, tensor_names(zone)?[0])
+            }
             None => vec!["EPSE".to_owned()],
             Some(c) if zone.physics.is_shell() => {
                 shell::components(zone).iter().map(|n| if c == 0 { n.1 } else { n.2 }.to_owned()).collect()

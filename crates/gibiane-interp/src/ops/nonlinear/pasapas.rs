@@ -22,7 +22,8 @@ use crate::ops::fem::{Out, model_error, table, word};
 use crate::ops::objects::FOLLOWERS;
 use gibiane_core::matrix::MULTIPLIER_DUAL;
 use gibiane_core::{
-    ElemField, Error, Key, Load, Model, NodeField, NodeStore, Physics, Result, Species, Stiffness, Value,
+    ElemField, Error, Key, Load, Model, ModelZone, NodeField, NodeStore, Physics, Result, Species, Stiffness,
+    Value,
 };
 use gibiane_fem as gf;
 use std::rc::Rc;
@@ -462,6 +463,17 @@ impl Analysis {
         }
         let thermal = model.zones.iter().any(|z| z.physics.is_thermal());
         let mechanical = model.zones.iter().any(|z| !z.physics.is_scalar());
+        // `K` and `C` of `MATE` name a parameter of each.
+        let shared = |z: &ModelZone| {
+            z.behaviour.is_viscoplastic()
+                && model.zones.iter().any(|t| t.physics.is_thermal() && t.support.same_support(&z.support))
+        };
+        if model.zones.iter().any(shared) {
+            return Err(Error::unsupported(
+                "PASAPAS : VISCOPLASTIQUE et THERMIQUE sur le meme maillage (K et C y sont ambigus), \
+                 donner les temperatures par CHARGEMENT",
+            ));
+        }
         let mut species: Vec<Species> = Vec::new();
         for one in model.zones.iter().filter_map(|z| z.physics.species()) {
             if !species.contains(&one) {
@@ -654,7 +666,9 @@ impl Analysis {
             }
             false => None,
             true if body.creeps() => {
-                return Err(Error::unsupported("PASAPAS : FLUAGE avec DYNAMIQUE"));
+                let viscoplastic = model.zones.iter().any(|z| z.behaviour.is_viscoplastic());
+                let law = if viscoplastic { "VISCOPLASTIQUE" } else { "FLUAGE" };
+                return Err(Error::unsupported(format!("PASAPAS : {law} avec DYNAMIQUE")));
             }
             true if body.softens() => {
                 return Err(Error::unsupported("PASAPAS : ENDOMMAGEMENT avec DYNAMIQUE"));

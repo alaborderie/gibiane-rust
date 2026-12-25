@@ -37,6 +37,17 @@ const MAX_SECANT_ITERATIONS: usize = 100;
 /// directs the iterations: the law and the balance asked for stay the same.
 const ELASTIC_SHARE: f64 = 1e-6;
 
+/// What each solve leaves of that share in viscoplastic matter, and the least
+/// share. There the stiffness vanishes only where no stress is left: it comes
+/// back with the first move, often far below the share, which would then hold
+/// the iterations back.
+const FADING: f64 = 1e-2;
+const LEAST_SHARE: f64 = 1e-12;
+
+/// Most that such a move is lengthened. The stiffness left where nearly no stress
+/// is may be far below the least share: the move is then as much too short.
+const LONGEST: f64 = 1e18;
+
 /// Displacement, relative to the size of the mesh, below which the conditions
 /// of a solved state are not judged against the displacements themselves: where
 /// they all vanish, as in a heated bar held everywhere, what is left is the
@@ -147,6 +158,8 @@ pub struct Mechanics {
     restitution: Option<f64>,
     /// Bounds held by the last solve with impacts.
     held: Vec<NodeId>,
+    /// Most iterations of a step before it is cut, unless it is `secant`.
+    iterations: usize,
     /// Set while `settle` runs: its steps are a share of the loads, not time.
     instant: bool,
 }
@@ -313,14 +326,22 @@ fn work(u: &NodeField, forces: &NodeField) -> f64 {
     duals.flat_map(|(u, f)| u.iter().filter_map(|(n, u)| Some(u * f.get(n)?))).sum()
 }
 
-/// Share of a move, one at most, at which the unbalanced forces nearly stop
-/// working in it. `work` decreases along the move.
-fn reach(work: impl Fn(f64) -> Result<f64>) -> Result<f64> {
+/// Share of a move at which the unbalanced forces nearly stop working in it: one
+/// at most, unless the move may be `extended`. `work` decreases along the move.
+fn reach(work: impl Fn(f64) -> Result<f64>, extended: bool) -> Result<f64> {
     let (first, last) = (work(0.0)?, work(1.0)?);
-    if first <= 0.0 || last >= -0.1 * first {
+    if first <= 0.0 {
         return Ok(1.0);
     }
     let (mut low, mut high) = ((0.0, first), (1.0, last));
+    while extended && high.1 > 0.1 * first && high.0 < LONGEST {
+        // Too long a move may lead to stresses that no number holds.
+        let Ok(w) = work(8.0 * high.0) else { return Ok(high.0) };
+        (low, high) = (high, (8.0 * high.0, w));
+    }
+    if high.1 >= -0.1 * first {
+        return Ok(high.0);
+    }
     for i in 0..60 {
         // False position, helped by a bisection when one side does not move.
         let share = if i % 3 == 2 { 0.5 } else { low.1 / (low.1 - high.1) };
@@ -367,6 +388,7 @@ impl Mechanics {
             reusable: None,
             restitution: None,
             held: Vec::new(),
+            iterations: MAX_ITERATIONS,
             instant: false,
         }
     }
@@ -386,6 +408,7 @@ impl Mechanics {
                 let forces = multiply_elements(k, u)?;
                 Ok(Response {
                     magnitude: norm(&forces),
+                    rounding: 0.0,
                     forces,
                     stress: ElemField::default(),
                     memory: Memory::default(),
@@ -564,9 +587,14 @@ impl Mechanics {
             let last = current.time + step * (1.0 + 1e-9) >= to;
             let target = if last { to } else { current.time + step };
             let action = actions(target)?;
-            let mut outcome = self.step(nodes, &current, target, &action, false)?;
-            if matches!(outcome, Err(Failure::Diverged | Failure::Collapsed(_))) && self.softens() {
-                outcome = self.step(nodes, &current, target, &action, true)?;
+            let mut outcome = self.step(nodes, &current, target, &action, Tangent::Consistent)?;
+            if matches!(outcome, Err(Failure::Diverged | Failure::Collapsed(_))) {
+                // A tangent lost in its rounding may go unnoticed.
+                if self.softens() {
+                    outcome = self.step(nodes, &current, target, &action, Tangent::Secant)?;
+                } else if self.only_flows_in_time() && self.is_convex() {
+                    outcome = self.step(nodes, &current, target, &action, Tangent::Regular(ELASTIC_SHARE))?;
+                }
             }
             match outcome {
                 Ok(next) if last => return Ok(next),
@@ -589,14 +617,14 @@ impl Mechanics {
         }
     }
 
-    /// One implicit step, with the consistent tangent or the `secant` stiffness.
+    /// One implicit step, whose iterations begin with the stiffness `first`.
     fn step(
         &mut self,
         nodes: &NodeStore,
         from: &State,
         to: f64,
         action: &Action,
-        secant: bool,
+        first: Tangent,
     ) -> Result<std::result::Result<State, Failure>> {
         let dt = to - from.time;
         let (dead, imposed) = split(&self.blocked, &action.load)?;
@@ -626,10 +654,13 @@ impl Mechanics {
         let mut moved = u.map(|_| 0.0);
         let rest = REST * extent(nodes, &u);
         let travel = self.restitution.map(|_| impact::travel(&self.blocked, &imposed, from, dt));
-        let mut elastic_share = 0.0;
+        let secant = first == Tangent::Secant;
+        let mut elastic_share = if let Tangent::Regular(share) = first { share } else { 0.0 };
         // A singular tangent spends an iteration without moving anything.
         let mut solved = false;
-        for iteration in 0..=if secant { MAX_SECANT_ITERATIONS } else { MAX_ITERATIONS } {
+        // State that only the rounding of the forces keeps from the balance asked for.
+        let mut rounded: Option<State> = None;
+        for iteration in 0..=if secant { MAX_SECANT_ITERATIONS } else { self.iterations } {
             let wanted = match elastic_share {
                 _ if secant => Tangent::Secant,
                 0.0 => Tangent::Consistent,
@@ -679,11 +710,15 @@ impl Mechanics {
             };
             // The balance of forces says nothing of the imposed values: they
             // act through the move of a solution only.
-            let balanced = solved
-                && residual <= self.precision * reference
-                && meets(&self.blocked, &imposed, &u, Some(rest));
+            let exact = residual <= self.precision * reference;
+            // Rounding excuses no part of a load: it could be all of it.
+            let excused = residual <= r.rounding && norm(&applied) == 0.0;
+            let balanced = solved && (exact || excused) && meets(&self.blocked, &imposed, &u, Some(rest));
             if balanced || iteration == 0 {
                 self.reference = reference;
+            }
+            if !balanced && rounded.is_some() {
+                return Ok(rounded.ok_or(Failure::Diverged));
             }
             if balanced {
                 if r.inverted {
@@ -705,10 +740,10 @@ impl Mechanics {
                     }
                     None => from.energies,
                 };
-                return Ok(Ok(State {
+                let state = State {
                     time: to,
-                    displacement: u,
-                    multipliers,
+                    displacement: u.clone(),
+                    multipliers: multipliers.clone(),
                     velocity,
                     acceleration,
                     stress: matches!(self.structure, Structure::Body(_)).then_some(r.stress),
@@ -719,7 +754,13 @@ impl Mechanics {
                     energies,
                     resting: from.resting.clone(),
                     span: dt,
-                }));
+                };
+                if exact || rounded.is_some() {
+                    return Ok(Ok(state));
+                }
+                // One more iteration brings what it can: a vanishing tangent may
+                // also throw it away.
+                rounded = Some(state);
             }
             if let Some(tangent) = &r.tangent {
                 let elements = self.effective(tangent, dt, alpha);
@@ -746,19 +787,29 @@ impl Mechanics {
                     let rounding = solved.then_some(rest);
                     solved = true;
                     let (mut du, lambda) = separate(solution);
+                    let share = elastic_share;
+                    if share > 0.0 && self.only_flows_in_time() {
+                        elastic_share = (share * FADING).max(LEAST_SHARE);
+                    }
                     // Such a move may go much too far. The energy whose slope is
                     // the unbalance is convex: it has one minimum along the move.
-                    if elastic_share > 0.0 && meets(&self.blocked, &imposed, &u, rounding) {
-                        let share = reach(|s| {
-                            let r =
-                                self.respond(nodes, &plus(&u, &du, s), &from.memory, free, None, lapse)?;
-                            Ok(work(&du, &plus(&applied, &r.forces, -1.0)))
-                        })?;
+                    if share > 0.0 && meets(&self.blocked, &imposed, &u, rounding) {
+                        let share = reach(
+                            |s| {
+                                let r =
+                                    self.respond(nodes, &plus(&u, &du, s), &from.memory, free, None, lapse)?;
+                                Ok(work(&du, &plus(&applied, &r.forces, -1.0)))
+                            },
+                            self.only_flows_in_time(),
+                        )?;
                         du = du.map(|v| share * v);
                     }
                     moved = plus(&moved, &du, 1.0);
                     u = plus(&from.displacement, &moved, 1.0);
                     multipliers = plus(&no_multipliers(&self.blocked), &lambda, 1.0);
+                }
+                Err(e) if e.kind == ErrorKind::SingularMatrix && rounded.is_some() => {
+                    return Ok(rounded.ok_or(Failure::Collapsed(e)));
                 }
                 Err(e)
                     if e.kind == ErrorKind::SingularMatrix
@@ -777,16 +828,20 @@ impl Mechanics {
         Ok(Err(Failure::Diverged))
     }
 
+    fn only_flows_in_time(&self) -> bool {
+        matches!(&self.structure, Structure::Body(b) if b.only_flows_in_time())
+    }
+
     fn softens(&self) -> bool {
         matches!(&self.structure, Structure::Body(b) if b.softens())
     }
 
     /// Whether each step minimises a convex energy: statics of materials that
-    /// do not soften, in small displacements.
+    /// neither soften nor recover, in small displacements.
     fn is_convex(&self) -> bool {
         self.inertia.is_none()
             && !self.softens()
-            && matches!(&self.structure, Structure::Body(b) if !b.is_large())
+            && matches!(&self.structure, Structure::Body(b) if !b.is_large() && !b.recovers())
     }
 
     fn effective(&self, tangent: &Stiffness, dt: f64, alpha: f64) -> Stiffness {
@@ -834,4 +889,107 @@ pub fn oscillator(mass: f64, frequency: f64, damping: f64, forces: &[f64], dt: f
         out.push(next);
     }
     Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use gibiane_core::{Behaviour, ElemKind, FieldZone, ModelZone, Physics, Points, Space, Zone};
+
+    const AXES: [&str; 3] = ["UX", "UY", "UZ"];
+
+    /// A viscoplastic bar, square or cube of unit size, without a threshold, and
+    /// the positions of its nodes.
+    fn part(space: Space, young: f64) -> (NodeStore, Vec<NodeId>, Vec<[f64; 3]>, Body) {
+        let square = [[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [1.0, 1.0, 0.0], [0.0, 1.0, 0.0]];
+        let (kind, corners, physics) = match space {
+            Space::Line => (ElemKind::Seg2, square[..2].to_vec(), Physics::Bar),
+            Space::Solid => {
+                let top = square.map(|[x, y, _]| [x, y, 1.0]);
+                (ElemKind::Cub8, [square, top].concat(), Physics::Elastic)
+            }
+            _ => (ElemKind::Qua4, square.to_vec(), Physics::Elastic),
+        };
+        let mut nodes = NodeStore::default();
+        let ids: Vec<NodeId> = corners.iter().map(|x| nodes.add(*x, 0.0).unwrap()).collect();
+        let support = Rc::new(Zone::new(kind, "DEFA", ids.clone()));
+        let behaviour = Behaviour::ViscoplasticPerfect;
+        let model =
+            Model { zones: vec![ModelZone { behaviour, ..ModelZone::new(support.clone(), physics, space) }] };
+        let mut values = FieldZone::new(support, Points::Constant, 1);
+        let given = [("YOUN", young), ("NU", 0.3), ("SIGY", 0.0), ("K", 20.0), ("N", 0.25), ("SECT", 1.0)];
+        values.comps = given.iter().map(|(name, v)| ((*name).to_owned(), vec![*v])).collect();
+        let material = ElemField { zones: vec![values], subtype: "CARACTERISTIQUES".to_owned() };
+        (nodes, ids, corners, Body::new(&model, material, false).unwrap())
+    }
+
+    /// The rounding allowed on the forces comes from strains only: no shift, however
+    /// long, and no small rotation makes an unbalanced force look like rounding.
+    #[test]
+    fn rigid_motions_allow_no_unbalance() {
+        for space in [Space::Line, Space::PlaneStress, Space::PlaneStrain, Space::Solid] {
+            let (nodes, ids, corners, body) = part(space, 1e12);
+            let dim = space.dim();
+            let rounding = |of: &dyn Fn([f64; 3]) -> [f64; 3]| {
+                let mut u = NodeField::default();
+                for (n, x) in ids.iter().zip(&corners) {
+                    (0..dim).for_each(|i| u.accumulate(AXES[i], *n, of(*x)[i]));
+                }
+                body.respond(&nodes, &u, &body.initial(), None, None, 1.0).unwrap().rounding
+            };
+            let strained = rounding(&|x| [1e-3 * x[0], 0.0, 0.0]);
+            assert!(strained > 1e-7, "{space:?}: {strained:e}");
+            for shift in [1e-3, 1.0, 1e6] {
+                let moved = rounding(&|_| [shift; 3]);
+                assert!(moved <= 1e-12 * strained * shift.max(1.0), "{space:?} {shift}: {moved:e}");
+                // Exactly representable, the strain stays the same after the shift.
+                let both = rounding(&|x| [shift + x[0] / 1024.0, shift, shift]);
+                let alone = rounding(&|x| [x[0] / 1024.0, 0.0, 0.0]);
+                assert!((both / alone - 1.0).abs() < 1e-6, "{space:?} {shift}: {both:e} {alone:e}");
+            }
+            if dim > 1 {
+                let turned = rounding(&|x| [-1e-2 * x[1], 1e-2 * x[0], 0.0]);
+                assert!(turned <= 1e-12 * strained, "{space:?}: {turned:e}");
+            }
+        }
+    }
+
+    /// The bar pulled by `force` once its left end has moved by `shift`.
+    fn pulled(iterations: usize, shift: f64, force: f64) -> Result<State> {
+        let (mut nodes, ids, _, body) = part(Space::Line, 1e12);
+        let multiplier = nodes.add([0.0; 3], 0.0).unwrap();
+        let held = Constraint { terms: vec![(ids[0], "UX", 1.0)], multiplier, sense: Sense::Equal };
+        let blocked = Stiffness::single(StiffBlock::Constraints(vec![held]), Default::default());
+        let mut mechanics = Mechanics::new(Structure::Body(body), blocked, None, 1e-6);
+        mechanics.iterations = iterations;
+        let action = |t: f64| {
+            let mut load = NodeField::new(Nature::Discrete);
+            load.accumulate("FX", ids[1], t * force);
+            load.accumulate(MULTIPLIER_DUAL, multiplier, t * shift);
+            Ok(Action { load, ..Action::default() })
+        };
+        let rest = NodeField::default();
+        let start = mechanics.start(&nodes, 0.0, &rest, &rest, &action(0.0)?, &rest)?;
+        mechanics.advance(&nodes, &start, 1.0, &action)
+    }
+
+    /// One iteration leaves this step far from its balance: it is refused, not
+    /// taken for rounding.
+    #[test]
+    fn too_few_iterations_are_refused() {
+        for shift in [0.0, 1e-3, 1.0, 1e3] {
+            let e = pulled(1, shift, 1e-6).err().expect("one iteration");
+            assert!(e.message.contains("pas de convergence"), "{shift}: {}", e.message);
+            let state = pulled(MAX_ITERATIONS, shift, 1e-6).unwrap();
+            let (left, right) = state
+                .displacement
+                .comp("UX")
+                .map(|c| {
+                    let v: Vec<f64> = c.values().copied().collect();
+                    (v[0], v[1])
+                })
+                .unwrap();
+            assert!((right - left - (1e-6f64 / 20.0).powf(0.25)).abs() < 1e-8, "{shift}: {left} {right}");
+        }
+    }
 }

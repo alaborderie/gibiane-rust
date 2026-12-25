@@ -16,8 +16,8 @@ MA = MATE MO YOUN 1000. NU 0.3 YF1 1500. TF1 2. ;
 | `MAXWELL` | `EM0`, puis `EMi` `TRi` | `E(t) = EM0 + Σ EMi exp(-t/TRi)` |
 | `KELVIN` | `YOUN` (ressort isolé), puis `YFi` `TFi` | `J(t) = 1/YOUN + Σ (1 - exp(-t/TFi)) / YFi` |
 
-Cast3M n'a pas de mot `VISCOELASTIQUE` : il est refusé, comme toute loi
-`VISCOPLASTIQUE` et toute autre loi `FLUAGE`.
+Cast3M n'a pas de mot `VISCOELASTIQUE` : il est refusé, comme toute autre loi
+`FLUAGE`. Les lois `VISCOPLASTIQUE` sont dans `viscoplasticity.md`.
 
 ## Modèle
 

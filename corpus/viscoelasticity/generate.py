@@ -370,7 +370,7 @@ def driven(material, *settings, law="MAXWELL", times=(0.0, 1.0)):
 
 def negatives():
     mode = "'MECANIQUE' 'ELASTIQUE' 'ISOTROPE'"
-    for name, words in (("norton", "'VISCOPLASTIQUE' 'NORTON'"), ("chaboche", "'VISCOPLASTIQUE' 'CHABOCHE'"),
+    for name, words in (("norton", "'VISCOPLASTIQUE' 'NORTON'"),
                         ("viscoelastique", "'VISCOELASTIQUE' 'MAXWELL'")):
         yield f"neg_{name}", bare(f"{mode} {words}"), "unsupported", ["NON DISPONIBLE", "VISC"]
     yield "neg_fluage_norton", bare(f"{mode} 'FLUAGE' 'NORTON'"), "unsupported", ["NON DISPONIBLE", "NORT"]
@@ -433,6 +433,13 @@ def negatives():
     yield "neg_beam", beam, "unsupported", ["NON DISPONIBLE", "FLUAGE"]
 
 
+def accepted():
+    """Inputs once refused that Cast3M 2026 allows: they only have to run."""
+    # The law of Chaboche came after this corpus, which checks no value of it: see
+    # `corpus/viscoplasticity`. The bytes are those of the former refusal case.
+    yield "neg_chaboche", bare("'MECANIQUE' 'ELASTIQUE' 'ISOTROPE' 'VISCOPLASTIQUE' 'CHABOCHE'")
+
+
 # --- lists -------------------------------------------------------------------
 
 def cases():
@@ -474,6 +481,8 @@ def build():
     for name, case in cases():
         add(name, case, {"kind": "viscoelasticity", "parameters": {"case": {"value": name}}, "references": case.refs,
                          "expected_markers": [f"GBM {k} =" for k in case.refs] + ["GBM_END"]})
+    for name, case in accepted():
+        add(name, case, {"expected_acceptance": True, "expected_markers": ["GBM_END"]})
     for name, case, category, contains in negatives():
         add(name, case, {"expected_error": True, "error_category": category,
                          "engine_diagnostic": {"contains": contains, "demonstrates_category": True}})

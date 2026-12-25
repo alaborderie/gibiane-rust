@@ -3502,23 +3502,18 @@
    ]
   },
   {
-   "id": "neg_norton",
-   "path": "neg_norton.dgibi",
-   "sha256": "dc35a7a39457222908e3d12f157c413bcec71dbde6a6b6b3d40cc34ff7ec8ccf",
-   "expected_error": true,
-   "error_category": "unsupported",
-   "engine_diagnostic": {
-    "contains": [
-     "NON DISPONIBLE",
-     "VISC"
-    ],
-    "demonstrates_category": true
-   }
-  },
-  {
    "id": "neg_chaboche",
    "path": "neg_chaboche.dgibi",
    "sha256": "fa0f2466e2c4cf8b89da3930090147d4c018c32d6a303b6a0993d44816fd22fb",
+   "expected_acceptance": true,
+   "expected_markers": [
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "neg_norton",
+   "path": "neg_norton.dgibi",
+   "sha256": "dc35a7a39457222908e3d12f157c413bcec71dbde6a6b6b3d40cc34ff7ec8ccf",
    "expected_error": true,
    "error_category": "unsupported",
    "engine_diagnostic": {

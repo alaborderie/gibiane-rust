@@ -69,7 +69,7 @@ codes! {
     }
     Nature { Undetermined = 0, Diffuse = 1, Discrete = 2 }
     Points { Constant = 0, Nodes = 1, Centre = 2, Gauss = 3 }
-    Behaviour { Isotropic = 0, Orthotropic = 1, PlasticIsotropic = 2, PlasticKinematic = 3, PlasticPerfect = 4, PhaseChange = 5, Damage = 6, Maxwell = 7, Kelvin = 8 }
+    Behaviour { Isotropic = 0, Orthotropic = 1, PlasticIsotropic = 2, PlasticKinematic = 3, PlasticPerfect = 4, PhaseChange = 5, Damage = 6, Maxwell = 7, Kelvin = 8, ViscoplasticPerfect = 9, ViscoplasticChaboche = 10 }
     StiffnessKind { Stiffness = 0, Conductivity = 1, Mass = 2, Capacity = 3, Damping = 4, Geometric = 5 }
     Sense { Equal = 0, AtMost = 1, AtLeast = 2 }
     SortFormat { Vtk = 0, Exce = 1, Avs = 2, Gibi = 3, Med = 4 }
@@ -1067,6 +1067,26 @@ mod tests {
         (0..).map_while(T::from_code)
     }
 
+    /// Files already written hold these numbers.
+    #[test]
+    fn behaviours_keep_their_codes() {
+        use Behaviour::*;
+        let known = [
+            Isotropic,
+            Orthotropic,
+            PlasticIsotropic,
+            PlasticKinematic,
+            PlasticPerfect,
+            PhaseChange,
+            Damage,
+            Maxwell,
+            Kelvin,
+            ViscoplasticPerfect,
+            ViscoplasticChaboche,
+        ];
+        assert!(all::<Behaviour>().eq(known));
+    }
+
     #[test]
     fn every_model_and_matrix_survives() {
         let mut models = 0;
@@ -1116,7 +1136,7 @@ mod tests {
                 assert_eq!(back[2].data(), matrix[2].data());
             }
         }
-        assert_eq!(models, 27 * 14 * 8 * 9);
+        assert_eq!(models, 27 * 14 * 8 * 11);
     }
 
     /// Neither the names of a species nor their pairing are lost, and the codes

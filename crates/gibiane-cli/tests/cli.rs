@@ -1167,3 +1167,293 @@ FIN ;\n";
     assert_eq!(scalar_of(&json, "N"), 2.0);
     assert!(json.contains("\"KIND\":\"RIGIDITE"), "{json}");
 }
+
+/// A bar of unit length and modulus 1000 whose end moves by `strain` at time 1
+/// and stays there until time 2. `S1` and `S2` are its stresses.
+fn viscoplastic_bar(name: &str, law: &str, material: &str, strain: &str, outputs: &str) -> String {
+    let source = format!(
+        "OPTI ECHO 0 ; OPTI DIME 3 ELEM SEG2 ; P0 = 0. 0. 0. ; P1 = 1. 0. 0. ; V = DROI 1 P0 P1 ;
+MO = MODE V MECANIQUE ELASTIQUE ISOTROPE VISCOPLASTIQUE {law} BARR ;
+MA = MATE MO YOUN 1000. NU 0.3 {material} SECT 1. ; CB = BLOQ UX P1 ;
+TAB = TABL ; TAB.MODELE = MO ; TAB.CARACTERISTIQUES = MA ;
+TAB.BLOCAGES_MECANIQUES = (BLOQ UX P0) ET (BLOQ UY V) ET (BLOQ UZ V) ET CB ;
+TAB.CHARGEMENT = CHAR DIMP (DEPI CB {strain}) (EVOL MANU (PROG 0. 1. 2.) (PROG 0. 1. 1.)) ;
+TAB.TEMPS_CALCULES = PROG 0. 1. 2. ; TAB.PRECISION = 1.E-12 ; PASAPAS TAB ;
+S1 = MAXI (EXCO (TAB.CONTRAINTES.1) EFFX) ; S2 = MAXI (EXCO (TAB.CONTRAINTES.2) EFFX) ;
+VI = TAB.VARIABLES_INTERNES.2 ; {outputs}
+FIN ;\n"
+    );
+    let out = gibiane(&[&program(name, source.as_bytes()), "--json-summary"]);
+    let json = text(&out.stdout);
+    assert!(out.status.success(), "{json}");
+    json
+}
+
+fn number(json: &str, name: &str) -> f64 {
+    let rest = json.split_once(&format!("\"{name}\":")).unwrap_or_else(|| panic!("{name} in {json}")).1;
+    rest[..rest.find([',', '}']).unwrap()].parse().unwrap()
+}
+
+#[test]
+fn chaboche_takes_the_smallest_and_largest_hardening_rates() {
+    let outputs = "P = MAXI (EXCO VI EPSE) ; Q = MAXI (EXCO VI QQ) ;";
+    for b in ["0.", "1.E-310"] {
+        let material = format!("SIGY 1. K 2. N 1. A 0. C 0. B {b} Q 1.");
+        let json = viscoplastic_bar("chaboche_b.dgibi", "CHABOCHE", &material, "0.01", outputs);
+        let over = 2.0 / 1002.0;
+        assert!((number(&json, "S1") - 1.0 - 9.0 * over).abs() < 1e-11, "{b}: {json}");
+        assert!((number(&json, "S2") - 1.0 - 9.0 * over * over).abs() < 1e-11, "{b}: {json}");
+        assert!((number(&json, "Q") / number(&json, "P") - 1.0).abs() < 1e-12, "{b}: {json}");
+    }
+    for c in ["1.E19", "1.E308"] {
+        let material = format!("SIGY 1. K 2. N 1. A 2. C {c} B 0. Q 0.");
+        let outputs = format!("X = 2. * ({c} * (MAXI (EXCO VI ASS))) ;");
+        let json = viscoplastic_bar("chaboche_c.dgibi", "CHABOCHE", &material, "0.01", &outputs);
+        let over = 2.0 / 1002.0;
+        assert!((number(&json, "X") - 2.0).abs() < 1e-12, "{c}: {json}");
+        assert!((number(&json, "S1") - 3.0 - 7.0 * over).abs() < 1e-11, "{c}: {json}");
+        assert!((number(&json, "S2") - 3.0 - 7.0 * over * over).abs() < 1e-11, "{c}: {json}");
+    }
+}
+
+/// Steps that start from rest without a threshold, for exponents on both sides of 1.
+#[test]
+fn viscoplastic_bars_leave_rest_without_a_threshold() {
+    let slope = 1.0 / (1e-3 + 1.0 / 20.0);
+    for (law, more) in [("PARFAIT", ""), ("CHABOCHE", "A 0. C 0. B 0. Q 0.")] {
+        for (n, strain) in [("1.", 1e-6f64), ("1.", -1e-6), ("3.", 1e-2), ("0.5", 1e-2)] {
+            let material = format!("SIGY 0. K 20. N {n} {more}");
+            let json = viscoplastic_bar("at_rest.dgibi", law, &material, &format!("({strain:?})"), "");
+            let (s, power) = (number(&json, "S1"), n.parse::<f64>().unwrap());
+            // Backward Euler from rest: `s / E + (s / K)^N = strain`.
+            let gap = s.abs() / 1000.0 + (s.abs() / 20.0).powf(power) - strain.abs();
+            assert!(gap.abs() < 1e-9 * strain.abs(), "{law} {n} {strain}: {json}");
+            if n == "1." {
+                assert!((s / strain - slope).abs() < 1e-8, "{law} {strain}: {json}");
+            }
+        }
+    }
+}
+
+/// A part of unit size and modulus 1000, free to contract, whose length follows
+/// `history` times `strain` at times 1, 2... `S1` and `S2` are the least and
+/// greatest axial stresses at time 1.
+fn viscoplastic_part(mode: &str, law: &str, material: &str, strain: f64, history: &str) -> String {
+    let flat = |mode: &str, x: &str, y: &str, cells: usize| {
+        format!(
+            "OPTI DIME 2 ELEM QUA4 MODE {mode} ; P0 = 0. 0. ; P1 = 1. 0. ; L = DROI {cells} P0 P1 ;
+V = L TRAN {cells} (0. 1.) ; CB = BLOQ {y} (COTE 3 V) ; BL = (BLOQ {y} L) ET (BLOQ {x} P0) ET CB ;"
+        )
+    };
+    let block = |cells: [usize; 3], more: &str| {
+        format!(
+            "OPTI DIME 3 ELEM CUB8 ; P0 = 0. 0. 0. ; P1 = 1. 0. 0. ; L = DROI {} P0 P1 ;
+S = L TRAN {} (0. 1. 0.) ; V = S VOLU TRAN {} (0. 0. 1.) ; T = FACE 2 V ; CB = BLOQ UZ T ;
+BL = (BLOQ UZ S) ET (BLOQ UX P0) ET (BLOQ UY L) ET CB{more} ;",
+            cells[0], cells[1], cells[2]
+        )
+    };
+    let (part, options, component) = match mode {
+        "AXIS" => (flat("AXIS", "UR", "UZ", 2), "", "SMZZ"),
+        "PLAN DEFO" | "PLAN CONT" => (flat(mode, "UX", "UY", 2), "", "SMYY"),
+        "PLAN CONT FINE" => (flat("PLAN CONT", "UX", "UY", 8), "", "SMYY"),
+        "3D" => (block([1, 1, 1], ""), "", "SMZZ"),
+        "3D HELD" => (block([3, 2, 3], " ET (BLOQ UX S) ET (BLOQ UX T)"), "", "SMZZ"),
+        _ => (
+            "OPTI DIME 3 ELEM SEG2 ; P0 = 0. 0. 0. ; P1 = 1. 0. 0. ; V = DROI 1 P0 P1 ;
+CB = BLOQ UX P1 ; BL = (BLOQ UX P0) ET (BLOQ UY V) ET (BLOQ UZ V) ET CB ;"
+                .to_owned(),
+            "BARR",
+            "EFFX",
+        ),
+    };
+    let section = if options.is_empty() { "" } else { "SECT 1." };
+    let times: String = (1..=history.split_whitespace().count()).map(|i| format!(" {i}.")).collect();
+    let source = format!(
+        "OPTI ECHO 0 ; {part}
+MO = MODE V MECANIQUE ELASTIQUE ISOTROPE VISCOPLASTIQUE {law} {options} ;
+TAB = TABL ; TAB.MODELE = MO ; TAB.BLOCAGES_MECANIQUES = BL ;
+TAB.CARACTERISTIQUES = MATE MO YOUN 1000. NU 0.3 {material} {section} ;
+TAB.CHARGEMENT = CHAR DIMP (DEPI CB ({strain:?})) (EVOL MANU (PROG 0.{times}) (PROG 0. {history})) ;
+TAB.TEMPS_CALCULES = PROG 0.{times} ; PASAPAS TAB ;
+F = EXCO (TAB.CONTRAINTES.1) {component} ; S1 = MINI F ; S2 = MAXI F ;
+FIN ;\n"
+    );
+    let name = format!("viscoplastic_part_{}.dgibi", mode.replace(' ', "_"));
+    let out = gibiane(&[&program(&name, source.as_bytes()), "--json-summary"]);
+    let json = text(&out.stdout);
+    assert!(out.status.success(), "{mode} {law} {material} {strain}: {json}");
+    json
+}
+
+/// Below `N = 1` and without a threshold nearly all the elastic stress relaxes in
+/// a step: what is left may be less than the rounding of the forces.
+#[test]
+fn viscoplastic_parts_relax_to_nearly_nothing() {
+    for mode in ["AXIS", "3D", "PLAN DEFO", "PLAN CONT", "BARR"] {
+        for (law, more) in [("PARFAIT", ""), ("CHABOCHE", "A 0. C 0. B 0. Q 0.")] {
+            for n in [0.25, 0.5, 0.1] {
+                for strain in [1e-3f64, -1e-3] {
+                    let material = format!("SIGY 0. K 20. N {n:?} {more}");
+                    let json = viscoplastic_part(mode, law, &material, strain, "1.");
+                    // The elastic strain left is negligible, and the flow keeps the
+                    // volume: in plane strain it is a pure shear.
+                    let turned = if mode == "PLAN DEFO" { 2.0 / 3f64.sqrt() } else { 1.0 };
+                    let wanted = strain.signum() * turned * 20.0 * (turned * strain.abs()).powf(1.0 / n);
+                    for name in ["S1", "S2"] {
+                        let s = number(&json, name);
+                        let within = 1e-4 * wanted.abs() + 4e-14 * 1000.0 * strain.abs();
+                        assert!((s - wanted).abs() < within, "{mode} {law} {n} {strain}: {s:e} {wanted:e}");
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// On a finer mesh the tangent left is only rounding, and no solve notices it.
+#[test]
+fn fine_viscoplastic_plates_relax_to_nothing() {
+    for (law, more) in [("PARFAIT", ""), ("CHABOCHE", "A 0. C 0. B 0. Q 0.")] {
+        let material = format!("SIGY 0. K 20. N 0.1 {more}");
+        let json = viscoplastic_part("PLAN CONT FINE", law, &material, 1e-3, "1.");
+        assert!(number(&json, "S1").abs() < 1e-13 && number(&json, "S2").abs() < 1e-13, "{json}");
+    }
+}
+
+/// A block held at both ends, reloaded from a stress that has vanished: the
+/// tangent is singular there, and tiny just after.
+#[test]
+fn viscoplastic_blocks_reload_from_no_stress() {
+    for (law, more) in [("PARFAIT", ""), ("CHABOCHE", "A 0. C 0. B 0. Q 0.")] {
+        for (n, strain) in [("0.25", 1e-3), ("0.1", -0.1)] {
+            let material = format!("SIGY 0. K 20. N {n} {more}");
+            viscoplastic_part("3D HELD", law, &material, strain, "1. 1. 0. -1. 0.5");
+        }
+    }
+}
+
+/// A part of unit size without a threshold, `K = 20` and `N = 0.25`, free to
+/// contract. At times 1, 2... its base has moved along by `shifts` and its other
+/// end is pulled by a stress `pull`. `S1`, `S2` and `D` are the least and greatest
+/// axial stresses and the elongation at the last time.
+fn pulled_part(mode: &str, law: &str, young: &str, shifts: &[f64], pull: f64) -> std::process::Output {
+    let more = if law == "CHABOCHE" { "A 0. C 0. B 0. Q 0." } else { "" };
+    let flat = |x: &str, y: &str| {
+        format!(
+            "OPTI DIME 2 ELEM QUA4 MODE {mode} ; P0 = 0. 0. ; P1 = 1. 0. ; L = DROI 1 P0 P1 ;
+V = L TRAN 1 (0. 1.) ; T = COTE 3 V ; CB = BLOQ {y} L ; BL = CB ET (BLOQ {x} P0) ;"
+        )
+    };
+    let (part, axis, stress) = match mode {
+        "AXIS" => (flat("UR", "UZ"), "UZ", "SMZZ"),
+        "PLAN DEFO" | "PLAN CONT" => (flat("UX", "UY"), "UY", "SMYY"),
+        "3D" => (
+            "OPTI DIME 3 ELEM CUB8 ; P0 = 0. 0. 0. ; P1 = 1. 0. 0. ; L = DROI 1 P0 P1 ;
+S = L TRAN 1 (0. 1. 0.) ; V = S VOLU TRAN 1 (0. 0. 1.) ; T = FACE 2 V ; CB = BLOQ UZ S ;
+BL = CB ET (BLOQ UX P0) ET (BLOQ UY L) ;"
+                .to_owned(),
+            "UZ",
+            "SMZZ",
+        ),
+        _ => (
+            "OPTI DIME 3 ELEM SEG2 ; P0 = 0. 0. 0. ; P1 = 1. 0. 0. ; V = DROI 1 P0 P1 ;
+CB = BLOQ UX P0 ; BL = CB ET (BLOQ UY V) ET (BLOQ UZ V) ;"
+                .to_owned(),
+            "UX",
+            "EFFX",
+        ),
+    };
+    let (options, section, force) = if mode == "BARR" {
+        ("BARR", "SECT 1.", format!("FORC FX ({pull:?}) P1"))
+    } else {
+        ("", "", format!("PRES MASS MO ({:?}) T", -pull))
+    };
+    let last = shifts.len();
+    let times: String = (1..=last).map(|i| format!(" {i}.")).collect();
+    let ones = " 1.".repeat(last);
+    let moves: String = shifts.iter().map(|s| format!(" {s:?}")).collect();
+    let source = format!(
+        "OPTI ECHO 0 ; {part}
+MO = MODE V MECANIQUE ELASTIQUE ISOTROPE VISCOPLASTIQUE {law} {options} ; FO = {force} ;
+TAB = TABL ; TAB.MODELE = MO ; TAB.BLOCAGES_MECANIQUES = BL ;
+TAB.CARACTERISTIQUES = MATE MO YOUN {young} NU 0.3 SIGY 0. K 20. N 0.25 {more} {section} ;
+TAB.CHARGEMENT = (CHAR DIMP (DEPI CB 1.) (EVOL MANU (PROG 0.{times}) (PROG 0.{moves})))
+ET (CHAR MECA FO (EVOL MANU (PROG 0.{times}) (PROG 0.{ones}))) ;
+TAB.TEMPS_CALCULES = PROG 0.{times} ; PASAPAS TAB ;
+F = EXCO (TAB.CONTRAINTES.{last}) {stress} ; S1 = MINI F ; S2 = MAXI F ;
+U = EXCO (TAB.DEPLACEMENTS.{last}) {axis} ; TIP = MAXI U ; D = TIP - (MINI U) ;
+FIN ;\n"
+    );
+    let name = format!("pulled_part_{}_{law}_{young}.dgibi", mode.replace(' ', "_"));
+    gibiane(&[&program(&name, source.as_bytes()), "--json-summary"])
+}
+
+/// A tiny force on a part whose base moves: the shift is far larger than what the
+/// force strains elastically, and must not hide it.
+#[test]
+fn tiny_forces_pull_shifted_viscoplastic_parts() {
+    let pull = 1e-6f64;
+    let check = |mode: &str, law: &str, young: &str, shifts: &[f64]| {
+        let out = pulled_part(mode, law, young, shifts, pull);
+        let json = text(&out.stdout);
+        let what = format!("{mode} {law} {young} {shifts:?}: {json}");
+        assert!(out.status.success(), "{what}");
+        for name in ["S1", "S2"] {
+            assert!((number(&json, name) / pull - 1.0).abs() < 2e-6, "{what}");
+        }
+        // The flow keeps the volume: in plane strain it is a pure shear.
+        let turned = if mode == "PLAN DEFO" { 2.0 / 3f64.sqrt() } else { 1.0 };
+        let steps = shifts.len() as f64;
+        let wanted =
+            steps * (pull / turned / 20.0).powf(0.25) / turned + pull / young.parse::<f64>().unwrap();
+        assert!((number(&json, "D") / wanted - 1.0).abs() < 1e-6, "{wanted}: {what}");
+        number(&json, "TIP")
+    };
+    for law in ["PARFAIT", "CHABOCHE"] {
+        let tip = check("BARR", law, "1.E12", &[0.001]);
+        assert!((tip - 0.01595348781).abs() < 1e-8, "{law}: {tip}");
+        for mode in ["BARR", "PLAN CONT"] {
+            for shift in [0.0, 0.001, 1.0, 1000.0, 1e6] {
+                check(mode, law, "1.E12", &[shift]);
+            }
+            // Strained first, then shifted.
+            check(mode, law, "1.E12", &[0.0, 1000.0]);
+        }
+        for mode in ["PLAN DEFO", "AXIS", "3D"] {
+            for shift in [0.0, 0.001, 1.0] {
+                check(mode, law, "1000.", &[shift]);
+            }
+            check(mode, law, "1000.", &[0.0, 1.0]);
+        }
+    }
+}
+
+/// Where the pressure is only known to `E` times the rounding of the displacements,
+/// more than the force itself, no balance can be checked: none is claimed.
+#[test]
+fn forces_below_the_rounding_of_the_pressure_are_refused() {
+    for law in ["PARFAIT", "CHABOCHE"] {
+        for mode in ["PLAN DEFO", "AXIS", "3D"] {
+            for shift in [0.001, 1.0, 1000.0, 1e6] {
+                let out = pulled_part(mode, law, "1.E12", &[shift], 1e-6);
+                let json = text(&out.stdout);
+                let refused = !out.status.success() && json.contains("pas de convergence");
+                assert!(refused, "{mode} {law} {shift}: {json}");
+            }
+        }
+    }
+}
+
+/// `neg_chaboche` once expected a refusal; its archived bytes now have to run.
+#[test]
+fn the_former_refusal_of_chaboche_runs() {
+    let corpus = concat!(env!("CARGO_MANIFEST_DIR"), "/../../corpus/viscoelasticity/");
+    let out = gibiane(&[&format!("{corpus}neg_chaboche.dgibi")]);
+    assert!(out.status.success() && text(&out.stdout).contains("GBM_END"));
+    let manifest = std::fs::read_to_string(format!("{corpus}manifest.json")).unwrap();
+    assert_eq!(manifest.matches("\"sha256\":").count(), 68);
+    let case = manifest.split_once("\"id\": \"neg_chaboche\"").unwrap().1.split_once("\"id\"").unwrap().0;
+    assert!(case.contains("fa0f2466e2c4cf8b89da3930090147d4c018c32d6a303b6a0993d44816fd22fb"));
+    assert!(case.contains("\"expected_acceptance\": true"));
+}

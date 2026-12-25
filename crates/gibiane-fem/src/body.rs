@@ -15,6 +15,7 @@ use crate::post::{TensorField, element_values, per_zone, strain_at, stress, tens
 use crate::shape::{GaussPoint, gauss_points, stiffness_rule};
 use crate::shell::{self, ShellLaw};
 use crate::visco::{self, Viscosity};
+use crate::viscoplast::{self, Viscoplasticity};
 use gibiane_core::matrix::dual_of;
 use gibiane_core::mesh::{norm, scale, unit};
 use gibiane_core::{
@@ -33,6 +34,7 @@ enum Past {
     Plastic(Inelastic),
     Damaged(Damage),
     Viscous(visco::State),
+    Viscoplastic(viscoplast::State),
 }
 
 /// State of the integration points of each zone; empty where the material is
@@ -66,7 +68,13 @@ pub struct Response {
     pub inverted: bool,
     /// Size of the element forces before they balance at the nodes.
     pub magnitude: f64,
+    /// Rounding that the forces of viscoplastic matter carry, by the elastic
+    /// stresses that cancel in them. No rigid motion changes it.
+    pub rounding: f64,
 }
+
+/// Rounding of a force, relative to the elastic ones that cancel in it.
+const ROUNDING: f64 = 4.0 * f64::EPSILON;
 
 /// The mechanical zones of a model with their material.
 pub struct Body {
@@ -89,6 +97,9 @@ impl Body {
         if large && model.zones.iter().any(|z| z.behaviour.is_viscoelastic()) {
             return Err(Error::unsupported("GRANDS_DEPLACEMENTS avec FLUAGE"));
         }
+        if large && model.zones.iter().any(|z| z.behaviour.is_viscoplastic()) {
+            return Err(Error::unsupported("GRANDS_DEPLACEMENTS avec VISCOPLASTIQUE"));
+        }
         if large && model.zones.iter().any(|z| matches!(z.space, Space::Fourier(_))) {
             return Err(Error::unsupported("GRANDS_DEPLACEMENTS en mode FOUR"));
         }
@@ -110,7 +121,31 @@ impl Body {
 
     /// Whether some material creeps: its answer depends on the time elapsed.
     pub fn creeps(&self) -> bool {
-        self.model.zones.iter().any(|z| z.behaviour.is_viscoelastic())
+        self.model.zones.iter().any(|z| z.behaviour.is_viscoelastic() || z.behaviour.is_viscoplastic())
+    }
+
+    /// Whether all the matter that flows is viscoplastic: its stiffness vanishes
+    /// at rest at most, unlike that of perfect plasticity.
+    pub fn only_flows_in_time(&self) -> bool {
+        let any = |of: fn(&Behaviour) -> bool| self.model.zones.iter().any(|z| of(&z.behaviour));
+        any(|b| b.is_viscoplastic()) && !any(|b| b.is_plastic())
+    }
+
+    /// Whether the back stress of some material recovers: its tangent is then
+    /// unsymmetric, and derives from no energy.
+    pub fn recovers(&self) -> bool {
+        self.model.zones.iter().any(|z| {
+            let rule = stiffness_rule(z);
+            let props = Properties::new(&self.material, z);
+            // Without `A` or `C` there is no back stress. A value that cannot be
+            // read is left to the law to refuse.
+            let present = |name: &str| {
+                props.require(name, &rule).map_or(true, |p| {
+                    (0..z.support.len()).any(|e| (0..rule.len()).any(|g| p.at(e, g) != 0.0))
+                })
+            };
+            z.behaviour == Behaviour::ViscoplasticChaboche && present("A") && present("C")
+        })
     }
 
     pub fn initial(&self) -> Memory {
@@ -119,6 +154,7 @@ impl Body {
                 Behaviour::Damage => Past::Damaged(Damage::default()),
                 b if b.is_plastic() => Past::Plastic(Inelastic::default()),
                 b if b.is_viscoelastic() => Past::Viscous(visco::State::default()),
+                b if b.is_viscoplastic() => Past::Viscoplastic(viscoplast::State::default()),
                 _ => return Vec::new(),
             };
             vec![fresh; z.support.len() * stiffness_rule(z).len()]
@@ -145,6 +181,7 @@ impl Body {
             linear: !self.large,
             inverted: false,
             square: 0.0,
+            cancelled: 0.0,
         };
         let mut after = memory.clone();
         let mut ranks = 0..;
@@ -188,6 +225,7 @@ impl Body {
             linear: total.linear,
             inverted: total.inverted,
             magnitude: total.square.sqrt(),
+            rounding: ROUNDING * total.cancelled.sqrt(),
         })
     }
 
@@ -217,18 +255,18 @@ impl Body {
         let size = dofs.len();
         let mut matrices =
             vec![0.0; if total.tangent.is_some() { zone.support.len() * size * size } else { 0 }];
-        // Its unsymmetric part, from the damage that grows.
-        let mut growing = vec![
-            0.0;
-            if matches!(law, Law::Damage(_)) && total.wanted == Some(Tangent::Consistent) {
-                matrices.len()
-            } else {
-                0
-            }
-        ];
+        // Its unsymmetric part, from the damage that grows or the back stress
+        // that recovers.
+        let unsymmetric = matches!(zone.behaviour, Behaviour::Damage | Behaviour::ViscoplasticChaboche);
+        let mut growing =
+            vec![
+                0.0;
+                if unsymmetric && total.wanted == Some(Tangent::Consistent) { matrices.len() } else { 0 }
+            ];
         for (e, elem) in zone.support.elements().enumerate() {
             let at = element_values(&dofs, elem, u)?;
             let (mut f, mut expansion) = (vec![0.0; size], vec![0.0; size]);
+            let mut cancelled = vec![0.0; size];
             for (g, p) in gauss_points(zone.support.kind, &rule, nodes, elem, zone.space)?.iter().enumerate()
             {
                 let motion = Motion::new(zone, p, &at, self.large)?;
@@ -247,10 +285,23 @@ impl Body {
                         expansion[i] += weight * dot(b, &crate::material::apply(&update.tangent, free));
                     }
                 }
+                if let (Law::Viscoplastic(law), Some(Past::Viscoplastic(old))) = (&law, state.as_deref()) {
+                    // Not from the displacements: a rigid motion strains nothing,
+                    // and must not make an unbalanced force look like rounding.
+                    let free = free.unwrap_or_default();
+                    let size = std::array::from_fn(|i| motion.strain[i].abs() + free[i].abs());
+                    let stress = law.at(e, g)?.cancelled(&size, old);
+                    for (c, b) in cancelled.iter_mut().zip(&motion.columns) {
+                        *c += weight * dot(&b.map(f64::abs), &stress);
+                    }
+                }
                 if total.tangent.is_some() {
                     let k = &mut matrices[e * size * size..(e + 1) * size * size];
                     let tangent = match (&law, total.wanted) {
                         (Law::Plastic(law), Some(Tangent::Regular(share))) if !update.linear => {
+                            mixed(&update.tangent, &law.at(e, g)?.elastic_tangent(), share)
+                        }
+                        (Law::Viscoplastic(law), Some(Tangent::Regular(share))) if !update.linear => {
                             mixed(&update.tangent, &law.at(e, g)?.elastic_tangent(), share)
                         }
                         _ => update.tangent,
@@ -285,6 +336,7 @@ impl Body {
             }
             let expansion = expansion.iter().map(|f| f * f).sum();
             total.add_forces(&dofs, elem, &f, expansion)?;
+            total.cancelled += cancelled.iter().map(|f| f * f).sum::<f64>();
         }
         if let Some(tangent) = &mut total.tangent {
             matrices.chunks_exact_mut(size * size).for_each(|k| mirror(k, size));
@@ -311,10 +363,26 @@ impl Body {
                 variables.push(variable);
                 continue;
             }
+            if zone.behaviour.is_viscoplastic() {
+                let read = |s: &Past| match s {
+                    Past::Viscoplastic(v) => *v,
+                    _ => viscoplast::State::default(),
+                };
+                let names = tensor_names(zone)?[0];
+                for (i, name) in names.iter().enumerate() {
+                    strain.comps.push(comp(name, &|s| read(s).strain[i]));
+                }
+                for (i, name) in viscoplast::variable_names(zone.behaviour, names).iter().enumerate() {
+                    variable.comps.push(comp(name, &|s| read(s).variable(i, names.len())));
+                }
+                strains.push(strain);
+                variables.push(variable);
+                continue;
+            }
             if zone.behaviour == Behaviour::Damage {
                 let read = |s: &Past, of: fn(&Damage) -> f64| match s {
                     Past::Damaged(d) => of(d),
-                    Past::Plastic(_) | Past::Viscous(_) => 0.0,
+                    _ => 0.0,
                 };
                 let of: [fn(&Damage) -> f64; 2] = [|d| 1.0 - d.intact, |d| d.threshold];
                 let comps = DAMAGE_VARIABLES.iter().zip(of).map(|(name, of)| comp(name, &|s| read(s, of)));
@@ -324,7 +392,7 @@ impl Body {
             }
             let read = |s: &Past| match s {
                 Past::Plastic(p) => *p,
-                Past::Damaged(_) | Past::Viscous(_) => Inelastic::default(),
+                _ => Inelastic::default(),
             };
             for (i, name) in tensor_names(zone)?[0].iter().enumerate() {
                 strain.comps.push(comp(name, &|s| read(s).strain[i]));
@@ -351,7 +419,7 @@ fn creep_fields(
 ) -> Result<()> {
     let read = |s: &Past, of: &dyn Fn(&visco::State) -> f64| match s {
         Past::Viscous(v) => of(v),
-        Past::Plastic(_) | Past::Damaged(_) => 0.0,
+        _ => 0.0,
     };
     let names = tensor_names(zone)?[0];
     for (i, name) in names.iter().enumerate() {
@@ -385,6 +453,8 @@ struct Total {
     inverted: bool,
     /// Sum of the squares of the element forces.
     square: f64,
+    /// The same for the elastic forces that cancel in those of viscoplastic matter.
+    cancelled: f64,
 }
 
 impl Total {
@@ -452,6 +522,7 @@ enum Law<'a> {
     Plastic(Plasticity<'a>),
     Damage(Mazars<'a>),
     Viscous(Viscosity<'a>),
+    Viscoplastic(Viscoplasticity<'a>),
 }
 
 /// Answer of the material of one point to a strain.
@@ -474,6 +545,8 @@ impl<'a> Law<'a> {
             Mazars::new(zone, props, &rule, large).map(Self::Damage)
         } else if zone.behaviour.is_viscoelastic() {
             Viscosity::new(zone, props, &rule).map(Self::Viscous)
+        } else if zone.behaviour.is_viscoplastic() {
+            Viscoplasticity::new(zone, props, &rule).map(Self::Viscoplastic)
         } else {
             Elasticity::new(zone, props, "YOUN", &rule).map(Self::Elastic)
         }
@@ -510,6 +583,19 @@ impl<'a> Law<'a> {
                 let u = law.at(e, g)?.update(strain, old, lapse)?;
                 let past = Some(Past::Viscous(u.state));
                 Answer { stress: u.stress, tangent: u.tangent, growth: None, linear: true, past }
+            }
+            Self::Viscoplastic(law) => {
+                let old =
+                    if let Some(Past::Viscoplastic(v)) = old { *v } else { viscoplast::State::default() };
+                let u = law.at(e, g)?.update(strain, &old, lapse)?;
+                let past = Some(Past::Viscoplastic(u.state));
+                Answer {
+                    stress: u.stress,
+                    tangent: u.tangent,
+                    growth: u.growth,
+                    linear: !(u.flowing || u.yielding),
+                    past,
+                }
             }
         })
     }
@@ -759,6 +845,9 @@ pub fn tangent_stiffness(
         }
         if zone.behaviour.is_viscoelastic() {
             return Err(Error::unsupported("KTAN d'un modele FLUAGE"));
+        }
+        if zone.behaviour.is_viscoplastic() {
+            return Err(Error::unsupported("KTAN d'un modele VISCOPLASTIQUE"));
         }
         if !zone.behaviour.is_plastic() {
             out.blocks.extend(stiffness(nodes, &Model { zones: vec![zone.clone()] }, material)?.blocks);

@@ -295,11 +295,16 @@ impl Consolidation {
         }
         let other = |z: &&ModelZone| {
             z.behaviour.is_plastic()
+                || z.behaviour.is_viscoplastic()
                 || z.physics.is_scalar()
                 || (z.physics.has_pressure() && z.physics != Physics::Porous)
         };
         if let Some(z) = model.zones.iter().find(other) {
-            let what = if z.behaviour.is_plastic() { "PLASTIQUE" } else { z.physics.name() };
+            let what = match z.behaviour {
+                b if b.is_plastic() => "PLASTIQUE",
+                b if b.is_viscoplastic() => "VISCOPLASTIQUE",
+                _ => z.physics.name(),
+            };
             return Err(Error::unsupported(format!("PASAPAS : modele POREUX avec {what}")));
         }
         if blocked.is_unilateral() {
