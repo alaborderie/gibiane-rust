@@ -17,7 +17,7 @@ Authoritative machine-readable data: [`coverage-v1.json`](coverage-v1.json). Acc
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | `language_control` | 19 | 0 | 2 | 17 | 0 | 0 | 0 | 0 | 17 | 89.5% | 19 | 100.0% |
 | `objects` | 22 | 0 | 2 | 20 | 0 | 0 | 0 | 0 | 20 | 90.9% | 22 | 100.0% |
-| `procedures` | 9 | 1 | 2 | 6 | 0 | 0 | 0 | 0 | 6 | 66.7% | 8 | 88.9% |
+| `procedures` | 9 | 0 | 2 | 7 | 0 | 0 | 0 | 0 | 7 | 77.8% | 9 | 100.0% |
 | `operators_fields` | 29 | 0 | 3 | 26 | 0 | 0 | 0 | 0 | 26 | 89.7% | 29 | 100.0% |
 | `meshing` | 39 | 0 | 3 | 36 | 0 | 0 | 0 | 0 | 36 | 92.3% | 39 | 100.0% |
 | `solvers` | 13 | 0 | 0 | 13 | 0 | 0 | 0 | 0 | 13 | 100.0% | 13 | 100.0% |
@@ -25,11 +25,11 @@ Authoritative machine-readable data: [`coverage-v1.json`](coverage-v1.json). Acc
 | `nonlinear` | 8 | 0 | 1 | 7 | 0 | 0 | 0 | 0 | 7 | 87.5% | 8 | 100.0% |
 | `thermal` | 10 | 0 | 0 | 10 | 0 | 0 | 0 | 0 | 10 | 100.0% | 10 | 100.0% |
 | `dynamics` | 7 | 0 | 0 | 7 | 0 | 0 | 0 | 0 | 7 | 100.0% | 7 | 100.0% |
-| `couplings` | 4 | 0 | 2 | 2 | 0 | 0 | 0 | 0 | 2 | 50.0% | 4 | 100.0% |
+| `couplings` | 4 | 0 | 1 | 3 | 0 | 0 | 0 | 0 | 3 | 75.0% | 4 | 100.0% |
 | `formats_io` | 11 | 0 | 1 | 10 | 0 | 0 | 0 | 0 | 10 | 90.9% | 11 | 100.0% |
 | `visualization` | 5 | 0 | 0 | 5 | 0 | 0 | 0 | 0 | 5 | 100.0% | 5 | 100.0% |
 | `negative_and_edge_cases` | 8 | 0 | 0 | 8 | 0 | 0 | 0 | 0 | 8 | 100.0% | 8 | 100.0% |
-| **TOTAL** | **207** | **1** | **18** | **188** | **0** | **0** | **0** | **0** | **188** | **90.8%** | **206** | **99.5%** |
+| **TOTAL** | **207** | **0** | **17** | **190** | **0** | **0** | **0** | **0** | **190** | **91.8%** | **207** | **100.0%** |
 
 ## Items by Domain
 
@@ -97,7 +97,7 @@ Named Cast3M/Gibiane procedures required for compatibility.
 | `procedures.PASAPAS` | `PASAPAS` | Incremental nonlinear/time-stepping driver coordinating solve procedures. | `implemented_unverified` |
 | `procedures.PERSO1` | `PERSO1` | PERSO1 example/custom procedure contract and invocation compatibility. | `verified_analytical` |
 | `procedures.CHARTHER` | `CHARTHER` | Thermal loading procedure for temperature and heat load assembly. | `verified_analytical` |
-| `procedures.DECONV` | `DECONV` | Deconvolution procedure for operator inverse applications. | `not_implemented` |
+| `procedures.DECONV` | `DECONV` | Deconvolution procedure for operator inverse applications. | `verified_analytical` |
 | `procedures.DYN_NL` | `DYN_NL` | Nonlinear dynamics procedure. | `verified_analytical` |
 | `procedures.G_THETA` | `G_THETA` | Energy release rate G (J-integral) by the theta domain method for a straight crack in plane elasticity. | `verified_analytical` |
 | `procedures.PRECONT` | `PRECONT` | Precontraint procedure for prestressed assemblies. | `verified_analytical` |
@@ -288,7 +288,7 @@ Multi-physics and field coupling capabilities.
 
 | ID | Item | Specification note | Status |
 |---|---|---|---|
-| `couplings.thermo-mechanical` | `thermo-mechanical` | Thermo-mechanical coupling via EPTH/THETA temperature fields. | `implemented_unverified` |
+| `couplings.thermo-mechanical` | `thermo-mechanical` | Thermo-mechanical coupling via EPTH/THETA temperature fields. | `verified_analytical` |
 | `couplings.fluid-structure` | `fluid-structure` | Fluid-structure coupling interface and load transfer. | `verified_analytical` |
 | `couplings.porous-media` | `porous-media` | Porous-media coupled field formulation. | `verified_analytical` |
 | `couplings.multi-physics-PASAPAS` | `multi-physics-PASAPAS` | Multi-physics PASAPAS coupled stepping. | `implemented_unverified` |

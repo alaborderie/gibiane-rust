@@ -1,13 +1,13 @@
 # Couverture de Gibiane Rust
 
-Révision source `202b6099c409355e4c6177aefa488abcf5c0ffe7`. [Inventaire](inventory/coverage-v1.json) · [Détail par domaine](inventory/COVERAGE.md)
+Révision source `a0aad4ac27ed6b6e22aed3afa2edda04510e7f50`. [Inventaire](inventory/coverage-v1.json) · [Détail par domaine](inventory/COVERAGE.md)
 
 | Statut | Nombre |
 |---|---:|
 | Comparés à Cast3M | 0 |
-| Vérifiés analytiquement | 188 |
-| Implémentés sans validation | 18 |
-| Non implémentés | 1 |
+| Vérifiés analytiquement | 190 |
+| Implémentés sans validation | 17 |
+| Non implémentés | 0 |
 | Comparaison bloquée | 0 |
 | En échec | 0 |
 | Exclus | 0 |

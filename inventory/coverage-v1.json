@@ -106,7 +106,7 @@
       "name": "expressions",
       "spec": "Evaluate numeric, logical, and string expressions with standard operator precedence.",
       "status": "implemented_unverified",
-      "evidence": "crates/gibiane-interp/src/ops/arithmetic.rs and interp tests cover numeric/logical/string operators; corpus/wave8-ops-procs/ 159/159 (expr_left_to_right, expr_mixed_numbers, expr_logic, expr_large_integers, expr_integer_tolerance, expr_exact_distance, expr_strings and 11 neg_expr_* refusals; manifest.json, make_manifest.py, run.py, evidence/results.json) and docs/wave8-ops-procs.md; crates/gibiane-interp/tests/language.rs::integer_and_real_arithmetic and ops_procs.rs exact comparison tests. Remains vs spec 'standard operator precedence': Gibiane evaluates left to right with no standard precedence (1 + 2 * 3 is 9), unary signs belong to literals, ET/OU evaluate both sides, and tolerance truncates ENT/real comparisons; no oracle comparison (BLOCKED)."
+      "evidence": "crates/gibiane-interp/src/ops/arithmetic.rs and interp tests cover numeric/logical/string operators; corpus/wave8-ops-procs/ 159/159 (expr_left_to_right, expr_mixed_numbers, expr_logic, expr_large_integers, expr_integer_tolerance, expr_exact_distance, expr_strings and 11 neg_expr_* refusals; manifest.json, make_manifest.py, run.py, evidence/results.json) and docs/wave8-ops-procs.md; crates/gibiane-interp/tests/language.rs::integer_and_real_arithmetic and ops_procs.rs exact comparison tests. Remains vs spec 'standard operator precedence': Gibiane evaluates left to right with no standard precedence (1 + 2 * 3 is 9), unary signs belong to literals, ET/OU evaluate both sides, and tolerance truncates ENT/real comparisons; no oracle comparison (BLOCKED). At 202b609: Wave 11-A added point*number and point/number (crates/gibiane-interp/tests/cast3m_core.rs::points_scale); the precedence gap is unchanged, so not promoted."
     },
     {
       "id": "language_control.assignments",
@@ -130,7 +130,7 @@
       "name": "OPTI",
       "spec": "Parse and execute the OPTI directive for execution-mode control.",
       "status": "verified_analytical",
-      "evidence": "crates/gibiane-interp/src/ops/text.rs::options; language.rs::echo_follows_the_option, meshes_and_selections, misuse_is_reported; all corpus cases use OPTI"
+      "evidence": "crates/gibiane-interp/src/ops/text.rs::options; language.rs::echo_follows_the_option, meshes_and_selections, misuse_is_reported; all corpus cases use OPTI At 202b609: only part of the Cast3M option list is implemented; several accepted options have no or partial effect (PREC stored for VALE, NORM no effect, ERRE CONTROLE/IGNORE still stop, RESO ITERATIVE only for operator RESO) and MODE FOUR n covers isotropic elastic solids only (docs/cast3m-2026-spec-audit.md, docs/deconv.md)."
     },
     {
       "id": "language_control.SI",
@@ -234,7 +234,7 @@
       "name": "ERRE",
       "spec": "Support ERRE error reporting and handling routine.",
       "status": "verified_analytical",
-      "evidence": "ops/text.rs::raise; language.rs::misuse_is_reported (ERRE -> ErrorKind::User)"
+      "evidence": "ops/text.rs::raise; language.rs::misuse_is_reported (ERRE -> ErrorKind::User) At 202b609: ERRE 0 raises nothing (cast3m_core.rs::erre_zero_is_no_error; choice not checked against Cast3M)."
     },
     {
       "id": "language_control.TEMPS",
@@ -242,7 +242,7 @@
       "name": "TEMPS",
       "spec": "Support TEMPS CPU and wall-clock timing readout.",
       "status": "implemented_unverified",
-      "evidence": "crates/gibiane-interp/src/ops/text.rs::time implements TEMPS CPU/HORL/ZERO/NOEC; corpus/wave8-ops-procs/ 159/159 (temps_monotone, neg_temps_sans_valeur, neg_temps_place; manifest.json, make_manifest.py, run.py, evidence/results.json) and docs/wave8-ops-procs.md verify monotonicity and types; crates/gibiane-interp/src/ops/procedures.rs and processor_time.rs runtime tests cover timing. Remains: no table form and nothing on memory; outside Linux CPU falls back to elapsed time; no oracle comparison (BLOCKED)."
+      "evidence": "crates/gibiane-interp/src/ops/text.rs::time implements TEMPS CPU/HORL/ZERO/NOEC; corpus/wave8-ops-procs/ 159/159 (temps_monotone, neg_temps_sans_valeur, neg_temps_place; manifest.json, make_manifest.py, run.py, evidence/results.json) and docs/wave8-ops-procs.md verify monotonicity and types; crates/gibiane-interp/src/ops/procedures.rs and processor_time.rs runtime tests cover timing. Remains: no table form and nothing on memory; outside Linux CPU falls back to elapsed time; no oracle comparison (BLOCKED). At 202b609: unchanged; timing values have no analytical reference beyond monotonicity and type, and the gaps above remain."
     },
     {
       "id": "objects.ENTIER",
@@ -402,7 +402,7 @@
       "name": "CONFIGUR",
       "spec": "Configuration object for analysis options.",
       "status": "implemented_unverified",
-      "evidence": "crates/gibiane-interp/src/ops/text.rs options and ops/io/archive.rs store/restore OPTI settings as TYPE=CONFIGUR (DIME, ELEM, MODE, ECHO, DENS, COUL, recorded file options, drawing device); crates/gibiane-interp/tests/solvers_io.rs::{configur_is_a_snapshot_of_the_options, tampered_configur_archives_are_refused, configur_saved_under_the_tag_of_follower_loads_is_still_read} and corpus/wave6-solvers-io/ 24/24 cover it; docs/wave6-solvers-io.md. Remains a real gap vs Cast3M CONFIGUR/CONFIGURATION: this is a snapshot of OPTI options, not a geometric configuration holding nodal coordinates, and FORM is not implemented. No oracle comparison (BLOCKED, docs/oracle-status.md)."
+      "evidence": "crates/gibiane-interp/src/ops/text.rs options and ops/io/archive.rs store/restore OPTI settings as TYPE=CONFIGUR (DIME, ELEM, MODE, ECHO, DENS, COUL, recorded file options, drawing device); crates/gibiane-interp/tests/solvers_io.rs::{configur_is_a_snapshot_of_the_options, tampered_configur_archives_are_refused, configur_saved_under_the_tag_of_follower_loads_is_still_read} and corpus/wave6-solvers-io/ 24/24 cover it; docs/wave6-solvers-io.md. Remains a real gap vs Cast3M CONFIGUR/CONFIGURATION: this is a snapshot of OPTI options, not a geometric configuration holding nodal coordinates, and FORM is not implemented. No oracle comparison (BLOCKED, docs/oracle-status.md). At 202b609: the snapshot now also keeps OPTI RESO and PREC (ops/io/archive.rs; cast3m_core.rs::options_survive_an_archive); docs/cast3m-2026-spec-audit.md classes it as an engine extension, not Cast3M's geometric configuration."
     },
     {
       "id": "objects.VECTEUR",
@@ -426,7 +426,7 @@
       "name": "PASAPAS",
       "spec": "Incremental nonlinear/time-stepping driver coordinating solve procedures.",
       "status": "implemented_unverified",
-      "evidence": "crates/gibiane-interp/src/ops/nonlinear/pasapas.rs and crates/gibiane-fem/src/evolution.rs implement incremental thermal/mechanical stepping (theta/Newmark/HHT, large displacements, J2 plasticity, damage, contact, follower loads, porous consolidation, variable thermal properties). Analytical campaigns: corpus/pasapas-statics/ 31/31, corpus/thermo-mechanical/ 48/48, corpus/depi-other-bloq/ 22/22, corpus/thermal-variable/manifest.json (37 cases: 29 analytical + 8 refusals) and crates/gibiane-interp/tests/thermal_variable.rs (no checked-in results log), corpus/damage-follower/ 71/71 and corpus/wave7-couplings/ 50/50 (porous); docs/pasapas-statics.md, docs/thermal-variable.md, docs/damage-follower.md and docs/wave7-couplings.md. Remains: restart from non-empty TEMPS and initial CONTRAINTES/DEFORMATIONS_INELASTIQUES/VARIABLES_INTERNES are refused; multi-physics coupling is one-way/limited; no oracle comparison (BLOCKED, docs/oracle-status.md)."
+      "evidence": "crates/gibiane-interp/src/ops/nonlinear/pasapas.rs and crates/gibiane-fem/src/evolution.rs implement incremental thermal/mechanical stepping (theta/Newmark/HHT, large displacements, J2 plasticity, damage, contact, follower loads, porous consolidation, variable thermal properties). Analytical campaigns: corpus/pasapas-statics/ 31/31, corpus/thermo-mechanical/ 48/48, corpus/depi-other-bloq/ 22/22, corpus/thermal-variable/manifest.json (37 cases: 29 analytical + 8 refusals) and crates/gibiane-interp/tests/thermal_variable.rs (no checked-in results log), corpus/damage-follower/ 72/72 and corpus/wave7-couplings/ 50/50 (porous); docs/pasapas-statics.md, docs/thermal-variable.md, docs/damage-follower.md and docs/wave7-couplings.md. Remains: restart from non-empty TEMPS and initial CONTRAINTES/DEFORMATIONS_INELASTIQUES/VARIABLES_INTERNES are refused; multi-physics coupling is one-way/limited; no oracle comparison (BLOCKED, docs/oracle-status.md). At 202b609: material TREF is refused, Mazars negative-ATRA laws run, and corpus/damage-follower/ is now 72/72; most Cast3M PASAPAS table keys remain unsupported (docs/cast3m-2026-spec-audit.md), and unknown keys only warn."
     },
     {
       "id": "procedures.PERSO1",
@@ -449,8 +449,8 @@
       "domain": "procedures",
       "name": "DECONV",
       "spec": "Deconvolution procedure for operator inverse applications.",
-      "status": "not_implemented",
-      "evidence": "docs/deconv.md: no public DECONV call syntax is known; the engine reports DECONV as unknown (OPERATEUR INCONNU, checked via CLI at a15055c), while a user DEBPROC DECONV may define its own procedure. Missing operands, output objects, damping/sampling/boundary details; Cast3M oracle BLOCKED (docs/oracle-status.md). Supply the notice text from an authorized Cast3M copy and original .dgibi cases to unblock."
+      "status": "verified_analytical",
+      "evidence": "crates/gibiane-fem/src/column.rs, absorbing.rs and oscillator.rs with crates/gibiane-interp/src/ops/seismic.rs implement DECONV (soil-column deconvolution giving seismic load, absorbing-boundary damping, strain profile and accelerograms), written from notice/deconv.notice; this is narrower than the baseline wording 'operator inverse applications'. corpus/deconv/ 48/48 (24 analytical cases, 21 DECONV refusals and 3 SPO refusals; manifest.json, generate.py, run.py, evidence/results.json), replayed at 202b609: closed-form column transfers, dashpots, loads, and surface accelerogram recovery through mesh + AMOR + CHAR then DYNE/PASAPAS (largest error 0.12%, tolerance 2%); crates/gibiane-interp/tests/deconv.rs and `cargo test -p gibiane-fem --lib -- column absorbing`; docs/deconv.md. Offline black-box run of the unmodified external decks test_deconv1/test_deconv2 (corpus/deconv/evidence/blackbox.json): their own peak check gives 3.32% and 3.93% against stored reference values (cause not studied; load, damping, strain and phase not checked by them). Limits: DYNAMIC and DECONV3D absent, FCDYN meaning is a guess, Rayleigh damping only, no inclined waves or strain-dependent moduli, deepest layer extends under the mesh, plane strain / FOUR 1 (HORI) / FOUR 0 or AXIS (VERT) only. Stage 5 Cast3M comparison BLOCKED, no Cast3M parity."
     },
     {
       "id": "procedures.DYN_NL",
@@ -458,7 +458,7 @@
       "name": "DYN_NL",
       "spec": "Nonlinear dynamics procedure.",
       "status": "verified_analytical",
-      "evidence": "crates/gibiane-interp/src/ops/nonlinear/pasapas.rs::dyn_nl and crates/gibiane-fem/src/evolution.rs implement DYN_NL nonlinear transient dynamics (Newmark/HHT, plasticity, large displacements, impacts, energies); corpus/wave7-procedures/ 23/23 (manifest.json, run.py, evidence/results.json) and docs/wave7-procedures.md verify plastic/kinematic oscillators, elastic/inelastic impacts, cubic oscillator, energy balance and refusals; crates/gibiane-interp/tests/wave7_procedures.rs::{the_time_step_converges_at_second_order, an_upper_stop_bounces_the_mass_back, a_mass_rests_on_a_stop_and_leaves_it, a_bar_with_many_nodes_keeps_its_energy, a_user_procedure_replaces_dyn_nl, what_dyn_nl_cannot_run_is_refused, a_short_step_after_an_impact_does_not_blow_up} plus impact tests. Limits per docs/wave7-procedures.md: mechanics only, thermal/POREUX refused; bounds crossed/left within one step unseen; >100 impacts/step error; continuum restitution applied to hit nodes not waves; work of moving stops booked in PERTE_IMPACT. Syntax engine choice, user DEBPROC overrides. Oracle BLOCKED, no Cast3M parity."
+      "evidence": "crates/gibiane-interp/src/ops/nonlinear/pasapas.rs::dyn_nl and crates/gibiane-fem/src/evolution.rs implement DYN_NL nonlinear transient dynamics (Newmark/HHT, plasticity, large displacements, impacts, energies); corpus/wave7-procedures/ 23/23 (manifest.json, run.py, evidence/results.json) and docs/wave7-procedures.md verify plastic/kinematic oscillators, elastic/inelastic impacts, cubic oscillator, energy balance and refusals; crates/gibiane-interp/tests/wave7_procedures.rs::{the_time_step_converges_at_second_order, an_upper_stop_bounces_the_mass_back, a_mass_rests_on_a_stop_and_leaves_it, a_bar_with_many_nodes_keeps_its_energy, a_user_procedure_replaces_dyn_nl, what_dyn_nl_cannot_run_is_refused, a_short_step_after_an_impact_does_not_blow_up} plus impact tests. Limits per docs/wave7-procedures.md: mechanics only, thermal/POREUX refused; bounds crossed/left within one step unseen; >100 impacts/step error; continuum restitution applied to hit nodes not waves; work of moving stops booked in PERTE_IMPACT. Syntax engine choice, user DEBPROC overrides. Oracle BLOCKED, no Cast3M parity. At 202b609: no DYN_NL notice exists in the 2026 set; engine extension, no Cast3M compatibility claimed (docs/cast3m-2026-spec-audit.md)."
     },
     {
       "id": "procedures.G_THETA",
@@ -474,7 +474,7 @@
       "name": "PRECONT",
       "spec": "Precontraint procedure for prestressed assemblies.",
       "status": "verified_analytical",
-      "evidence": "crates/gibiane-fem/src/tendon.rs and crates/gibiane-interp/src/ops implement PRECONT/PREC tendon friction, wobble and draw-in with exact nodal forces/tensions; corpus/wave7-procedures/ 23/23 (manifest.json, run.py, evidence/results.json) and docs/wave7-procedures.md verify tendon on bar, quarter circle, two active ends, draw-in, eccentric/parabolic tendons and refusals; crates/gibiane-interp/tests/wave7_procedures.rs::{a_tendon_off_the_axis_of_a_beam_in_space, prec_is_an_alias_that_leaves_precision_alone, an_arc_stressed_from_both_ends, bad_cables_are_refused, an_unstressed_tendon_pulls_nothing, young_and_section_are_positive_one_by_one} plus `cargo test -p gibiane-fem --lib tendon`. Limits per docs/wave7-procedures.md: smooth curve sampled by chords, >=90 degree turns refused, two-active draw-in limited to each anchorage share, immediate losses only (no elastic shortening/creep/shrinkage/relaxation/tendon stiffness), parabolic drape approximate. Oracle BLOCKED, no Cast3M parity."
+      "evidence": "crates/gibiane-fem/src/tendon.rs and crates/gibiane-interp/src/ops implement PRECONT/PREC tendon friction, wobble and draw-in with exact nodal forces/tensions; corpus/wave7-procedures/ 23/23 (manifest.json, run.py, evidence/results.json) and docs/wave7-procedures.md verify tendon on bar, quarter circle, two active ends, draw-in, eccentric/parabolic tendons and refusals; crates/gibiane-interp/tests/wave7_procedures.rs::{a_tendon_off_the_axis_of_a_beam_in_space, prec_is_an_alias_that_leaves_precision_alone, an_arc_stressed_from_both_ends, bad_cables_are_refused, an_unstressed_tendon_pulls_nothing, young_and_section_are_positive_one_by_one} plus `cargo test -p gibiane-fem --lib tendon`. Limits per docs/wave7-procedures.md: smooth curve sampled by chords, >=90 degree turns refused, two-active draw-in limited to each anchorage share, immediate losses only (no elastic shortening/creep/shrinkage/relaxation/tendon stiffness), parabolic drape approximate. Oracle BLOCKED, no Cast3M parity. At 202b609: the PREC alias conflicts with Cast3M's own PREC operator (different operands and results; open P0 in docs/cast3m-2026-spec-audit.md); PRECONT is an engine extension and PREC compatibility is not claimed."
     },
     {
       "id": "procedures.@EXCEL1",
@@ -562,7 +562,7 @@
       "name": "MANU",
       "spec": "MANU manual field modification operator.",
       "status": "verified_analytical",
-      "evidence": "ops/field.rs::manual; language.rs::nodal_fields (MANU CHPO); physics.rs::plane_stress_strain_includes_the_free_thickness"
+      "evidence": "ops/field.rs::manual; language.rs::nodal_fields (MANU CHPO); physics.rs::plane_stress_strain_includes_the_free_thickness At 202b609: MANU covers mesh, CHPO, CHML and RIGI (from LISTREEL) forms (thermo_material_manu.rs::{chml_supports_values_and_refusals, given_springs_are_solved_and_react, unsymmetric_matrices_are_not_solved, given_matrices_are_checked}); MCHA, MODE and SOLU refused, unsymmetric matrices are built but refused by the linear solvers."
     },
     {
       "id": "operators_fields.EXTR",
@@ -594,7 +594,7 @@
       "name": "CHAN",
       "spec": "Change field type/support (CHPOINT <-> MCHAML, mesh element type, support points) or attributes such as nature and component names.",
       "status": "verified_analytical",
-      "evidence": "crates/gibiane-interp/src/ops/mesh.rs::change and ops/field.rs::rename implement CHAN CHAM/CHPO/ATTR/COMP, relocation and mesh element-kind changes; corpus/wave8-ops-procs/ 159/159 (chan_quadratic_field, chan_jump_between_zones, chan_attributes, chan_elements, chan_solid and refusals neg_chan_*; manifest.json, make_manifest.py, run.py, evidence/results.json) and docs/wave8-ops-procs.md verify x^2 conversion across supports, jumps, nature, names/subtypes, QUA4<->QUA8, CUB8<->CU20 and thermal CHAN; crates/gibiane-interp/tests/ops_procs.rs::{moving_a_field_inside_its_elements_keeps_the_jump, overlapping_zones_of_a_field_must_agree, a_solved_temperature_goes_to_the_elements, component_names_stay_distinct} and language.rs::{integrals_over_a_model, divergence_of_a_linear_vector_field}. Limits per docs/wave8-ops-procs.md: no QUA4 to TRI6 in one step, no SOMM/MASSE, overlapping zones with differing values refused, component name collisions refused. Oracle BLOCKED, no Cast3M parity."
+      "evidence": "crates/gibiane-interp/src/ops/mesh.rs::change and ops/field.rs::rename implement CHAN CHAM/CHPO/ATTR/COMP, relocation and mesh element-kind changes; corpus/wave8-ops-procs/ 159/159 (chan_quadratic_field, chan_jump_between_zones, chan_attributes, chan_elements, chan_solid and refusals neg_chan_*; manifest.json, make_manifest.py, run.py, evidence/results.json) and docs/wave8-ops-procs.md verify x^2 conversion across supports, jumps, nature, names/subtypes, QUA4<->QUA8, CUB8<->CU20 and thermal CHAN; crates/gibiane-interp/tests/ops_procs.rs::{moving_a_field_inside_its_elements_keeps_the_jump, overlapping_zones_of_a_field_must_agree, a_solved_temperature_goes_to_the_elements, component_names_stay_distinct} and language.rs::{integrals_over_a_model, divergence_of_a_linear_vector_field}. Limits per docs/wave8-ops-procs.md: no QUA4 to TRI6 in one step, no SOMM/MASSE, overlapping zones with differing values refused, component name collisions refused. Oracle BLOCKED, no Cast3M parity. At 202b609: CHAN QUAF adds SEG3/TRI7/QUA9/TE15/PY19/PR21/CU27 and QUAD adds PR15/PY13 (meshing.rs::chan_quaf_*); no finite element stands on PR15, PY13 or the QUAF elements."
     },
     {
       "id": "operators_fields.PROI",
@@ -738,7 +738,7 @@
       "name": "DROI",
       "spec": "Create a line from points.",
       "status": "verified_analytical",
-      "evidence": "mesh/build.rs::line; meshes.rs::line_has_equal_elements_and_exact_ends, densities_choose_count_and_grading; physics.rs; corpus v1/analytical-variants"
+      "evidence": "mesh/build.rs::line; meshes.rs::line_has_equal_elements_and_exact_ends, densities_choose_count_and_grading; physics.rs; corpus v1/analytical-variants At 202b609: DROI can be chained with the next mesh operator (cast3m_core.rs::droit_forms, chained_meshes_keep_their_own_operands)."
     },
     {
       "id": "meshing.CERC",
@@ -746,7 +746,7 @@
       "name": "CERC",
       "spec": "Create a circular arc or curve.",
       "status": "verified_analytical",
-      "evidence": "mesh/build.rs::arc; meshes.rs::arc_keeps_radius; language.rs::oversized_meshes_are_refused (error path)"
+      "evidence": "mesh/build.rs::arc; meshes.rs::arc_keeps_radius; language.rs::oversized_meshes_are_refused (error path) At 202b609: PASS, ROTA and line-extending forms are covered (meshing.rs::cerc_draws_every_documented_arc, cerc_accepts_rounded_radii_and_refuses_false_arcs); end radii differing by up to 1e-3 relative are accepted, with a warning above 1e-6."
     },
     {
       "id": "meshing.DALL",
@@ -762,7 +762,7 @@
       "name": "SURF",
       "spec": "Create a surface from curves and points.",
       "status": "implemented_unverified",
-      "evidence": "crates/gibiane-mesh/src/generate.rs::triangulate and crates/gibiane-interp/src/ops/mesh.rs::triangulate build flat triangular surfaces from a closed contour mesh, including quadratic TRI6; corpus/wave8-ops-procs/ 159/159 (surf_concave, surf_half_disc_tri3, surf_half_disc_tri6, surf_arc_both_sides and neg_surf_* refusals for open/crossed/hole/planar/reversed contours; manifest.json, make_manifest.py, run.py, evidence/results.json) and docs/wave8-ops-procs.md verify areas, Euler counts, repeated runs and refusals; crates/gibiane-interp/tests/ops_procs.rs::{surfaces_are_repeatable_and_refuse_crossed_contours, quadratic_contours_keep_their_middles, curved_contours_do_not_turn_elements_back, curved_contours_do_not_cross}. Remains vs spec 'curves and points': crates/gibiane-interp/src/ops/mesh.rs:283 accepts only contour meshes, and separate point operands remain unsupported; triangles only, flat contours, no holes, contours too bent for their elements refused rather than refined. Oracle BLOCKED, no Cast3M parity."
+      "evidence": "crates/gibiane-mesh/src/generate.rs::triangulate and crates/gibiane-interp/src/ops/mesh.rs::triangulate build flat triangular surfaces from a closed contour mesh, including quadratic TRI6; corpus/wave8-ops-procs/ 159/159 (surf_concave, surf_half_disc_tri3, surf_half_disc_tri6, surf_arc_both_sides and neg_surf_* refusals for open/crossed/hole/planar/reversed contours; manifest.json, make_manifest.py, run.py, evidence/results.json) and docs/wave8-ops-procs.md verify areas, Euler counts, repeated runs and refusals; crates/gibiane-interp/tests/ops_procs.rs::{surfaces_are_repeatable_and_refuse_crossed_contours, quadratic_contours_keep_their_middles, curved_contours_do_not_turn_elements_back, curved_contours_do_not_cross}. Remains vs spec 'curves and points': crates/gibiane-interp/src/ops/mesh.rs::triangulate accepts only contour meshes, and separate point operands remain unsupported; triangles only, flat contours, no holes, contours too bent for their elements refused rather than refined. Oracle BLOCKED, no Cast3M parity."
     },
     {
       "id": "meshing.VOLU",
@@ -770,7 +770,7 @@
       "name": "VOLU",
       "spec": "Create a volume from surfaces.",
       "status": "verified_analytical",
-      "evidence": "crates/gibiane-mesh/src/generate.rs::sweep_surface and ops/mesh.rs::volume; gibiane-mesh/tests/meshes.rs::extrusion_makes_hexahedra, operators.rs::swept_volumes_are_counted_exactly and physics.rs::solid_block_under_tension."
+      "evidence": "crates/gibiane-mesh/src/generate.rs::sweep_surface and ops/mesh.rs::volume; gibiane-mesh/tests/meshes.rs::extrusion_makes_hexahedra, operators.rs::swept_volumes_are_counted_exactly and physics.rs::solid_block_under_tension. At 202b609: also builds between two surfaces and from or towards a volume, with FACE and overlap refusals (crates/gibiane-interp/tests/meshing.rs::volu_*; crates/gibiane-mesh/tests/sound_meshes.rs); GENE, PROG, thickness and interior-of-envelope forms absent, and very shallow overlaps may pass (docs/cast3m-2026-spec-audit.md)."
     },
     {
       "id": "meshing.TRAN",
@@ -778,7 +778,7 @@
       "name": "TRAN",
       "spec": "Translate geometry or mesh.",
       "status": "verified_analytical",
-      "evidence": "mesh/build.rs::translate_line; meshes.rs::translation_continues_from_third_side; physics.rs walls; corpus v1/thermal_1d"
+      "evidence": "mesh/build.rs::translate_line; meshes.rs::translation_continues_from_third_side; physics.rs walls; corpus v1/thermal_1d At 202b609: also sweeps multi-part lines and draws a line from a point with LIGNE, refusing folded or branching sweeps (meshing.rs::tran_sweeps_lines_in_several_pieces_and_refuses_flat_ones; deconv.rs::a_point_draws_a_line)."
     },
     {
       "id": "meshing.ROTA",
@@ -818,7 +818,7 @@
       "name": "COUT",
       "spec": "Build a connecting surface/volume mesh by sewing (coudre) two boundary lines or meshes.",
       "status": "implemented_unverified",
-      "evidence": "crates/gibiane-mesh/src/generate.rs::transition and crates/gibiane-interp/src/ops/mesh.rs::transition join two boundary lines with a triangular surface transition; corpus/wave8-ops-procs/ 159/159 (cout_lines, cout_arcs and neg_cout_*; manifest.json, make_manifest.py, run.py, evidence/results.json) and docs/wave8-ops-procs.md; crates/gibiane-interp/tests/ops_procs.rs::lines_are_joined_without_folds. Remains vs spec: surface joining of boundary lines only, general mesh/volume sewing and volume construction stated in spec are not implemented. Oracle BLOCKED, no Cast3M parity."
+      "evidence": "crates/gibiane-mesh/src/generate.rs::transition and crates/gibiane-interp/src/ops/mesh.rs::transition join two boundary lines with a triangular surface transition; corpus/wave8-ops-procs/ 159/159 (cout_lines, cout_arcs and neg_cout_*; manifest.json, make_manifest.py, run.py, evidence/results.json) and docs/wave8-ops-procs.md; crates/gibiane-interp/tests/ops_procs.rs::lines_are_joined_without_folds. Remains vs spec: surface joining of boundary lines only, general mesh/volume sewing and volume construction stated in spec are not implemented. Oracle BLOCKED, no Cast3M parity. At 202b609: COUT can now be chained with the next mesh operator; RACC and LIAI (joint elements between facing lines or surfaces) are separate operators and do not add volume sewing to COUT."
     },
     {
       "id": "meshing.ELIM",
@@ -826,7 +826,7 @@
       "name": "ELIM",
       "spec": "Eliminate mesh entities or nodes.",
       "status": "verified_analytical",
-      "evidence": "transform.rs::eliminate; meshes.rs::elimination_joins_coincident_nodes; language.rs::meshes_and_selections (ELIM)"
+      "evidence": "transform.rs::eliminate; meshes.rs::elimination_joins_coincident_nodes; language.rs::meshes_and_selections (ELIM) At 202b609: ELIM can be assigned (engine extension), joins two points at any distance and leaves the next operator's operands (cast3m_core.rs::elim_*)."
     },
     {
       "id": "meshing.ORIE",
@@ -930,7 +930,7 @@
       "name": "COUL",
       "spec": "Duplicate an object (mesh or field) while assigning it a chosen display color.",
       "status": "implemented_unverified",
-      "evidence": "crates/gibiane-interp/src/ops/mesh.rs::color and related paths implement COUL on MAILLAGE and MCHAML, with invalid colour/type refusals; corpus/wave8-ops-procs/ 159/159 (coul_mesh_and_field, neg_coul_inconnue/chpoint/nombre; manifest.json, make_manifest.py, run.py, evidence/results.json) and docs/wave8-ops-procs.md; crates/gibiane-interp/tests/ops_procs.rs::unknown_names_of_arrows_and_colours and language.rs::meshes_and_selections. Remains vs spec: CHPOINT has no colour and is refused, and surface sides (COTE) keep their own colour. Oracle BLOCKED, no Cast3M parity."
+      "evidence": "crates/gibiane-interp/src/ops/mesh.rs::color and related paths implement COUL on MAILLAGE and MCHAML, with invalid colour/type refusals; corpus/wave8-ops-procs/ 159/159 (coul_mesh_and_field, neg_coul_inconnue/chpoint/nombre; manifest.json, make_manifest.py, run.py, evidence/results.json) and docs/wave8-ops-procs.md; crates/gibiane-interp/tests/ops_procs.rs::unknown_names_of_arrows_and_colours and language.rs::meshes_and_selections. Remains vs spec: CHPOINT has no colour and is refused, and surface sides (COTE) keep their own colour. Oracle BLOCKED, no Cast3M parity. At 202b609: DEFORME and VECTEUR objects are also recoloured; the CHPOINT and COTE gaps remain."
     },
     {
       "id": "meshing.POI1",
@@ -1090,7 +1090,7 @@
       "name": "DIAG",
       "spec": "Diagonalization/eigenvalue solver.",
       "status": "verified_analytical",
-      "evidence": "crates/gibiane-fem/src/spectral.rs::diagonalize, crates/gibiane-fem/src/algebra.rs::diagonal and crates/gibiane-interp/src/ops/nonlinear/operators.rs::diagonal implement DIAG diagonal extraction/matrix construction and DIAG 'VALP' symmetric eigen-decomposition (Householder + implicit QL); crates/gibiane-interp/tests/solvers_io.rs::{diag_solves_the_eigenvalue_problem, diag_refuses_damping_hidden_beside_a_large_stiffness} cover values, spectra and refusals. corpus/wave6-solvers-io/ 24/24 (15 analytical cases + 9 refusals) and docs/wave6-solvers-io.md. Limits per docs/wave6-solvers-io.md: dense at most 2000 unknowns, conditions BLOQ/RELA, non-symmetric or damped IMPE matrices refused, absolute eigenvalue error, inertia tolerance depends on conditioning, repeated eigenvectors arbitrary. Oracle BLOCKED, no Cast3M parity."
+      "evidence": "crates/gibiane-fem/src/spectral.rs::diagonalize, crates/gibiane-fem/src/algebra.rs::diagonal and crates/gibiane-interp/src/ops/nonlinear/operators.rs::diagonal implement DIAG diagonal extraction/matrix construction and DIAG 'VALP' symmetric eigen-decomposition (Householder + implicit QL); crates/gibiane-interp/tests/solvers_io.rs::{diag_solves_the_eigenvalue_problem, diag_refuses_damping_hidden_beside_a_large_stiffness} cover values, spectra and refusals. corpus/wave6-solvers-io/ 24/24 (15 analytical cases + 9 refusals) and docs/wave6-solvers-io.md. Limits per docs/wave6-solvers-io.md: dense at most 2000 unknowns, conditions BLOQ/RELA, non-symmetric or damped IMPE matrices refused, absolute eigenvalue error, inertia tolerance depends on conditioning, repeated eigenvectors arbitrary. Oracle BLOCKED, no Cast3M parity. At 202b609: these DIAG forms are engine extensions; Cast3M diag.notice specifies DIAGNEG, a different operator now registered separately (negative-eigenvalue count, crates/gibiane-interp/tests/cast3m_core.rs::diagneg_*). No Cast3M compatibility is claimed for DIAG."
     },
     {
       "id": "solvers.VIBR",
@@ -1226,7 +1226,7 @@
       "name": "COQ2",
       "spec": "COQ2 thick shell element behavior.",
       "status": "implemented_unverified",
-      "evidence": "crates/gibiane-fem/src/shell.rs::meridian_point/ShellLaw and crates/gibiane-interp/src/ops/fem.rs MODE COQ2 implement a thin shell of revolution/cylinder (minus transverse shear); corpus/wave8-fem-verify/ 54/54 and docs/wave8-fem-verify.md verify thin-shell end moments, pressure cylinder, circular plates, no locking at L/h=1e4; crates/gibiane-interp/tests/nonlinear.rs::{shells_of_revolution, pressure_on_free_ended_shell_of_revolution_is_a_membrane_state} and kernel.rs::shell_patch_tests. Remains vs spec 'thick shell': no transverse shear, too stiff at L/h=5 (thin only), isotropic elastic only, large-displacement shells refused, body forces lack moment integration. Oracle BLOCKED, no Cast3M parity."
+      "evidence": "crates/gibiane-fem/src/shell.rs::meridian_point/ShellLaw and crates/gibiane-interp/src/ops/fem.rs MODE COQ2 implement a thin shell of revolution/cylinder (minus transverse shear); corpus/wave8-fem-verify/ 54/54 and docs/wave8-fem-verify.md verify thin-shell end moments, pressure cylinder, circular plates, no locking at L/h=1e4; crates/gibiane-interp/tests/nonlinear.rs::{shells_of_revolution, pressure_on_free_ended_shell_of_revolution_is_a_membrane_state} and kernel.rs::shell_patch_tests. Remains vs spec 'thick shell': no transverse shear, too stiff at L/h=5 (thin only), isotropic elastic only, large-displacement shells refused, body forces lack moment integration. Oracle BLOCKED, no Cast3M parity. At 202b609: OPTI MODE FOUR refuses COQ2, COQ2MAS is absent, and shell THET/EPTH refuse TINF/TSUP; the thick-shell gap is unchanged."
     },
     {
       "id": "materials_constitutive.DKT",
@@ -1298,7 +1298,7 @@
       "name": "viscoelasticity",
       "spec": "Viscoelastic constitutive behavior.",
       "status": "implemented_unverified",
-      "evidence": "crates/gibiane-fem/src/element.rs::damping and material.rs VISQ implement Kelvin-Voigt viscous stiffness; corpus/wave8-fem-verify/ 54/54 and docs/wave8-fem-verify.md verify creep, recovery, constant-strain-rate reaction, 3D viscous stress, static AMORTISSEMENT refusal and Maxwell refusal; crates/gibiane-interp/tests/nonlinear.rs::static_pasapas_refuses_a_damping_matrix and physics.rs::oscillators_with_point_masses_and_damping. Remains: Kelvin-Voigt only, Maxwell and standard linear solid not implemented/refused; CONTRAINTES holds elastic stress only, viscous part in REACTIONS; negligible mass average acceleration leaves undamped velocity/inertia oscillation; step strain has no relaxation; beams/shells refuse AMOR MO MAT; no general time-dependent creep integration. Oracle BLOCKED, no Cast3M parity."
+      "evidence": "crates/gibiane-fem/src/element.rs::damping and material.rs VISQ implement Kelvin-Voigt viscous stiffness; corpus/wave8-fem-verify/ 54/54 and docs/wave8-fem-verify.md verify creep, recovery, constant-strain-rate reaction, 3D viscous stress, static AMORTISSEMENT refusal and Maxwell refusal; crates/gibiane-interp/tests/nonlinear.rs::static_pasapas_refuses_a_damping_matrix and physics.rs::oscillators_with_point_masses_and_damping. Remains: Kelvin-Voigt only, Maxwell and standard linear solid not implemented/refused; CONTRAINTES holds elastic stress only, viscous part in REACTIONS; negligible mass average acceleration leaves undamped velocity/inertia oscillation; step strain has no relaxation; beams/shells refuse AMOR MO MAT; no general time-dependent creep integration. Oracle BLOCKED, no Cast3M parity. At 202b609: VISQ remains the elastic viscosity (VISC is the porous fluid viscosity); gaps unchanged."
     },
     {
       "id": "materials_constitutive.damage",
@@ -1306,7 +1306,7 @@
       "name": "damage",
       "spec": "Continuum damage constitutive behavior.",
       "status": "verified_analytical",
-      "evidence": "crates/gibiane-fem/src/damage.rs implements Mazars scalar damage with exact tangent, secant fallback and irreversibility; corpus/damage-follower/ 71/71 (42 closed-form cases + 29 refusals, manifest.json, run.py, evidence/results.json) and docs/damage-follower.md verify tension/compression/cycles/mixed states/large-displacement extension and refusals; crates/gibiane-interp/tests/damage.rs covers damage behaviour. Limits per docs/damage-follower.md: local mesh-dependent softening without internal length, no arc-length control and snap-back crossed in one jump, post-bifurcation equilibrium not unique/stable, one scalar irreversibility, ENDOMMAGEMENT refused with DYNAMIQUE/KTAN, only BARR and continua, small-strain constitutive domain. Oracle BLOCKED on all 71 files (exit 77), no Cast3M parity."
+      "evidence": "crates/gibiane-fem/src/damage.rs implements Mazars scalar damage with exact tangent, secant fallback and irreversibility; corpus/damage-follower/ 72/72 (71 assertion passes + 1 ACCEPTANCE_ONLY negative-ATRA case, including the new ATRA = -10 refusal), replayed at 202b609; corpus/damage-follower/evidence/results.json is the historical 71-case Wave 6-A archive (where negative ATRA was refused and ATRA = -10 was absent), with manifest.json and run.py; docs/damage-follower.md verify tension/compression/cycles/mixed states/large-displacement extension and refusals; crates/gibiane-interp/tests/damage.rs covers damage behaviour. Limits per docs/damage-follower.md: local mesh-dependent softening without internal length, no arc-length control and snap-back crossed in one jump, post-bifurcation equilibrium not unique/stable, one scalar irreversibility, ENDOMMAGEMENT refused with DYNAMIQUE/KTAN, only BARR and continua, small-strain constitutive domain. Stage 5 oracle BLOCKED on all files (exit 77), no Cast3M parity. At 202b609: both negative-ATRA tension laws are accepted and checked by crates/gibiane-interp/tests/thermo_material_manu.rs::mazars_regularised_tension (-10 < ATRA < 0 exponential, ATRA < -10 linear; ATRA = -10 refused); no automatic BTRA from fracture energy and element size. The ATRA >= 0 row in docs/damage-follower.md predates this."
     },
     {
       "id": "materials_constitutive.thermal-isotropic",
@@ -1378,7 +1378,7 @@
       "name": "follower-loads",
       "spec": "Loads whose direction follows deformed geometry.",
       "status": "verified_analytical",
-      "evidence": "crates/gibiane-fem/src/follower.rs implements PSUI pressure on deformed edges and FSUI rotating follower loads with exact tangent terms under GRANDS_DEPLACEMENTS; corpus/damage-follower/ 71/71 (42 closed-form cases + 29 refusals, manifest.json, run.py, evidence/results.json) and docs/damage-follower.md verify pressure, rotating bar, 90/179/180 degree and elastica cases plus refusals; crates/gibiane-interp/tests/follower.rs covers wrong followers and energy/equilibrium. Limits per docs/damage-follower.md: refused in dynamics by TIRE/DYNE, PSUI does not load bars or shells, FSUI refuses axisymmetry, collapsed supports cut or fail, 180-degree axis convention, Saint Venant-Kirchhoff small-strain domain. Oracle BLOCKED on all 71 files, no Cast3M parity."
+      "evidence": "crates/gibiane-fem/src/follower.rs implements PSUI pressure on deformed edges and FSUI rotating follower loads with exact tangent terms under GRANDS_DEPLACEMENTS; corpus/damage-follower/ 72/72 (71 assertion passes + 1 ACCEPTANCE_ONLY negative-ATRA case, including the new ATRA = -10 refusal), replayed at 202b609; corpus/damage-follower/evidence/results.json is the historical 71-case Wave 6-A archive (where negative ATRA was refused and ATRA = -10 was absent), with manifest.json and run.py; docs/damage-follower.md verify pressure, rotating bar, 90/179/180 degree and elastica cases plus refusals; crates/gibiane-interp/tests/follower.rs covers wrong followers and energy/equilibrium. Limits per docs/damage-follower.md: refused in dynamics by TIRE/DYNE, PSUI does not load bars or shells, FSUI refuses axisymmetry, collapsed supports cut or fail, 180-degree axis convention, Saint Venant-Kirchhoff small-strain domain. Stage 5 oracle BLOCKED on all files, no Cast3M parity. At 202b609: the PSUI/FSUI keywords are engine names, not found in Cast3M char.notice (docs/cast3m-2026-spec-audit.md)."
     },
     {
       "id": "nonlinear.KSIG",
@@ -1529,8 +1529,8 @@
       "domain": "couplings",
       "name": "thermo-mechanical",
       "spec": "Thermo-mechanical coupling via EPTH/THETA temperature fields.",
-      "status": "implemented_unverified",
-      "evidence": "crates/gibiane-fem/src/post.rs::thermal_strain/hooke_law/internal_forces, crates/gibiane-interp/src/ops/fem.rs EPTH/ELAS/BSIG and PASAPAS thermal expansion (nonlinear.rs::heating_expands_the_structure, crates/gibiane-interp/tests/physics.rs::thermal_stresses) implement one-way thermo-mechanical coupling with EPTH temperature fields. Analytical evidence: corpus/thermo-mechanical/ 48/48 and corpus/pasapas-statics/ 31/31 after the reviewed fixes, with checked-in archives corpus/pasapas-statics/evidence/thermo-mechanical-after-combined.json and after-combined.json; docs/thermo-mechanical-evidence.md, docs/pasapas-statics.md and docs/damage-follower.md. Remains vs spec 'EPTH/THETA temperature fields': THET/THETA is explicitly missing in crates/gibiane-interp/src/ops/mod.rs:214, so only EPTH/PASAPAS is proved; also no mechanical-to-thermal feedback, PASAPAS restart and initial stress/strain refused, temperature-dependent properties and shells/orthotropy/axisymmetry/large displacements with temperature not covered. Oracle BLOCKED on thermo-mechanical cases (docs/oracle-status.md), no Cast3M parity."
+      "status": "verified_analytical",
+      "evidence": "crates/gibiane-fem/src/post.rs::thermal_strain/hooke_law/internal_forces and crates/gibiane-interp/src/ops/fem.rs (EPTH, THET, ELAS, BSIG; CHPOINT or MCHAML temperatures; reference TALP else TREF) plus PASAPAS thermal expansion implement one-way thermo-mechanical coupling. crates/gibiane-interp/tests/thermo_material_manu.rs::{thermal_stresses_of_every_solid_mode, thet_equals_elas_of_epth_and_frees_an_unheld_solid, a_bar_free_or_held_at_both_ends, orthotropic_thermal_stresses, references_of_the_expansion, thermal_operands_are_checked, pasapas_and_the_material_references} verify plane stress, plane strain, axisymmetric, 3D, bar and plane orthotropic closed forms. corpus/thermo-mechanical/ 48/48 and corpus/pasapas-statics/ 31/31 (EPTH and PASAPAS routes), replayed at 202b609; after-fix archive corpus/pasapas-statics/evidence/thermo-mechanical-after-combined.json (corpus/thermo-mechanical/evidence/results.json is the earlier 45/48 run); docs/thermo-mechanical-evidence.md (historical, predates the fixes and THET) and docs/pasapas-statics.md. Scope caveats: shell through-thickness TINF/TSUP refused and no analytical shell thermal-stress case (uniform shell T untested); orthotropic checks are plane only; no mechanical-to-thermal feedback; PASAPAS refuses material TREF, restart and initial stress/strain; temperature-dependent mechanical properties and large displacements with temperature not covered; FOUR harmonics of rank >= 1 refuse a non-zero reference. Stage 5 Cast3M comparison BLOCKED, no Cast3M parity."
     },
     {
       "id": "couplings.fluid-structure",
@@ -1546,7 +1546,7 @@
       "name": "porous-media",
       "spec": "Porous-media coupled field formulation.",
       "status": "verified_analytical",
-      "evidence": "crates/gibiane-fem/src/porous.rs and crates/gibiane-interp/src/ops/nonlinear/pasapas.rs implement saturated Biot porous consolidation with POREUX materials, RIGI/COND/SIGM and PASAPAS stepping; corpus/wave7-couplings/ 50/50 (manifest.json, make_manifest.py, run.py, evidence/results.json) and docs/wave7-couplings.md verify Terzaghi columns, oedometer, drained limit, short-step overshoot and refusals; crates/gibiane-interp/tests/couplings.rs::solid_porous_elements, plane_and_axisymmetric_strips_consolidate_like_a_column, short_steps_overshoot_until_the_mesh_allows_them, flow_rates_and_pressures_are_loads and porous_models_refuse_what_they_cannot_do cover other elements, axisymmetry, units and refusals. Limits per docs/wave7-couplings.md: isotropic linear small-strain saturated skeleton, no gravity/dynamics/plasticity/heat/plane stress, BLOQ MAXI/MINI and P/relation constraints refused, no warning for too-short steps and the h^2/(6 theta cv) guidance is 1D. Oracle BLOCKED on every case, no Cast3M parity."
+      "evidence": "crates/gibiane-fem/src/porous.rs and crates/gibiane-interp/src/ops/nonlinear/pasapas.rs implement saturated Biot porous consolidation with POREUX materials, RIGI/COND/SIGM and PASAPAS stepping; corpus/wave7-couplings/ 50/50 (manifest.json, make_manifest.py, run.py, evidence/results.json) and docs/wave7-couplings.md verify Terzaghi columns, oedometer, drained limit, short-step overshoot and refusals; crates/gibiane-interp/tests/couplings.rs::solid_porous_elements, plane_and_axisymmetric_strips_consolidate_like_a_column, short_steps_overshoot_until_the_mesh_allows_them, flow_rates_and_pressures_are_loads and porous_models_refuse_what_they_cannot_do cover other elements, axisymmetry, units and refusals. Limits per docs/wave7-couplings.md: isotropic linear small-strain saturated skeleton, no gravity/dynamics/plasticity/heat/plane stress, BLOQ MAXI/MINI and P/relation constraints refused, no warning for too-short steps and the h^2/(6 theta cv) guidance is 1D. Oracle BLOCKED on every case, no Cast3M parity. At 202b609: the fluid viscosity is read as VISC (VISQ still accepted, both together refused; thermo_material_manu.rs::porous_viscosity); porous thermal and pressure-temperature material keys remain absent."
     },
     {
       "id": "couplings.multi-physics-PASAPAS",
@@ -1554,7 +1554,7 @@
       "name": "multi-physics-PASAPAS",
       "spec": "Multi-physics PASAPAS coupled stepping.",
       "status": "implemented_unverified",
-      "evidence": "crates/gibiane-interp/src/ops/nonlinear/pasapas.rs advances thermal then mechanical fields in one stepped table; corpus/thermo-mechanical/ 48/48 and corpus/pasapas-statics/ 31/31 verify one-way thermo-mechanical expansion/stress (docs/thermo-mechanical-evidence.md, docs/pasapas-statics.md), and corpus/wave7-couplings/ 50/50 verifies porous consolidation; docs/damage-follower.md documents one-way thermal then mechanics with no feedback. Remains vs general multi-physics: no mechanical-to-thermal feedback, no general two-way multi-physics, restart/initial states refused, etc.; no oracle comparison (BLOCKED)."
+      "evidence": "crates/gibiane-interp/src/ops/nonlinear/pasapas.rs advances thermal then mechanical fields in one stepped table; corpus/thermo-mechanical/ 48/48 and corpus/pasapas-statics/ 31/31 verify one-way thermo-mechanical expansion/stress (docs/thermo-mechanical-evidence.md, docs/pasapas-statics.md), and corpus/wave7-couplings/ 50/50 verifies porous consolidation; docs/damage-follower.md documents one-way thermal then mechanics with no feedback. Remains vs general multi-physics: no mechanical-to-thermal feedback, no general two-way multi-physics, restart/initial states refused, etc.; no oracle comparison (BLOCKED). At 202b609: THET and MCHAML temperatures exist and material TREF is refused in PASAPAS; porous consolidation is a separate coupled path, and no general multi-physics combination is verified, so not promoted."
     },
     {
       "id": "formats_io.SAUV",
