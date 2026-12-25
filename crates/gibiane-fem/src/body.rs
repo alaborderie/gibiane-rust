@@ -10,6 +10,7 @@ use crate::damage::{Damage, Mazars};
 use crate::element::{add_upper, block, dot, mirror, stiffness, strain_columns, thickness, zone_dofs};
 use crate::material::{Elasticity, Matrix6, Properties, Tensor};
 use crate::model_error;
+use crate::plan_gene;
 use crate::plastic::{Inelastic, Plasticity};
 use crate::post::{TensorField, element_values, per_zone, strain_at, stress, tensor_names};
 use crate::shape::{GaussPoint, gauss_points, stiffness_rule};
@@ -22,7 +23,6 @@ use gibiane_core::{
     Behaviour, ElemField, Error, FieldZone, Model, ModelZone, Nature, NodeField, NodeStore, Physics, Points,
     Result, Space, Stiffness, StiffnessKind,
 };
-use std::rc::Rc;
 
 /// Components of `VARIABLES_INTERNES` where matter gets damaged: the damage, and
 /// the largest equivalent strain met.
@@ -97,6 +97,9 @@ impl Body {
         let timed = model.zones.iter().find_map(|z| z.behaviour.time_law());
         if let Some(law) = timed.filter(|_| large) {
             return Err(Error::unsupported(format!("GRANDS_DEPLACEMENTS avec {law}")));
+        }
+        if large {
+            plan_gene::refuse(&model, "GRANDS_DEPLACEMENTS")?;
         }
         if large && model.zones.iter().any(|z| matches!(z.space, Space::Fourier(_))) {
             return Err(Error::unsupported("GRANDS_DEPLACEMENTS en mode FOUR"));
@@ -261,11 +264,11 @@ impl Body {
                 0.0;
                 if unsymmetric && total.wanted == Some(Tangent::Consistent) { matrices.len() } else { 0 }
             ];
-        for (e, elem) in zone.support.elements().enumerate() {
-            let at = element_values(&dofs, elem, u)?;
+        for (e, elem) in zone.elements().enumerate() {
+            let at = element_values(&dofs, &elem, u)?;
             let (mut f, mut expansion) = (vec![0.0; size], vec![0.0; size]);
             let mut cancelled = vec![0.0; size];
-            for (g, p) in gauss_points(zone.support.kind, &rule, nodes, elem, zone.space)?.iter().enumerate()
+            for (g, p) in gauss_points(zone.support.kind, &rule, nodes, &elem, zone.space)?.iter().enumerate()
             {
                 let motion = Motion::new(zone, p, &at, self.large)?;
                 let free = free.as_ref().map(|f| f.at(e, g));
@@ -333,7 +336,7 @@ impl Body {
                 }
             }
             let expansion = expansion.iter().map(|f| f * f).sum();
-            total.add_forces(&dofs, elem, &f, expansion)?;
+            total.add_forces(&dofs, &elem, &f, expansion)?;
             total.cancelled += cancelled.iter().map(|f| f * f).sum::<f64>();
         }
         if let Some(tangent) = &mut total.tangent {
@@ -767,6 +770,7 @@ pub fn geometric_stiffness(
     if model.zones.iter().any(|z| matches!(z.space, Space::Fourier(_))) {
         return Err(Error::unsupported("KSIG en mode FOUR"));
     }
+    plan_gene::refuse(model, "KSIG")?;
     let mut out = Stiffness { blocks: Vec::new(), kind: StiffnessKind::Geometric };
     for zone in model.zones.iter().filter(|z| !z.physics.is_scalar()) {
         let props = Properties::new(material, zone);
@@ -888,13 +892,12 @@ pub fn completed(field: &NodeField, model: &Model, matrices: &[&Stiffness]) -> N
         let given = field.comp(name).and_then(|c| c.get(&n)).copied();
         out.comp_mut(name).insert(n, given.unwrap_or(0.0));
     };
-    let blocks = matrices.iter().flat_map(|m| m.elements()).map(|b| (b.support.clone(), b.dofs.clone()));
-    let zones = model.zones.iter().map(|z| (z.support.clone(), zone_dofs(z)));
-    let every: Vec<(Rc<gibiane_core::Zone>, _)> = zones.chain(blocks).collect();
-    for (support, dofs) in &every {
-        for elem in support.elements() {
-            dofs.iter().for_each(|&(n, name)| add(name, elem[n]));
-        }
+    for zone in &model.zones {
+        let dofs = zone_dofs(zone);
+        zone.elements().for_each(|elem| dofs.iter().for_each(|&(n, name)| add(name, elem[n])));
+    }
+    for block in matrices.iter().flat_map(|m| m.elements()) {
+        block.elements().for_each(|elem| block.dofs.iter().for_each(|&(n, name)| add(name, elem[n])));
     }
     for c in matrices.iter().flat_map(|m| m.constraints()) {
         c.terms.iter().for_each(|&(n, name, _)| add(name, n));

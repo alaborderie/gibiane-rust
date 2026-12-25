@@ -77,7 +77,8 @@ pub fn impedance(nodes: &mut NodeStore, matrix: &Stiffness, part: Part, omega: f
             ));
         }
         let support = block.support.clone();
-        blocks.push(Rc::new(StiffBlock::Elements(ElementBlock::computed(support, dofs, data))));
+        let part = ElementBlock { pole: block.pole, ..ElementBlock::computed(support, dofs, data) };
+        blocks.push(Rc::new(StiffBlock::Elements(part)));
     }
     let real: Vec<Constraint> = matrix.constraints().cloned().collect();
     if !real.is_empty() {

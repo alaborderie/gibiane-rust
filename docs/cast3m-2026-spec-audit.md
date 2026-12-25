@@ -575,3 +575,18 @@ Each item is checked by analytical tests in
 - Evidence: `corpus/soret-norton`, against closed forms or the exact solution of the
   discrete equations. The oracle is `BLOCKED` (exit 77) on every case: nothing here
   shows agreement with Cast3M.
+
+## Done in Wave 20-A
+
+`OPTI MODE PLAN GENE` (generalized plane strain) is no longer refused. The full
+description, the formulas and the limits are in [`plan-gene.md`](plan-gene.md).
+It is checked by closed forms in `corpus/plan-gene/` and
+`crates/gibiane-interp/tests/plan_gene.rs`; none is compared with Cast3M.
+
+| Form | What works | Choices and limits |
+| --- | --- | --- |
+| `OPTI MODE PLAN GENE (P1)` | Accepted in dimension 2. `P1` serves the models that give no point. | The notice gives `P1` in one of its two languages only; both forms are taken. |
+| `MODE ... 'DPGE' P1` | `ELASTIQUE` (isotropic, orthotropic) and `PLASTIQUE` on `TRI3`, `QUA4`, `TRI6`, `QUA8`. | `P1` need not belong to the mesh. No point is an error. `POI1`, `COQ2`, `Q4RI`, `Q8RI` and polygons, which the notice allows, are refused. |
+| `UZ`, `RX`, `RY` at `P1` | `BLOQ`, `DEPI`, `RELA`, `RESO`, `REAC`; duals `FZ`, `MX`, `MY` by `FORC` and `MOME`. | `EPZZ = UZ + (y - y0) RX - (x - x0) RY`. **The notices do not give the signs of `RX` and `RY`**: these follow the right-hand rule, so that `MX` and `MY` are moments about X and Y. |
+| `RIGI`, `KTAN`, `EPSI`, `SIGM`, `BSIG`, `EPTH`, `THET`, `PASAPAS` | Small displacements, quasi-static, with thermal strains. | `MASS`, `AMOR` of a model, `KSIG`, `GRAD`, `GRANDS_DEPLACEMENTS`, damage, creep, viscoplasticity and porous media are refused. The `mass` notice lists no unknown for this mode. |
+| `SAUV`, `REST` | Models, matrices and options keep their support point. | Files that do not use the mode are written as before. |

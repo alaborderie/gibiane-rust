@@ -132,6 +132,8 @@ impl Code for Space {
             Self::PlaneStrain => 2,
             Self::Solid => 3,
             Self::Axisymmetric => 4,
+            // Its support point follows, where the mode may have one.
+            Self::GeneralizedPlaneStrain(_) => 5,
             Self::Fourier(rank) => HARMONICS + usize::from(rank),
         }
     }
@@ -143,6 +145,7 @@ impl Code for Space {
             2 => Self::PlaneStrain,
             3 => Self::Solid,
             4 => Self::Axisymmetric,
+            5 => Self::GeneralizedPlaneStrain(None),
             _ => Self::Fourier(u16::try_from(code.checked_sub(HARMONICS)?).ok()?),
         })
     }
@@ -327,6 +330,15 @@ impl Writer {
         for file in [sort_file, save_file, restore_file, acqu_file, lect_file, plot_file] {
             self.optional(file.as_deref(), Self::word);
         }
+        self.pole(*space);
+    }
+
+    /// Written after everything else of a model zone or of the options, and only in
+    /// that mode: the other files stay as they were.
+    fn pole(&mut self, space: Space) {
+        if let Space::GeneralizedPlaneStrain(pole) = space {
+            self.optional(pole, Self::node);
+        }
     }
 
     fn curve(&mut self, c: &Curve) {
@@ -432,6 +444,7 @@ impl Writer {
                         self.word(species.primal);
                         self.word(species.dual);
                     }
+                    self.pole(*space);
                 }
             }
             Value::Stiffness(k) => {
@@ -441,9 +454,19 @@ impl Writer {
                 self.token(blocks.len());
                 for block in blocks {
                     match &**block {
-                        StiffBlock::Elements(ElementBlock { support, dofs, unit, scale, error, source }) => {
-                            self.token("ES");
+                        StiffBlock::Elements(ElementBlock {
+                            support,
+                            pole,
+                            dofs,
+                            unit,
+                            scale,
+                            error,
+                            source,
+                        }) => {
+                            // `EP` adds the node that every element holds.
+                            self.token(if pole.is_some() { "EP" } else { "ES" });
                             self.zone(support);
+                            pole.iter().for_each(|&n| self.node(n));
                             self.token(dofs.len());
                             for &(local, name) in dofs {
                                 self.token(local);
@@ -799,7 +822,7 @@ impl<'a> Reader<'a> {
         if unread {
             return Err(corrupt());
         }
-        let options = Options {
+        let mut options = Options {
             dim,
             elem,
             space,
@@ -819,11 +842,19 @@ impl<'a> Reader<'a> {
             plot_file: self.optional(Self::word)?,
             plots: 0,
         };
+        options.space = self.with_pole(options.space)?;
         // Only what `OPTI` can set is read back.
         if !text::settable(&options) {
             return Err(corrupt());
         }
         Ok(options)
+    }
+
+    fn with_pole(&mut self, space: Space) -> Result<Space> {
+        match space {
+            Space::GeneralizedPlaneStrain(_) => self.optional(Self::node).map(Space::GeneralizedPlaneStrain),
+            other => Ok(other),
+        }
     }
 
     fn curve(&mut self) -> Result<Curve> {
@@ -893,10 +924,16 @@ impl<'a> Reader<'a> {
             "MO" => {
                 let zones = self.many(|r| {
                     let support = Rc::new(r.zone()?);
-                    let (mut physics, space) = (r.pick()?, r.pick()?);
+                    let (mut physics, space) = (r.pick()?, r.pick::<Space>()?);
                     let behaviour = r.since_second(Self::pick)?;
                     if matches!(physics, Physics::Diffusion(_)) {
                         physics = Physics::Diffusion(Species::declare(&r.word()?, &r.word()?)?);
+                    }
+                    let space = r.with_pole(space)?;
+                    // Only a mechanical section moves as a whole, and it always has its point.
+                    let whole = physics == Physics::Elastic && space.is_generalized();
+                    if whole != space.pole().is_some() {
+                        return Err(corrupt());
                     }
                     Ok(ModelZone { support, physics, space, behaviour })
                 })?;
@@ -906,19 +943,21 @@ impl<'a> Reader<'a> {
                 let kind = self.pick()?;
                 let blocks = self.many(|r| {
                     let block = match r.token()? {
-                        tag @ ("E" | "ED" | "ES") => {
+                        tag @ ("E" | "ED" | "ES" | "EP") => {
                             let tag = tag.to_owned();
                             let support = Rc::new(r.zone()?);
+                            let pole = if tag == "EP" { Some(r.node()?) } else { None };
                             let dofs = r.many(|r| Ok((r.parse::<usize>()?, r.unknown()?)))?;
                             let data: Vec<f64> = r.many(Self::parse)?;
-                            let mut block = ElementBlock::computed(support, dofs, data);
+                            let mut block =
+                                ElementBlock { pole, ..ElementBlock::computed(support, dofs, data) };
                             if tag == "ED" {
                                 let scale = r.decimal()?;
                                 block.scale = Real::from_parts(scale.value(), scale, None);
                                 if r.parse::<u8>()? != 0 {
                                     (block.error, block.source) = (0.0, Source::DATA);
                                 }
-                            } else if tag == "ES" {
+                            } else if tag != "E" {
                                 block.scale = r.number()?;
                                 (block.error, block.source) = (r.error()?, r.source()?);
                             }
@@ -1096,6 +1135,13 @@ mod tests {
             for physics in all::<Physics>() {
                 let harmonics = [0, 1, u16::MAX].map(Space::Fourier);
                 for space in all::<Space>().chain(harmonics) {
+                    // Generalized plane strain goes with its support point.
+                    let space = match space {
+                        Space::GeneralizedPlaneStrain(_) if physics == Physics::Elastic => {
+                            Space::GeneralizedPlaneStrain(Some(7))
+                        }
+                        other => other,
+                    };
                     for behaviour in all::<Behaviour>() {
                         let zone = ModelZone { support: support.clone(), physics, space, behaviour };
                         let model = Model { zones: vec![zone] };
@@ -1115,10 +1161,12 @@ mod tests {
                 let data = ElementBlock { error: 0.0, source: Source::DATA, ..computed.clone() };
                 let scaled = data.scaled(Real::literal("-3.E30").unwrap());
                 let twice = computed.scaled(0.1.into());
+                let held = ElementBlock { pole: Some(7), ..data.clone() };
                 let blocks = vec![
                     Rc::new(StiffBlock::Elements(computed)),
                     Rc::new(StiffBlock::Elements(scaled)),
                     Rc::new(StiffBlock::Elements(twice)),
+                    Rc::new(StiffBlock::Elements(held)),
                     Rc::new(StiffBlock::Constraints(
                         all::<Sense>()
                             .map(|sense| Constraint { sense, multiplier: 2, terms: terms.clone() })
@@ -1131,13 +1179,13 @@ mod tests {
                 };
                 let elements = |k: &Stiffness| k.elements().cloned().collect::<Vec<_>>();
                 let (back, matrix) = (elements(&back), elements(&matrix));
-                assert_eq!(back[1], matrix[1]);
+                assert_eq!((&back[1], &back[3]), (&matrix[1], &matrix[3]));
                 // Copies of one computation stay so.
                 assert_eq!((back[0].source, &back[0].unit), (back[2].source, &matrix[0].unit));
                 assert_eq!(back[2].data(), matrix[2].data());
             }
         }
-        assert_eq!(models, 27 * 14 * 8 * 12);
+        assert_eq!(models, 27 * 14 * 9 * 12);
     }
 
     /// Neither the names of a species nor their pairing are lost, and the codes

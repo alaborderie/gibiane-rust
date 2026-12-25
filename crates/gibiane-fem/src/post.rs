@@ -451,7 +451,7 @@ pub fn internal_forces(
         } else {
             solid_forces(nodes, zone, state, material)?
         };
-        for (elem, f) in zone.support.elements().zip(forces.chunks_exact(dofs.len())) {
+        for (elem, f) in zone.elements().zip(forces.chunks_exact(dofs.len())) {
             for (&(n, name), v) in dofs.iter().zip(f) {
                 let dual =
                     dual_of(name).ok_or_else(|| Error::value(format!("inconnue {name} sans duale")))?;
@@ -479,9 +479,10 @@ fn solid_forces(
         Physics::Bar => None,
         _ => Some(thickness(zone, &Properties::new(material, zone), &rule)?),
     };
+    let size = zone_dofs(zone).len();
     let mut out = Vec::new();
     for (e, elem) in zone.support.elements().enumerate() {
-        let mut f = vec![0.0; zone.space.translations().len() * elem.len()];
+        let mut f = vec![0.0; size];
         for (g, p) in gauss_points(zone.support.kind, &rule, nodes, elem, zone.space)?.iter().enumerate() {
             let weight = p.weight * depth.as_ref().map_or(1.0, |d| d(e, g));
             let s = field.at(e, g);
@@ -541,6 +542,7 @@ fn beam_end_forces(
 /// `GRAD`: gradient of a temperature, concentration or displacement field,
 /// components named `T,X`, `CO,X` or `UX,Y`. The hoop term of an axisymmetric displacement is `UT,T`.
 pub fn gradient(nodes: &NodeStore, model: &Model, solution: &NodeField) -> Result<ElemField> {
+    crate::plan_gene::refuse(model, "GRAD d'un deplacement (utiliser EPSI)")?;
     per_zone(model, "GRADIENT", |zone| {
         if !matches!(zone.physics, Physics::Conduction | Physics::Diffusion(_) | Physics::Elastic) {
             return Err(Error::unsupported(format!("GRAD pour {}", zone.physics.name())));
@@ -609,9 +611,9 @@ fn at_gauss(
     let count = rule.len() * zone.support.len();
     out.comps = names.iter().map(|n| ((*n).to_owned(), Vec::with_capacity(count))).collect();
     let mut values = Vec::new();
-    for (e, elem) in zone.support.elements().enumerate() {
-        let u = element_values(&dofs, elem, field)?;
-        for (g, p) in gauss_points(zone.support.kind, &rule, nodes, elem, zone.space)?.iter().enumerate() {
+    for (e, elem) in zone.elements().enumerate() {
+        let u = element_values(&dofs, &elem, field)?;
+        for (g, p) in gauss_points(zone.support.kind, &rule, nodes, &elem, zone.space)?.iter().enumerate() {
             values.clear();
             f(e, g, p, &u, &mut values)?;
             for (comp, v) in out.comps.iter_mut().zip(&values) {

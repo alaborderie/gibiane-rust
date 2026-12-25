@@ -1,6 +1,7 @@
 //! Finite element models (`MMODEL`).
 
-use crate::{Species, Zone, options::Options};
+use crate::{NodeId, NodeStore, Species, Zone, options::Options};
+use std::borrow::Cow;
 use std::rc::Rc;
 
 /// Calculation mode of the global options, frozen into each model.
@@ -9,6 +10,10 @@ pub enum Space {
     Line,
     PlaneStress,
     PlaneStrain,
+    /// Plane strain whose section also stretches and turns as a whole: `UZ`, `RX`
+    /// and `RY` of one support point, which the mesh need not hold. The options
+    /// may lack the point, and so do models without these unknowns.
+    GeneralizedPlaneStrain(Option<NodeId>),
     /// Radius along X, axis of revolution along Y; integrals cover the full turn.
     Axisymmetric,
     /// Harmonic of that rank around the axis of revolution: `UR`, `UZ` and the
@@ -22,7 +27,11 @@ impl Space {
     pub fn dim(self) -> usize {
         match self {
             Self::Line => 1,
-            Self::PlaneStress | Self::PlaneStrain | Self::Axisymmetric | Self::Fourier(_) => 2,
+            Self::PlaneStress
+            | Self::PlaneStrain
+            | Self::GeneralizedPlaneStrain(_)
+            | Self::Axisymmetric
+            | Self::Fourier(_) => 2,
             Self::Solid => 3,
         }
     }
@@ -32,6 +41,7 @@ impl Space {
             Self::Line => "UNIDPLAN",
             Self::PlaneStress => "PLANCONT",
             Self::PlaneStrain => "PLANDEFO",
+            Self::GeneralizedPlaneStrain(_) => "PLANGENE",
             Self::Axisymmetric => "AXIS",
             Self::Fourier(_) => "FOUR",
             Self::Solid => "TRID",
@@ -60,9 +70,29 @@ impl Space {
         matches!(self, Self::Axisymmetric | Self::Fourier(_))
     }
 
+    pub fn is_generalized(self) -> bool {
+        matches!(self, Self::GeneralizedPlaneStrain(_))
+    }
+
+    /// Support point of the unknowns of the whole section.
+    pub fn pole(self) -> Option<NodeId> {
+        if let Self::GeneralizedPlaneStrain(pole) = self { pole } else { None }
+    }
+
+    /// The same mode after `ELIM` merged nodes.
+    pub fn canonical(self, nodes: &NodeStore) -> Self {
+        match self {
+            Self::GeneralizedPlaneStrain(pole) => {
+                Self::GeneralizedPlaneStrain(pole.map(|n| nodes.canonical(n)))
+            }
+            other => other,
+        }
+    }
+
     pub fn rotations(self) -> &'static [&'static str] {
         match self {
-            Self::Line | Self::Fourier(_) => &[],
+            // Those of the support point are named one by one.
+            Self::Line | Self::Fourier(_) | Self::GeneralizedPlaneStrain(_) => &[],
             Self::PlaneStress | Self::PlaneStrain => &["RZ"],
             Self::Axisymmetric => &["RT"],
             Self::Solid => &["RX", "RY", "RZ"],
@@ -220,9 +250,28 @@ impl ModelZone {
     pub fn new(support: Rc<Zone>, physics: Physics, space: Space) -> Self {
         Self { support, physics, space, behaviour: Behaviour::Isotropic }
     }
+
+    /// Nodes of each element, then the support point of the unknowns of the whole
+    /// section where there is one.
+    pub fn elements(&self) -> impl Iterator<Item = Cow<'_, [NodeId]>> {
+        with_pole(&self.support, self.space.pole())
+    }
+
+    /// Every node that carries an unknown of the zone.
+    pub fn nodes(&self) -> impl Iterator<Item = NodeId> + '_ {
+        self.support.conn.iter().copied().chain(self.space.pole())
+    }
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Model {
     pub zones: Vec<ModelZone>,
+}
+
+/// Nodes of each element of `support`, followed by `pole`.
+pub(crate) fn with_pole(support: &Zone, pole: Option<NodeId>) -> impl Iterator<Item = Cow<'_, [NodeId]>> {
+    support.elements().map(move |elem| match pole {
+        None => Cow::Borrowed(elem),
+        Some(pole) => Cow::Owned(elem.iter().copied().chain([pole]).collect()),
+    })
 }

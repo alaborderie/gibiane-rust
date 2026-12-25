@@ -294,7 +294,14 @@ fn mode(it: &Interp, args: &mut Args, value: &Item) -> Result<Space> {
         // Plane strain is the default plane mode.
         "PLAN" => match args.keyword(&["CONT", "DEFO", "GENE"]) {
             Some("CONT") => Space::PlaneStress,
-            Some("GENE") => return Err(Error::unsupported("OPTI MODE PLAN GENE")),
+            // `P1` serves every model that names no other point after `DPGE`.
+            Some("GENE") => Space::GeneralizedPlaneStrain(match args.items.first().map(|i| &i.value) {
+                Some(&Value::Point(pole)) => {
+                    args.pop();
+                    Some(pole)
+                }
+                _ => None,
+            }),
             _ => Space::PlaneStrain,
         },
         "FOUR" => match args.items.first().map(|i| &i.value) {
@@ -615,18 +622,25 @@ pub fn list(it: &mut Interp, args: &mut Args) -> Out {
         }
         Value::Model(m) => {
             for z in &m.zones {
+                let pole = z.space.pole().map(|n| format!(" support POINT {}", it.nodes.number(n)));
                 lines.push(format!(
-                    "  {} {} {} : {} element(s)",
+                    "  {} {} {}{} : {} element(s)",
                     z.support.kind.name(),
                     z.physics.name(),
                     z.space.name(),
+                    pole.unwrap_or_default(),
                     z.support.len()
                 ));
             }
         }
         Value::Stiffness(k) => {
             for e in k.elements() {
-                let names: Vec<&str> = e.dofs.iter().filter(|d| d.0 == 0).map(|d| d.1).collect();
+                let names: Vec<&str> = e
+                    .dofs
+                    .iter()
+                    .filter(|d| d.0 == 0 || d.0 == e.support.kind.nodes())
+                    .map(|d| d.1)
+                    .collect();
                 lines.push(format!(
                     "  {} : {} matrice(s), inconnues {}",
                     e.support.kind.name(),

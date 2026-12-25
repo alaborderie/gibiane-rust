@@ -26,7 +26,7 @@ pub fn multiply_elements(matrix: &Stiffness, x: &NodeField) -> Result<NodeField>
     for block in matrix.elements() {
         block.check()?;
         let size = block.dofs.len();
-        for (elem, k) in block.support.elements().zip(block.data().chunks_exact(size * size)) {
+        for (elem, k) in block.elements().zip(block.data().chunks_exact(size * size)) {
             let u: Vec<f64> = block.dofs.iter().map(|&(n, name)| read(x, name, elem[n])).collect();
             for (&(n, name), row) in block.dofs.iter().zip(k.chunks_exact(size)) {
                 let f: f64 = row.iter().zip(&u).map(|(k, u)| k * u).sum();
@@ -58,7 +58,7 @@ fn product_terms(
         block.check()?;
         let size = block.dofs.len();
         let names = block.dofs.iter().map(|d| dual(d.1)).collect::<Result<Vec<_>>>()?;
-        for (elem, k) in block.support.elements().zip(block.data().chunks_exact(size * size)) {
+        for (elem, k) in block.elements().zip(block.data().chunks_exact(size * size)) {
             let u: Vec<f64> = block.dofs.iter().map(|&(n, name)| read(x, name, elem[n])).collect();
             for ((&(n, _), name), row) in block.dofs.iter().zip(&names).zip(k.chunks_exact(size)) {
                 for (&k, &u) in row.iter().zip(&u) {
@@ -158,7 +158,7 @@ pub fn diagonal(matrix: &Stiffness) -> Result<NodeField> {
     for block in matrix.elements() {
         block.check()?;
         let size = block.dofs.len();
-        for (elem, k) in block.support.elements().zip(block.data().chunks_exact(size * size)) {
+        for (elem, k) in block.elements().zip(block.data().chunks_exact(size * size)) {
             for (i, &(n, name)) in block.dofs.iter().enumerate() {
                 out.accumulate(name, elem[n], k[i * size + i]);
             }
@@ -277,7 +277,7 @@ pub fn with_exact_scales(matrix: &Stiffness) -> Result<Stiffness> {
         block.check()?;
         let n = block.dofs.len();
         let below = block.scale.estimate().0 < 0.0;
-        for (e, (elem, unit)) in block.support.elements().zip(block.unit.chunks_exact(n * n)).enumerate() {
+        for (e, (elem, unit)) in block.elements().zip(block.unit.chunks_exact(n * n)).enumerate() {
             let mut add = |rows: &[usize], own: Option<usize>| {
                 let mean = |r: usize, c: usize| 0.5 * unit[r * n + c] + 0.5 * unit[c * n + r];
                 // Zeros have one sign.
@@ -376,7 +376,7 @@ pub fn without_cancellation(matrix: &Stiffness) -> Result<Stiffness> {
     for block in matrix.elements() {
         block.check()?;
         let size = block.dofs.len();
-        for (elem, k) in block.support.elements().zip(block.data().chunks_exact(size * size)) {
+        for (elem, k) in block.elements().zip(block.data().chunks_exact(size * size)) {
             let place = |&(n, name): &(usize, &'static str)| {
                 *rank.entry((elem[n], name)).or_insert_with(|| {
                     unknowns.push((elem[n], name));

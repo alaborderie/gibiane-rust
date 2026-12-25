@@ -262,10 +262,10 @@ impl System {
 
     /// Unknowns of each element of a block that this system numbered.
     pub fn rows(&self, block: &ElementBlock) -> impl Iterator<Item = Vec<usize>> {
-        let row = |elem: &[NodeId]| {
+        let row = |elem: std::borrow::Cow<[NodeId]>| {
             block.dofs.iter().map(|&(n, name)| self.unknowns.index[&(elem[n], name)]).collect()
         };
-        block.support.elements().map(row)
+        block.elements().map(row)
     }
 
     pub fn names(&self) -> impl Iterator<Item = &'static str> + '_ {
@@ -634,7 +634,7 @@ fn element_triplets<'a>(
         out.reserve(block.unit.len());
         let size = block.dofs.len();
         let all = block.data();
-        for (e, elem) in block.support.elements().enumerate() {
+        for (e, elem) in block.elements().enumerate() {
             let ids: Vec<usize> = block.dofs.iter().map(|&(n, name)| unknowns.id(elem[n], name)).collect();
             let sign: Vec<f64> = block.dofs.iter().map(|d| equation_sign(d.1)).collect();
             let data = &all[e * size * size..(e + 1) * size * size];

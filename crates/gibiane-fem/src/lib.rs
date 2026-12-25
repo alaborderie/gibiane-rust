@@ -33,6 +33,7 @@ mod modular;
 mod norton;
 mod oscillator;
 mod phase;
+mod plan_gene;
 mod plastic;
 mod porous;
 mod post;

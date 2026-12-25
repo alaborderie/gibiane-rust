@@ -1,5 +1,6 @@
 //! Unassembled matrices (`RIGIDITE`) and the primal/dual unknown names.
 
+use crate::model::with_pole;
 use crate::{Error, NodeId, NodeStore, Real, Result, Source, Zone};
 use std::borrow::Cow;
 use std::cell::RefCell;
@@ -168,6 +169,9 @@ pub fn primal_rank(name: &str) -> usize {
 #[derive(Clone, Debug, PartialEq)]
 pub struct ElementBlock {
     pub support: Rc<Zone>,
+    /// Node that every element also holds, ranked after its own: the support
+    /// point of a generalized plane strain model.
+    pub pole: Option<NodeId>,
     /// (local node, primal name) of each row and column.
     pub dofs: Vec<(usize, &'static str)>,
     /// Row-major matrices, one after the other. [`ElementBlock::data`] gives the
@@ -189,12 +193,18 @@ impl ElementBlock {
     pub fn computed(support: Rc<Zone>, dofs: Vec<(usize, &'static str)>, data: Vec<f64>) -> Self {
         Self {
             support,
+            pole: None,
             dofs,
             unit: Rc::new(data),
             scale: 1.into(),
             error: Self::ROUND_OFF,
             source: Source::unknown(),
         }
+    }
+
+    /// Nodes of each element, in the ranks that `dofs` uses.
+    pub fn elements(&self) -> impl Iterator<Item = Cow<'_, [NodeId]>> {
+        with_pole(&self.support, self.pole)
     }
 
     /// Row-major element matrices, one after the other.
@@ -231,11 +241,12 @@ impl ElementBlock {
     /// Refuses a layout that does not describe one square matrix per element.
     pub fn check(&self) -> Result<()> {
         let size = self.dofs.len();
+        let nodes = self.support.kind.nodes() + usize::from(self.pole.is_some());
         let expected = size.checked_mul(size).and_then(|n| n.checked_mul(self.support.len()));
         if size == 0 {
             return Err(Error::value("bloc de RIGIDITE sans inconnue"));
         }
-        if self.dofs.iter().any(|d| d.0 >= self.support.kind.nodes()) || expected != Some(self.unit.len()) {
+        if self.dofs.iter().any(|d| d.0 >= nodes) || expected != Some(self.unit.len()) {
             return Err(Error::value("bloc de RIGIDITE de dimensions incoherentes"));
         }
         Ok(())
@@ -361,6 +372,7 @@ impl Stiffness {
                 Rc::new(match &**b {
                     StiffBlock::Elements(e) => StiffBlock::Elements(ElementBlock {
                         support: Rc::new(nodes.canonical_zone(&e.support)),
+                        pole: e.pole.map(|n| nodes.canonical(n)),
                         ..e.clone()
                     }),
                     StiffBlock::Constraints(list) => StiffBlock::Constraints(

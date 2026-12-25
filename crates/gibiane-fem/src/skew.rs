@@ -23,6 +23,7 @@ pub fn skew_part(matrix: &Stiffness) -> Option<Stiffness> {
         let skew: Vec<f64> = data.iter().enumerate().map(half).collect();
         if skew.iter().any(|v| *v != 0.0) {
             let skew = ElementBlock::computed(block.support.clone(), block.dofs.clone(), skew);
+            let skew = ElementBlock { pole: block.pole, ..skew };
             out.blocks.push(Rc::new(StiffBlock::Elements(skew)));
         }
     }

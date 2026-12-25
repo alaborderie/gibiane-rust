@@ -346,7 +346,7 @@ pub fn check_level<'a>(
     for block in matrices.iter().flat_map(|m| m.elements()) {
         let own: Vec<_> = block.dofs.iter().filter(|d| is_potential(d.1)).collect();
         let Some(&&(first, name)) = own.first() else { continue };
-        for elem in block.support.elements() {
+        for elem in block.elements() {
             let mut joined = root(&mut parent, (elem[first], is_imaginary(name)));
             for &&(i, name) in &own {
                 let other = root(&mut parent, (elem[i], is_imaginary(name)));

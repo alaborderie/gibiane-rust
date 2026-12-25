@@ -17,6 +17,8 @@ pub struct GaussPoint {
     pub weight: f64,
     /// Distance to the axis of revolution (the X coordinate).
     pub radius: f64,
+    /// Position relative to the support point of a generalized plane strain.
+    pub arm: [f64; 2],
 }
 
 /// Values and reference derivatives of the shape functions.
@@ -315,12 +317,18 @@ pub fn stiffness_rule(zone: &ModelZone) -> Vec<RulePoint> {
         (Physics::Bar, ElemKind::Seg2) => vec![([0.0; 3], 2.0)],
         // Curvatures vary linearly over a DKT.
         (Physics::Dkt, _) => quadrature(ElemKind::Tri6),
+        // EPZZ is linear over a section that moves as a whole, so bending
+        // integrates to degree two: one point would leave a curvature free.
+        (_, ElemKind::Tri3) if zone.space.pole().is_some() => quadrature(ElemKind::Tri6),
         (_, kind) => quadrature(kind),
     }
 }
 
 /// Maps every integration point of an element. Elements that fill the space of
-/// the calculation must not be folded over.
+/// the calculation must not be folded over. `elem` may end with a node that its
+/// shape functions do not know, as [`ModelZone::elements`] gives it.
+///
+/// [`ModelZone::elements`]: gibiane_core::ModelZone::elements
 pub fn gauss_points(
     kind: ElemKind,
     rule: &[RulePoint],
@@ -364,7 +372,11 @@ pub fn gauss_points(
             p.weight *= space.turn(p.radius);
         }
     }
-    Ok(points.into_iter().map(|p| p.0).collect())
+    let mut points: Vec<GaussPoint> = points.into_iter().map(|p| p.0).collect();
+    if let Some(pole) = space.pole() {
+        crate::plan_gene::place(nodes, pole, elem, &mut points);
+    }
+    Ok(points)
 }
 
 /// Volume carried by each integration point of a solid element.
@@ -400,7 +412,7 @@ pub fn map_point(
     let xyz: Vec<[f64; 3]> = elem.iter().map(|&e| nodes.xyz(e)).collect();
     let radius = n.iter().zip(&xyz).map(|(n, x)| n * x[0]).sum();
     if d == 0 {
-        return Ok((GaussPoint { n, grad: vec![[0.0; 3]], weight, radius }, 1.0));
+        return Ok((GaussPoint { n, grad: vec![[0.0; 3]], weight, radius, arm: [0.0; 2] }, 1.0));
     }
     let mut jac = tangents(&xyz, &dn);
     // Completing with unit normals makes lines and surfaces invertible too,
@@ -428,7 +440,7 @@ pub fn map_point(
     let grad = dn.iter().map(|g| [0, 1, 2].map(|i| (0..d).map(|k| g[k] * dual[k][i]).sum())).collect();
     // A plane element is signed by its orientation in the plane.
     let signed = if d == 2 { det * jac[2][2].signum() } else { det };
-    Ok((GaussPoint { n, grad, weight: weight * det.abs(), radius }, signed))
+    Ok((GaussPoint { n, grad, weight: weight * det.abs(), radius, arm: [0.0; 2] }, signed))
 }
 
 #[cfg(test)]

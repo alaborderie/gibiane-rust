@@ -229,6 +229,7 @@ impl Value {
                 let mut m = (**m).clone();
                 for z in &mut m.zones {
                     z.support = Rc::new(nodes.canonical_zone(&z.support));
+                    z.space = z.space.canonical(nodes);
                 }
                 Self::Model(Rc::new(m))
             }
@@ -260,6 +261,11 @@ impl Value {
                 }
                 Self::Vectors(Rc::new(arrows))
             }
+            Self::Configur(o) if o.space.pole().is_some() => {
+                let mut o = (**o).clone();
+                o.space = o.space.canonical(nodes);
+                Self::Configur(Rc::new(o))
+            }
             // The survivor of a merge keeps its own place.
             Self::Positions(places) => Self::Positions(Rc::new(
                 places.iter().filter(|p| nodes.canonical(p.0) == p.0).copied().collect(),
@@ -288,8 +294,8 @@ impl Value {
             | Self::Ints(_)
             | Self::Words(_)
             | Self::Evolution(_)
-            | Self::Procedure(_)
-            | Self::Configur(_) => {}
+            | Self::Procedure(_) => {}
+            Self::Configur(o) => o.space.pole().into_iter().for_each(see),
             // It remembers where nodes were and does not keep them in use.
             Self::Positions(_) => {}
             Self::Point(p) => see(*p),
@@ -297,9 +303,9 @@ impl Value {
             Self::NodeField(f) => field(f, see),
             Self::NodeFields(list) => list.iter().for_each(|f| field(f, see)),
             Self::ElemField(f) => f.zones.iter().flat_map(|z| &z.support.conn).for_each(|&n| see(n)),
-            Self::Model(m) => m.zones.iter().flat_map(|z| &z.support.conn).for_each(|&n| see(n)),
+            Self::Model(m) => m.zones.iter().flat_map(|z| z.nodes()).for_each(see),
             Self::Stiffness(k) => {
-                k.elements().flat_map(|e| &e.support.conn).for_each(|&n| see(n));
+                k.elements().flat_map(|e| e.support.conn.iter().copied().chain(e.pole)).for_each(&mut *see);
                 for c in k.constraints() {
                     see(c.multiplier);
                     c.terms.iter().for_each(|t| see(t.0));

@@ -412,6 +412,7 @@ impl<'a> Interp<'a> {
     /// way, holds.
     pub(crate) fn visit_nodes(&self, see: &mut impl FnMut(NodeId)) {
         let mut tables = Vec::new();
+        self.options.space.pole().into_iter().for_each(&mut *see);
         for scope in &self.scopes {
             let operands = scope.args.items.iter().map(|i| &i.value);
             for value in scope.vars.values().chain(operands).chain(&scope.responses) {

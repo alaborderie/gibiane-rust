@@ -1,0 +1,19 @@
+* gibiane-rust original case neg_dimension: a refusal.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 2 'ELEM' 'QUA4' 'MODE' 'PLAN' 'GENE' ;
+PA = 1.0 2.0 ;
+PB = 3.0 2.0 ;
+PC = 3.0 3.0 ;
+PD = 1.0 3.0 ;
+PG = -1.0 4.0 ;
+D1 = 'DROI' 4 PA PB ; D2 = 'DROI' 2 PB PC ;
+D3 = 'DROI' 4 PC PD ; D4 = 'DROI' 2 PD PA ;
+S = 'DALL' D1 D2 D3 D4 'PLAN' ;
+MO = 'MODE' S 'MECANIQUE' 'ELASTIQUE'
+  'DPGE' PG ;
+MA = 'MATE' MO 'YOUN' 200.0 'NU' 0.3 'ALPH' 0.001 ;
+CL = ('BLOQ' 'UX' 'UY' PA) 'ET' ('BLOQ' 'UY' PB) ;
+'OPTI' 'DIME' 3 ;
+'OPTI' 'MODE' 'PLAN' 'GENE' ;
+'MESS' 'GBM_END' ;
+'FIN' ;

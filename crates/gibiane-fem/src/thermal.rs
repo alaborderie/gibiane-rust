@@ -605,7 +605,7 @@ fn conducted(matrix: &Stiffness, t: &NodeField) -> NodeField {
     let mut out = NodeField::new(Nature::Discrete);
     for block in matrix.elements() {
         let size = block.dofs.len();
-        for (elem, k) in block.support.elements().zip(block.data().chunks_exact(size * size)) {
+        for (elem, k) in block.elements().zip(block.data().chunks_exact(size * size)) {
             let u: Vec<f64> = block.dofs.iter().map(|d| read(t, "T", elem[d.0])).collect();
             for (d, row) in block.dofs.iter().zip(k.chunks_exact(size)) {
                 let (sum, sizes) = row.iter().fold((0.0, 0.0), |(s, a), k| (s + k, a + k.abs()));
@@ -639,7 +639,7 @@ fn add_magnitudes(matrix: &Stiffness, x: &NodeField, scale: f64, out: &mut NodeV
 fn add_products(matrix: &Stiffness, x: &NodeField, part: impl Fn(f64) -> f64, out: &mut NodeValues) {
     for block in matrix.elements() {
         let size = block.dofs.len();
-        for (elem, k) in block.support.elements().zip(block.data().chunks_exact(size * size)) {
+        for (elem, k) in block.elements().zip(block.data().chunks_exact(size * size)) {
             let u: Vec<f64> = block.dofs.iter().map(|&(n, name)| read(x, name, elem[n])).collect();
             for (&(n, _), row) in block.dofs.iter().zip(k.chunks_exact(size)) {
                 let sum: f64 = row.iter().zip(&u).map(|(k, u)| part(k * u)).sum();

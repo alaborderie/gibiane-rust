@@ -1,0 +1,4794 @@
+{
+ "schema_version": 1,
+ "corpus_version": "plan-gene-1",
+ "scope": "analytical checks only; no Cast3M comparison",
+ "comparison_rule": "|engine - reference| <= atol",
+ "tolerance_rationale": "fixed before the first run: the chosen elements hold the exact solution, so only round-off is left. Each value is asked to `1e-9` of itself, or of the size of its field where it is zero or small. The steps of `PASAPAS` stop at `PRECISION = 1e-10`, and are asked to `1e-8`.",
+ "output_format": "GBM <metric> = <E23.15 real>; GBM_END when done",
+ "cases": [
+  {
+   "id": "expansion_tri3",
+   "path": "expansion_tri3.dgibi",
+   "sha256": "f2a8c530ac19851bbfbb83ef74d92d77309c49977ec19ad0182c1cad8b346f01",
+   "references": {
+    "uz": {
+     "value": 0.02,
+     "formula": "beam theory",
+     "atol": 2.0000000000000002e-11
+    },
+    "rx": {
+     "value": 0.0,
+     "formula": "beam theory",
+     "atol": 5.0000000000000005e-12
+    },
+    "ry": {
+     "value": 0.0,
+     "formula": "beam theory",
+     "atol": 5.0000000000000005e-12
+    },
+    "smxx_max": {
+     "value": 0.0,
+     "formula": "free expansion",
+     "atol": 1.2000000000000002e-08
+    },
+    "smyy_max": {
+     "value": 0.0,
+     "formula": "free expansion",
+     "atol": 1.2000000000000002e-08
+    },
+    "smzz_max": {
+     "value": 0.0,
+     "formula": "free expansion",
+     "atol": 1.2000000000000002e-08
+    },
+    "smxy_max": {
+     "value": 0.0,
+     "formula": "free expansion",
+     "atol": 1.2000000000000002e-08
+    },
+    "epxx_max": {
+     "value": 0.0,
+     "formula": "strain = thermal strain",
+     "atol": 2.0000000000000002e-11
+    },
+    "epyy_max": {
+     "value": 0.0,
+     "formula": "strain = thermal strain",
+     "atol": 2.0000000000000002e-11
+    },
+    "epzz_max": {
+     "value": 0.0,
+     "formula": "strain = thermal strain",
+     "atol": 2.0000000000000002e-11
+    },
+    "gaxy_max": {
+     "value": 0.0,
+     "formula": "strain = thermal strain",
+     "atol": 2.0000000000000002e-11
+    },
+    "epxx_a": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epxx_b": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epxx_c": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epxx_d": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epyy_a": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epyy_b": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epyy_c": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epyy_d": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epzz_a": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epzz_b": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epzz_c": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epzz_d": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    }
+   }
+  },
+  {
+   "id": "clamped_tri3",
+   "path": "clamped_tri3.dgibi",
+   "sha256": "4794d4f2da3decf69bd5cc7aa568262a310554edfc8db9fc832619d06ed58455",
+   "references": {
+    "same_ux": {
+     "value": 0.0,
+     "formula": "same bits as PLAN DEFO",
+     "atol": 0.0
+    },
+    "same_uy": {
+     "value": 0.0,
+     "formula": "same bits as PLAN DEFO",
+     "atol": 0.0
+    },
+    "same_smxx": {
+     "value": 0.0,
+     "formula": "PLAN DEFO, to rounding",
+     "atol": 3.1000000000000005e-09
+    },
+    "same_smyy": {
+     "value": 0.0,
+     "formula": "PLAN DEFO, to rounding",
+     "atol": 3.1000000000000005e-09
+    },
+    "same_smzz": {
+     "value": 0.0,
+     "formula": "PLAN DEFO, to rounding",
+     "atol": 3.1000000000000005e-09
+    },
+    "same_smxy": {
+     "value": 0.0,
+     "formula": "PLAN DEFO, to rounding",
+     "atol": 3.1000000000000005e-09
+    },
+    "smxx_min": {
+     "value": 3.0,
+     "formula": "p",
+     "atol": 3.0000000000000004e-09
+    },
+    "smxx_max": {
+     "value": 3.0,
+     "formula": "p",
+     "atol": 3.0000000000000004e-09
+    },
+    "smzz_min": {
+     "value": -3.1,
+     "formula": "NU (sxx + syy) - E alpha dT",
+     "atol": 3.1000000000000005e-09
+    },
+    "smzz_max": {
+     "value": -3.1,
+     "formula": "NU (sxx + syy) - E alpha dT",
+     "atol": 3.1000000000000005e-09
+    },
+    "epzz_max": {
+     "value": 0.0,
+     "formula": "held",
+     "atol": 0.0
+    },
+    "r_fz": {
+     "value": -6.2,
+     "formula": "resultant of szz",
+     "atol": 2.4800000000000004e-08
+    },
+    "r_mx": {
+     "value": 9.3,
+     "formula": "resultant of szz",
+     "atol": 2.4800000000000004e-08
+    },
+    "r_my": {
+     "value": 18.6,
+     "formula": "resultant of szz",
+     "atol": 2.4800000000000004e-08
+    }
+   }
+  },
+  {
+   "id": "axial_tri3",
+   "path": "axial_tri3.dgibi",
+   "sha256": "93de8b022ff319125f358d7b807d0bad3add97a01e9a04f23d761bae0147e491",
+   "references": {
+    "uz": {
+     "value": 0.025,
+     "formula": "beam theory",
+     "atol": 2.5000000000000004e-11
+    },
+    "rx": {
+     "value": 0.0,
+     "formula": "beam theory",
+     "atol": 6.250000000000001e-12
+    },
+    "ry": {
+     "value": 0.0,
+     "formula": "beam theory",
+     "atol": 6.250000000000001e-12
+    },
+    "smzz_a": {
+     "value": 5.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 5e-09
+    },
+    "smzz_b": {
+     "value": 5.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 5e-09
+    },
+    "smzz_c": {
+     "value": 5.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 5e-09
+    },
+    "smzz_d": {
+     "value": 5.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 5e-09
+    },
+    "smxx_min": {
+     "value": 0.0,
+     "formula": "p",
+     "atol": 5e-09
+    },
+    "smxx_max": {
+     "value": 0.0,
+     "formula": "p",
+     "atol": 5e-09
+    },
+    "smyy_max": {
+     "value": 0.0,
+     "formula": "free sides",
+     "atol": 5e-09
+    },
+    "smxy_max": {
+     "value": 0.0,
+     "formula": "free sides",
+     "atol": 5e-09
+    },
+    "epxx_a": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epxx_b": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epxx_c": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epxx_d": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epyy_a": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epyy_b": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epyy_c": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epyy_d": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epzz_a": {
+     "value": 0.025,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epzz_b": {
+     "value": 0.025,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epzz_c": {
+     "value": 0.025,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epzz_d": {
+     "value": 0.025,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "fx_max": {
+     "value": 0.0,
+     "formula": "self-balanced loads",
+     "atol": 1e-08
+    },
+    "fy_max": {
+     "value": 0.0,
+     "formula": "self-balanced loads",
+     "atol": 1e-08
+    },
+    "bsig_fz": {
+     "value": 10.0,
+     "formula": "equilibrium",
+     "atol": 4e-08
+    },
+    "bsig_mx": {
+     "value": 0.0,
+     "formula": "equilibrium",
+     "atol": 4e-08
+    },
+    "bsig_my": {
+     "value": 0.0,
+     "formula": "equilibrium",
+     "atol": 4e-08
+    }
+   }
+  },
+  {
+   "id": "expansion_qua4",
+   "path": "expansion_qua4.dgibi",
+   "sha256": "aac1f161ce3846169cbfa023d0a024d916908963d0c7b5d15c3c5a4fda819d2c",
+   "references": {
+    "uz": {
+     "value": 0.02,
+     "formula": "beam theory",
+     "atol": 2.0000000000000002e-11
+    },
+    "rx": {
+     "value": 0.0,
+     "formula": "beam theory",
+     "atol": 5.0000000000000005e-12
+    },
+    "ry": {
+     "value": 0.0,
+     "formula": "beam theory",
+     "atol": 5.0000000000000005e-12
+    },
+    "smxx_max": {
+     "value": 0.0,
+     "formula": "free expansion",
+     "atol": 1.2000000000000002e-08
+    },
+    "smyy_max": {
+     "value": 0.0,
+     "formula": "free expansion",
+     "atol": 1.2000000000000002e-08
+    },
+    "smzz_max": {
+     "value": 0.0,
+     "formula": "free expansion",
+     "atol": 1.2000000000000002e-08
+    },
+    "smxy_max": {
+     "value": 0.0,
+     "formula": "free expansion",
+     "atol": 1.2000000000000002e-08
+    },
+    "epxx_max": {
+     "value": 0.0,
+     "formula": "strain = thermal strain",
+     "atol": 2.0000000000000002e-11
+    },
+    "epyy_max": {
+     "value": 0.0,
+     "formula": "strain = thermal strain",
+     "atol": 2.0000000000000002e-11
+    },
+    "epzz_max": {
+     "value": 0.0,
+     "formula": "strain = thermal strain",
+     "atol": 2.0000000000000002e-11
+    },
+    "gaxy_max": {
+     "value": 0.0,
+     "formula": "strain = thermal strain",
+     "atol": 2.0000000000000002e-11
+    },
+    "epxx_a": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epxx_b": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epxx_c": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epxx_d": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epyy_a": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epyy_b": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epyy_c": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epyy_d": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epzz_a": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epzz_b": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epzz_c": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epzz_d": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    }
+   }
+  },
+  {
+   "id": "clamped_qua4",
+   "path": "clamped_qua4.dgibi",
+   "sha256": "955631a4760fcd46198c5b8627442e90314be7e7006f481ffeb8e0615287dfe5",
+   "references": {
+    "same_ux": {
+     "value": 0.0,
+     "formula": "same bits as PLAN DEFO",
+     "atol": 0.0
+    },
+    "same_uy": {
+     "value": 0.0,
+     "formula": "same bits as PLAN DEFO",
+     "atol": 0.0
+    },
+    "same_smxx": {
+     "value": 0.0,
+     "formula": "same bits as PLAN DEFO",
+     "atol": 0.0
+    },
+    "same_smyy": {
+     "value": 0.0,
+     "formula": "same bits as PLAN DEFO",
+     "atol": 0.0
+    },
+    "same_smzz": {
+     "value": 0.0,
+     "formula": "same bits as PLAN DEFO",
+     "atol": 0.0
+    },
+    "same_smxy": {
+     "value": 0.0,
+     "formula": "same bits as PLAN DEFO",
+     "atol": 0.0
+    },
+    "smxx_min": {
+     "value": 3.0,
+     "formula": "p",
+     "atol": 3.0000000000000004e-09
+    },
+    "smxx_max": {
+     "value": 3.0,
+     "formula": "p",
+     "atol": 3.0000000000000004e-09
+    },
+    "smzz_min": {
+     "value": -3.1,
+     "formula": "NU (sxx + syy) - E alpha dT",
+     "atol": 3.1000000000000005e-09
+    },
+    "smzz_max": {
+     "value": -3.1,
+     "formula": "NU (sxx + syy) - E alpha dT",
+     "atol": 3.1000000000000005e-09
+    },
+    "epzz_max": {
+     "value": 0.0,
+     "formula": "held",
+     "atol": 0.0
+    },
+    "r_fz": {
+     "value": -6.2,
+     "formula": "resultant of szz",
+     "atol": 2.4800000000000004e-08
+    },
+    "r_mx": {
+     "value": 9.3,
+     "formula": "resultant of szz",
+     "atol": 2.4800000000000004e-08
+    },
+    "r_my": {
+     "value": 18.6,
+     "formula": "resultant of szz",
+     "atol": 2.4800000000000004e-08
+    }
+   }
+  },
+  {
+   "id": "axial_qua4",
+   "path": "axial_qua4.dgibi",
+   "sha256": "3efea8f6bfe46eb92565fb07f14ea1c7fdcd9d91db137977c8cb8afc42791494",
+   "references": {
+    "uz": {
+     "value": 0.025,
+     "formula": "beam theory",
+     "atol": 2.5000000000000004e-11
+    },
+    "rx": {
+     "value": 0.0,
+     "formula": "beam theory",
+     "atol": 6.250000000000001e-12
+    },
+    "ry": {
+     "value": 0.0,
+     "formula": "beam theory",
+     "atol": 6.250000000000001e-12
+    },
+    "smzz_a": {
+     "value": 5.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 5e-09
+    },
+    "smzz_b": {
+     "value": 5.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 5e-09
+    },
+    "smzz_c": {
+     "value": 5.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 5e-09
+    },
+    "smzz_d": {
+     "value": 5.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 5e-09
+    },
+    "smxx_min": {
+     "value": 0.0,
+     "formula": "p",
+     "atol": 5e-09
+    },
+    "smxx_max": {
+     "value": 0.0,
+     "formula": "p",
+     "atol": 5e-09
+    },
+    "smyy_max": {
+     "value": 0.0,
+     "formula": "free sides",
+     "atol": 5e-09
+    },
+    "smxy_max": {
+     "value": 0.0,
+     "formula": "free sides",
+     "atol": 5e-09
+    },
+    "epxx_a": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epxx_b": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epxx_c": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epxx_d": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epyy_a": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epyy_b": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epyy_c": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epyy_d": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epzz_a": {
+     "value": 0.025,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epzz_b": {
+     "value": 0.025,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epzz_c": {
+     "value": 0.025,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epzz_d": {
+     "value": 0.025,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "fx_max": {
+     "value": 0.0,
+     "formula": "self-balanced loads",
+     "atol": 1e-08
+    },
+    "fy_max": {
+     "value": 0.0,
+     "formula": "self-balanced loads",
+     "atol": 1e-08
+    },
+    "bsig_fz": {
+     "value": 10.0,
+     "formula": "equilibrium",
+     "atol": 4e-08
+    },
+    "bsig_mx": {
+     "value": 0.0,
+     "formula": "equilibrium",
+     "atol": 4e-08
+    },
+    "bsig_my": {
+     "value": 0.0,
+     "formula": "equilibrium",
+     "atol": 4e-08
+    }
+   }
+  },
+  {
+   "id": "expansion_tri6",
+   "path": "expansion_tri6.dgibi",
+   "sha256": "6443906e7d82a81482482f6ed92a31f33d4f9bcb73f18fa0b3babaf92668137b",
+   "references": {
+    "uz": {
+     "value": 0.02,
+     "formula": "beam theory",
+     "atol": 2.0000000000000002e-11
+    },
+    "rx": {
+     "value": 0.0,
+     "formula": "beam theory",
+     "atol": 5.0000000000000005e-12
+    },
+    "ry": {
+     "value": 0.0,
+     "formula": "beam theory",
+     "atol": 5.0000000000000005e-12
+    },
+    "smxx_max": {
+     "value": 0.0,
+     "formula": "free expansion",
+     "atol": 1.2000000000000002e-08
+    },
+    "smyy_max": {
+     "value": 0.0,
+     "formula": "free expansion",
+     "atol": 1.2000000000000002e-08
+    },
+    "smzz_max": {
+     "value": 0.0,
+     "formula": "free expansion",
+     "atol": 1.2000000000000002e-08
+    },
+    "smxy_max": {
+     "value": 0.0,
+     "formula": "free expansion",
+     "atol": 1.2000000000000002e-08
+    },
+    "epxx_max": {
+     "value": 0.0,
+     "formula": "strain = thermal strain",
+     "atol": 2.0000000000000002e-11
+    },
+    "epyy_max": {
+     "value": 0.0,
+     "formula": "strain = thermal strain",
+     "atol": 2.0000000000000002e-11
+    },
+    "epzz_max": {
+     "value": 0.0,
+     "formula": "strain = thermal strain",
+     "atol": 2.0000000000000002e-11
+    },
+    "gaxy_max": {
+     "value": 0.0,
+     "formula": "strain = thermal strain",
+     "atol": 2.0000000000000002e-11
+    },
+    "epxx_a": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epxx_b": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epxx_c": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epxx_d": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epyy_a": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epyy_b": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epyy_c": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epyy_d": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epzz_a": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epzz_b": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epzz_c": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epzz_d": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    }
+   }
+  },
+  {
+   "id": "clamped_tri6",
+   "path": "clamped_tri6.dgibi",
+   "sha256": "6f1fbe625f04ae2d23845535809d5f383385360c17b44e933f679b653caedb3a",
+   "references": {
+    "same_ux": {
+     "value": 0.0,
+     "formula": "same bits as PLAN DEFO",
+     "atol": 0.0
+    },
+    "same_uy": {
+     "value": 0.0,
+     "formula": "same bits as PLAN DEFO",
+     "atol": 0.0
+    },
+    "same_smxx": {
+     "value": 0.0,
+     "formula": "same bits as PLAN DEFO",
+     "atol": 0.0
+    },
+    "same_smyy": {
+     "value": 0.0,
+     "formula": "same bits as PLAN DEFO",
+     "atol": 0.0
+    },
+    "same_smzz": {
+     "value": 0.0,
+     "formula": "same bits as PLAN DEFO",
+     "atol": 0.0
+    },
+    "same_smxy": {
+     "value": 0.0,
+     "formula": "same bits as PLAN DEFO",
+     "atol": 0.0
+    },
+    "smxx_min": {
+     "value": 3.0,
+     "formula": "p",
+     "atol": 3.0000000000000004e-09
+    },
+    "smxx_max": {
+     "value": 3.0,
+     "formula": "p",
+     "atol": 3.0000000000000004e-09
+    },
+    "smzz_min": {
+     "value": -3.1,
+     "formula": "NU (sxx + syy) - E alpha dT",
+     "atol": 3.1000000000000005e-09
+    },
+    "smzz_max": {
+     "value": -3.1,
+     "formula": "NU (sxx + syy) - E alpha dT",
+     "atol": 3.1000000000000005e-09
+    },
+    "epzz_max": {
+     "value": 0.0,
+     "formula": "held",
+     "atol": 0.0
+    },
+    "r_fz": {
+     "value": -6.2,
+     "formula": "resultant of szz",
+     "atol": 2.4800000000000004e-08
+    },
+    "r_mx": {
+     "value": 9.3,
+     "formula": "resultant of szz",
+     "atol": 2.4800000000000004e-08
+    },
+    "r_my": {
+     "value": 18.6,
+     "formula": "resultant of szz",
+     "atol": 2.4800000000000004e-08
+    }
+   }
+  },
+  {
+   "id": "axial_tri6",
+   "path": "axial_tri6.dgibi",
+   "sha256": "9fa498979030b5278aea5efa03fe3af57c3b385b3dc4c9a1e56ec199937f8f37",
+   "references": {
+    "uz": {
+     "value": 0.025,
+     "formula": "beam theory",
+     "atol": 2.5000000000000004e-11
+    },
+    "rx": {
+     "value": 0.0,
+     "formula": "beam theory",
+     "atol": 6.250000000000001e-12
+    },
+    "ry": {
+     "value": 0.0,
+     "formula": "beam theory",
+     "atol": 6.250000000000001e-12
+    },
+    "smzz_a": {
+     "value": 5.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 5e-09
+    },
+    "smzz_b": {
+     "value": 5.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 5e-09
+    },
+    "smzz_c": {
+     "value": 5.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 5e-09
+    },
+    "smzz_d": {
+     "value": 5.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 5e-09
+    },
+    "smxx_min": {
+     "value": 0.0,
+     "formula": "p",
+     "atol": 5e-09
+    },
+    "smxx_max": {
+     "value": 0.0,
+     "formula": "p",
+     "atol": 5e-09
+    },
+    "smyy_max": {
+     "value": 0.0,
+     "formula": "free sides",
+     "atol": 5e-09
+    },
+    "smxy_max": {
+     "value": 0.0,
+     "formula": "free sides",
+     "atol": 5e-09
+    },
+    "epxx_a": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epxx_b": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epxx_c": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epxx_d": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epyy_a": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epyy_b": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epyy_c": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epyy_d": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epzz_a": {
+     "value": 0.025,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epzz_b": {
+     "value": 0.025,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epzz_c": {
+     "value": 0.025,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epzz_d": {
+     "value": 0.025,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "fx_max": {
+     "value": 0.0,
+     "formula": "self-balanced loads",
+     "atol": 1e-08
+    },
+    "fy_max": {
+     "value": 0.0,
+     "formula": "self-balanced loads",
+     "atol": 1e-08
+    },
+    "bsig_fz": {
+     "value": 10.0,
+     "formula": "equilibrium",
+     "atol": 4e-08
+    },
+    "bsig_mx": {
+     "value": 0.0,
+     "formula": "equilibrium",
+     "atol": 4e-08
+    },
+    "bsig_my": {
+     "value": 0.0,
+     "formula": "equilibrium",
+     "atol": 4e-08
+    }
+   }
+  },
+  {
+   "id": "expansion_qua8",
+   "path": "expansion_qua8.dgibi",
+   "sha256": "087189f124ffdb24b35453dc4c97472eb497e47157d09e84995569b156f4cdd2",
+   "references": {
+    "uz": {
+     "value": 0.02,
+     "formula": "beam theory",
+     "atol": 2.0000000000000002e-11
+    },
+    "rx": {
+     "value": 0.0,
+     "formula": "beam theory",
+     "atol": 5.0000000000000005e-12
+    },
+    "ry": {
+     "value": 0.0,
+     "formula": "beam theory",
+     "atol": 5.0000000000000005e-12
+    },
+    "smxx_max": {
+     "value": 0.0,
+     "formula": "free expansion",
+     "atol": 1.2000000000000002e-08
+    },
+    "smyy_max": {
+     "value": 0.0,
+     "formula": "free expansion",
+     "atol": 1.2000000000000002e-08
+    },
+    "smzz_max": {
+     "value": 0.0,
+     "formula": "free expansion",
+     "atol": 1.2000000000000002e-08
+    },
+    "smxy_max": {
+     "value": 0.0,
+     "formula": "free expansion",
+     "atol": 1.2000000000000002e-08
+    },
+    "epxx_max": {
+     "value": 0.0,
+     "formula": "strain = thermal strain",
+     "atol": 2.0000000000000002e-11
+    },
+    "epyy_max": {
+     "value": 0.0,
+     "formula": "strain = thermal strain",
+     "atol": 2.0000000000000002e-11
+    },
+    "epzz_max": {
+     "value": 0.0,
+     "formula": "strain = thermal strain",
+     "atol": 2.0000000000000002e-11
+    },
+    "gaxy_max": {
+     "value": 0.0,
+     "formula": "strain = thermal strain",
+     "atol": 2.0000000000000002e-11
+    },
+    "epxx_a": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epxx_b": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epxx_c": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epxx_d": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epyy_a": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epyy_b": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epyy_c": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epyy_d": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epzz_a": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epzz_b": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epzz_c": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    },
+    "epzz_d": {
+     "value": 0.02,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 2.0000000000000002e-11
+    }
+   }
+  },
+  {
+   "id": "clamped_qua8",
+   "path": "clamped_qua8.dgibi",
+   "sha256": "84b9e0cdb71e0948e26e3756208b6687a983e829974271dbc13ff1d7f1c368aa",
+   "references": {
+    "same_ux": {
+     "value": 0.0,
+     "formula": "same bits as PLAN DEFO",
+     "atol": 0.0
+    },
+    "same_uy": {
+     "value": 0.0,
+     "formula": "same bits as PLAN DEFO",
+     "atol": 0.0
+    },
+    "same_smxx": {
+     "value": 0.0,
+     "formula": "same bits as PLAN DEFO",
+     "atol": 0.0
+    },
+    "same_smyy": {
+     "value": 0.0,
+     "formula": "same bits as PLAN DEFO",
+     "atol": 0.0
+    },
+    "same_smzz": {
+     "value": 0.0,
+     "formula": "same bits as PLAN DEFO",
+     "atol": 0.0
+    },
+    "same_smxy": {
+     "value": 0.0,
+     "formula": "same bits as PLAN DEFO",
+     "atol": 0.0
+    },
+    "smxx_min": {
+     "value": 3.0,
+     "formula": "p",
+     "atol": 3.0000000000000004e-09
+    },
+    "smxx_max": {
+     "value": 3.0,
+     "formula": "p",
+     "atol": 3.0000000000000004e-09
+    },
+    "smzz_min": {
+     "value": -3.1,
+     "formula": "NU (sxx + syy) - E alpha dT",
+     "atol": 3.1000000000000005e-09
+    },
+    "smzz_max": {
+     "value": -3.1,
+     "formula": "NU (sxx + syy) - E alpha dT",
+     "atol": 3.1000000000000005e-09
+    },
+    "epzz_max": {
+     "value": 0.0,
+     "formula": "held",
+     "atol": 0.0
+    },
+    "r_fz": {
+     "value": -6.2,
+     "formula": "resultant of szz",
+     "atol": 2.4800000000000004e-08
+    },
+    "r_mx": {
+     "value": 9.3,
+     "formula": "resultant of szz",
+     "atol": 2.4800000000000004e-08
+    },
+    "r_my": {
+     "value": 18.6,
+     "formula": "resultant of szz",
+     "atol": 2.4800000000000004e-08
+    }
+   }
+  },
+  {
+   "id": "axial_qua8",
+   "path": "axial_qua8.dgibi",
+   "sha256": "1ac478cfbfa9772f1ec330363f76d50ece043c1393b562351942dc2499963159",
+   "references": {
+    "uz": {
+     "value": 0.025,
+     "formula": "beam theory",
+     "atol": 2.5000000000000004e-11
+    },
+    "rx": {
+     "value": 0.0,
+     "formula": "beam theory",
+     "atol": 6.250000000000001e-12
+    },
+    "ry": {
+     "value": 0.0,
+     "formula": "beam theory",
+     "atol": 6.250000000000001e-12
+    },
+    "smzz_a": {
+     "value": 5.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 5e-09
+    },
+    "smzz_b": {
+     "value": 5.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 5e-09
+    },
+    "smzz_c": {
+     "value": 5.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 5e-09
+    },
+    "smzz_d": {
+     "value": 5.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 5e-09
+    },
+    "smxx_min": {
+     "value": 0.0,
+     "formula": "p",
+     "atol": 5e-09
+    },
+    "smxx_max": {
+     "value": 0.0,
+     "formula": "p",
+     "atol": 5e-09
+    },
+    "smyy_max": {
+     "value": 0.0,
+     "formula": "free sides",
+     "atol": 5e-09
+    },
+    "smxy_max": {
+     "value": 0.0,
+     "formula": "free sides",
+     "atol": 5e-09
+    },
+    "epxx_a": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epxx_b": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epxx_c": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epxx_d": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epyy_a": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epyy_b": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epyy_c": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epyy_d": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epzz_a": {
+     "value": 0.025,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epzz_b": {
+     "value": 0.025,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epzz_c": {
+     "value": 0.025,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epzz_d": {
+     "value": 0.025,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "fx_max": {
+     "value": 0.0,
+     "formula": "self-balanced loads",
+     "atol": 1e-08
+    },
+    "fy_max": {
+     "value": 0.0,
+     "formula": "self-balanced loads",
+     "atol": 1e-08
+    },
+    "bsig_fz": {
+     "value": 10.0,
+     "formula": "equilibrium",
+     "atol": 4e-08
+    },
+    "bsig_mx": {
+     "value": 0.0,
+     "formula": "equilibrium",
+     "atol": 4e-08
+    },
+    "bsig_my": {
+     "value": 0.0,
+     "formula": "equilibrium",
+     "atol": 4e-08
+    }
+   }
+  },
+  {
+   "id": "axial_offset_tri6",
+   "path": "axial_offset_tri6.dgibi",
+   "sha256": "0fdbb5a6b10424c853069f91814f18752d137294b2c9674cbde453730ad743f3",
+   "references": {
+    "uz": {
+     "value": 0.025,
+     "formula": "beam theory",
+     "atol": 2.5000000000000004e-11
+    },
+    "rx": {
+     "value": 0.0,
+     "formula": "beam theory",
+     "atol": 6.250000000000001e-12
+    },
+    "ry": {
+     "value": 0.0,
+     "formula": "beam theory",
+     "atol": 6.250000000000001e-12
+    },
+    "smzz_a": {
+     "value": 5.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 5e-09
+    },
+    "smzz_b": {
+     "value": 5.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 5e-09
+    },
+    "smzz_c": {
+     "value": 5.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 5e-09
+    },
+    "smzz_d": {
+     "value": 5.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 5e-09
+    },
+    "smxx_min": {
+     "value": 0.0,
+     "formula": "p",
+     "atol": 5e-09
+    },
+    "smxx_max": {
+     "value": 0.0,
+     "formula": "p",
+     "atol": 5e-09
+    },
+    "smyy_max": {
+     "value": 0.0,
+     "formula": "free sides",
+     "atol": 5e-09
+    },
+    "smxy_max": {
+     "value": 0.0,
+     "formula": "free sides",
+     "atol": 5e-09
+    },
+    "epxx_a": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epxx_b": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epxx_c": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epxx_d": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epyy_a": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epyy_b": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epyy_c": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epyy_d": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epzz_a": {
+     "value": 0.025,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epzz_b": {
+     "value": 0.025,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epzz_c": {
+     "value": 0.025,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epzz_d": {
+     "value": 0.025,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "fx_max": {
+     "value": 0.0,
+     "formula": "self-balanced loads",
+     "atol": 1e-08
+    },
+    "fy_max": {
+     "value": 0.0,
+     "formula": "self-balanced loads",
+     "atol": 1e-08
+    },
+    "bsig_fz": {
+     "value": 10.0,
+     "formula": "equilibrium",
+     "atol": 4e-08
+    },
+    "bsig_mx": {
+     "value": -15.0,
+     "formula": "equilibrium",
+     "atol": 4e-08
+    },
+    "bsig_my": {
+     "value": -30.0,
+     "formula": "equilibrium",
+     "atol": 4e-08
+    }
+   }
+  },
+  {
+   "id": "bending_centred_tri6",
+   "path": "bending_centred_tri6.dgibi",
+   "sha256": "89a0fa9edf530be360c350680d783ebeb4824fd9f929b10867f3edd88a3e1af0",
+   "references": {
+    "uz": {
+     "value": 0.0,
+     "formula": "beam theory",
+     "atol": 2.4000000000000005e-10
+    },
+    "rx": {
+     "value": 0.060000000000000005,
+     "formula": "beam theory",
+     "atol": 6.000000000000001e-11
+    },
+    "ry": {
+     "value": -0.030000000000000002,
+     "formula": "beam theory",
+     "atol": 6.000000000000001e-11
+    },
+    "smzz_a": {
+     "value": -12.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 1.2000000000000002e-08
+    },
+    "smzz_b": {
+     "value": 0.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 1.2000000000000002e-08
+    },
+    "smzz_c": {
+     "value": 12.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 1.2000000000000002e-08
+    },
+    "smzz_d": {
+     "value": 0.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 1.2000000000000002e-08
+    },
+    "smxx_min": {
+     "value": 0.0,
+     "formula": "p",
+     "atol": 1.2000000000000002e-08
+    },
+    "smxx_max": {
+     "value": 0.0,
+     "formula": "p",
+     "atol": 1.2000000000000002e-08
+    },
+    "smyy_max": {
+     "value": 0.0,
+     "formula": "free sides",
+     "atol": 1.2000000000000002e-08
+    },
+    "smxy_max": {
+     "value": 0.0,
+     "formula": "free sides",
+     "atol": 1.2000000000000002e-08
+    },
+    "epxx_a": {
+     "value": 0.018000000000000002,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epxx_b": {
+     "value": 0.0,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epxx_c": {
+     "value": -0.018000000000000002,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epxx_d": {
+     "value": 0.0,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epyy_a": {
+     "value": 0.018000000000000002,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epyy_b": {
+     "value": 0.0,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epyy_c": {
+     "value": -0.018000000000000002,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epyy_d": {
+     "value": 0.0,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epzz_a": {
+     "value": -0.06,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epzz_b": {
+     "value": 0.0,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epzz_c": {
+     "value": 0.06,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epzz_d": {
+     "value": 0.0,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "fx_max": {
+     "value": 0.0,
+     "formula": "self-balanced loads",
+     "atol": 2.4000000000000003e-08
+    },
+    "fy_max": {
+     "value": 0.0,
+     "formula": "self-balanced loads",
+     "atol": 2.4000000000000003e-08
+    },
+    "bsig_fz": {
+     "value": 0.0,
+     "formula": "equilibrium",
+     "atol": 9.600000000000001e-08
+    },
+    "bsig_mx": {
+     "value": 2.0,
+     "formula": "equilibrium",
+     "atol": 9.600000000000001e-08
+    },
+    "bsig_my": {
+     "value": -4.0,
+     "formula": "equilibrium",
+     "atol": 9.600000000000001e-08
+    }
+   }
+  },
+  {
+   "id": "gradient_centred_tri6",
+   "path": "gradient_centred_tri6.dgibi",
+   "sha256": "df88a9131847d134b571c42d910926686653f291a1a7b6c135f64362c5d18107",
+   "references": {
+    "uz": {
+     "value": 0.006,
+     "formula": "beam theory",
+     "atol": 1.2e-11
+    },
+    "rx": {
+     "value": -0.002,
+     "formula": "beam theory",
+     "atol": 3e-12
+    },
+    "ry": {
+     "value": -0.003,
+     "formula": "beam theory",
+     "atol": 3e-12
+    },
+    "smxx_max": {
+     "value": 0.0,
+     "formula": "free expansion",
+     "atol": 6.000000000000001e-09
+    },
+    "smyy_max": {
+     "value": 0.0,
+     "formula": "free expansion",
+     "atol": 6.000000000000001e-09
+    },
+    "smzz_max": {
+     "value": 0.0,
+     "formula": "free expansion",
+     "atol": 6.000000000000001e-09
+    },
+    "smxy_max": {
+     "value": 0.0,
+     "formula": "free expansion",
+     "atol": 6.000000000000001e-09
+    },
+    "epxx_max": {
+     "value": 0.0,
+     "formula": "strain = thermal strain",
+     "atol": 1.0000000000000001e-11
+    },
+    "epyy_max": {
+     "value": 0.0,
+     "formula": "strain = thermal strain",
+     "atol": 1.0000000000000001e-11
+    },
+    "epzz_max": {
+     "value": 0.0,
+     "formula": "strain = thermal strain",
+     "atol": 1.0000000000000001e-11
+    },
+    "gaxy_max": {
+     "value": 0.0,
+     "formula": "strain = thermal strain",
+     "atol": 1.0000000000000001e-11
+    },
+    "epxx_a": {
+     "value": 0.004,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epxx_b": {
+     "value": 0.01,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epxx_c": {
+     "value": 0.008,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epxx_d": {
+     "value": 0.002,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epyy_a": {
+     "value": 0.004,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epyy_b": {
+     "value": 0.01,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epyy_c": {
+     "value": 0.008,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epyy_d": {
+     "value": 0.002,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epzz_a": {
+     "value": 0.004,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epzz_b": {
+     "value": 0.01,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epzz_c": {
+     "value": 0.008,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epzz_d": {
+     "value": 0.002,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    }
+   }
+  },
+  {
+   "id": "bending_offset_tri6",
+   "path": "bending_offset_tri6.dgibi",
+   "sha256": "54e01ef2dffc16dde2c366d70e13e1cab500a19d2b01b0410b58ce6f60b9bbbd",
+   "references": {
+    "uz": {
+     "value": 0.0,
+     "formula": "beam theory",
+     "atol": 2.4000000000000005e-10
+    },
+    "rx": {
+     "value": 0.060000000000000005,
+     "formula": "beam theory",
+     "atol": 6.000000000000001e-11
+    },
+    "ry": {
+     "value": -0.030000000000000002,
+     "formula": "beam theory",
+     "atol": 6.000000000000001e-11
+    },
+    "smzz_a": {
+     "value": -12.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 1.2000000000000002e-08
+    },
+    "smzz_b": {
+     "value": 0.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 1.2000000000000002e-08
+    },
+    "smzz_c": {
+     "value": 12.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 1.2000000000000002e-08
+    },
+    "smzz_d": {
+     "value": 0.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 1.2000000000000002e-08
+    },
+    "smxx_min": {
+     "value": 0.0,
+     "formula": "p",
+     "atol": 1.2000000000000002e-08
+    },
+    "smxx_max": {
+     "value": 0.0,
+     "formula": "p",
+     "atol": 1.2000000000000002e-08
+    },
+    "smyy_max": {
+     "value": 0.0,
+     "formula": "free sides",
+     "atol": 1.2000000000000002e-08
+    },
+    "smxy_max": {
+     "value": 0.0,
+     "formula": "free sides",
+     "atol": 1.2000000000000002e-08
+    },
+    "epxx_a": {
+     "value": 0.018000000000000002,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epxx_b": {
+     "value": 0.0,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epxx_c": {
+     "value": -0.018000000000000002,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epxx_d": {
+     "value": 0.0,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epyy_a": {
+     "value": 0.018000000000000002,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epyy_b": {
+     "value": 0.0,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epyy_c": {
+     "value": -0.018000000000000002,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epyy_d": {
+     "value": 0.0,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epzz_a": {
+     "value": -0.06,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epzz_b": {
+     "value": 0.0,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epzz_c": {
+     "value": 0.06,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epzz_d": {
+     "value": 0.0,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "fx_max": {
+     "value": 0.0,
+     "formula": "self-balanced loads",
+     "atol": 2.4000000000000003e-08
+    },
+    "fy_max": {
+     "value": 0.0,
+     "formula": "self-balanced loads",
+     "atol": 2.4000000000000003e-08
+    },
+    "bsig_fz": {
+     "value": 0.0,
+     "formula": "equilibrium",
+     "atol": 9.600000000000001e-08
+    },
+    "bsig_mx": {
+     "value": 2.0,
+     "formula": "equilibrium",
+     "atol": 9.600000000000001e-08
+    },
+    "bsig_my": {
+     "value": -4.0,
+     "formula": "equilibrium",
+     "atol": 9.600000000000001e-08
+    }
+   }
+  },
+  {
+   "id": "gradient_offset_tri6",
+   "path": "gradient_offset_tri6.dgibi",
+   "sha256": "fd8111792239e590ff49fe3b4c97b5741955b81754ed415e3247f5f9ba9e5082",
+   "references": {
+    "uz": {
+     "value": -0.006,
+     "formula": "beam theory",
+     "atol": 1.2e-11
+    },
+    "rx": {
+     "value": -0.002,
+     "formula": "beam theory",
+     "atol": 3e-12
+    },
+    "ry": {
+     "value": -0.003,
+     "formula": "beam theory",
+     "atol": 3e-12
+    },
+    "smxx_max": {
+     "value": 0.0,
+     "formula": "free expansion",
+     "atol": 6.000000000000001e-09
+    },
+    "smyy_max": {
+     "value": 0.0,
+     "formula": "free expansion",
+     "atol": 6.000000000000001e-09
+    },
+    "smzz_max": {
+     "value": 0.0,
+     "formula": "free expansion",
+     "atol": 6.000000000000001e-09
+    },
+    "smxy_max": {
+     "value": 0.0,
+     "formula": "free expansion",
+     "atol": 6.000000000000001e-09
+    },
+    "epxx_max": {
+     "value": 0.0,
+     "formula": "strain = thermal strain",
+     "atol": 1.0000000000000001e-11
+    },
+    "epyy_max": {
+     "value": 0.0,
+     "formula": "strain = thermal strain",
+     "atol": 1.0000000000000001e-11
+    },
+    "epzz_max": {
+     "value": 0.0,
+     "formula": "strain = thermal strain",
+     "atol": 1.0000000000000001e-11
+    },
+    "gaxy_max": {
+     "value": 0.0,
+     "formula": "strain = thermal strain",
+     "atol": 1.0000000000000001e-11
+    },
+    "epxx_a": {
+     "value": 0.004,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epxx_b": {
+     "value": 0.01,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epxx_c": {
+     "value": 0.008,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epxx_d": {
+     "value": 0.002,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epyy_a": {
+     "value": 0.004,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epyy_b": {
+     "value": 0.01,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epyy_c": {
+     "value": 0.008,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epyy_d": {
+     "value": 0.002,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epzz_a": {
+     "value": 0.004,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epzz_b": {
+     "value": 0.01,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epzz_c": {
+     "value": 0.008,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epzz_d": {
+     "value": 0.002,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    }
+   }
+  },
+  {
+   "id": "combined_tri6",
+   "path": "combined_tri6.dgibi",
+   "sha256": "17bfab501d849101aaf343fbf008c95e29d1c146d71da050e6a95f79ce50b9ef",
+   "references": {
+    "uz": {
+     "value": 1.3705,
+     "formula": "beam theory",
+     "atol": 2.0400000000000004e-09
+    },
+    "rx": {
+     "value": 0.5100000000000001,
+     "formula": "beam theory",
+     "atol": 5.100000000000001e-10
+    },
+    "ry": {
+     "value": 0.195,
+     "formula": "beam theory",
+     "atol": 5.100000000000001e-10
+    },
+    "smzz_a": {
+     "value": -7.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 9.8e-08
+    },
+    "smzz_b": {
+     "value": -85.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 9.8e-08
+    },
+    "smzz_c": {
+     "value": 17.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 9.8e-08
+    },
+    "smzz_d": {
+     "value": 95.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 9.8e-08
+    },
+    "smxx_min": {
+     "value": 3.0,
+     "formula": "p",
+     "atol": 9.8e-08
+    },
+    "smxx_max": {
+     "value": 3.0,
+     "formula": "p",
+     "atol": 9.8e-08
+    },
+    "smyy_max": {
+     "value": 0.0,
+     "formula": "free sides",
+     "atol": 9.8e-08
+    },
+    "smxy_max": {
+     "value": 0.0,
+     "formula": "free sides",
+     "atol": 9.8e-08
+    },
+    "epxx_a": {
+     "value": 0.025500000000000002,
+     "formula": "compliance * stress",
+     "atol": 4.705000000000001e-10
+    },
+    "epxx_b": {
+     "value": 0.14250000000000002,
+     "formula": "compliance * stress",
+     "atol": 4.705000000000001e-10
+    },
+    "epxx_c": {
+     "value": -0.010500000000000002,
+     "formula": "compliance * stress",
+     "atol": 4.705000000000001e-10
+    },
+    "epxx_d": {
+     "value": -0.1275,
+     "formula": "compliance * stress",
+     "atol": 4.705000000000001e-10
+    },
+    "epyy_a": {
+     "value": 0.006,
+     "formula": "compliance * stress",
+     "atol": 4.705000000000001e-10
+    },
+    "epyy_b": {
+     "value": 0.123,
+     "formula": "compliance * stress",
+     "atol": 4.705000000000001e-10
+    },
+    "epyy_c": {
+     "value": -0.030000000000000002,
+     "formula": "compliance * stress",
+     "atol": 4.705000000000001e-10
+    },
+    "epyy_d": {
+     "value": -0.14700000000000002,
+     "formula": "compliance * stress",
+     "atol": 4.705000000000001e-10
+    },
+    "epzz_a": {
+     "value": -0.03950000000000001,
+     "formula": "compliance * stress",
+     "atol": 4.705000000000001e-10
+    },
+    "epzz_b": {
+     "value": -0.4295,
+     "formula": "compliance * stress",
+     "atol": 4.705000000000001e-10
+    },
+    "epzz_c": {
+     "value": 0.0805,
+     "formula": "compliance * stress",
+     "atol": 4.705000000000001e-10
+    },
+    "epzz_d": {
+     "value": 0.47050000000000003,
+     "formula": "compliance * stress",
+     "atol": 4.705000000000001e-10
+    },
+    "fx_max": {
+     "value": 0.0,
+     "formula": "self-balanced loads",
+     "atol": 1.96e-07
+    },
+    "fy_max": {
+     "value": 0.0,
+     "formula": "self-balanced loads",
+     "atol": 1.96e-07
+    },
+    "bsig_fz": {
+     "value": 10.0,
+     "formula": "equilibrium",
+     "atol": 7.84e-07
+    },
+    "bsig_mx": {
+     "value": 2.0,
+     "formula": "equilibrium",
+     "atol": 7.84e-07
+    },
+    "bsig_my": {
+     "value": -4.0,
+     "formula": "equilibrium",
+     "atol": 7.84e-07
+    }
+   }
+  },
+  {
+   "id": "axial_offset_qua8",
+   "path": "axial_offset_qua8.dgibi",
+   "sha256": "dee743109b2f6e5f5caeb20b3283a54cc16fd09f3d1437dfe1eade6831bd4d51",
+   "references": {
+    "uz": {
+     "value": 0.025,
+     "formula": "beam theory",
+     "atol": 2.5000000000000004e-11
+    },
+    "rx": {
+     "value": 0.0,
+     "formula": "beam theory",
+     "atol": 6.250000000000001e-12
+    },
+    "ry": {
+     "value": 0.0,
+     "formula": "beam theory",
+     "atol": 6.250000000000001e-12
+    },
+    "smzz_a": {
+     "value": 5.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 5e-09
+    },
+    "smzz_b": {
+     "value": 5.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 5e-09
+    },
+    "smzz_c": {
+     "value": 5.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 5e-09
+    },
+    "smzz_d": {
+     "value": 5.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 5e-09
+    },
+    "smxx_min": {
+     "value": 0.0,
+     "formula": "p",
+     "atol": 5e-09
+    },
+    "smxx_max": {
+     "value": 0.0,
+     "formula": "p",
+     "atol": 5e-09
+    },
+    "smyy_max": {
+     "value": 0.0,
+     "formula": "free sides",
+     "atol": 5e-09
+    },
+    "smxy_max": {
+     "value": 0.0,
+     "formula": "free sides",
+     "atol": 5e-09
+    },
+    "epxx_a": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epxx_b": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epxx_c": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epxx_d": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epyy_a": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epyy_b": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epyy_c": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epyy_d": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epzz_a": {
+     "value": 0.025,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epzz_b": {
+     "value": 0.025,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epzz_c": {
+     "value": 0.025,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "epzz_d": {
+     "value": 0.025,
+     "formula": "compliance * stress",
+     "atol": 2.5000000000000004e-11
+    },
+    "fx_max": {
+     "value": 0.0,
+     "formula": "self-balanced loads",
+     "atol": 1e-08
+    },
+    "fy_max": {
+     "value": 0.0,
+     "formula": "self-balanced loads",
+     "atol": 1e-08
+    },
+    "bsig_fz": {
+     "value": 10.0,
+     "formula": "equilibrium",
+     "atol": 4e-08
+    },
+    "bsig_mx": {
+     "value": -15.0,
+     "formula": "equilibrium",
+     "atol": 4e-08
+    },
+    "bsig_my": {
+     "value": -30.0,
+     "formula": "equilibrium",
+     "atol": 4e-08
+    }
+   }
+  },
+  {
+   "id": "bending_centred_qua8",
+   "path": "bending_centred_qua8.dgibi",
+   "sha256": "6712f1217b7937ef8bae134b7215b30cfbe6495aad4933ab63faa1a09f81346a",
+   "references": {
+    "uz": {
+     "value": 0.0,
+     "formula": "beam theory",
+     "atol": 2.4000000000000005e-10
+    },
+    "rx": {
+     "value": 0.060000000000000005,
+     "formula": "beam theory",
+     "atol": 6.000000000000001e-11
+    },
+    "ry": {
+     "value": -0.030000000000000002,
+     "formula": "beam theory",
+     "atol": 6.000000000000001e-11
+    },
+    "smzz_a": {
+     "value": -12.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 1.2000000000000002e-08
+    },
+    "smzz_b": {
+     "value": 0.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 1.2000000000000002e-08
+    },
+    "smzz_c": {
+     "value": 12.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 1.2000000000000002e-08
+    },
+    "smzz_d": {
+     "value": 0.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 1.2000000000000002e-08
+    },
+    "smxx_min": {
+     "value": 0.0,
+     "formula": "p",
+     "atol": 1.2000000000000002e-08
+    },
+    "smxx_max": {
+     "value": 0.0,
+     "formula": "p",
+     "atol": 1.2000000000000002e-08
+    },
+    "smyy_max": {
+     "value": 0.0,
+     "formula": "free sides",
+     "atol": 1.2000000000000002e-08
+    },
+    "smxy_max": {
+     "value": 0.0,
+     "formula": "free sides",
+     "atol": 1.2000000000000002e-08
+    },
+    "epxx_a": {
+     "value": 0.018000000000000002,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epxx_b": {
+     "value": 0.0,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epxx_c": {
+     "value": -0.018000000000000002,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epxx_d": {
+     "value": 0.0,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epyy_a": {
+     "value": 0.018000000000000002,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epyy_b": {
+     "value": 0.0,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epyy_c": {
+     "value": -0.018000000000000002,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epyy_d": {
+     "value": 0.0,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epzz_a": {
+     "value": -0.06,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epzz_b": {
+     "value": 0.0,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epzz_c": {
+     "value": 0.06,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epzz_d": {
+     "value": 0.0,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "fx_max": {
+     "value": 0.0,
+     "formula": "self-balanced loads",
+     "atol": 2.4000000000000003e-08
+    },
+    "fy_max": {
+     "value": 0.0,
+     "formula": "self-balanced loads",
+     "atol": 2.4000000000000003e-08
+    },
+    "bsig_fz": {
+     "value": 0.0,
+     "formula": "equilibrium",
+     "atol": 9.600000000000001e-08
+    },
+    "bsig_mx": {
+     "value": 2.0,
+     "formula": "equilibrium",
+     "atol": 9.600000000000001e-08
+    },
+    "bsig_my": {
+     "value": -4.0,
+     "formula": "equilibrium",
+     "atol": 9.600000000000001e-08
+    }
+   }
+  },
+  {
+   "id": "gradient_centred_qua8",
+   "path": "gradient_centred_qua8.dgibi",
+   "sha256": "9d3ba48ebc696e2c1c835aa64c8a4e317a553c0a6bcadf856c2b8aa590aa72ac",
+   "references": {
+    "uz": {
+     "value": 0.006,
+     "formula": "beam theory",
+     "atol": 1.2e-11
+    },
+    "rx": {
+     "value": -0.002,
+     "formula": "beam theory",
+     "atol": 3e-12
+    },
+    "ry": {
+     "value": -0.003,
+     "formula": "beam theory",
+     "atol": 3e-12
+    },
+    "smxx_max": {
+     "value": 0.0,
+     "formula": "free expansion",
+     "atol": 6.000000000000001e-09
+    },
+    "smyy_max": {
+     "value": 0.0,
+     "formula": "free expansion",
+     "atol": 6.000000000000001e-09
+    },
+    "smzz_max": {
+     "value": 0.0,
+     "formula": "free expansion",
+     "atol": 6.000000000000001e-09
+    },
+    "smxy_max": {
+     "value": 0.0,
+     "formula": "free expansion",
+     "atol": 6.000000000000001e-09
+    },
+    "epxx_max": {
+     "value": 0.0,
+     "formula": "strain = thermal strain",
+     "atol": 1.0000000000000001e-11
+    },
+    "epyy_max": {
+     "value": 0.0,
+     "formula": "strain = thermal strain",
+     "atol": 1.0000000000000001e-11
+    },
+    "epzz_max": {
+     "value": 0.0,
+     "formula": "strain = thermal strain",
+     "atol": 1.0000000000000001e-11
+    },
+    "gaxy_max": {
+     "value": 0.0,
+     "formula": "strain = thermal strain",
+     "atol": 1.0000000000000001e-11
+    },
+    "epxx_a": {
+     "value": 0.004,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epxx_b": {
+     "value": 0.01,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epxx_c": {
+     "value": 0.008,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epxx_d": {
+     "value": 0.002,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epyy_a": {
+     "value": 0.004,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epyy_b": {
+     "value": 0.01,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epyy_c": {
+     "value": 0.008,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epyy_d": {
+     "value": 0.002,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epzz_a": {
+     "value": 0.004,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epzz_b": {
+     "value": 0.01,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epzz_c": {
+     "value": 0.008,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epzz_d": {
+     "value": 0.002,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    }
+   }
+  },
+  {
+   "id": "bending_offset_qua8",
+   "path": "bending_offset_qua8.dgibi",
+   "sha256": "d98330c822994c8557aaa33adca350af733b296caf40a5ec679fa8cb8edab180",
+   "references": {
+    "uz": {
+     "value": 0.0,
+     "formula": "beam theory",
+     "atol": 2.4000000000000005e-10
+    },
+    "rx": {
+     "value": 0.060000000000000005,
+     "formula": "beam theory",
+     "atol": 6.000000000000001e-11
+    },
+    "ry": {
+     "value": -0.030000000000000002,
+     "formula": "beam theory",
+     "atol": 6.000000000000001e-11
+    },
+    "smzz_a": {
+     "value": -12.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 1.2000000000000002e-08
+    },
+    "smzz_b": {
+     "value": 0.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 1.2000000000000002e-08
+    },
+    "smzz_c": {
+     "value": 12.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 1.2000000000000002e-08
+    },
+    "smzz_d": {
+     "value": 0.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 1.2000000000000002e-08
+    },
+    "smxx_min": {
+     "value": 0.0,
+     "formula": "p",
+     "atol": 1.2000000000000002e-08
+    },
+    "smxx_max": {
+     "value": 0.0,
+     "formula": "p",
+     "atol": 1.2000000000000002e-08
+    },
+    "smyy_max": {
+     "value": 0.0,
+     "formula": "free sides",
+     "atol": 1.2000000000000002e-08
+    },
+    "smxy_max": {
+     "value": 0.0,
+     "formula": "free sides",
+     "atol": 1.2000000000000002e-08
+    },
+    "epxx_a": {
+     "value": 0.018000000000000002,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epxx_b": {
+     "value": 0.0,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epxx_c": {
+     "value": -0.018000000000000002,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epxx_d": {
+     "value": 0.0,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epyy_a": {
+     "value": 0.018000000000000002,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epyy_b": {
+     "value": 0.0,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epyy_c": {
+     "value": -0.018000000000000002,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epyy_d": {
+     "value": 0.0,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epzz_a": {
+     "value": -0.06,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epzz_b": {
+     "value": 0.0,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epzz_c": {
+     "value": 0.06,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "epzz_d": {
+     "value": 0.0,
+     "formula": "compliance * stress",
+     "atol": 6e-11
+    },
+    "fx_max": {
+     "value": 0.0,
+     "formula": "self-balanced loads",
+     "atol": 2.4000000000000003e-08
+    },
+    "fy_max": {
+     "value": 0.0,
+     "formula": "self-balanced loads",
+     "atol": 2.4000000000000003e-08
+    },
+    "bsig_fz": {
+     "value": 0.0,
+     "formula": "equilibrium",
+     "atol": 9.600000000000001e-08
+    },
+    "bsig_mx": {
+     "value": 2.0,
+     "formula": "equilibrium",
+     "atol": 9.600000000000001e-08
+    },
+    "bsig_my": {
+     "value": -4.0,
+     "formula": "equilibrium",
+     "atol": 9.600000000000001e-08
+    }
+   }
+  },
+  {
+   "id": "gradient_offset_qua8",
+   "path": "gradient_offset_qua8.dgibi",
+   "sha256": "54b7e242e610000dc6a36ef4bd0ccb9501b0f1dced65134930dbd9761fc25a50",
+   "references": {
+    "uz": {
+     "value": -0.006,
+     "formula": "beam theory",
+     "atol": 1.2e-11
+    },
+    "rx": {
+     "value": -0.002,
+     "formula": "beam theory",
+     "atol": 3e-12
+    },
+    "ry": {
+     "value": -0.003,
+     "formula": "beam theory",
+     "atol": 3e-12
+    },
+    "smxx_max": {
+     "value": 0.0,
+     "formula": "free expansion",
+     "atol": 6.000000000000001e-09
+    },
+    "smyy_max": {
+     "value": 0.0,
+     "formula": "free expansion",
+     "atol": 6.000000000000001e-09
+    },
+    "smzz_max": {
+     "value": 0.0,
+     "formula": "free expansion",
+     "atol": 6.000000000000001e-09
+    },
+    "smxy_max": {
+     "value": 0.0,
+     "formula": "free expansion",
+     "atol": 6.000000000000001e-09
+    },
+    "epxx_max": {
+     "value": 0.0,
+     "formula": "strain = thermal strain",
+     "atol": 1.0000000000000001e-11
+    },
+    "epyy_max": {
+     "value": 0.0,
+     "formula": "strain = thermal strain",
+     "atol": 1.0000000000000001e-11
+    },
+    "epzz_max": {
+     "value": 0.0,
+     "formula": "strain = thermal strain",
+     "atol": 1.0000000000000001e-11
+    },
+    "gaxy_max": {
+     "value": 0.0,
+     "formula": "strain = thermal strain",
+     "atol": 1.0000000000000001e-11
+    },
+    "epxx_a": {
+     "value": 0.004,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epxx_b": {
+     "value": 0.01,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epxx_c": {
+     "value": 0.008,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epxx_d": {
+     "value": 0.002,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epyy_a": {
+     "value": 0.004,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epyy_b": {
+     "value": 0.01,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epyy_c": {
+     "value": 0.008,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epyy_d": {
+     "value": 0.002,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epzz_a": {
+     "value": 0.004,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epzz_b": {
+     "value": 0.01,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epzz_c": {
+     "value": 0.008,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epzz_d": {
+     "value": 0.002,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    }
+   }
+  },
+  {
+   "id": "combined_qua8",
+   "path": "combined_qua8.dgibi",
+   "sha256": "d8258d7303711ddb43bf3c4373f1b65e29e193b297485871ec72a4a16379bb3c",
+   "references": {
+    "uz": {
+     "value": 1.3705,
+     "formula": "beam theory",
+     "atol": 2.0400000000000004e-09
+    },
+    "rx": {
+     "value": 0.5100000000000001,
+     "formula": "beam theory",
+     "atol": 5.100000000000001e-10
+    },
+    "ry": {
+     "value": 0.195,
+     "formula": "beam theory",
+     "atol": 5.100000000000001e-10
+    },
+    "smzz_a": {
+     "value": -7.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 9.8e-08
+    },
+    "smzz_b": {
+     "value": -85.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 9.8e-08
+    },
+    "smzz_c": {
+     "value": 17.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 9.8e-08
+    },
+    "smzz_d": {
+     "value": 95.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 9.8e-08
+    },
+    "smxx_min": {
+     "value": 3.0,
+     "formula": "p",
+     "atol": 9.8e-08
+    },
+    "smxx_max": {
+     "value": 3.0,
+     "formula": "p",
+     "atol": 9.8e-08
+    },
+    "smyy_max": {
+     "value": 0.0,
+     "formula": "free sides",
+     "atol": 9.8e-08
+    },
+    "smxy_max": {
+     "value": 0.0,
+     "formula": "free sides",
+     "atol": 9.8e-08
+    },
+    "epxx_a": {
+     "value": 0.025500000000000002,
+     "formula": "compliance * stress",
+     "atol": 4.705000000000001e-10
+    },
+    "epxx_b": {
+     "value": 0.14250000000000002,
+     "formula": "compliance * stress",
+     "atol": 4.705000000000001e-10
+    },
+    "epxx_c": {
+     "value": -0.010500000000000002,
+     "formula": "compliance * stress",
+     "atol": 4.705000000000001e-10
+    },
+    "epxx_d": {
+     "value": -0.1275,
+     "formula": "compliance * stress",
+     "atol": 4.705000000000001e-10
+    },
+    "epyy_a": {
+     "value": 0.006,
+     "formula": "compliance * stress",
+     "atol": 4.705000000000001e-10
+    },
+    "epyy_b": {
+     "value": 0.123,
+     "formula": "compliance * stress",
+     "atol": 4.705000000000001e-10
+    },
+    "epyy_c": {
+     "value": -0.030000000000000002,
+     "formula": "compliance * stress",
+     "atol": 4.705000000000001e-10
+    },
+    "epyy_d": {
+     "value": -0.14700000000000002,
+     "formula": "compliance * stress",
+     "atol": 4.705000000000001e-10
+    },
+    "epzz_a": {
+     "value": -0.03950000000000001,
+     "formula": "compliance * stress",
+     "atol": 4.705000000000001e-10
+    },
+    "epzz_b": {
+     "value": -0.4295,
+     "formula": "compliance * stress",
+     "atol": 4.705000000000001e-10
+    },
+    "epzz_c": {
+     "value": 0.0805,
+     "formula": "compliance * stress",
+     "atol": 4.705000000000001e-10
+    },
+    "epzz_d": {
+     "value": 0.47050000000000003,
+     "formula": "compliance * stress",
+     "atol": 4.705000000000001e-10
+    },
+    "fx_max": {
+     "value": 0.0,
+     "formula": "self-balanced loads",
+     "atol": 1.96e-07
+    },
+    "fy_max": {
+     "value": 0.0,
+     "formula": "self-balanced loads",
+     "atol": 1.96e-07
+    },
+    "bsig_fz": {
+     "value": 10.0,
+     "formula": "equilibrium",
+     "atol": 7.84e-07
+    },
+    "bsig_mx": {
+     "value": 2.0,
+     "formula": "equilibrium",
+     "atol": 7.84e-07
+    },
+    "bsig_my": {
+     "value": -4.0,
+     "formula": "equilibrium",
+     "atol": 7.84e-07
+    }
+   }
+  },
+  {
+   "id": "bending_offset_qua4_nu0",
+   "path": "bending_offset_qua4_nu0.dgibi",
+   "sha256": "b303b52c00c367a2d5bd61aafa5f147488c31f075877509edd0a295682d0b5f0",
+   "references": {
+    "uz": {
+     "value": 1.375,
+     "formula": "beam theory",
+     "atol": 2.0400000000000004e-09
+    },
+    "rx": {
+     "value": 0.5100000000000001,
+     "formula": "beam theory",
+     "atol": 5.100000000000001e-10
+    },
+    "ry": {
+     "value": 0.195,
+     "formula": "beam theory",
+     "atol": 5.100000000000001e-10
+    },
+    "smzz_a": {
+     "value": -7.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 9.5e-08
+    },
+    "smzz_b": {
+     "value": -85.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 9.5e-08
+    },
+    "smzz_c": {
+     "value": 17.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 9.5e-08
+    },
+    "smzz_d": {
+     "value": 95.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 9.5e-08
+    },
+    "smxx_min": {
+     "value": 0.0,
+     "formula": "p",
+     "atol": 9.5e-08
+    },
+    "smxx_max": {
+     "value": 0.0,
+     "formula": "p",
+     "atol": 9.5e-08
+    },
+    "smyy_max": {
+     "value": 0.0,
+     "formula": "free sides",
+     "atol": 9.5e-08
+    },
+    "smxy_max": {
+     "value": 0.0,
+     "formula": "free sides",
+     "atol": 9.5e-08
+    },
+    "epxx_a": {
+     "value": 0.0,
+     "formula": "compliance * stress",
+     "atol": 4.75e-10
+    },
+    "epxx_b": {
+     "value": 0.0,
+     "formula": "compliance * stress",
+     "atol": 4.75e-10
+    },
+    "epxx_c": {
+     "value": 0.0,
+     "formula": "compliance * stress",
+     "atol": 4.75e-10
+    },
+    "epxx_d": {
+     "value": 0.0,
+     "formula": "compliance * stress",
+     "atol": 4.75e-10
+    },
+    "epyy_a": {
+     "value": 0.0,
+     "formula": "compliance * stress",
+     "atol": 4.75e-10
+    },
+    "epyy_b": {
+     "value": 0.0,
+     "formula": "compliance * stress",
+     "atol": 4.75e-10
+    },
+    "epyy_c": {
+     "value": 0.0,
+     "formula": "compliance * stress",
+     "atol": 4.75e-10
+    },
+    "epyy_d": {
+     "value": 0.0,
+     "formula": "compliance * stress",
+     "atol": 4.75e-10
+    },
+    "epzz_a": {
+     "value": -0.035,
+     "formula": "compliance * stress",
+     "atol": 4.75e-10
+    },
+    "epzz_b": {
+     "value": -0.425,
+     "formula": "compliance * stress",
+     "atol": 4.75e-10
+    },
+    "epzz_c": {
+     "value": 0.085,
+     "formula": "compliance * stress",
+     "atol": 4.75e-10
+    },
+    "epzz_d": {
+     "value": 0.47500000000000003,
+     "formula": "compliance * stress",
+     "atol": 4.75e-10
+    },
+    "fx_max": {
+     "value": 0.0,
+     "formula": "self-balanced loads",
+     "atol": 1.9e-07
+    },
+    "fy_max": {
+     "value": 0.0,
+     "formula": "self-balanced loads",
+     "atol": 1.9e-07
+    },
+    "bsig_fz": {
+     "value": 10.0,
+     "formula": "equilibrium",
+     "atol": 7.6e-07
+    },
+    "bsig_mx": {
+     "value": 2.0,
+     "formula": "equilibrium",
+     "atol": 7.6e-07
+    },
+    "bsig_my": {
+     "value": -4.0,
+     "formula": "equilibrium",
+     "atol": 7.6e-07
+    }
+   }
+  },
+  {
+   "id": "gradient_axial_qua4",
+   "path": "gradient_axial_qua4.dgibi",
+   "sha256": "f43ebea54b4e6f5e51d3c319c6f0ef99c25f7eb051fdaeac847918c477f7490c",
+   "references": {
+    "uz": {
+     "value": -0.006,
+     "formula": "beam theory",
+     "atol": 1.2e-11
+    },
+    "rx": {
+     "value": -0.002,
+     "formula": "beam theory",
+     "atol": 3e-12
+    },
+    "ry": {
+     "value": -0.003,
+     "formula": "beam theory",
+     "atol": 3e-12
+    },
+    "smxx_max": {
+     "value": 0.0,
+     "formula": "free expansion",
+     "atol": 6.000000000000001e-09
+    },
+    "smyy_max": {
+     "value": 0.0,
+     "formula": "free expansion",
+     "atol": 6.000000000000001e-09
+    },
+    "smzz_max": {
+     "value": 0.0,
+     "formula": "free expansion",
+     "atol": 6.000000000000001e-09
+    },
+    "smxy_max": {
+     "value": 0.0,
+     "formula": "free expansion",
+     "atol": 6.000000000000001e-09
+    },
+    "epxx_max": {
+     "value": 0.0,
+     "formula": "strain = thermal strain",
+     "atol": 1.0000000000000001e-11
+    },
+    "epyy_max": {
+     "value": 0.0,
+     "formula": "strain = thermal strain",
+     "atol": 1.0000000000000001e-11
+    },
+    "epzz_max": {
+     "value": 0.0,
+     "formula": "strain = thermal strain",
+     "atol": 1.0000000000000001e-11
+    },
+    "gaxy_max": {
+     "value": 0.0,
+     "formula": "strain = thermal strain",
+     "atol": 1.0000000000000001e-11
+    },
+    "epxx_a": {
+     "value": 0.0,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epxx_b": {
+     "value": 0.0,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epxx_c": {
+     "value": 0.0,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epxx_d": {
+     "value": 0.0,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epyy_a": {
+     "value": 0.0,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epyy_b": {
+     "value": 0.0,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epyy_c": {
+     "value": 0.0,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epyy_d": {
+     "value": 0.0,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epzz_a": {
+     "value": 0.004,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epzz_b": {
+     "value": 0.01,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epzz_c": {
+     "value": 0.008,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    },
+    "epzz_d": {
+     "value": 0.002,
+     "formula": "alpha (a + b x + c y)",
+     "atol": 1.0000000000000001e-11
+    }
+   }
+  },
+  {
+   "id": "orthotropic",
+   "path": "orthotropic.dgibi",
+   "sha256": "014bc33ff5d14848e9f064c5959afed17cf30ebf747baeb28f667b60c2b0ad5a",
+   "references": {
+    "uz": {
+     "value": 0.683,
+     "formula": "beam theory",
+     "atol": 1.0200000000000002e-09
+    },
+    "rx": {
+     "value": 0.25500000000000006,
+     "formula": "beam theory",
+     "atol": 2.5500000000000005e-10
+    },
+    "ry": {
+     "value": 0.0975,
+     "formula": "beam theory",
+     "atol": 2.5500000000000005e-10
+    },
+    "smzz_a": {
+     "value": -7.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 9.8e-08
+    },
+    "smzz_b": {
+     "value": -85.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 9.8e-08
+    },
+    "smzz_c": {
+     "value": 17.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 9.8e-08
+    },
+    "smzz_d": {
+     "value": 95.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 9.8e-08
+    },
+    "smxx_min": {
+     "value": 3.0,
+     "formula": "p",
+     "atol": 9.8e-08
+    },
+    "smxx_max": {
+     "value": 3.0,
+     "formula": "p",
+     "atol": 9.8e-08
+    },
+    "smyy_max": {
+     "value": 0.0,
+     "formula": "free sides",
+     "atol": 9.8e-08
+    },
+    "smxy_max": {
+     "value": 0.0,
+     "formula": "free sides",
+     "atol": 9.8e-08
+    },
+    "epxx_a": {
+     "value": 0.0405,
+     "formula": "compliance * stress",
+     "atol": 2.33e-10
+    },
+    "epxx_b": {
+     "value": 0.1575,
+     "formula": "compliance * stress",
+     "atol": 2.33e-10
+    },
+    "epxx_c": {
+     "value": 0.004499999999999997,
+     "formula": "compliance * stress",
+     "atol": 2.33e-10
+    },
+    "epxx_d": {
+     "value": -0.11250000000000002,
+     "formula": "compliance * stress",
+     "atol": 2.33e-10
+    },
+    "epyy_a": {
+     "value": -0.0025,
+     "formula": "compliance * stress",
+     "atol": 2.33e-10
+    },
+    "epyy_b": {
+     "value": 0.036500000000000005,
+     "formula": "compliance * stress",
+     "atol": 2.33e-10
+    },
+    "epyy_c": {
+     "value": -0.0145,
+     "formula": "compliance * stress",
+     "atol": 2.33e-10
+    },
+    "epyy_d": {
+     "value": -0.0535,
+     "formula": "compliance * stress",
+     "atol": 2.33e-10
+    },
+    "epzz_a": {
+     "value": -0.022000000000000002,
+     "formula": "compliance * stress",
+     "atol": 2.33e-10
+    },
+    "epzz_b": {
+     "value": -0.217,
+     "formula": "compliance * stress",
+     "atol": 2.33e-10
+    },
+    "epzz_c": {
+     "value": 0.038000000000000006,
+     "formula": "compliance * stress",
+     "atol": 2.33e-10
+    },
+    "epzz_d": {
+     "value": 0.233,
+     "formula": "compliance * stress",
+     "atol": 2.33e-10
+    },
+    "fx_max": {
+     "value": 0.0,
+     "formula": "self-balanced loads",
+     "atol": 1.96e-07
+    },
+    "fy_max": {
+     "value": 0.0,
+     "formula": "self-balanced loads",
+     "atol": 1.96e-07
+    },
+    "bsig_fz": {
+     "value": 10.0,
+     "formula": "equilibrium",
+     "atol": 7.84e-07
+    },
+    "bsig_mx": {
+     "value": 2.0,
+     "formula": "equilibrium",
+     "atol": 7.84e-07
+    },
+    "bsig_my": {
+     "value": -4.0,
+     "formula": "equilibrium",
+     "atol": 7.84e-07
+    }
+   }
+  },
+  {
+   "id": "orthotropic_turned",
+   "path": "orthotropic_turned.dgibi",
+   "sha256": "1243ab56445c093d59abe058ee1b00c81f45237452305579df6af3bc33ec6fe5",
+   "references": {
+    "uz": {
+     "value": 0.68492,
+     "formula": "beam theory",
+     "atol": 1.0200000000000002e-09
+    },
+    "rx": {
+     "value": 0.25500000000000006,
+     "formula": "beam theory",
+     "atol": 2.5500000000000005e-10
+    },
+    "ry": {
+     "value": 0.0975,
+     "formula": "beam theory",
+     "atol": 2.5500000000000005e-10
+    },
+    "smzz_a": {
+     "value": -7.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 9.8e-08
+    },
+    "smzz_b": {
+     "value": -85.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 9.8e-08
+    },
+    "smzz_c": {
+     "value": 17.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 9.8e-08
+    },
+    "smzz_d": {
+     "value": 95.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 9.8e-08
+    },
+    "smxx_min": {
+     "value": 3.0,
+     "formula": "p",
+     "atol": 9.8e-08
+    },
+    "smxx_max": {
+     "value": 3.0,
+     "formula": "p",
+     "atol": 9.8e-08
+    },
+    "smyy_max": {
+     "value": 0.0,
+     "formula": "free sides",
+     "atol": 9.8e-08
+    },
+    "smxy_max": {
+     "value": 0.0,
+     "formula": "free sides",
+     "atol": 9.8e-08
+    },
+    "epxx_a": {
+     "value": 0.0248072,
+     "formula": "compliance * stress",
+     "atol": 2.3492000000000005e-10
+    },
+    "epxx_b": {
+     "value": 0.09188720000000002,
+     "formula": "compliance * stress",
+     "atol": 2.3492000000000005e-10
+    },
+    "epxx_c": {
+     "value": 0.004167199999999999,
+     "formula": "compliance * stress",
+     "atol": 2.3492000000000005e-10
+    },
+    "epxx_d": {
+     "value": -0.0629128,
+     "formula": "compliance * stress",
+     "atol": 2.3492000000000005e-10
+    },
+    "epyy_a": {
+     "value": 0.0035927999999999993,
+     "formula": "compliance * stress",
+     "atol": 2.3492000000000005e-10
+    },
+    "epyy_b": {
+     "value": 0.0925128,
+     "formula": "compliance * stress",
+     "atol": 2.3492000000000005e-10
+    },
+    "epyy_c": {
+     "value": -0.0237672,
+     "formula": "compliance * stress",
+     "atol": 2.3492000000000005e-10
+    },
+    "epyy_d": {
+     "value": -0.11268719999999999,
+     "formula": "compliance * stress",
+     "atol": 2.3492000000000005e-10
+    },
+    "epzz_a": {
+     "value": -0.02008,
+     "formula": "compliance * stress",
+     "atol": 2.3492000000000005e-10
+    },
+    "epzz_b": {
+     "value": -0.21508,
+     "formula": "compliance * stress",
+     "atol": 2.3492000000000005e-10
+    },
+    "epzz_c": {
+     "value": 0.039920000000000004,
+     "formula": "compliance * stress",
+     "atol": 2.3492000000000005e-10
+    },
+    "epzz_d": {
+     "value": 0.23492000000000002,
+     "formula": "compliance * stress",
+     "atol": 2.3492000000000005e-10
+    },
+    "fx_max": {
+     "value": 0.0,
+     "formula": "self-balanced loads",
+     "atol": 1.96e-07
+    },
+    "fy_max": {
+     "value": 0.0,
+     "formula": "self-balanced loads",
+     "atol": 1.96e-07
+    },
+    "bsig_fz": {
+     "value": 10.0,
+     "formula": "equilibrium",
+     "atol": 7.84e-07
+    },
+    "bsig_mx": {
+     "value": 2.0,
+     "formula": "equilibrium",
+     "atol": 7.84e-07
+    },
+    "bsig_my": {
+     "value": -4.0,
+     "formula": "equilibrium",
+     "atol": 7.84e-07
+    }
+   }
+  },
+  {
+   "id": "imposed_curvature",
+   "path": "imposed_curvature.dgibi",
+   "sha256": "1120d029f38bb2ffdd02c387e5cfeab2dcb2065f3612e3a3116845ed02298ab8",
+   "references": {
+    "r_fz": {
+     "value": -0.6000000000000001,
+     "formula": "E k A dy",
+     "atol": 9.333333333333334e-10
+    },
+    "r_mx": {
+     "value": 0.9333333333333335,
+     "formula": "E k (Ix + A dy^2)",
+     "atol": 9.333333333333334e-10
+    },
+    "r_my": {
+     "value": 1.8000000000000003,
+     "formula": "-E k A dx dy",
+     "atol": 1.8000000000000004e-09
+    },
+    "smzz_a": {
+     "value": -0.4,
+     "formula": "E k (y - y0)",
+     "atol": 6e-10
+    },
+    "smzz_b": {
+     "value": -0.4,
+     "formula": "E k (y - y0)",
+     "atol": 6e-10
+    },
+    "smzz_c": {
+     "value": -0.2,
+     "formula": "E k (y - y0)",
+     "atol": 6e-10
+    },
+    "smzz_d": {
+     "value": -0.2,
+     "formula": "E k (y - y0)",
+     "atol": 6e-10
+    }
+   }
+  },
+  {
+   "id": "two_materials",
+   "path": "two_materials.dgibi",
+   "sha256": "fc5f11790ec041c3f8924d56253a92fbadf3e69eed7d423d4751142ec3c5f0d1",
+   "references": {
+    "uz": {
+     "value": 0.012,
+     "formula": "F / sum(E A)",
+     "atol": 1.2e-11
+    },
+    "smzz_1": {
+     "value": 2.4,
+     "formula": "E1 F / sum(E A)",
+     "atol": 7.200000000000001e-09
+    },
+    "smzz_2": {
+     "value": 7.2,
+     "formula": "E2 F / sum(E A)",
+     "atol": 7.200000000000001e-09
+    },
+    "smxx_max": {
+     "value": 0.0,
+     "formula": "same contraction",
+     "atol": 7.200000000000001e-09
+    },
+    "smyy_max": {
+     "value": 0.0,
+     "formula": "same contraction",
+     "atol": 7.200000000000001e-09
+    },
+    "smxy_max": {
+     "value": 0.0,
+     "formula": "same contraction",
+     "atol": 7.200000000000001e-09
+    },
+    "r_mx": {
+     "value": -18.0,
+     "formula": "moments of szz",
+     "atol": 6.000000000000001e-08
+    },
+    "r_my": {
+     "value": -46.800000000000004,
+     "formula": "moments of szz",
+     "atol": 6.000000000000001e-08
+    }
+   }
+  },
+  {
+   "id": "relation",
+   "path": "relation.dgibi",
+   "sha256": "02226d190dee31d7580638644a84037ce466924defec191a057163e67872bf44",
+   "references": {
+    "uz": {
+     "value": 0.009917431192660552,
+     "formula": "beam theory",
+     "atol": 9.917431192660552e-12
+    },
+    "rx": {
+     "value": 0.0029724770642201837,
+     "formula": "beam theory",
+     "atol": 9.917431192660552e-12
+    },
+    "ry": {
+     "value": 0.0,
+     "formula": "beam theory",
+     "atol": 9.917431192660552e-12
+    },
+    "r_fz": {
+     "value": -0.03302752293577926,
+     "formula": "E A uz - F",
+     "atol": 4e-09
+    },
+    "r_mx": {
+     "value": 0.09908256880733944,
+     "formula": "E Ix rx",
+     "atol": 4e-09
+    }
+   }
+  },
+  {
+   "id": "shared_point_on_mesh",
+   "path": "shared_point_on_mesh.dgibi",
+   "sha256": "42f5b404224d5e439c934accbab891b68db7f21962c175a0234362894257f0b7",
+   "references": {
+    "uz": {
+     "value": 0.115,
+     "formula": "beam theory",
+     "atol": 3.6e-10
+    },
+    "rx": {
+     "value": -0.09,
+     "formula": "beam theory",
+     "atol": 9e-11
+    },
+    "ry": {
+     "value": 0.045,
+     "formula": "beam theory",
+     "atol": 9e-11
+    },
+    "smzz_a": {
+     "value": 23.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 2.3e-08
+    },
+    "smzz_b": {
+     "value": 5.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 2.3e-08
+    },
+    "smzz_c": {
+     "value": -13.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 2.3e-08
+    },
+    "smzz_d": {
+     "value": 5.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 2.3e-08
+    },
+    "smxx_min": {
+     "value": 0.0,
+     "formula": "p",
+     "atol": 2.3e-08
+    },
+    "smxx_max": {
+     "value": 0.0,
+     "formula": "p",
+     "atol": 2.3e-08
+    },
+    "smyy_max": {
+     "value": 0.0,
+     "formula": "free sides",
+     "atol": 2.3e-08
+    },
+    "smxy_max": {
+     "value": 0.0,
+     "formula": "free sides",
+     "atol": 2.3e-08
+    },
+    "epxx_a": {
+     "value": -0.0345,
+     "formula": "compliance * stress",
+     "atol": 1.1500000000000002e-10
+    },
+    "epxx_b": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 1.1500000000000002e-10
+    },
+    "epxx_c": {
+     "value": 0.0195,
+     "formula": "compliance * stress",
+     "atol": 1.1500000000000002e-10
+    },
+    "epxx_d": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 1.1500000000000002e-10
+    },
+    "epyy_a": {
+     "value": -0.0345,
+     "formula": "compliance * stress",
+     "atol": 1.1500000000000002e-10
+    },
+    "epyy_b": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 1.1500000000000002e-10
+    },
+    "epyy_c": {
+     "value": 0.0195,
+     "formula": "compliance * stress",
+     "atol": 1.1500000000000002e-10
+    },
+    "epyy_d": {
+     "value": -0.0075,
+     "formula": "compliance * stress",
+     "atol": 1.1500000000000002e-10
+    },
+    "epzz_a": {
+     "value": 0.115,
+     "formula": "compliance * stress",
+     "atol": 1.1500000000000002e-10
+    },
+    "epzz_b": {
+     "value": 0.025,
+     "formula": "compliance * stress",
+     "atol": 1.1500000000000002e-10
+    },
+    "epzz_c": {
+     "value": -0.065,
+     "formula": "compliance * stress",
+     "atol": 1.1500000000000002e-10
+    },
+    "epzz_d": {
+     "value": 0.025,
+     "formula": "compliance * stress",
+     "atol": 1.1500000000000002e-10
+    },
+    "fx_max": {
+     "value": 0.0,
+     "formula": "self-balanced loads",
+     "atol": 4.6e-08
+    },
+    "fy_max": {
+     "value": 0.0,
+     "formula": "self-balanced loads",
+     "atol": 4.6e-08
+    },
+    "bsig_fz": {
+     "value": 10.0,
+     "formula": "equilibrium",
+     "atol": 1.84e-07
+    },
+    "bsig_mx": {
+     "value": 2.0,
+     "formula": "equilibrium",
+     "atol": 1.84e-07
+    },
+    "bsig_my": {
+     "value": -4.0,
+     "formula": "equilibrium",
+     "atol": 1.84e-07
+    }
+   }
+  },
+  {
+   "id": "archive",
+   "path": "archive.dgibi",
+   "sha256": "26ed57eeea40edd7ba00185acde1fbe63e65994ef8f2c84ff690055cf45fdb47",
+   "references": {
+    "uz": {
+     "value": 1.375,
+     "formula": "beam theory",
+     "atol": 2.0400000000000004e-09
+    },
+    "rx": {
+     "value": 0.5100000000000001,
+     "formula": "beam theory",
+     "atol": 5.100000000000001e-10
+    },
+    "ry": {
+     "value": 0.195,
+     "formula": "beam theory",
+     "atol": 5.100000000000001e-10
+    },
+    "smzz_a": {
+     "value": -7.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 9.5e-08
+    },
+    "smzz_b": {
+     "value": -85.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 9.5e-08
+    },
+    "smzz_c": {
+     "value": 17.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 9.5e-08
+    },
+    "smzz_d": {
+     "value": 95.0,
+     "formula": "F/A + Mx y/Ix - My x/Iy",
+     "atol": 9.5e-08
+    },
+    "smxx_min": {
+     "value": 0.0,
+     "formula": "p",
+     "atol": 9.5e-08
+    },
+    "smxx_max": {
+     "value": 0.0,
+     "formula": "p",
+     "atol": 9.5e-08
+    },
+    "smyy_max": {
+     "value": 0.0,
+     "formula": "free sides",
+     "atol": 9.5e-08
+    },
+    "smxy_max": {
+     "value": 0.0,
+     "formula": "free sides",
+     "atol": 9.5e-08
+    },
+    "epxx_a": {
+     "value": 0.0105,
+     "formula": "compliance * stress",
+     "atol": 4.75e-10
+    },
+    "epxx_b": {
+     "value": 0.1275,
+     "formula": "compliance * stress",
+     "atol": 4.75e-10
+    },
+    "epxx_c": {
+     "value": -0.025500000000000002,
+     "formula": "compliance * stress",
+     "atol": 4.75e-10
+    },
+    "epxx_d": {
+     "value": -0.14250000000000002,
+     "formula": "compliance * stress",
+     "atol": 4.75e-10
+    },
+    "epyy_a": {
+     "value": 0.0105,
+     "formula": "compliance * stress",
+     "atol": 4.75e-10
+    },
+    "epyy_b": {
+     "value": 0.1275,
+     "formula": "compliance * stress",
+     "atol": 4.75e-10
+    },
+    "epyy_c": {
+     "value": -0.025500000000000002,
+     "formula": "compliance * stress",
+     "atol": 4.75e-10
+    },
+    "epyy_d": {
+     "value": -0.14250000000000002,
+     "formula": "compliance * stress",
+     "atol": 4.75e-10
+    },
+    "epzz_a": {
+     "value": -0.035,
+     "formula": "compliance * stress",
+     "atol": 4.75e-10
+    },
+    "epzz_b": {
+     "value": -0.425,
+     "formula": "compliance * stress",
+     "atol": 4.75e-10
+    },
+    "epzz_c": {
+     "value": 0.085,
+     "formula": "compliance * stress",
+     "atol": 4.75e-10
+    },
+    "epzz_d": {
+     "value": 0.47500000000000003,
+     "formula": "compliance * stress",
+     "atol": 4.75e-10
+    },
+    "fx_max": {
+     "value": 0.0,
+     "formula": "self-balanced loads",
+     "atol": 1.9e-07
+    },
+    "fy_max": {
+     "value": 0.0,
+     "formula": "self-balanced loads",
+     "atol": 1.9e-07
+    },
+    "bsig_fz": {
+     "value": 10.0,
+     "formula": "equilibrium",
+     "atol": 7.6e-07
+    },
+    "bsig_mx": {
+     "value": 2.0,
+     "formula": "equilibrium",
+     "atol": 7.6e-07
+    },
+    "bsig_my": {
+     "value": -4.0,
+     "formula": "equilibrium",
+     "atol": 7.6e-07
+    },
+    "smzz_max": {
+     "value": 0.0,
+     "formula": "same model",
+     "atol": 0.0
+    }
+   }
+  },
+  {
+   "id": "pasapas_isotropic",
+   "path": "pasapas_isotropic.dgibi",
+   "sha256": "7bbcfd79ebe5b208fd65963d8f14a2825ffd88cbae3b5210be79d6c4bd2202eb",
+   "references": {
+    "uz_1": {
+     "value": 0.0025,
+     "formula": "uniaxial law",
+     "atol": 5e-11
+    },
+    "smzz_in_1": {
+     "value": 0.5,
+     "formula": "uniaxial law",
+     "atol": 1e-08
+    },
+    "smzz_ax_1": {
+     "value": 0.5,
+     "formula": "uniaxial law",
+     "atol": 1e-08
+    },
+    "smxx_in_1": {
+     "value": 0.0,
+     "formula": "uniaxial law",
+     "atol": 1e-08
+    },
+    "smxx_ax_1": {
+     "value": 0.0,
+     "formula": "uniaxial law",
+     "atol": 1e-08
+    },
+    "epxx_in_1": {
+     "value": -0.00075,
+     "formula": "uniaxial law",
+     "atol": 5e-11
+    },
+    "epxx_ax_1": {
+     "value": -0.00075,
+     "formula": "uniaxial law",
+     "atol": 5e-11
+    },
+    "uz_2": {
+     "value": 0.060000000000000005,
+     "formula": "uniaxial law",
+     "atol": 6.000000000000001e-10
+    },
+    "smzz_in_2": {
+     "value": 2.0,
+     "formula": "uniaxial law",
+     "atol": 1.2000000000000002e-07
+    },
+    "smzz_ax_2": {
+     "value": 2.0,
+     "formula": "uniaxial law",
+     "atol": 1.2000000000000002e-07
+    },
+    "smxx_in_2": {
+     "value": 0.0,
+     "formula": "uniaxial law",
+     "atol": 1.2000000000000002e-07
+    },
+    "smxx_ax_2": {
+     "value": 0.0,
+     "formula": "uniaxial law",
+     "atol": 1.2000000000000002e-07
+    },
+    "epxx_in_2": {
+     "value": -0.028,
+     "formula": "uniaxial law",
+     "atol": 6e-10
+    },
+    "epxx_ax_2": {
+     "value": -0.028,
+     "formula": "uniaxial law",
+     "atol": 6e-10
+    },
+    "uz_3": {
+     "value": 0.05,
+     "formula": "uniaxial law",
+     "atol": 5.500000000000001e-10
+    },
+    "smzz_in_3": {
+     "value": 0.0,
+     "formula": "uniaxial law",
+     "atol": 1.1e-07
+    },
+    "smzz_ax_3": {
+     "value": 0.0,
+     "formula": "uniaxial law",
+     "atol": 1.1e-07
+    },
+    "smxx_in_3": {
+     "value": 0.0,
+     "formula": "uniaxial law",
+     "atol": 1.1e-07
+    },
+    "smxx_ax_3": {
+     "value": 0.0,
+     "formula": "uniaxial law",
+     "atol": 1.1e-07
+    },
+    "epxx_in_3": {
+     "value": -0.025,
+     "formula": "uniaxial law",
+     "atol": 5.500000000000001e-10
+    },
+    "epxx_ax_3": {
+     "value": -0.025,
+     "formula": "uniaxial law",
+     "atol": 5.500000000000001e-10
+    },
+    "uz_4": {
+     "value": 0.115,
+     "formula": "uniaxial law",
+     "atol": 1.1500000000000002e-09
+    },
+    "smzz_in_4": {
+     "value": 3.0,
+     "formula": "uniaxial law",
+     "atol": 2.3e-07
+    },
+    "smzz_ax_4": {
+     "value": 3.0,
+     "formula": "uniaxial law",
+     "atol": 2.3e-07
+    },
+    "smxx_in_4": {
+     "value": 0.0,
+     "formula": "uniaxial law",
+     "atol": 2.3e-07
+    },
+    "smxx_ax_4": {
+     "value": 0.0,
+     "formula": "uniaxial law",
+     "atol": 2.3e-07
+    },
+    "epxx_in_4": {
+     "value": -0.0545,
+     "formula": "uniaxial law",
+     "atol": 1.1500000000000002e-09
+    },
+    "epxx_ax_4": {
+     "value": -0.0545,
+     "formula": "uniaxial law",
+     "atol": 1.1500000000000002e-09
+    }
+   }
+  },
+  {
+   "id": "pasapas_kinematic",
+   "path": "pasapas_kinematic.dgibi",
+   "sha256": "4636e113cb617afb6eaf049df1c7ce984bec490cbd1bd430c7da83ce85c77a6b",
+   "references": {
+    "uz_1": {
+     "value": 0.0025,
+     "formula": "uniaxial law",
+     "atol": 5e-11
+    },
+    "smzz_in_1": {
+     "value": 0.5,
+     "formula": "uniaxial law",
+     "atol": 1e-08
+    },
+    "smzz_ax_1": {
+     "value": 0.5,
+     "formula": "uniaxial law",
+     "atol": 1e-08
+    },
+    "smxx_in_1": {
+     "value": 0.0,
+     "formula": "uniaxial law",
+     "atol": 1e-08
+    },
+    "smxx_ax_1": {
+     "value": 0.0,
+     "formula": "uniaxial law",
+     "atol": 1e-08
+    },
+    "epxx_in_1": {
+     "value": -0.00075,
+     "formula": "uniaxial law",
+     "atol": 5e-11
+    },
+    "epxx_ax_1": {
+     "value": -0.00075,
+     "formula": "uniaxial law",
+     "atol": 5e-11
+    },
+    "uz_2": {
+     "value": 0.060000000000000005,
+     "formula": "uniaxial law",
+     "atol": 6.000000000000001e-10
+    },
+    "smzz_in_2": {
+     "value": 2.0,
+     "formula": "uniaxial law",
+     "atol": 1.2000000000000002e-07
+    },
+    "smzz_ax_2": {
+     "value": 2.0,
+     "formula": "uniaxial law",
+     "atol": 1.2000000000000002e-07
+    },
+    "smxx_in_2": {
+     "value": 0.0,
+     "formula": "uniaxial law",
+     "atol": 1.2000000000000002e-07
+    },
+    "smxx_ax_2": {
+     "value": 0.0,
+     "formula": "uniaxial law",
+     "atol": 1.2000000000000002e-07
+    },
+    "epxx_in_2": {
+     "value": -0.028,
+     "formula": "uniaxial law",
+     "atol": 6e-10
+    },
+    "epxx_ax_2": {
+     "value": -0.028,
+     "formula": "uniaxial law",
+     "atol": 6e-10
+    },
+    "uz_3": {
+     "value": 0.05,
+     "formula": "uniaxial law",
+     "atol": 5.500000000000001e-10
+    },
+    "smzz_in_3": {
+     "value": 0.0,
+     "formula": "uniaxial law",
+     "atol": 1.1e-07
+    },
+    "smzz_ax_3": {
+     "value": 0.0,
+     "formula": "uniaxial law",
+     "atol": 1.1e-07
+    },
+    "smxx_in_3": {
+     "value": 0.0,
+     "formula": "uniaxial law",
+     "atol": 1.1e-07
+    },
+    "smxx_ax_3": {
+     "value": 0.0,
+     "formula": "uniaxial law",
+     "atol": 1.1e-07
+    },
+    "epxx_in_3": {
+     "value": -0.025,
+     "formula": "uniaxial law",
+     "atol": 5.500000000000001e-10
+    },
+    "epxx_ax_3": {
+     "value": -0.025,
+     "formula": "uniaxial law",
+     "atol": 5.500000000000001e-10
+    },
+    "uz_4": {
+     "value": -0.005,
+     "formula": "uniaxial law",
+     "atol": 5e-11
+    },
+    "smzz_in_4": {
+     "value": -1.0,
+     "formula": "uniaxial law",
+     "atol": 1e-08
+    },
+    "smzz_ax_4": {
+     "value": -1.0,
+     "formula": "uniaxial law",
+     "atol": 1e-08
+    },
+    "smxx_in_4": {
+     "value": 0.0,
+     "formula": "uniaxial law",
+     "atol": 1e-08
+    },
+    "smxx_ax_4": {
+     "value": 0.0,
+     "formula": "uniaxial law",
+     "atol": 1e-08
+    },
+    "epxx_in_4": {
+     "value": 0.0015,
+     "formula": "uniaxial law",
+     "atol": 5e-11
+    },
+    "epxx_ax_4": {
+     "value": 0.0015,
+     "formula": "uniaxial law",
+     "atol": 5e-11
+    }
+   }
+  },
+  {
+   "id": "pasapas_thermal_yield",
+   "path": "pasapas_thermal_yield.dgibi",
+   "sha256": "7454dd99aef399e89b4389f3179e018b52aa1f96d51efe2a2c90fbdde86cfca2",
+   "references": {
+    "uz_1": {
+     "value": 0.0,
+     "formula": "uniaxial law",
+     "atol": 2e-10
+    },
+    "smzz_in_1": {
+     "value": -0.8,
+     "formula": "uniaxial law",
+     "atol": 4e-08
+    },
+    "smzz_ax_1": {
+     "value": -0.8,
+     "formula": "uniaxial law",
+     "atol": 4e-08
+    },
+    "smxx_in_1": {
+     "value": 0.0,
+     "formula": "uniaxial law",
+     "atol": 4e-08
+    },
+    "smxx_ax_1": {
+     "value": 0.0,
+     "formula": "uniaxial law",
+     "atol": 4e-08
+    },
+    "epxx_in_1": {
+     "value": 0.0052,
+     "formula": "uniaxial law",
+     "atol": 2e-10
+    },
+    "epxx_ax_1": {
+     "value": 0.0052,
+     "formula": "uniaxial law",
+     "atol": 2e-10
+    },
+    "r_fz_1": {
+     "value": -1.6,
+     "formula": "resultant of szz",
+     "atol": 8e-08
+    },
+    "r_mx_1": {
+     "value": 2.4000000000000004,
+     "formula": "resultant of szz",
+     "atol": 8e-08
+    },
+    "r_my_1": {
+     "value": 4.800000000000001,
+     "formula": "resultant of szz",
+     "atol": 8e-08
+    },
+    "uz_2": {
+     "value": 0.0,
+     "formula": "uniaxial law",
+     "atol": 2e-10
+    },
+    "smzz_in_2": {
+     "value": -1.0,
+     "formula": "uniaxial law",
+     "atol": 4e-08
+    },
+    "smzz_ax_2": {
+     "value": -1.0,
+     "formula": "uniaxial law",
+     "atol": 4e-08
+    },
+    "smxx_in_2": {
+     "value": 0.0,
+     "formula": "uniaxial law",
+     "atol": 4e-08
+    },
+    "smxx_ax_2": {
+     "value": 0.0,
+     "formula": "uniaxial law",
+     "atol": 4e-08
+    },
+    "epxx_in_2": {
+     "value": 0.028999999999999998,
+     "formula": "uniaxial law",
+     "atol": 2.9e-10
+    },
+    "epxx_ax_2": {
+     "value": 0.028999999999999998,
+     "formula": "uniaxial law",
+     "atol": 2.9e-10
+    },
+    "r_fz_2": {
+     "value": -2.0,
+     "formula": "resultant of szz",
+     "atol": 8e-08
+    },
+    "r_mx_2": {
+     "value": 3.0,
+     "formula": "resultant of szz",
+     "atol": 8e-08
+    },
+    "r_my_2": {
+     "value": 6.0,
+     "formula": "resultant of szz",
+     "atol": 8e-08
+    },
+    "uz_3": {
+     "value": 0.0,
+     "formula": "uniaxial law",
+     "atol": 2e-10
+    },
+    "smzz_in_3": {
+     "value": -0.20000000000000018,
+     "formula": "uniaxial law",
+     "atol": 4e-08
+    },
+    "smzz_ax_3": {
+     "value": -0.20000000000000018,
+     "formula": "uniaxial law",
+     "atol": 4e-08
+    },
+    "smxx_in_3": {
+     "value": 0.0,
+     "formula": "uniaxial law",
+     "atol": 4e-08
+    },
+    "smxx_ax_3": {
+     "value": 0.0,
+     "formula": "uniaxial law",
+     "atol": 4e-08
+    },
+    "epxx_in_3": {
+     "value": 0.0238,
+     "formula": "uniaxial law",
+     "atol": 2.38e-10
+    },
+    "epxx_ax_3": {
+     "value": 0.0238,
+     "formula": "uniaxial law",
+     "atol": 2.38e-10
+    },
+    "r_fz_3": {
+     "value": -0.40000000000000036,
+     "formula": "resultant of szz",
+     "atol": 8e-08
+    },
+    "r_mx_3": {
+     "value": 0.6000000000000005,
+     "formula": "resultant of szz",
+     "atol": 8e-08
+    },
+    "r_my_3": {
+     "value": 1.200000000000001,
+     "formula": "resultant of szz",
+     "atol": 8e-08
+    },
+    "uz_4": {
+     "value": 0.0,
+     "formula": "uniaxial law",
+     "atol": 2e-10
+    },
+    "smzz_in_4": {
+     "value": 1.0,
+     "formula": "uniaxial law",
+     "atol": 4e-08
+    },
+    "smzz_ax_4": {
+     "value": 1.0,
+     "formula": "uniaxial law",
+     "atol": 4e-08
+    },
+    "smxx_in_4": {
+     "value": 0.0,
+     "formula": "uniaxial law",
+     "atol": 4e-08
+    },
+    "smxx_ax_4": {
+     "value": 0.0,
+     "formula": "uniaxial law",
+     "atol": 4e-08
+    },
+    "epxx_in_4": {
+     "value": 0.0009999999999999996,
+     "formula": "uniaxial law",
+     "atol": 2e-10
+    },
+    "epxx_ax_4": {
+     "value": 0.0009999999999999996,
+     "formula": "uniaxial law",
+     "atol": 2e-10
+    },
+    "r_fz_4": {
+     "value": 2.0,
+     "formula": "resultant of szz",
+     "atol": 8e-08
+    },
+    "r_mx_4": {
+     "value": -3.0,
+     "formula": "resultant of szz",
+     "atol": 8e-08
+    },
+    "r_my_4": {
+     "value": -6.0,
+     "formula": "resultant of szz",
+     "atol": 8e-08
+    }
+   }
+  },
+  {
+   "id": "pasapas_conduction",
+   "path": "pasapas_conduction.dgibi",
+   "sha256": "802c9a191697b68d93c66700176c7b16ed9c1ed5f4f5a13800b9750faf0affbc",
+   "references": {
+    "uz": {
+     "value": -0.03,
+     "formula": "beam theory",
+     "atol": 8e-10
+    },
+    "rx": {
+     "value": 0.0,
+     "formula": "beam theory",
+     "atol": 2e-10
+    },
+    "ry": {
+     "value": -0.02,
+     "formula": "beam theory",
+     "atol": 2e-10
+    },
+    "smxx_max": {
+     "value": 0.0,
+     "formula": "free expansion",
+     "atol": 3e-07
+    },
+    "smyy_max": {
+     "value": 0.0,
+     "formula": "free expansion",
+     "atol": 3e-07
+    },
+    "smzz_max": {
+     "value": 0.0,
+     "formula": "free expansion",
+     "atol": 3e-07
+    },
+    "smxy_max": {
+     "value": 0.0,
+     "formula": "free expansion",
+     "atol": 3e-07
+    }
+   }
+  },
+  {
+   "id": "neg_dimension",
+   "path": "neg_dimension.dgibi",
+   "sha256": "b4f241ee5a5dd07f93c022c0d3e18bbdfe0497dc9436cbb19037083417f8b385",
+   "expected_error": {
+    "category": "VALEUR",
+    "operator": "OPTI",
+    "contains": "dimension 3"
+   }
+  },
+  {
+   "id": "neg_no_point",
+   "path": "neg_no_point.dgibi",
+   "sha256": "3bcc90473df7c5465335f38baba80070c87c431c56be35299321b9174ea29f59",
+   "expected_error": {
+    "category": "MODELE",
+    "operator": "MODE",
+    "contains": "point support"
+   }
+  },
+  {
+   "id": "neg_point_type",
+   "path": "neg_point_type.dgibi",
+   "sha256": "30f0f6cb921718f4fda9f7e43a7df119caa3d474bb9fecc22e333721ec8fa30e",
+   "expected_error": {
+    "category": "OPERANDE",
+    "operator": "MODE",
+    "contains": "POINT"
+   }
+  },
+  {
+   "id": "neg_other_mode",
+   "path": "neg_other_mode.dgibi",
+   "sha256": "5345a2c2b7f1f1034aa40a3f01ae2eb42d16066b122bbdd1d214749ebc9bd3a6",
+   "expected_error": {
+    "category": "MODELE",
+    "operator": "MODE",
+    "contains": "PLANDEFO"
+   }
+  },
+  {
+   "id": "neg_thermal_point",
+   "path": "neg_thermal_point.dgibi",
+   "sha256": "1585f9c7fd25a1392a79a73a5b662492a7e1370792839317993e4c46cabb6e33",
+   "expected_error": {
+    "category": "MODELE",
+    "operator": "MODE",
+    "contains": "MECANIQUE"
+   }
+  },
+  {
+   "id": "neg_bar",
+   "path": "neg_bar.dgibi",
+   "sha256": "859203e06a3e2fa2cec24574edf490f0c4e26c65b20434bdbfb680bf0e1f1965",
+   "expected_error": {
+    "category": "NON DISPONIBLE",
+    "operator": "MODE",
+    "contains": "SEG"
+   }
+  },
+  {
+   "id": "neg_beam",
+   "path": "neg_beam.dgibi",
+   "sha256": "c3895103b70f413e18668e09771b343c0e2813e2b4a5a120280c0fd9668f9c5c",
+   "expected_error": {
+    "category": "NON DISPONIBLE",
+    "operator": "MODE",
+    "contains": "POUT"
+   }
+  },
+  {
+   "id": "neg_shell",
+   "path": "neg_shell.dgibi",
+   "sha256": "c83b4f459e777aa394f7bccd901410b5b8403f05f3fb6fde7cc9ed51d11a6592",
+   "expected_error": {
+    "category": "NON DISPONIBLE",
+    "operator": "MODE",
+    "contains": "COQ2"
+   }
+  },
+  {
+   "id": "neg_porous",
+   "path": "neg_porous.dgibi",
+   "sha256": "c2d5470c768e7a96ee057f86dfba52641616507d71744eaa0925688c34b051d8",
+   "expected_error": {
+    "category": "NON DISPONIBLE",
+    "operator": "MODE",
+    "contains": "POREUX"
+   }
+  },
+  {
+   "id": "neg_viscoplastic",
+   "path": "neg_viscoplastic.dgibi",
+   "sha256": "d9726246ef2f14ba280c929a97a4523b747b84cdc0c3ae02519bc2bac9efeefc",
+   "expected_error": {
+    "category": "NON DISPONIBLE",
+    "operator": "MODE",
+    "contains": "VISCOPLASTIQUE"
+   }
+  },
+  {
+   "id": "neg_creep",
+   "path": "neg_creep.dgibi",
+   "sha256": "13190ba8ba993dfd28251340880cbefbd14f910d70c2008ed3c71c95650c9cb8",
+   "expected_error": {
+    "category": "NON DISPONIBLE",
+    "operator": "MODE",
+    "contains": "FLUAGE"
+   }
+  },
+  {
+   "id": "neg_damage",
+   "path": "neg_damage.dgibi",
+   "sha256": "3de1c39e971c7e5a6ad90ce648cd2705e42ee08ce3ac24a2d1237e12262152a0",
+   "expected_error": {
+    "category": "NON DISPONIBLE",
+    "operator": "MODE",
+    "contains": "ENDOMMAGEMENT"
+   }
+  },
+  {
+   "id": "neg_mass",
+   "path": "neg_mass.dgibi",
+   "sha256": "02342c5e07cee39da42a2dcdba3c503ef052abca2bb23ec55e5ca9cc1ed61981",
+   "expected_error": {
+    "category": "NON DISPONIBLE",
+    "operator": "MASS",
+    "contains": "MASS"
+   }
+  },
+  {
+   "id": "neg_damping",
+   "path": "neg_damping.dgibi",
+   "sha256": "f9da6d9a1d08e47811d7df4b9da1174ccb8e31e33b6114686d387848d44a363e",
+   "expected_error": {
+    "category": "NON DISPONIBLE",
+    "operator": "AMOR",
+    "contains": "AMOR"
+   }
+  },
+  {
+   "id": "neg_geometric",
+   "path": "neg_geometric.dgibi",
+   "sha256": "6166b77182d5ef8073585f9901ad2c757fe7f574b62b69287b21f8fe5d34a2de",
+   "expected_error": {
+    "category": "NON DISPONIBLE",
+    "operator": "KSIG",
+    "contains": "KSIG"
+   }
+  },
+  {
+   "id": "neg_gradient",
+   "path": "neg_gradient.dgibi",
+   "sha256": "c2ed337b9b1b036b81b3278deebaf23eac1bfdff1633c4545c968770affa479e",
+   "expected_error": {
+    "category": "NON DISPONIBLE",
+    "operator": "GRAD",
+    "contains": "GRAD"
+   }
+  },
+  {
+   "id": "neg_rotation_word",
+   "path": "neg_rotation_word.dgibi",
+   "sha256": "90c8b6d9dc4b3fb7e362b997b490bca4931e8fb14df0827308c7f3c2a1c084ee",
+   "expected_error": {
+    "category": "OPERANDE",
+    "operator": "BLOQ",
+    "contains": "UZ, RX"
+   }
+  },
+  {
+   "id": "neg_force_off_point",
+   "path": "neg_force_off_point.dgibi",
+   "sha256": "ad650c897fe9f7de818fbfbf1dd6c8b860d32605939385348315ff327dfc1bfc",
+   "expected_error": {
+    "category": "OPERANDE",
+    "operator": "RESO",
+    "contains": "UZ"
+   }
+  },
+  {
+   "id": "neg_no_section_motion",
+   "path": "neg_no_section_motion.dgibi",
+   "sha256": "89b5c3893f570caaa5648f2b3e959ad039f4e62da0047fa146cb5a05bf716904",
+   "expected_error": {
+    "category": "OPERANDE",
+    "operator": "SIGM",
+    "contains": "UZ"
+   }
+  },
+  {
+   "id": "neg_large",
+   "path": "neg_large.dgibi",
+   "sha256": "b99ed49efe304675841c5962114fb50f63b1025884169a5ef065c872df5f19fd",
+   "expected_error": {
+    "category": "NON DISPONIBLE",
+    "operator": "PASA",
+    "contains": "GRANDS_DEPLACEMENTS"
+   }
+  },
+  {
+   "id": "neg_dynamic",
+   "path": "neg_dynamic.dgibi",
+   "sha256": "1e9582e3cb5ddaf3f92bbd6d64cf22a2aa8e8fcbd60e6a2e822a54154a747e33",
+   "expected_error": {
+    "category": "NON DISPONIBLE",
+    "operator": "PASA",
+    "contains": "MASS"
+   }
+  }
+ ]
+}

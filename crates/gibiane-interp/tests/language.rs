@@ -249,7 +249,7 @@ fn misuse_is_reported() {
     fails("TAB = ACCR 1 ;", ErrorKind::Unsupported);
     let e = fails("TAB = 'VIBR' 'INTERVALLE' 1. 2. ;", ErrorKind::Operand);
     assert_eq!(e.operator.as_deref(), Some("VIBR"));
-    fails("OPTI DIME 2 MODE PLAN GENE ;", ErrorKind::Unsupported);
+    fails("OPTI DIME 3 ; OPTI MODE PLAN GENE ;", ErrorKind::Value);
     fails("OPTI DIME 4 ;", ErrorKind::Value);
 }
 

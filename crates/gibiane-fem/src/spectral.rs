@@ -33,7 +33,7 @@ pub fn assemble_symmetric(operator: &str, matrix: &Stiffness) -> Result<Dense> {
     let mut numbers = BTreeMap::<(NodeId, usize), (Dof, usize)>::new();
     for block in matrix.elements() {
         block.check()?;
-        for elem in block.support.elements() {
+        for elem in block.elements() {
             for &(local, name) in &block.dofs {
                 numbers.entry((elem[local], primal_rank(name))).or_insert(((elem[local], name), 0));
             }
@@ -54,7 +54,7 @@ pub fn assemble_symmetric(operator: &str, matrix: &Stiffness) -> Result<Dense> {
     let mut rows = vec![vec![0.0; n]; n];
     for block in matrix.elements() {
         let size = block.dofs.len();
-        for (elem, k) in block.support.elements().zip(block.data().chunks_exact(size * size)) {
+        for (elem, k) in block.elements().zip(block.data().chunks_exact(size * size)) {
             let at: Vec<usize> =
                 block.dofs.iter().map(|&(l, name)| numbers[&(elem[l], primal_rank(name))].1).collect();
             for (i, row) in k.chunks_exact(size).enumerate() {

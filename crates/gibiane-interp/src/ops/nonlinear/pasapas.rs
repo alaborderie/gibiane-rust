@@ -324,7 +324,7 @@ fn on_the_structure(it: &Interp, settings: &Settings, loads: &[Load]) -> Result<
     }
     let model = settings.model(it, "MODELE")?.ok_or_else(|| absent("MODELE"))?;
     let nodes: std::collections::HashSet<_> =
-        model.zones.iter().flat_map(|z| z.support.conn.iter().map(|&n| it.nodes.canonical(n))).collect();
+        model.zones.iter().flat_map(|z| z.nodes().map(|n| it.nodes.canonical(n))).collect();
     let off = |l: &&Load| {
         let placed = l.field.comps.iter().filter(|c| c.0 != MULTIPLIER_DUAL);
         l.libre && placed.flat_map(|c| c.1.keys()).any(|&n| !nodes.contains(&it.nodes.canonical(n)))

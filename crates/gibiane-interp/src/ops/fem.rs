@@ -34,14 +34,74 @@ fn check_element(kind: ElemKind) -> Result<()> {
     Err(Error::unsupported(format!("MODE : pas d'element fini sur {}{how}", kind.name())))
 }
 
-/// `MODE geometry formulation behaviour... elements...`
+/// The calculation mode of a new model, with the support point of `'DPGE' P1`, or
+/// else that of `OPTI MODE PLAN GENE P1`.
+fn calculation_mode(it: &Interp, args: &mut Args) -> Result<Space> {
+    let given = args.after("DPGE")?;
+    let Space::GeneralizedPlaneStrain(common) = it.options.space else {
+        return match given {
+            None => Ok(it.options.space),
+            Some(_) => Err(model_error(format!(
+                "MODE DPGE demande OPTI MODE PLAN GENE, pas le mode {}",
+                it.options.space.name()
+            ))),
+        };
+    };
+    let pole = match given.map(|i| (i.describe(), i.value)) {
+        None => common,
+        Some((_, Value::Point(own))) => Some(own),
+        Some((other, _)) => return Err(Error::operand(format!("DPGE attend un POINT, pas {other}"))),
+    };
+    if args.keyword(&["DPGE"]).is_some() {
+        return Err(Error::operand("DPGE donne deux fois"));
+    }
+    Ok(Space::GeneralizedPlaneStrain(pole.map(|n| it.nodes.canonical(n))))
+}
+
+/// The mode of a zone without displacements: no unknown of the whole section.
+fn without_pole(space: Space) -> Space {
+    if space.is_generalized() { Space::GeneralizedPlaneStrain(None) } else { space }
+}
+
+/// Refuses what has no generalized plane strain here, then a missing support point.
+fn check_generalized(space: Space, physics: Physics, behaviour: Behaviour, kind: ElemKind) -> Result<()> {
+    if !space.is_generalized() {
+        return Ok(());
+    }
+    let solid = matches!(kind, ElemKind::Tri3 | ElemKind::Qua4 | ElemKind::Tri6 | ElemKind::Qua8);
+    if physics != Physics::Elastic || !solid {
+        return Err(Error::unsupported(format!(
+            "{} sur {} en mode PLAN GENE : seuls les massifs TRI3, QUA4, TRI6 et QUA8 sont disponibles",
+            physics.name(),
+            kind.name()
+        )));
+    }
+    if !matches!(behaviour, Behaviour::Isotropic | Behaviour::Orthotropic) && !behaviour.is_plastic() {
+        return Err(Error::unsupported(
+            "ENDOMMAGEMENT, FLUAGE et VISCOPLASTIQUE en mode PLAN GENE : seuls ELASTIQUE et PLASTIQUE sont disponibles",
+        ));
+    }
+    if space.pole().is_none() {
+        return Err(model_error(
+            "le mode PLAN GENE demande un point support : MODE ... 'DPGE' P1, ou OPTI MODE PLAN GENE P1",
+        ));
+    }
+    Ok(())
+}
+
+/// `MODE geometry formulation behaviour... elements... ('DPGE' P1)`
 pub fn model(it: &mut Interp, args: &mut Args) -> Out {
+    let named = args.items.iter().filter_map(Item::as_word).any(|w| short(w) == "DPGE");
+    let space = calculation_mode(it, args)?;
     let mesh = args.need_mesh()?;
     let mut given = Vec::new();
     while let Some(w) = args.word() {
         given.push(w.trim_end().to_uppercase());
     }
     let words: Vec<String> = given.iter().map(|w| short(w)).collect();
+    if named && !words.first().is_some_and(|w| w == "MECA") {
+        return Err(model_error("DPGE ne concerne que la formulation MECANIQUE"));
+    }
     if words.first().is_some_and(|w| w == "DIFF") {
         return diffusion_model(it, &mesh, &given[1..]);
     }
@@ -138,7 +198,7 @@ pub fn model(it: &mut Interp, args: &mut Args) -> Out {
     if creep && behaviour == Behaviour::Isotropic {
         return Err(Error::unsupported("FLUAGE : seuls NORTON, MAXWELL et KELVIN sont disponibles"));
     }
-    let space = it.options.space;
+    let space = if thermal { without_pole(space) } else { space };
     if it.options.dim == 0 {
         return Err(model_error("donner OPTI DIME avant MODE"));
     }
@@ -214,6 +274,9 @@ pub fn model(it: &mut Interp, args: &mut Args) -> Out {
             };
             return Err(Error::unsupported(format!("{law} pour {} sur {name}", physics.name())));
         }
+        if !thermal {
+            check_generalized(space, physics, behaviour, kind)?;
+        }
         out.zones.push(ModelZone { behaviour, ..ModelZone::new(Rc::new(zone.clone()), physics, space) });
     }
     if out.zones.is_empty() {
@@ -246,7 +309,7 @@ fn diffusion_model(it: &Interp, mesh: &Mesh, words: &[String]) -> Out {
     if it.options.dim == 0 {
         return Err(model_error("donner OPTI DIME avant MODE"));
     }
-    let space = it.options.space;
+    let space = without_pole(it.options.space);
     if matches!(space, Space::Fourier(_)) {
         return Err(Error::unsupported("DIFFUSION en mode FOUR"));
     }
@@ -384,6 +447,9 @@ fn pressure_model(it: &Interp, mesh: &Mesh, physics: Physics, elements: &[String
     let space = it.options.space;
     if matches!(space, Space::Fourier(_)) {
         return Err(Error::unsupported(format!("{} en mode FOUR", physics.name())));
+    }
+    if space.is_generalized() {
+        return Err(Error::unsupported(format!("{} en mode PLAN GENE", physics.name())));
     }
     let mut out = Model::default();
     for zone in mesh.zones.iter().filter(|z| !z.is_empty()) {
@@ -638,6 +704,11 @@ fn unknown_names(it: &Interp, args: &mut Args) -> Result<Vec<&'static str>> {
         let word = word.to_uppercase();
         let names: &[&'static str] = match short(&word).as_str() {
             "DEPL" => space.translations(),
+            "ROTA" if space.is_generalized() => {
+                return Err(Error::operand(
+                    "ROTA en mode PLAN GENE : nommer UZ, RX ou RY, et le point support",
+                ));
+            }
             "ROTA" => space.rotations(),
             option @ ("RADI" | "ORTH" | "DIRE") => {
                 return Err(Error::unsupported(format!("option {option}")));
@@ -763,7 +834,9 @@ pub fn force(it: &mut Interp, args: &mut Args) -> Out {
 }
 
 pub fn moment(it: &mut Interp, args: &mut Args) -> Out {
-    nodal_load(it, args, &["RX", "RY", "RZ"])
+    let axes: &[&'static str] =
+        if it.options.space.is_generalized() { &["RX", "RY"] } else { &["RX", "RY", "RZ"] };
+    nodal_load(it, args, axes)
 }
 
 /// A vector, or `name value` pairs, then the support.

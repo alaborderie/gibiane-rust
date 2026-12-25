@@ -5,7 +5,7 @@ use crate::material::{
 };
 use crate::model_error;
 use crate::shape::{GaussPoint, RulePoint, centre, gauss_points, mass_quadrature, stiffness_rule};
-use crate::{fluid, porous, shell};
+use crate::{fluid, plan_gene, porous, shell};
 use gibiane_core::mesh::{cross, sub, unit};
 use gibiane_core::{
     Behaviour, ElemField, ElementBlock, Error, Mesh, Model, ModelZone, NodeId, NodeStore, Physics, Real,
@@ -92,6 +92,7 @@ pub fn mass(nodes: &NodeStore, model: &Model, material: &ElemField) -> Result<St
     if massive.zones.iter().any(|z| z.physics == Physics::Porous) {
         return Err(Error::unsupported("MASS d'un modele POREUX (dynamique)"));
     }
+    plan_gene::refuse(model, "MASS")?;
     fluid::check_units(&massive, material)?;
     assemble_scaled(&massive, material, StiffnessKind::Mass, Some("RHO"), |zone, props| match zone.physics {
         Physics::Bar | Physics::Elastic => {
@@ -114,6 +115,7 @@ pub fn damping(nodes: &NodeStore, model: &Model, material: &ElemField) -> Result
     if let Some(z) = model.zones.iter().find(|z| z.physics.has_pressure()) {
         return Err(Error::unsupported(format!("AMOR d'un modele {}", z.physics.name())));
     }
+    plan_gene::refuse(model, "AMOR d'un modele")?;
     assemble_scaled(model, material, StiffnessKind::Damping, Some("VISQ"), |zone, props| {
         (!zone.physics.is_scalar()).then(|| elastic(nodes, zone, props, "VISQ"))
     })
@@ -128,7 +130,12 @@ pub fn rayleigh_damping(terms: &[(Real, Rc<Stiffness>)]) -> Stiffness {
 
 /// Matrix of a zone given by its element values.
 pub fn block(zone: &ModelZone, data: Vec<f64>) -> Rc<StiffBlock> {
-    Rc::new(StiffBlock::Elements(ElementBlock::computed(zone.support.clone(), zone_dofs(zone), data)))
+    Rc::new(StiffBlock::Elements(computed(zone, data)))
+}
+
+fn computed(zone: &ModelZone, data: Vec<f64>) -> ElementBlock {
+    let pole = zone.space.pole();
+    ElementBlock { pole, ..ElementBlock::computed(zone.support.clone(), zone_dofs(zone), data) }
 }
 
 /// One block per zone; `matrices` gives `None` where the physics does not fit.
@@ -167,7 +174,7 @@ fn assemble_scaled<'a>(
             };
             model_error(format!("un modele {wanted} est attendu"))
         })??;
-        let one = ElementBlock::computed(zone.support.clone(), zone_dofs(zone), data);
+        let one = computed(zone, data);
         let one = match props.origin() {
             Some((parameters, error)) => {
                 let formula = format!("{kind:?} {:?} {:?} {:?}", zone.physics, zone.space, zone.behaviour);
@@ -190,15 +197,20 @@ fn proportional(zone: &ModelZone, factor: Option<&'static str>, props: &Properti
     if factor != "RHO" && zone.behaviour == Behaviour::Orthotropic {
         out.clear();
     }
-    let filled = zone.physics == Physics::Bar
-        || (zone.physics == Physics::Elastic && zone.space != Space::PlaneStrain);
+    let filled =
+        zone.physics == Physics::Bar || (zone.physics == Physics::Elastic && !is_unit_slice(zone.space));
     if filled {
         out.extend(section_names(zone).iter().copied().find(|n| props.has(n)));
     }
     out
 }
 
-/// Unknowns of one element, node by node.
+/// Whether the mode describes a slice of unit thickness, whatever the material says.
+fn is_unit_slice(space: Space) -> bool {
+    space == Space::PlaneStrain || space.is_generalized()
+}
+
+/// Unknowns of one element, node by node, then those of the whole section.
 pub fn zone_dofs(zone: &ModelZone) -> Vec<(usize, &'static str)> {
     let names: Vec<&'static str> = match zone.physics {
         Physics::Conduction | Physics::Convection | Physics::Radiation => vec!["T"],
@@ -211,7 +223,12 @@ pub fn zone_dofs(zone: &ModelZone) -> Vec<(usize, &'static str)> {
         Physics::Interface => [zone.space.translations(), &["P"]].concat(),
         Physics::Porous => return porous::dofs(zone),
     };
-    (0..zone.support.kind.nodes()).flat_map(|n| names.iter().map(move |&name| (n, name))).collect()
+    let count = zone.support.kind.nodes();
+    let mut out: Vec<_> = (0..count).flat_map(|n| names.iter().map(move |&name| (n, name))).collect();
+    if zone.space.pole().is_some() {
+        out.extend(plan_gene::UNKNOWNS.map(|name| (count, name)));
+    }
+    out
 }
 
 /// `RIGI 'UX' k GEO` and `MASS 'UX' m GEO`: springs to the ground, or point
@@ -234,6 +251,7 @@ pub fn nodal_matrix(
             error: 0.0,
             source: Source::DATA,
             support,
+            pole: None,
         }),
         kind,
     )
@@ -490,7 +508,7 @@ fn turn(r: &[[f64; 3]; 3], k: &[[f64; 12]; 12], rows: &[usize], out: &mut Vec<f6
     }
 }
 
-/// Strain of each unknown of an element, node by node: `XX YY ZZ XY (XZ YZ)`
+/// Strain of each unknown of an element, in the order of [`zone_dofs`]: `XX YY ZZ XY (XZ YZ)`
 /// with engineering shears, `RR ZZ TT RZ (RT ZT)` around an axis, or the axial
 /// strain of a bar.
 pub fn strain_columns(zone: &ModelZone, p: &GaussPoint) -> Vec<Tensor> {
@@ -514,6 +532,9 @@ pub fn strain_columns(zone: &ModelZone, p: &GaussPoint) -> Vec<Tensor> {
             out.extend([[x, 0.0, hoop, y, 0.0, 0.0], [0.0, y, 0.0, x, 0.0, 0.0]]);
         }
     }
+    if zone.space.pole().is_some() {
+        out.extend(plan_gene::columns(p));
+    }
     out
 }
 
@@ -525,7 +546,7 @@ pub fn thickness<'a>(
 ) -> Result<impl Fn(usize, usize) -> f64 + use<'a>> {
     let found = match zone.physics {
         Physics::Bar => Some(props.require("SECT", rule)?),
-        Physics::Elastic | Physics::Porous if zone.space == Space::PlaneStrain => None,
+        Physics::Elastic | Physics::Porous if is_unit_slice(zone.space) => None,
         Physics::Liquid if zone.space == Space::PlaneStrain && zone.support.kind.dim() == 2 => None,
         _ => props.first(section_names(zone), rule)?,
     };
@@ -551,7 +572,7 @@ pub fn material_stiffness(
     let kind = zone.support.kind;
     let rule = stiffness_rule(zone);
     let depth = thickness(zone, props, &rule)?;
-    let size = zone.space.translations().len() * kind.nodes();
+    let size = zone_dofs(zone).len();
     let mut out = vec![0.0; zone.support.len() * size * size];
     for (e, (elem, k)) in zone.support.elements().zip(out.chunks_exact_mut(size * size)).enumerate() {
         for (g, p) in gauss_points(kind, &rule, nodes, elem, zone.space)?.iter().enumerate() {
