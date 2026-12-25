@@ -81,7 +81,7 @@ pub use shape::{stiffness_points, volume_weights};
 pub use solve::{Solver, solve};
 pub use spectral::{Dense, Pod, Spectrum, assemble_symmetric, diagonalize, pod, pod_by_unknowns};
 pub use stability::check_step;
-pub use tendon::{DrawIn, Friction, Stressed, distance, stress_tendon, tendon_forces, transfer};
+pub use tendon::{DrawIn, Friction, Stressed, check_cable, distance, stress_tendon, tendon_forces, transfer};
 pub use thermal::{Heat, HeatOptions, HeatState, Supply};
 pub use varying::{check_temperature_law, varies};
 

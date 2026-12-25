@@ -665,7 +665,12 @@ pub fn list(it: &mut Interp, args: &mut Args) -> Out {
         Value::Procedure(p) => head.push_str(&format!(" {}", p.name)),
         Value::Loading(loads) => {
             for load in loads.iter() {
-                lines.push(format!("  chargement {} : {} point(s)", load.name, load.field.nodes().len()));
+                let libre = if load.libre { " LIBRE" } else { "" };
+                lines.push(format!(
+                    "  chargement {} : {} point(s){libre}",
+                    load.name,
+                    load.field.nodes().len()
+                ));
             }
         }
         Value::Deformed(shapes) => head.push_str(&format!(" de {} maillage(s)", shapes.len())),

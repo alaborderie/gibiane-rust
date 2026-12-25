@@ -37,7 +37,7 @@ DIGEST = re.compile(r"[0-9a-f]{64}\Z")
 # refuses it by name (COLLISIONS).
 INTENDED_ALIASES = {"PASAPAS": "PASA"}
 # Same name as one of our operators, but the notice describes another operation.
-SEMANTIC_CONFLICTS = frozenset({"PREC", "DIAG"})
+SEMANTIC_CONFLICTS = frozenset({"DIAG"})
 
 STATUSES = (
     "exact_match",

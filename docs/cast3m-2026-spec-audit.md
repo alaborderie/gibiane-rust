@@ -5,15 +5,15 @@ Cast3M 2026 macOS arm64 notices (`dd882fe9…`). `inventory/notices-2026/build.p
 verifies all 1,099 `.notice` files against `SHA256SUMS` and `inventory.json`.
 The metadata reconciliation is in
 [`reconciliation.json`](../inventory/notices-2026/reconciliation.json). Of the
-1,099 notice names, **158 reach the Rust operator of the same name**: 157 by an
+1,099 notice names, **159 reach the Rust operator of the same name**: 158 by an
 exact name and one, `PASAPAS`, by its intended four-letter form `PASA`. The
 others are not coverage:
 
 | `dispatch_status` | Notices | Meaning |
 | --- | ---: | --- |
-| `exact_match` | 157 | Same name as a registered operator. |
+| `exact_match` | 158 | Same name as a registered operator. |
 | `intended_four_letter_alias` | 1 | `PASAPAS` to `PASA`. |
-| `exact_name_semantic_conflict` | 2 | `PREC` and `DIAG`: same name, different operation. |
+| `exact_name_semantic_conflict` | 1 | `DIAG`: same name, different operation. |
 | `refused_prefix_collision` | 41 | An unrelated name that the four-letter rule would send to another operator, e.g. `CONTINU` to `CONT`, `LIREFLOT` to `LIRE`, `TABLO2D` to `TABL`, `TRANSFER` to `TRAN`. Since Wave 11-A the dispatch refuses each by name as unavailable. |
 | `four_letter_prefix_collision` | 0 | The same, not refused. The tests require zero. |
 | `not_in_rust` | 898 | No registered operator. |
@@ -41,9 +41,9 @@ extension/gap rather than compatibility.
 
 | Rank | Surface and notices | Current engine syntax/behaviour | Cast3M 2026 notice summary (original prose) | Wave 11 alignment |
 | --- | --- | --- | --- | --- |
-| P0 | `PREC` vs `PRECONT` (`prec.notice`; no `precont.notice`) | `PRECONT` is our tendon prestress result with cable, `'TENS'`, `'ANCR'`, friction and draw-in options; `PREC` is an exact alias for it. | `PREC` is a different operator that computes losses and effective stresses on an armour/bar model, taking a model, a material field and an initial cable force, with optional loss table, support mesh/point and initial stress field. Its loss table uses friction, anchorage slip and steel-relaxation keys. No `PRECONT` notice exists in the 2026 set. | Stop aliasing `PREC` to `PRECONT` before anything else. Implement `PREC` with the notice signature and loss-table names; keep `PRECONT` clearly labelled as an engine extension or rename it. |
+| P0, done in 15-A | `PREC` vs `PRECONT` (`prec.notice`; no `precont.notice`) | At the time of the audit: `PRECONT` is our tendon prestress result with cable, `'TENS'`, `'ANCR'`, friction and draw-in options; `PREC` is an exact alias for it. | `PREC` is a different operator that computes losses and effective stresses on an armour/bar model, taking a model, a material field and an initial cable force, with optional loss table, support mesh/point and initial stress field. Its loss table uses friction, anchorage slip and steel-relaxation keys. No `PRECONT` notice exists in the 2026 set. | Stop aliasing `PREC` to `PRECONT` before anything else. Implement `PREC` with the notice signature and loss-table names; keep `PRECONT` clearly labelled as an engine extension or rename it. |
 | P0, done in 11-A | `DIAGNEG` vs `DIAG` (`diag.notice`) | At the time of the audit: `DIAG` is registered with `'VALP'` eigen-table, matrix-diagonal and field-diagonal forms. Dispatch also truncates longer names to four letters, so `DIAGNEG` resolves to `DIAG` and returns a diagonal field for a stiffness matrix. | The file `diag.notice` documents the distinct operator `DIAGNEG`, whose single operand is a stiffness matrix and whose result is an integer count of negative eigenvalues (after Lagrange multipliers). The set has no separate notice specifying our `DIAG` forms. | Register an exact `DIAGNEG` route (or explicit unavailable refusal) and prevent first-four alias dispatch from capturing it. Do not claim the `diag.notice` file as specification for `DIAG`. |
-| P0 | `CHAR` and follower loads (`char.notice`, `pasapas.notice`) | `CHAR` accepts a node field plus one `EVOLUTION` and an optional name; our follower keywords are the engine names `'PSUI'` and `'FSUI'` with an extra boundary/axis mesh. Standard loads are not transported by default. | `CHAR` accepts optional names, point/element/table/list forms, optional time functions, and modifiers that declare a load free or tied (`LIBRE`/`LIE`), translated, rotated or trajectory-driven. `char.notice` contains no `PSUI`/`FSUI` keyword; the tied/free distinction and geometry transport are part of the load definition. | Align the core `CHAR` forms and `LIBRE`/`LIE` semantics first; remove or quarantine the non-notice `PSUI`/`FSUI` keywords from the compatibility surface and map follower physics onto the notice-compatible load model. |
+| P0, partly done in 15-A | `CHAR` and follower loads (`char.notice`, `pasapas.notice`) | At the time of the audit: `CHAR` accepts a node field plus one `EVOLUTION` and an optional name; our follower keywords are the engine names `'PSUI'` and `'FSUI'` with an extra boundary/axis mesh. Standard loads are not transported by default. | `CHAR` accepts optional names, point/element/table/list forms, optional time functions, and modifiers that declare a load free or tied (`LIBRE`/`LIE`), translated, rotated or trajectory-driven. `char.notice` contains no `PSUI`/`FSUI` keyword; the tied/free distinction and geometry transport are part of the load definition. | Align the core `CHAR` forms and `LIBRE`/`LIE` semantics first; remove or quarantine the non-notice `PSUI`/`FSUI` keywords from the compatibility surface and map follower physics onto the notice-compatible load model. |
 | P0 | `CONFIGUR` / `FORME` / `CONF` (`form.notice`, `conf.notice`, `opti.notice`) | `CONFIGUR` is an engine `OPTI 'CONF'` snapshot/restore of interpreter options. No `FORME` or `CONF` operator is registered; `FORM` is only tolerated as an ignored format word in file directives. | `FORME` is a function/directive over a coordinate `CONFIGURATION` field, optionally updated by a displacement field and optionally refreshing local frames. `CONF` transports stress/strain/characteristic fields from another configuration. The 47-option `OPTI` notice does not list a `CONF` option. | Keep the options snapshot as a clearly non-Cast3M extension (or rename it); do not bind `CONFIGUR` to Cast3M's geometric configuration. Implement `FORME`/`CONF` later or refuse them explicitly with a clear unavailable status. |
 | P1, partly done in 13-C | `POD` (`pod.notice`) | At the time of the audit: `POD` takes a table of snapshots, supports only `'NBMO'` n, `'ENER'` e and an optional metric matrix (a bare integer mode count is rejected), and returns a table with our own keys (`POD`, singular values, coefficients, energy shares). | `POD` accepts either a list of fields or a result table with variable/time-component selection, chooses a method (`SNAPSHOTS` or `CLASSIQUE`), optional metric matrix, a mode count given as a positional integer operand (the notice calls it `NBMOD`; it is not a keyword), and optionally returns a `BASE_MODALE` table (`TBAS`, optional mesh) or list outputs with `VALEUR_PROPRE` per mode. | Done in 13-C: `LISTCHPO` and result tables (`PASAPAS`, `DYNAMIC`, `EXEC` subtypes or a named result), step and component lists, `'SNAPSHOTS'`/`'CLASSIQUE'`, positional `NBMOD`, `'TBAS'` with its mesh, `VALEUR_PROPRE` per mode, unit largest component, multipliers left out. `'NBMO'`, `'ENER'` and the engine table (no method, no `'TBAS'`) stay as extensions. `FREQUENCE` is not written: the notice mentions it without defining it. See [`notice-forms.md`](notice-forms.md). |
 | P1 | `DYNE` (`dyne.notice`) | `DYNE` accepts an optional house word `NEWMARK`, then a base/settings table, loadings, step count, time step, save interval and reduced damping; it returns our `RESULTAT_DYNE` table. | `DYNE` has two documented forms: a modal/matrix form with an explicit scheme word (`DE_VOGELAERE`, `DIFFERENCES_CENTREES`, `ACCELERATION_MOYENNE` or `FOX_GOODWIN`), base/matrix tables, damping, link/free-force/initial-condition tables and an output-request table; the second form takes a `PASAPAS`-subtype table with a scheme word. | Replace the `NEWMARK` house entry with the notice scheme keywords and table layout. Align output request/result names before exposing `DYNE` as compatible; refuse unknown scheme words rather than treating them as unsupported after accepting a house name. |
@@ -251,21 +251,73 @@ here was compared with a run of Cast3M: the tests are analytical.
 See `docs/diffusion.md`. The evidence is analytical (`corpus/diffusion/`); the 18
 external scripts stopped by this formulation were not run again.
 
+## Done in Wave 15-A
+
+None of it is checked against Cast3M: the oracle is still `BLOCKED`.
+
+- **`PREC`** is its own operator: `PREC model material F1 (table) (mesh | point)
+  (initial stresses)`, on `BARR` models over `SEG2`. Each connected line is a
+  cable. It returns an `MCHAML` of subtype `CONTRAINTES` with `EFFX`, the force
+  our bar operators read, and `SMXX`, that force over `SECT` (our addition).
+- Choices where the notice says nothing:
+  - Without a loss table nothing is lost. With one, the keys left out take the
+    values of the notice, so friction and relaxation act.
+  - Without a support mesh or point, `F1` is applied at the last point of each
+    line, in its mesh order.
+  - The relaxation is the final one of BPEL 91,
+    `0.06 RH10 (sigma / FPRG - RMU0) sigma`, on the stress left by friction and
+    draw-in, nothing below `RMU0`. It is taken on the mean force of each element.
+  - Initial stresses are added to the result, with a warning. `PRE0` must hold
+    finite `EFFX` and `SMXX` with `SMXX = EFFX / SECT` of `MATARM`: a field does
+    not record its model and material, so another section is refused but another
+    material of the same section is not detected.
+  - A draw-in that reaches the elastic elongation of the cable (`F1 L / (E S)`
+    without friction) is refused rather than left at zero tension.
+  - With `RH10` above zero, a stress above `FPRG` before relaxation is refused.
+  - A force or stress beyond `f64`, or a friction exponent that overflows, is a
+    `VALEUR` error.
+  - Every cable is checked first, with or without a loss table: segments of no
+    length, and angles of 90 degrees or more, are refused.
+- Refused as `NON DISPONIBLE`: other formulations or elements, table keys not
+  in the notice, `SECT` that varies inside an element, a draw-in with `YOUN*SECT`
+  that varies along a cable or that goes past the zone of its anchorage when
+  both ends are stressed. `ARMATURE` and `MARR` are still refused by `MODE`.
+- **`PRECONT`** keeps its syntax and results. It is an engine extension.
+- **`CHAR`** reads `LIBRE`/`LIE` (default `LIE`) and series of fields in time as two tables or a `LISTREEL` with a
+  `LISTCHPO` (linear between instants, constant outside; `DIME` of the result
+  counts one load per instant). The general `LISTOBJE` form is read for
+  `LISTCHPO` only. The evolution of one field is optional in the notice and still
+  required here: `corpus/wave8-ops-procs/neg_char_sans_evolution` expects the
+  refusal.
+- A nodal load on the structure moves with its node, direction unchanged: that
+  is what `PASAPAS` did and still does for `LIE`, and `LIBRE` on the nodes of the
+  model is, in small displacements (`GRANDS_DEPLACEMENTS = FAUX`), the same
+  load: reference and deformed configurations coincide. With
+  `GRANDS_DEPLACEMENTS = VRAI` any `LIBRE` load is refused, since projecting it
+  onto the deformed structure is not done. Imposed values (`DIMP`, `TIMP`, `CIMP`)
+  take `LIBRE` under the same limit. `LIBRE` elsewhere, `DYNE` with `LIBRE`,
+  `TRAN`/`ROTA`/`TRAJ`, `MCHAML` loads and `MODE`/`MATE`/`MAIL`/`RIGI` loadings are
+  refused. `SAUV`/`REST` keep the flag; files without `LIBRE` are written as before.
+- **`PSUI`/`FSUI`** keep working, without a warning. They are engine extensions
+  for loads whose direction turns with the structure, and refuse `LIBRE`.
+
 ## Wave 11 alignment queue
 
-1. **Stop wrong dispatch first.** Split `PREC` from `PRECONT`: a script that calls
-   the `PREC` of the notice still reaches our tendon operator. `DIAGNEG` and the
-   41 colliding names are done.
+1. **Stop wrong dispatch first.** Done: `PREC` is split from `PRECONT` (15-A),
+   `DIAGNEG` and the 41 colliding names (11-A, 13-A).
 2. **Quarantine house names and extensions.** `CONFIGUR`/`OPTI CONF`,
-   `PSUI`/`FSUI`, `DYN_NL`, `GIBI`, and `POROUS VISQ` must not masquerade as
-   2026 names. Rename or explicitly mark them as engine extensions; make the
-   notice spelling take priority.
-3. **Align existing operator contracts.** `POD`, `DYNE`, `PRES`,
-   `SORT`, `LIRE` and `CHAR` already have real work behind them; add their
-   notice keywords/result shapes and remove extra operands that conflict.
+   `DYN_NL`, `GIBI`, and `POROUS VISQ` must not masquerade as 2026 names. Rename
+   or explicitly mark them as engine extensions; make the notice spelling take
+   priority. `PSUI`/`FSUI` and `PRECONT` are documented as extensions (15-A).
+3. **Align existing operator contracts.** `POD`, `DYNE`, `PRES`, `SORT` and
+   `LIRE` already have real work behind them; add their notice keywords/result
+   shapes and remove extra operands that conflict. `CHAR` still lacks the default
+   constant evolution, `MCHAML` loads, the moving forms `TRAN`/`ROTA`/`TRAJ`, the `MAIL`/`MODE`/`RIGI`
+   loadings and the carrying of an off-structure `LIBRE` load onto the structure.
 4. **Align model/material vocabulary.** Add the official fluid/porous element
-   aliases and the missing `LIQUIDE`/`POREUX` keys. The coupled-formulation order,
-   porous `VISC` and the negative-`ATRA` regimes are done.
+   aliases, the `ARMATURE`/`MARR` bar formulations of `PREC` and the missing
+   `LIQUIDE`/`POREUX` keys. The coupled-formulation order, porous `VISC` and the
+   negative-`ATRA` regimes are done.
 5. **Then widen coverage.** Implement the
    notice-listed `RIGI`/`OPTI` branches, then the remaining `SORT`/`LIRE`
    formats and `PASAPAS` keys as separate verified units. Keep every new

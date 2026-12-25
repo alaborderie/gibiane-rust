@@ -100,8 +100,8 @@ class Reconciliation(unittest.TestCase):
         self.assertEqual(
             denominators["dispatch_status"],
             {
-                "exact_match": 157,
-                "exact_name_semantic_conflict": 2,
+                "exact_match": 158,
+                "exact_name_semantic_conflict": 1,
                 "intended_four_letter_alias": 1,
                 "refused_prefix_collision": 41,
                 "four_letter_prefix_collision": 0,
@@ -109,7 +109,7 @@ class Reconciliation(unittest.TestCase):
             },
         )
         self.assertEqual(sum(denominators["dispatch_status"].values()), 1099)
-        self.assertEqual(denominators["intended_name_dispatch"], 158)
+        self.assertEqual(denominators["intended_name_dispatch"], 159)
         self.assertEqual(denominators["raw_lookup_hits"], 160)
         self.assertEqual(
             denominators["v1_items_with_notice"],
@@ -236,8 +236,10 @@ class Reconciliation(unittest.TestCase):
         self.assertEqual(aliases, ["PASAPAS"])
 
     def test_exact_name_semantic_conflicts_are_flagged(self):
-        for name in ("PREC", "DIAG"):
-            self.assert_row(name, "exact_name_semantic_conflict", "exact", name)
+        self.assert_row("DIAG", "exact_name_semantic_conflict", "exact", "DIAG")
+        # `PREC` runs the operator of its notice; `PRECONT` has no notice.
+        self.assert_row("PREC", "exact_match", "exact", "PREC")
+        self.assertNotIn("PRECONT", self.rows_by_name())
 
     def test_unreviewed_prefix_hit_is_a_collision(self):
         self.assertEqual(

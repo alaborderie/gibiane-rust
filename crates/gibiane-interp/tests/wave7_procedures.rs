@@ -127,13 +127,20 @@ fn a_tendon_off_the_axis_of_a_beam_in_space() {
 }
 
 #[test]
-fn prec_is_an_alias_that_leaves_precision_alone() {
+fn precont_keeps_the_tendon_and_precision_stays_free() {
     let r = ok("OPTI DIME 2 ELEM SEG2 ; A = 0. 0. ; B = 2. 0. ; L = DROI 4 A B ;
-         R = PREC L 'TENS' 10. 'FROT' 0.2 'ANCR' B ; T = EXTR R.TENSION TENS A ;
+         R = PRECONT L 'TENS' 10. 'FROT' 0.2 'ANCR' B ; T = EXTR R.TENSION TENS A ;
          M = MOT 'PRECISION' ; PRECISION = 2. ;");
     close(r.real("T"), 10.0, 1e-12);
     assert_eq!(r.word("M"), "PRECISION");
     close(r.real("PRECISION"), 2.0, 1e-12);
+    // The former alias: `PREC` is now the operator of the notice.
+    let e = fails(
+        "OPTI DIME 2 ELEM SEG2 ; A = 0. 0. ; B = 2. 0. ; L = DROI 4 A B ;
+         R = PREC L 'TENS' 10. 'ANCR' B ;",
+        ErrorKind::Operand,
+    );
+    assert!(e.message.contains("PRECONT"), "{e}");
 }
 
 #[test]

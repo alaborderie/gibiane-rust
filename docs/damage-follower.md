@@ -86,6 +86,9 @@ CH2 = 'CHAR' 'FSUI' FORCES AXE EVOL ;  AXE : MAILLAGE d'un seul SEG2
 TAB . 'CHARGEMENT' = CH1 'ET' CH2 'ET' ... ;
 ```
 
+`PSUI` et `FSUI` sont des extensions du moteur, absentes de la notice de `CHAR`.
+`'LIBRE'` y est refusé.
+
 **`PSUI`** : pression normale au bord déformé, `f = -∫ p N n da`. Comme pour
 `PRES 'MASS'`, une valeur positive pousse vers la matière, quelle que soit
 l'orientation du bord. Le bord est celui d'éléments massifs (2D, axisymétrique, 3D).

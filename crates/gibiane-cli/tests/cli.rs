@@ -803,3 +803,126 @@ fn erre_zero_leaves_the_exit_code_at_zero() {
         assert_eq!(text(&out.stdout).contains(" suite"), exit == 0);
     }
 }
+
+/// `PREC` of the notice, `PRECONT` of the engine and a `LIBRE` load kept by a
+/// file, through the binary.
+#[test]
+fn prestress_and_libre_loads() {
+    let sauv = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("cli_libre.sauv");
+    let sauv = sauv.to_str().unwrap();
+    let source = format!(
+        "OPTI ECHO 0 DIME 2 MODE PLAN CONT ELEM SEG2 ;
+A = 0. 0. ; B = 10. 0. ; L = DROI 5 A B ;
+MO = MODE L MECANIQUE ELASTIQUE BARR ; MA = MATE MO YOUN 2.E11 NU 0.3 SECT 1.E-3 ;
+T = TABL ; T.'PHIF' = 0.05 ; T.'RH10' = 0. ;
+P = PREC MO MA 1.E6 T ; S = MAXI (EXCO SMXX P) ;
+R = PRECONT L 'TENS' 1000. 'PHI' 0.05 'ANCR' A ; TB = EXTR R.TENSION TENS B ;
+Q = 0. 1. ; C = CHAR 'MECA' (FORC FX 1. Q) (EVOL MANU (PROG 0. 1.) (PROG 1. 1.)) 'LIBRE' ; OPTI SAUV '{sauv}' ; SAUV C ;
+TAB = TABL ; TAB.MODELE = MO ; TAB.CARACTERISTIQUES = MA ; TAB.TEMPS_CALCULES = PROG 1. ;
+TAB.BLOCAGES_MECANIQUES = (BLOQ DEPL A) ET (BLOQ UY L) ;
+OPTI REST '{sauv}' ; REST ; TAB.CHARGEMENT = C ; PASAPAS TAB ;
+FIN ;
+"
+    );
+    let file = program("prestress.dgibi", source.as_bytes());
+    let out = gibiane(&[&file, "--json-summary"]);
+    let stdout = text(&out.stdout);
+    let expected = 1e9 * (1.0 - (-0.1f64).exp()) / 0.1;
+    assert!((scalar(&stdout, "S") / expected - 1.0).abs() < 1e-12, "{stdout}");
+    assert!((scalar(&stdout, "TB") / (1000.0 * (-0.5f64).exp()) - 1.0).abs() < 1e-12, "{stdout}");
+    assert_eq!(out.status.code(), Some(1), "{stdout}");
+    assert!(stdout.contains("LIBRE hors des noeuds du modele NON DISPONIBLE"), "{stdout}");
+}
+
+/// A draw-in that takes the whole elongation is refused by `PREC` and by
+/// `PRECONT` even when the friction underflows the far tensions.
+#[test]
+fn prestress_draw_in_under_strong_friction() {
+    let run = |name: &str, phi: &str, slip: Option<&str>| {
+        let (table, recu) = slip.map_or_else(Default::default, |g| {
+            (format!("T.'GANC' = {g} ;"), format!("'RECU' {g} 'YOUN' 2.E11 'SECT' 1.E-3"))
+        });
+        let call = if name == "PREC" {
+            format!(
+                "T = TABL ; T.'PHIF' = {phi} ; T.'RH10' = 0. ; {table}\n\
+                 P = PREC MO MA 1.E6 T A ; S = MAXI (EXCO EFFX P) ;"
+            )
+        } else {
+            format!("R = PRECONT L 'TENS' 1.E6 'PHI' {phi} 'ANCR' A {recu} ;\nS = EXTR R.TENSION TENS A ;")
+        };
+        let source = format!(
+            "OPTI ECHO 0 DIME 2 MODE PLAN CONT ELEM SEG2 ;\nA = 0. 0. ; B = 10. 0. ; L = DROI 5 A B ;\n\
+             MO = MODE L MECANIQUE ELASTIQUE BARR ; MA = MATE MO YOUN 2.E11 SECT 1.E-3 ;\n{call}\nFIN ;\n"
+        );
+        let case = format!("draw_{name}_{phi}_{}.dgibi", slip.unwrap_or("none"));
+        let out = gibiane(&[&program(&case, source.as_bytes()), "--json-summary"]);
+        (out.status.code(), text(&out.stdout))
+    };
+    for name in ["PREC", "PRECONT"] {
+        for (phi, slip) in
+            [("512.", "9.765625E-6"), ("512.", "9.765626E-6"), ("512.", "1.E-5"), ("0.", "0.05")]
+        {
+            let (code, stdout) = run(name, phi, Some(slip));
+            assert_eq!(code, Some(1), "{name} {phi} {slip}: {stdout}");
+            assert!(stdout.contains("\"kind\":\"VALEUR\""), "{name} {phi} {slip}: {stdout}");
+            assert!(stdout.contains("atteint ou depasse l'allongement"), "{name} {phi} {slip}: {stdout}");
+        }
+    }
+    // `PREC` gives the mean force of the first element, 2 m long, `PRECONT` the
+    // tension at the anchorage.
+    for (phi, slip, mean, anchorage) in [
+        ("512.", Some("5.E-6"), (1e6 / 512.0 - 1000.0) / 2.0, 1e6 * (1.0 - 0.512f64.sqrt()).powi(2)),
+        ("500.", None, 1e6 / 1000.0, 1e6),
+        ("0.", Some("0.025"), 5e5, 5e5),
+    ] {
+        for (name, want) in [("PREC", mean), ("PRECONT", anchorage)] {
+            let (code, stdout) = run(name, phi, slip);
+            assert_eq!(code, Some(0), "{name} {phi} {slip:?}: {stdout}");
+            assert!((scalar(&stdout, "S") / want - 1.0).abs() < 1e-12, "{name} {phi} {slip:?}: {stdout}");
+        }
+    }
+}
+
+/// What `PREC` and `LIBRE` cannot do exits with an error, never with a result
+/// that ignores the request or holds a non-finite number.
+#[test]
+fn prestress_and_libre_refusals() {
+    let cable = |end: &str, mesh: &str| {
+        format!(
+            "OPTI ECHO 0 DIME 2 MODE PLAN CONT ELEM SEG2 ;\nA = 0. 0. ; B = {end} ; L = {mesh} ;\n\
+             MO = MODE L MECANIQUE ELASTIQUE BARR ; MA = MATE MO YOUN 2.E11 SECT 1.E-3 ;\n"
+        )
+    };
+    let straight = cable("10. 0.", "DROI 5 A B");
+    let point = cable("0. 0.", "MANU SEG2 A B");
+    let libre = "OPTI ECHO 0 DIME 2 MODE PLAN CONT ELEM SEG2 ;
+O = 0. 0. ; P = 1. 0. ; L = DROI 1 O P ; MO = MODE L MECANIQUE ELASTIQUE BARR ;
+TAB = TABL ; TAB.MODELE = MO ; TAB.CARACTERISTIQUES = MATE MO YOUN 1.E6 NU 0. SECT 1. ;
+TAB.BLOCAGES_MECANIQUES = (BLOQ DEPL O) ET (BLOQ UY P) ; TAB.TEMPS_CALCULES = PROG 1. ;
+TAB.GRANDS_DEPLACEMENTS = VRAI ;
+TAB.CHARGEMENT = CHAR 'MECA' (FORC FX 1.E5 P) (EVOL MANU (PROG 0. 1.) (PROG 0. 1.)) 'LIBRE' ;
+PASAPAS TAB ;\n";
+    for (name, source, part) in [
+        ("libre_large", libre.to_owned(), "NON DISPONIBLE"),
+        ("point_bare", format!("{point}P = PREC MO MA 1.E6 ;\n"), "longueur nulle"),
+        ("point_table", format!("{point}T = TABL ; P = PREC MO MA 1.E6 T ;\n"), "longueur nulle"),
+        (
+            "phif",
+            format!("{straight}T = TABL ; T.'PHIF' = 1.E308 ; T.'RH10' = 0. ; P = PREC MO MA 1.E6 T ;\n"),
+            "exposant",
+        ),
+        ("overflow", format!("{straight}P = PREC MO MA 1.E308 ;\n"), "representables"),
+        ("fprg", format!("{straight}T = TABL ; P = PREC MO MA 2.E6 T ;\n"), "FPRG"),
+        (
+            "section",
+            format!("{straight}Q = PREC MO MA 1.E6 ; M2 = MATE MO SECT 2.E-3 ; P = PREC MO M2 0. Q ;\n"),
+            "PRE0 ne va pas",
+        ),
+    ] {
+        let file = program(&format!("{name}.dgibi"), format!("{source}FIN ;\n").as_bytes());
+        let out = gibiane(&[&file, "--json-summary"]);
+        let stdout = text(&out.stdout);
+        assert_eq!(out.status.code(), Some(1), "{name}: {stdout}");
+        assert!(stdout.contains(part), "{name}: {stdout}");
+    }
+}

@@ -12,7 +12,7 @@
   "sha256sums_sha256": "9e8b95ddf0920a1ef89315c94b62bb270850cc4e18f5639b6a08dca9f0591955",
   "rust_dispatch": {
    "file": "crates/gibiane-interp/src/ops/mod.rs",
-   "sha256": "9a00c2b89c91922c5f130ad756174fa9325139b7c842aea1ac1ccb2d8551e1d3",
+   "sha256": "92eaaef8505803bd21fb118672f591a7a22c8736e2514c366f537f427b41668f",
    "registered_operators": 178
   },
   "coverage": {
@@ -26,14 +26,14 @@
   "notice_files": 1099,
   "v1_items": 207,
   "dispatch_status": {
-   "exact_match": 157,
-   "exact_name_semantic_conflict": 2,
+   "exact_match": 158,
+   "exact_name_semantic_conflict": 1,
    "intended_four_letter_alias": 1,
    "refused_prefix_collision": 41,
    "four_letter_prefix_collision": 0,
    "not_in_rust": 898
   },
-  "intended_name_dispatch": 158,
+  "intended_name_dispatch": 159,
   "raw_lookup_hits": 160,
   "v1_items_with_notice": 108,
   "v1_items_by_match": {
@@ -7634,7 +7634,7 @@
    "name": "prec",
    "file": "prec.notice",
    "sha256": "8645bb2abc25482613919362d23c0f539d36eedc1f17670f5d40271877319c2f",
-   "dispatch_status": "exact_name_semantic_conflict",
+   "dispatch_status": "exact_match",
    "raw_rust_lookup_kind": "exact",
    "raw_rust_lookup_target": "PREC",
    "v1_ids": []

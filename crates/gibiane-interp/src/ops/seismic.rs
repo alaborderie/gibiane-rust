@@ -362,7 +362,7 @@ pub fn deconvolution(it: &mut Interp, args: &mut Args) -> Out {
             finite("CHAR", &values.values().map(|v| v * peak).collect::<Vec<_>>())?;
         }
         let evolution = in_time(name, history);
-        Ok(Load { name: "MECA".into(), field: Rc::new(field), evolution, follows: None })
+        Ok(Load { name: "MECA".into(), field: Rc::new(field), evolution, follows: None, libre: false })
     };
     let forces = ground.loads(&it.nodes)?;
     let mut loads: Vec<Load> =

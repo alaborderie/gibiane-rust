@@ -78,18 +78,26 @@ impl Exponent {
         let nodes = self.s.iter().copied().skip(1).filter(|s| *s < end).chain([end]);
         for to in nodes {
             let (a, b) = (self.at(from), self.at(to));
-            down += (to - from) * log_mean((-a).exp(), (-b).exp());
-            up += (to - from) * log_mean(a.exp(), b.exp());
+            down += (to - from) * log_mean((-a).exp(), (-b).exp(), b - a);
+            up += (to - from) * log_mean(a.exp(), b.exp(), b - a);
             from = to;
         }
         (down, up)
     }
 }
 
-/// Mean of an exponential that goes from `a` to `b`.
-fn log_mean(a: f64, b: f64) -> f64 {
-    let x = (b / a).ln();
-    if x.abs() < 1e-8 { a * (1.0 + 0.5 * x + x * x / 6.0) } else { a * x.exp_m1() / x }
+/// Mean of an exponential that goes from `a` to `b`, `turned` being the change
+/// of its exponent. From the larger end alone, `(1 - exp(-d)) / d`: exact when
+/// the smaller one has underflowed, to zero or to a subnormal of few digits.
+fn log_mean(a: f64, b: f64, turned: f64) -> f64 {
+    let d = turned.abs();
+    a.max(b) * if d == 0.0 { 1.0 } else { -(-d).exp_m1() / d }
+}
+
+/// Refuses a polyline that is not a cable: a segment of no length, or two
+/// segments at 90 degrees or more.
+pub fn check_cable(points: &[[f64; 3]]) -> Result<()> {
+    shape(points).map(drop)
 }
 
 /// Abscissae and angles turned at the nodes of the curve through `points`.
@@ -148,9 +156,17 @@ fn draw_in(e: &Exponent, p0: f64, d: DrawIn, region: f64, two_ends: bool) -> Res
     // Elongation lost when the friction is reversed up to `x`.
     let lost = |x: f64| {
         let (down, up) = e.integrals(x);
-        p0 * down - tension(x).powi(2) * up / p0
+        let left = tension(x).powi(2);
+        // Nothing is left to reverse, however large `up` is: not `0 * inf`.
+        p0 * down - if left == 0.0 { 0.0 } else { left * up / p0 }
     };
-    if lost(region) >= wanted {
+    let (down, up) = e.integrals(region);
+    // What is left of the elongation; within rounding of none, none is left.
+    // Judged before `lost`, which reaches all of `p0 * down` as soon as the far
+    // tension underflows, and so cannot tell a draw-in that takes it all.
+    let kept = p0 * down - wanted;
+    let exhausted = kept <= 1e-12 * wanted;
+    let anchor = if !exhausted && lost(region) >= wanted {
         let (mut low, mut high) = (0.0, region);
         for _ in 0..200 {
             let middle = 0.5 * (low + high);
@@ -159,19 +175,19 @@ fn draw_in(e: &Exponent, p0: f64, d: DrawIn, region: f64, two_ends: bool) -> Res
             }
             *(if lost(middle) < wanted { &mut low } else { &mut high }) = middle;
         }
-        return Ok(Anchor { lambda: tension(high).powi(2), reach: high });
-    }
-    if two_ends {
+        Anchor { lambda: tension(high).powi(2), reach: high }
+    } else if two_ends {
         return Err(Error::unsupported(
             "PRECONT : recul d'ancrage qui depasse la zone de son ancrage (deux ancrages actifs)",
         ));
+    } else {
+        Anchor { lambda: kept / (up / p0), reach: region }
+    };
+    // Nor may the profile left after locking vanish.
+    if exhausted || anchor.lambda.is_nan() || anchor.lambda <= 0.0 {
+        return Err(Error::value("PRECONT : le recul d'ancrage atteint ou depasse l'allongement du cable"));
     }
-    let (down, up) = e.integrals(region);
-    let lambda = (p0 * down - wanted) / (up / p0);
-    if lambda.is_nan() || lambda <= 0.0 {
-        return Err(Error::value("PRECONT : le recul d'ancrage depasse l'allongement du cable"));
-    }
-    Ok(Anchor { lambda, reach: region })
+    Ok(anchor)
 }
 
 /// Tension of the cable through `points`, stressed to `p0` from the first node,
@@ -202,7 +218,10 @@ pub fn stress_tendon(
         return Err(Error::value("PRECONT : il faut un cable et au moins un ancrage actif"));
     }
     let (s, theta) = shape(points)?;
-    let k = s.iter().zip(&theta).map(|(s, t)| friction.mu * t + friction.phi * s).collect();
+    let k: Vec<f64> = s.iter().zip(&theta).map(|(s, t)| friction.mu * t + friction.phi * s).collect();
+    if k.iter().any(|k| !k.is_finite()) {
+        return Err(Error::value("PRECONT : FROT ou PHI trop grand, l'exposant du frottement depasse f64"));
+    }
     let forward = Exponent { s, k };
     let backward = forward.reversed();
     let length = forward.length();
@@ -244,7 +263,7 @@ pub fn stress_tendon(
         let first = 0.5 * (a + b) < meet;
         let (ta, tb) = (tension(a, first), tension(b, first));
         // At a `reach` both laws agree, so the ends of a piece are unambiguous.
-        let mean = if p0 == 0.0 { 0.0 } else { log_mean(ta, tb) };
+        let mean = if p0 == 0.0 { 0.0 } else { log_mean(ta, tb, forward.at(b) - forward.at(a)) };
         let i = forward.s.partition_point(|s| *s <= a).clamp(1, total.len()) - 1;
         total[i] += (b - a) * mean;
     }
@@ -350,6 +369,37 @@ mod tests {
         close(lost, 0.01 * 2e5);
         assert!(stress_tendon(&straight(), 500.0, NONE, [true, false], draw(1.0)).is_err());
         assert!(stress_tendon(&straight(), 500.0, NONE, [true, true], draw(0.001)).is_err());
+    }
+
+    /// Under a wobble of 512 every far tension underflows. The elongation is
+    /// still `F0 / phi`, and a draw-in that takes all of it is refused.
+    #[test]
+    fn draw_in_that_takes_all_the_elongation_under_strong_friction() {
+        let f = Friction { mu: 0.0, phi: 512.0 };
+        let stressed = |slip| {
+            let draw = Some(DrawIn { slip, rigidity: 2e8 });
+            stress_tendon(&straight(), 1e6, f, [true, false], draw)
+        };
+        for slip in [9.765625e-6, 9.765626e-6, 1e-5] {
+            let e = stressed(slip).unwrap_err();
+            assert!(e.message.contains("atteint ou depasse l'allongement"), "{slip}: {e}");
+        }
+        // `F0 (1 - sqrt(g E A phi / F0))^2` is left at the anchorage.
+        for slip in [5e-6, 9.7656e-6] {
+            let got = stressed(slip).unwrap();
+            let want = 1e6 * (1.0 - (slip * 2e8 * 512.0 / 1e6).sqrt()).powi(2);
+            assert!((got.tension[0] / want - 1.0).abs() < 1e-6, "{slip}: {}", got.tension[0]);
+            // The elongation left, all of it in the first metre.
+            close(got.mean[0], 1e6 / 512.0 - slip * 2e8);
+        }
+    }
+
+    /// `exp(-744)` is a subnormal of one digit or two: the mean must not read
+    /// the change of exponent from it.
+    #[test]
+    fn a_mean_down_to_a_subnormal_end() {
+        close(log_mean(1.0, (-744.0f64).exp(), 744.0) * 744.0, 1.0);
+        close(log_mean((-744.0f64).exp(), 1.0, -744.0) * 744.0, 1.0);
     }
 
     #[test]

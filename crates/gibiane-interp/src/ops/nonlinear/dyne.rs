@@ -21,7 +21,11 @@ pub fn dyne(it: &mut Interp, args: &mut Args) -> Out {
         return Err(Error::unsupported(format!("DYNE : schema {name}")));
     }
     let base = Settings(args.need_table()?);
-    let loads = Histories::new(&args.need_loading()?, &["MECA"])?;
+    let given = args.need_loading()?;
+    if given.iter().any(|l| l.libre) {
+        return Err(Error::unsupported("DYNE : CHARGEMENT LIBRE NON DISPONIBLE"));
+    }
+    let loads = Histories::new(&given, &["MECA"])?;
     let count = |n: i64, what: &str| {
         usize::try_from(n).ok().filter(|n| *n > 0).ok_or_else(|| Error::value(format!("DYNE : {what} = {n}")))
     };

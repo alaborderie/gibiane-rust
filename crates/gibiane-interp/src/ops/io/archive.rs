@@ -487,14 +487,25 @@ impl Writer {
                 self.evolution(e);
             }
             Value::Loading(loads) => {
-                // Older readers know loadings without followers only.
-                let followers = loads.iter().any(|l| l.follows.is_some());
-                self.token(if followers { "CF" } else { "CH" });
+                // Older readers know loadings without followers only (`CF` adds
+                // them), then without `LIBRE` (`CL` adds it).
+                let libre = loads.iter().any(|l| l.libre);
+                let followers = libre || loads.iter().any(|l| l.follows.is_some());
+                self.token(if libre {
+                    "CL"
+                } else if followers {
+                    "CF"
+                } else {
+                    "CH"
+                });
                 self.token(loads.len());
-                for Load { name, field, evolution, follows } in loads.iter() {
+                for Load { name, field, evolution, follows, libre: fixed } in loads.iter() {
                     self.word(name);
                     self.node_field(field);
                     self.evolution(evolution);
+                    if libre {
+                        self.token(u8::from(*fixed));
+                    }
                     if followers {
                         self.token(u8::from(follows.is_some()));
                         follows.iter().for_each(|m| self.mesh(m));
@@ -925,8 +936,9 @@ impl<'a> Reader<'a> {
             "CF" if self.tokens.clone().nth(1).is_some_and(|t| !t.starts_with('s')) => {
                 Value::Configur(Rc::new(self.options()?))
             }
-            tag @ ("CH" | "CF") => {
-                let followers = tag == "CF";
+            tag @ ("CH" | "CF" | "CL") => {
+                let flagged = tag == "CL";
+                let followers = flagged || tag == "CF";
                 Value::Loading(Rc::new(self.many(|r| {
                     let name = r.word()?;
                     let field = Rc::new(r.node_field()?);
@@ -934,11 +946,12 @@ impl<'a> Reader<'a> {
                     if evolution.curves.is_empty() {
                         return Err(corrupt());
                     }
+                    let libre = flagged && r.parse::<u8>()? != 0;
                     let follows = match followers && r.parse::<u8>()? != 0 {
                         true => Some(Rc::new(r.mesh()?)),
                         false => None,
                     };
-                    Ok(Load { name, field, evolution, follows })
+                    Ok(Load { name, field, evolution, follows, libre })
                 })?))
             }
             "DF" => Value::Deformed(Rc::new(self.many(|r| {
@@ -1130,12 +1143,35 @@ mod tests {
             field: Rc::new(NodeField::scalar("P", [(0, 2.0), (1, 2.0)].into(), Nature::Diffuse)),
             evolution: Rc::new(Evolution { curves: vec![curve.clone()] }),
             follows,
+            libre: false,
         };
         let edge = Mesh::single(Zone::new(ElemKind::Seg2, "ROUG", vec![0, 1]));
         let loads = vec![load("MECA", None), load("PSUI", Some(Rc::new(edge.clone())))];
         let Value::Loading(back) = round_trip(&Value::Loading(Rc::new(loads))) else { panic!("not loads") };
         assert!(back[0].follows.is_none());
         assert_eq!(back[1].follows.as_deref(), Some(&edge));
+    }
+
+    #[test]
+    fn libre_loads_survive_and_the_former_tags_are_unchanged() {
+        let curve = Curve { x_name: "T".into(), y_name: "F".into(), x: vec![0.0], y: vec![1.0] };
+        let load = |libre| Load {
+            name: "MECA".into(),
+            field: Rc::new(NodeField::scalar("FX", [(0, 2.0)].into(), Nature::Discrete)),
+            evolution: Rc::new(Evolution { curves: vec![curve.clone()] }),
+            follows: None,
+            libre,
+        };
+        let loads = Value::Loading(Rc::new(vec![load(false), load(true)]));
+        let Value::Loading(back) = round_trip(&loads) else { panic!("not loads") };
+        assert_eq!(back.iter().map(|l| l.libre).collect::<Vec<_>>(), [false, true]);
+        let tag = |value: &Value| {
+            let mut writer = Writer::default();
+            writer.value(value).unwrap();
+            writer.body.split_whitespace().next().unwrap().to_owned()
+        };
+        assert_eq!(tag(&loads), "CL");
+        assert_eq!(tag(&Value::Loading(Rc::new(vec![load(false)]))), "CH");
     }
 
     /// Files of the first version stay readable.

@@ -105,6 +105,8 @@ pub struct Load {
     /// What a follower load turns with: the boundary under the pressure `field`
     /// (`PSUI`), or the segment that carries the forces `field` along (`FSUI`).
     pub follows: Option<Rc<Mesh>>,
+    /// `'LIBRE'`: fixed to space, not tied to the structure (`'LIE '`, the default).
+    pub libre: bool,
 }
 
 /// One mesh of a `DEFORME`, moved by `factor` times a displacement field.

@@ -17,7 +17,8 @@ MA = MATE MO (DIRECTION V1 (V2)) KD1 d1 KD2 d2 (KD3 d3) (CDIF c) ;
   inconnues et duales des autres physiques (`T`, `Q`, `UX`, `FX`, `RX`, `MX`, `P`,
   `LX`, `FLX`...) et ceux des chargements (`CIMP`, `FLUX`, `SOUR`, `TIMP`, `DIMP`,
   `MECA`, `FORC`, `PRES`, `PSUI`, `FSUI`, `TE`, `TECO`, `TERA`, `TRAY`, `THER`, `BLOD`,
-  `MODE`, `MATE`). `MODE` ou `REST` doit précéder un `BLOQ` sur un nom choisi.
+  `MODE`, `MATE`) et les mots de `CHAR` (`LIE`, `LIBR`, `TRAN`, `ROTA`, `TRAJ`, `MAIL`,
+  `RIGI`). `MODE` ou `REST` doit précéder un `BLOQ` sur un nom choisi.
 - Éléments : `SEG2`, `SEG3` en dimension 1 ; `TRI3`, `QUA4`, `TRI6`, `QUA8` en plan et
   en axisymétrie ; `TET4`, `PYR5`, `PRI6`, `CUB8`, `TE10`, `CU20` ; `BARR` sur `SEG2` en
   plan et en 3D, avec `SECT`.
@@ -50,7 +51,8 @@ MA = MATE MO (DIRECTION V1 (V2)) KD1 d1 KD2 d2 (KD3 d3) (CDIF c) ;
 Un chargement ne contient que la composante qu'il nomme : `CIMP`, les valeurs
 imposées (`FLX`, de `DEPI`) ; le nom d'une duale, cette duale seule. Toute autre
 composante est refusée. `QCO` vaut pour la duale choisie par `INCO` si le modèle n'a
-qu'une espèce ; avec plusieurs, prendre le nom de la duale de chacune.
+qu'une espèce ; avec plusieurs, prendre le nom de la duale de chacune. Les séries de
+`CHAR` (deux `TABLE`, ou `LISTREEL` et `LISTCHPO`) suivent la même règle champ par champ.
 
 Le schéma est celui de la conduction linéaire. Sans `CDIF`, chaque temps est un
 régime permanent. Les réactions sont les débits moyens du pas ; celles du rang 0

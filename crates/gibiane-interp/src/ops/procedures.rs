@@ -239,7 +239,7 @@ pub fn thermal_loading(_: &mut Interp, args: &mut Args) -> Out {
             _ => return Err(Error::operand("CHARTHER : il manque l'evolution en temps")),
         };
         check_history("CHARTHER", &evolution)?;
-        loads.push(Load { name, field, evolution, follows: None });
+        loads.push(Load { name, field, evolution, follows: None, libre: false });
     }
     if loads.is_empty() {
         return Err(args.missing("CHPOINT thermique"));

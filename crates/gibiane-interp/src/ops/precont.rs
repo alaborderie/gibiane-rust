@@ -1,5 +1,8 @@
 //! `PRECONT`: prestressing of a structure by a tendon.
 //!
+//! An extension of this engine, not a Cast3M operator: Cast3M 2026 has no
+//! `PRECONT` notice. Its `PREC` is another operator, in `prec.rs`.
+//!
 //! `R = PRECONT cable 'TENS' P0 ['FROT' mu] ['PHI' phi] 'ANCR' p1 ['ANCR' p2]
 //! ['RECU' g 'YOUN' e 'SECT' a] ['AXE' line] ;`
 //!

@@ -12,6 +12,7 @@ mod mesh;
 mod nonlinear;
 mod objects;
 mod plot;
+mod prec;
 mod precont;
 mod procedures;
 mod random;
@@ -169,8 +170,9 @@ const OPERATORS: &[Operator] = &[
     op("CHARTHER", procedures::thermal_loading),
     op("DECONV", seismic::deconvolution),
     op("G_THETA", procedures::energy_release),
+    // Engine extension: Cast3M 2026 has no `PRECONT` notice.
     op("PRECONT", precont::prestress),
-    op("PREC", precont::prestress),
+    op("PREC", prec::prestress_losses),
     op("MODE", fem::model),
     op("MATE", fem::material),
     op("CARA", fem::material),

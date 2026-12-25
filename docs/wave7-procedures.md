@@ -85,8 +85,11 @@ R = PRECONT CABLE 'TENS' P0 'ANCR' P1 ;
 
 `R . FORCES` is a CHPOINT of nodal forces, `R . TENSION` a CHPOINT `TENS` on
 the cable nodes, `R . LONGUEUR_RECUL` a LISTREEL of the lengths felt by the
-draw-in, in the order of the `ANCR`. `PREC` is an alias, as an exact word only
-so that `PRECISION` stays free.
+draw-in, in the order of the `ANCR`.
+
+`PRECONT` is an extension of this engine: Cast3M 2026 has no such notice. `PREC`
+is no longer an alias of it but the operator of its notice, on a bar model and
+its material field (see [`cast3m-2026-spec-audit.md`](cast3m-2026-spec-audit.md)).
 
 The forces apply to any structure through `RESO` (`RESO K R.FORCES`) or
 `PASAPAS` (`CHAR 'MECA' R.FORCES EV`). Without `AXE` they sit on the cable

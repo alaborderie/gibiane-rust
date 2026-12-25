@@ -40,11 +40,12 @@ const DUALS: [(&str, &str); 24] = [
     (MULTIPLIER, MULTIPLIER_DUAL),
 ];
 
-/// Names of loads in a `CHARGEMENT`, and of the outside temperatures: the dual of
-/// a species is also the name of its load, which must mean nothing else.
-const LOADS: [&str; 18] = [
-    "BLOD", "CIMP", "DIMP", "FLUX", "FORC", "FSUI", "MATE", "MECA", "MODE", "PRES", "PSUI", "SOUR", "TE",
-    "TECO", "TERA", "THER", "TIMP", "TRAY",
+/// Names of loads in a `CHARGEMENT`, of the outside temperatures, and words that
+/// `CHAR` reads itself: the dual of a species is also the name of its load, which
+/// must mean nothing else.
+const LOADS: [&str; 25] = [
+    "BLOD", "CIMP", "DIMP", "FLUX", "FORC", "FSUI", "LIBR", "LIE", "MAIL", "MATE", "MECA", "MODE", "PRES",
+    "PSUI", "RIGI", "ROTA", "SOUR", "TE", "TECO", "TERA", "THER", "TIMP", "TRAJ", "TRAN", "TRAY",
 ];
 
 /// What diffuses in a `DIFFUSION` model: the names of its concentration and of

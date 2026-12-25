@@ -273,6 +273,7 @@ fn loads(
             history.follower = Some(Rc::new(follower(it, settings, load)?));
         }
     }
+    on_the_structure(it, settings, &given)?;
     Ok(out)
 }
 
@@ -300,6 +301,37 @@ fn check_diffusion_load(load: &Load, species: &[Species]) -> Result<()> {
         None if given.is_empty() => {
             Err(Error::operand(format!("CHARGEMENT {name} : composante {expected} absente")))
         }
+        None => Ok(()),
+    }
+}
+
+/// A `LIBRE` load stays where it is in space. In small displacements, on the
+/// nodes of the structure, it is the nodal load itself. In large displacements,
+/// or elsewhere, it would have to be projected onto the structure as it moves,
+/// which is not done. Imposed values stand on multipliers, which are nowhere
+/// in space: only their blockings say where they act.
+fn on_the_structure(it: &Interp, settings: &Settings, loads: &[Load]) -> Result<()> {
+    if !loads.iter().any(|l| l.libre) {
+        return Ok(());
+    }
+    if settings.logical(it, "GRANDS_DEPLACEMENTS")? {
+        return Err(Error::unsupported(
+            "CHARGEMENT LIBRE avec GRANDS_DEPLACEMENTS NON DISPONIBLE : la projection sur la \
+             configuration deformee n'est pas faite",
+        ));
+    }
+    let model = settings.model(it, "MODELE")?.ok_or_else(|| absent("MODELE"))?;
+    let nodes: std::collections::HashSet<_> =
+        model.zones.iter().flat_map(|z| z.support.conn.iter().map(|&n| it.nodes.canonical(n))).collect();
+    let off = |l: &&Load| {
+        let placed = l.field.comps.iter().filter(|c| c.0 != MULTIPLIER_DUAL);
+        l.libre && placed.flat_map(|c| c.1.keys()).any(|&n| !nodes.contains(&it.nodes.canonical(n)))
+    };
+    match loads.iter().find(off) {
+        Some(load) => Err(Error::unsupported(format!(
+            "CHARGEMENT {} LIBRE hors des noeuds du modele NON DISPONIBLE",
+            load.name
+        ))),
         None => Ok(()),
     }
 }
