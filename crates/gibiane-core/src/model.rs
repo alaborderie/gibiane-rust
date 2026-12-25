@@ -158,9 +158,17 @@ pub enum Behaviour {
     PhaseChange,
     /// Isotropic scalar damage of Mazars (`ENDOMMAGEMENT`).
     Damage,
+    /// Generalised Maxwell viscoelasticity (`FLUAGE MAXWELL`).
+    Maxwell,
+    /// Kelvin-Voigt chain (`FLUAGE KELVIN`).
+    Kelvin,
 }
 
 impl Behaviour {
+    pub fn is_viscoelastic(self) -> bool {
+        matches!(self, Self::Maxwell | Self::Kelvin)
+    }
+
     pub fn is_plastic(self) -> bool {
         matches!(self, Self::PlasticIsotropic | Self::PlasticKinematic | Self::PlasticPerfect)
     }

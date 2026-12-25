@@ -69,7 +69,7 @@ codes! {
     Nature { Undetermined = 0, Diffuse = 1, Discrete = 2 }
     Points { Constant = 0, Nodes = 1, Centre = 2, Gauss = 3 }
     Physics { Bar = 0, Beam = 1, Timoshenko = 2, Elastic = 3, Conduction = 4, Convection = 5, Radiation = 6, Coq2 = 7, Dkt = 8, Coq4 = 9, Liquid = 10, Interface = 11, Porous = 12 }
-    Behaviour { Isotropic = 0, Orthotropic = 1, PlasticIsotropic = 2, PlasticKinematic = 3, PlasticPerfect = 4, PhaseChange = 5, Damage = 6 }
+    Behaviour { Isotropic = 0, Orthotropic = 1, PlasticIsotropic = 2, PlasticKinematic = 3, PlasticPerfect = 4, PhaseChange = 5, Damage = 6, Maxwell = 7, Kelvin = 8 }
     StiffnessKind { Stiffness = 0, Conductivity = 1, Mass = 2, Capacity = 3, Damping = 4, Geometric = 5 }
     Sense { Equal = 0, AtMost = 1, AtLeast = 2 }
     SortFormat { Vtk = 0, Exce = 1, Avs = 2, Gibi = 3, Med = 4 }
@@ -993,7 +993,7 @@ mod tests {
                 assert_eq!(back[2].data(), matrix[2].data());
             }
         }
-        assert_eq!(models, 27 * 13 * 8 * 7);
+        assert_eq!(models, 27 * 13 * 8 * 9);
     }
 
     #[test]

@@ -53,6 +53,8 @@ pub fn model(it: &mut Interp, args: &mut Args) -> Out {
     }
     let mut behaviour = Behaviour::Isotropic;
     let mut damage_named = false;
+    // `FLUAGE`, awaiting the name of its law.
+    let mut creep = false;
     let mut isotropic_named = false;
     let mut line = None;
     let mut shells: Vec<Physics> = Vec::new();
@@ -61,6 +63,12 @@ pub fn model(it: &mut Interp, args: &mut Args) -> Out {
     for w in words {
         let plastic = behaviour.is_plastic();
         match (w, ElemKind::from_name(w)) {
+            ("ISOT" | "ORTH" | "PLAS" | "ENDO" | "FLUA", _) if creep => return Err(contradiction(w)),
+            ("ORTH" | "PLAS" | "ENDO", _) if behaviour.is_viscoelastic() => return Err(contradiction(w)),
+            ("FLUA", _) if !thermal && behaviour == Behaviour::Isotropic => creep = true,
+            ("FLUA", _) if !thermal => return Err(contradiction(w)),
+            ("MAXW", _) if creep && behaviour == Behaviour::Isotropic => behaviour = Behaviour::Maxwell,
+            ("KELV", _) if creep && behaviour == Behaviour::Isotropic => behaviour = Behaviour::Kelvin,
             // Elasticity, damage law or hardening, after the word before it.
             ("ISOT", _) if behaviour != Behaviour::Orthotropic => {
                 isotropic_named |= behaviour == Behaviour::Isotropic;
@@ -107,6 +115,9 @@ pub fn model(it: &mut Interp, args: &mut Args) -> Out {
     }
     if behaviour == Behaviour::Damage && !damage_named {
         return Err(model_error("ENDOMMAGEMENT : preciser MAZARS (ou ISOTROPE, la meme loi)"));
+    }
+    if creep && !behaviour.is_viscoelastic() {
+        return Err(Error::unsupported("FLUAGE : seuls MAXWELL et KELVIN sont disponibles"));
     }
     let space = it.options.space;
     if it.options.dim == 0 {
@@ -180,6 +191,7 @@ pub fn model(it: &mut Interp, args: &mut Args) -> Out {
                 Behaviour::Orthotropic => "ORTHOTROPE",
                 Behaviour::PhaseChange => "PHASE",
                 Behaviour::Damage => "ENDOMMAGEMENT",
+                Behaviour::Maxwell | Behaviour::Kelvin => "FLUAGE",
                 _ => "PLASTIQUE",
             };
             return Err(Error::unsupported(format!("{law} pour {} sur {name}", physics.name())));

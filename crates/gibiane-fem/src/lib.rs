@@ -45,6 +45,7 @@ mod stability;
 mod tendon;
 mod thermal;
 mod varying;
+mod visco;
 mod wide;
 
 pub use absorbing::{Dashpots, Ground, GroundLayer};

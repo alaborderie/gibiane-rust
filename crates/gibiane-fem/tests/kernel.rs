@@ -382,7 +382,7 @@ fn tangent_is_the_derivative_of_the_forces() {
                 };
                 let memory = body.initial();
                 let at = |u: &NodeField| {
-                    body.respond(&nodes, u, &memory, None, Some(Tangent::Consistent)).unwrap()
+                    body.respond(&nodes, u, &memory, None, Some(Tangent::Consistent), 0.0).unwrap()
                 };
                 let tangent = at(&field(None)).tangent.unwrap();
                 let block = tangent.elements().next().unwrap();

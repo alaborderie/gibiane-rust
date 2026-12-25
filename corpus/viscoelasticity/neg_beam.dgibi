@@ -1,0 +1,7 @@
+* gibiane-rust original case neg_beam. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 3 'ELEM' 'SEG2' ;
+V = 'DROI' 1 (0. 0. 0.) (1. 0. 0.) ;
+MO = 'MODE' V 'MECANIQUE' 'ELASTIQUE' 'ISOTROPE' 'FLUAGE' 'MAXWELL' 'POUT' ;
+'MESS' 'GBM_END' ;
+'FIN' ;

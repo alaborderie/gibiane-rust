@@ -147,6 +147,8 @@ pub struct Mechanics {
     restitution: Option<f64>,
     /// Bounds held by the last solve with impacts.
     held: Vec<NodeId>,
+    /// Set while `settle` runs: its steps are a share of the loads, not time.
+    instant: bool,
 }
 
 #[derive(Clone)]
@@ -365,6 +367,7 @@ impl Mechanics {
             reusable: None,
             restitution: None,
             held: Vec::new(),
+            instant: false,
         }
     }
 
@@ -375,9 +378,10 @@ impl Mechanics {
         memory: &Memory,
         free: Option<&ElemField>,
         tangent: Option<Tangent>,
+        lapse: f64,
     ) -> Result<Response> {
         match &self.structure {
-            Structure::Body(body) => body.respond(nodes, u, memory, free, tangent),
+            Structure::Body(body) => body.respond(nodes, u, memory, free, tangent, lapse),
             Structure::Matrix(k) => {
                 let forces = multiply_elements(k, u)?;
                 Ok(Response {
@@ -446,7 +450,7 @@ impl Mechanics {
         };
         let u = completed(displacement, model, &matrices);
         let v = completed(velocity, model, &matrices);
-        let r = self.respond(nodes, &u, &memory, action.free_strain.as_ref(), None)?;
+        let r = self.respond(nodes, &u, &memory, action.free_strain.as_ref(), None, 0.0)?;
         if r.inverted {
             return Err(Error::value(format!("deplacements initiaux : {INVERTED}")));
         }
@@ -517,7 +521,10 @@ impl Mechanics {
                 rate: NodeField::default(),
             })
         };
-        let settled = self.advance(nodes, &unloaded, 1.0, &share).map_err(|e| {
+        self.instant = true;
+        let settled = self.advance(nodes, &unloaded, 1.0, &share);
+        self.instant = false;
+        let settled = settled.map_err(|e| {
             Error::new(
                 e.kind,
                 format!("equilibre au premier instant, t etant la part du chargement : {}", e.message),
@@ -601,7 +608,16 @@ impl Mechanics {
         if alpha != 0.0 {
             lasting = plus(&plus(&lasting, &from.external, -alpha), &from.resisting, alpha);
         }
-        let key = if self.inertia.is_some() { dt } else { 0.0 };
+        // Time the material creeps over, and time the tangent depends on.
+        let lapse = if self.instant { 0.0 } else { dt };
+        let creeps = matches!(&self.structure, Structure::Body(b) if b.creeps());
+        let key = if self.inertia.is_some() {
+            dt
+        } else if creeps {
+            lapse
+        } else {
+            0.0
+        };
         if self.reusable.is_some_and(|k| !same_step(k, key)) {
             self.reusable = None;
         }
@@ -619,10 +635,16 @@ impl Mechanics {
                 0.0 => Tangent::Consistent,
                 share => Tangent::Regular(share),
             };
-            let mut r =
-                self.respond(nodes, &u, &from.memory, free, self.reusable.is_none().then_some(wanted))?;
+            let mut r = self.respond(
+                nodes,
+                &u,
+                &from.memory,
+                free,
+                self.reusable.is_none().then_some(wanted),
+                lapse,
+            )?;
             if !r.linear && self.reusable.take().is_some() {
-                r = self.respond(nodes, &u, &from.memory, free, Some(wanted))?;
+                r = self.respond(nodes, &u, &from.memory, free, Some(wanted), lapse)?;
             }
             let following = match self.follow(nodes, &u, action, r.tangent.as_mut()) {
                 // An iteration may go too far: a shorter step may not.
@@ -728,7 +750,8 @@ impl Mechanics {
                     // the unbalance is convex: it has one minimum along the move.
                     if elastic_share > 0.0 && meets(&self.blocked, &imposed, &u, rounding) {
                         let share = reach(|s| {
-                            let r = self.respond(nodes, &plus(&u, &du, s), &from.memory, free, None)?;
+                            let r =
+                                self.respond(nodes, &plus(&u, &du, s), &from.memory, free, None, lapse)?;
                             Ok(work(&du, &plus(&applied, &r.forces, -1.0)))
                         })?;
                         du = du.map(|v| share * v);

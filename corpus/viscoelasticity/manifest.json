@@ -1,0 +1,4009 @@
+{
+ "schema_version": 1,
+ "corpus_version": "viscoelasticity-1",
+ "comparison_rule": "|a-b| <= atol + rtol*max(|a|,|b|)",
+ "tolerance_rationale": "fixed before the first run: PRECISION is 1e-10, so the histories the recurrence integrates exactly are asked to 1e-8 of their value plus 1e-8 of the scale of the case. The recurrence is only second order in the time step where the quantity it assumes linear is not (Maxwell creep, Kelvin relaxation): with steps of a hundredth of the time of the law, those are asked to 1e-4.",
+ "output_format": "GBM <metric> = <E23.15 real>; GBM_END when done",
+ "cases": [
+  {
+   "id": "ve_relax_barr",
+   "path": "ve_relax_barr.dgibi",
+   "sha256": "3a97beae8841579fcb08ce8eccd586d7156f60679bb4effc53cf9cd81865c6c8",
+   "kind": "viscoelasticity",
+   "parameters": {
+    "case": {
+     "value": "ve_relax_barr"
+    }
+   },
+   "references": {
+    "effx0_lo": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx0_hi": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx1_lo": {
+     "value": 0.8672804698428429,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx1_hi": {
+     "value": 0.8672804698428429,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx2_lo": {
+     "value": 0.6207276647028654,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx2_hi": {
+     "value": 0.6207276647028654,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx3_lo": {
+     "value": 0.6099626494666932,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx3_hi": {
+     "value": 0.6099626494666932,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx4_lo": {
+     "value": 0.4181184300533911,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx4_hi": {
+     "value": 0.4181184300533911,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx5_lo": {
+     "value": 0.40000018354139233,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx5_hi": {
+     "value": 0.40000018354139233,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    }
+   },
+   "expected_markers": [
+    "GBM effx0_lo =",
+    "GBM effx0_hi =",
+    "GBM effx1_lo =",
+    "GBM effx1_hi =",
+    "GBM effx2_lo =",
+    "GBM effx2_hi =",
+    "GBM effx3_lo =",
+    "GBM effx3_hi =",
+    "GBM effx4_lo =",
+    "GBM effx4_hi =",
+    "GBM effx5_lo =",
+    "GBM effx5_hi =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "ve_creep_barr",
+   "path": "ve_creep_barr.dgibi",
+   "sha256": "37fd99f19b20d344df1522de29ff03218ab1be760830435f317a9a9382cdfd30",
+   "kind": "viscoelasticity",
+   "parameters": {
+    "case": {
+     "value": "ve_creep_barr"
+    }
+   },
+   "references": {
+    "e0": {
+     "value": 0.001,
+     "unit": "1",
+     "formula": "e = J(t) s0",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    },
+    "effx0_lo": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "effx0_hi": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "e1": {
+     "value": 0.0011474661446190635,
+     "unit": "1",
+     "formula": "e = J(t) s0",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    },
+    "effx1_lo": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "effx1_hi": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "e2": {
+     "value": 0.0014214137058857052,
+     "unit": "1",
+     "formula": "e = J(t) s0",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    },
+    "effx2_lo": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "effx2_hi": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "e3": {
+     "value": 0.0016334752877547574,
+     "unit": "1",
+     "formula": "e = J(t) s0",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    },
+    "effx3_lo": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "effx3_hi": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "e4": {
+     "value": 0.0016666666652925643,
+     "unit": "1",
+     "formula": "e = J(t) s0",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    },
+    "effx4_lo": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "effx4_hi": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    }
+   },
+   "expected_markers": [
+    "GBM e0 =",
+    "GBM effx0_lo =",
+    "GBM effx0_hi =",
+    "GBM e1 =",
+    "GBM effx1_lo =",
+    "GBM effx1_hi =",
+    "GBM e2 =",
+    "GBM effx2_lo =",
+    "GBM effx2_hi =",
+    "GBM e3 =",
+    "GBM effx3_lo =",
+    "GBM effx3_hi =",
+    "GBM e4 =",
+    "GBM effx4_lo =",
+    "GBM effx4_hi =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "ve_prony_barr",
+   "path": "ve_prony_barr.dgibi",
+   "sha256": "f64f1aca88ecaad425f526599d83a3147f14f53859c58881f807e8f858b30487",
+   "kind": "viscoelasticity",
+   "parameters": {
+    "case": {
+     "value": "ve_prony_barr"
+    }
+   },
+   "references": {
+    "effx0_lo": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx0_hi": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx1_lo": {
+     "value": 0.20436219440448852,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx1_hi": {
+     "value": 0.20436219440448852,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx2_lo": {
+     "value": 0.6963363899856674,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx2_hi": {
+     "value": 0.6963363899856674,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx3_lo": {
+     "value": 0.6168726869640144,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx3_hi": {
+     "value": 0.6168726869640144,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx4_lo": {
+     "value": 0.20463883478535258,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx4_hi": {
+     "value": 0.20463883478535258,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx5_lo": {
+     "value": -0.7451961284422051,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx5_hi": {
+     "value": -0.7451961284422051,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx6_lo": {
+     "value": 0.10354107221613836,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx6_hi": {
+     "value": 0.10354107221613836,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx7_lo": {
+     "value": 0.017305723325811005,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx7_hi": {
+     "value": 0.017305723325811005,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx8_lo": {
+     "value": -0.0019352377475524082,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx8_hi": {
+     "value": -0.0019352377475524082,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx9_lo": {
+     "value": -0.00022024170326655665,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx9_hi": {
+     "value": -0.00022024170326655665,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    }
+   },
+   "expected_markers": [
+    "GBM effx0_lo =",
+    "GBM effx0_hi =",
+    "GBM effx1_lo =",
+    "GBM effx1_hi =",
+    "GBM effx2_lo =",
+    "GBM effx2_hi =",
+    "GBM effx3_lo =",
+    "GBM effx3_hi =",
+    "GBM effx4_lo =",
+    "GBM effx4_hi =",
+    "GBM effx5_lo =",
+    "GBM effx5_hi =",
+    "GBM effx6_lo =",
+    "GBM effx6_hi =",
+    "GBM effx7_lo =",
+    "GBM effx7_hi =",
+    "GBM effx8_lo =",
+    "GBM effx8_hi =",
+    "GBM effx9_lo =",
+    "GBM effx9_hi =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "ve_relax_plancont",
+   "path": "ve_relax_plancont.dgibi",
+   "sha256": "e09ec4d2ff79500dbc6cfba48c4ef01706f718f516b6dc91f34c6a7908dbe77e",
+   "kind": "viscoelasticity",
+   "parameters": {
+    "case": {
+     "value": "ve_relax_plancont"
+    }
+   },
+   "references": {
+    "smxx0_lo": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx0_hi": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx1_lo": {
+     "value": 0.8672804698428429,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx1_hi": {
+     "value": 0.8672804698428429,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx2_lo": {
+     "value": 0.6207276647028654,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx2_hi": {
+     "value": 0.6207276647028654,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx3_lo": {
+     "value": 0.6099626494666932,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx3_hi": {
+     "value": 0.6099626494666932,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx4_lo": {
+     "value": 0.4181184300533911,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx4_hi": {
+     "value": 0.4181184300533911,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx5_lo": {
+     "value": 0.40000018354139233,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx5_hi": {
+     "value": 0.40000018354139233,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    }
+   },
+   "expected_markers": [
+    "GBM smxx0_lo =",
+    "GBM smxx0_hi =",
+    "GBM smxx1_lo =",
+    "GBM smxx1_hi =",
+    "GBM smxx2_lo =",
+    "GBM smxx2_hi =",
+    "GBM smxx3_lo =",
+    "GBM smxx3_hi =",
+    "GBM smxx4_lo =",
+    "GBM smxx4_hi =",
+    "GBM smxx5_lo =",
+    "GBM smxx5_hi =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "ve_creep_plancont",
+   "path": "ve_creep_plancont.dgibi",
+   "sha256": "a2f8b06b0972dd7d4e9e10b706347275637f69e5224c8b9c80fa217a89deba76",
+   "kind": "viscoelasticity",
+   "parameters": {
+    "case": {
+     "value": "ve_creep_plancont"
+    }
+   },
+   "references": {
+    "e0": {
+     "value": 0.001,
+     "unit": "1",
+     "formula": "e = J(t) s0",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    },
+    "smxx0_lo": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "smxx0_hi": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "e1": {
+     "value": 0.0011474661446190635,
+     "unit": "1",
+     "formula": "e = J(t) s0",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    },
+    "smxx1_lo": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "smxx1_hi": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "e2": {
+     "value": 0.0014214137058857052,
+     "unit": "1",
+     "formula": "e = J(t) s0",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    },
+    "smxx2_lo": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "smxx2_hi": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "e3": {
+     "value": 0.0016334752877547574,
+     "unit": "1",
+     "formula": "e = J(t) s0",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    },
+    "smxx3_lo": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "smxx3_hi": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "e4": {
+     "value": 0.0016666666652925643,
+     "unit": "1",
+     "formula": "e = J(t) s0",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    },
+    "smxx4_lo": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "smxx4_hi": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    }
+   },
+   "expected_markers": [
+    "GBM e0 =",
+    "GBM smxx0_lo =",
+    "GBM smxx0_hi =",
+    "GBM e1 =",
+    "GBM smxx1_lo =",
+    "GBM smxx1_hi =",
+    "GBM e2 =",
+    "GBM smxx2_lo =",
+    "GBM smxx2_hi =",
+    "GBM e3 =",
+    "GBM smxx3_lo =",
+    "GBM smxx3_hi =",
+    "GBM e4 =",
+    "GBM smxx4_lo =",
+    "GBM smxx4_hi =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "ve_prony_plancont",
+   "path": "ve_prony_plancont.dgibi",
+   "sha256": "5f5828a78cae04fe1dbf9cc20aa4b256f3a45a792bbfb9a92ad14317d5984f02",
+   "kind": "viscoelasticity",
+   "parameters": {
+    "case": {
+     "value": "ve_prony_plancont"
+    }
+   },
+   "references": {
+    "smxx0_lo": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx0_hi": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx1_lo": {
+     "value": 0.20436219440448852,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx1_hi": {
+     "value": 0.20436219440448852,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx2_lo": {
+     "value": 0.6963363899856674,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx2_hi": {
+     "value": 0.6963363899856674,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx3_lo": {
+     "value": 0.6168726869640144,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx3_hi": {
+     "value": 0.6168726869640144,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx4_lo": {
+     "value": 0.20463883478535258,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx4_hi": {
+     "value": 0.20463883478535258,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx5_lo": {
+     "value": -0.7451961284422051,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx5_hi": {
+     "value": -0.7451961284422051,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx6_lo": {
+     "value": 0.10354107221613836,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx6_hi": {
+     "value": 0.10354107221613836,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx7_lo": {
+     "value": 0.017305723325811005,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx7_hi": {
+     "value": 0.017305723325811005,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx8_lo": {
+     "value": -0.0019352377475524082,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx8_hi": {
+     "value": -0.0019352377475524082,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx9_lo": {
+     "value": -0.00022024170326655665,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx9_hi": {
+     "value": -0.00022024170326655665,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    }
+   },
+   "expected_markers": [
+    "GBM smxx0_lo =",
+    "GBM smxx0_hi =",
+    "GBM smxx1_lo =",
+    "GBM smxx1_hi =",
+    "GBM smxx2_lo =",
+    "GBM smxx2_hi =",
+    "GBM smxx3_lo =",
+    "GBM smxx3_hi =",
+    "GBM smxx4_lo =",
+    "GBM smxx4_hi =",
+    "GBM smxx5_lo =",
+    "GBM smxx5_hi =",
+    "GBM smxx6_lo =",
+    "GBM smxx6_hi =",
+    "GBM smxx7_lo =",
+    "GBM smxx7_hi =",
+    "GBM smxx8_lo =",
+    "GBM smxx8_hi =",
+    "GBM smxx9_lo =",
+    "GBM smxx9_hi =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "ve_relax_plandefo",
+   "path": "ve_relax_plandefo.dgibi",
+   "sha256": "7661bf8cb4e7a1ea76d59869357a77e1563a89a38f4a7fc6e79caa49baf1c87b",
+   "kind": "viscoelasticity",
+   "parameters": {
+    "case": {
+     "value": "ve_relax_plandefo"
+    }
+   },
+   "references": {
+    "smxx0_lo": {
+     "value": 1.0989010989010988,
+     "unit": "Pa",
+     "formula": "s = E(t) e0 / (1 - NU^2)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx0_hi": {
+     "value": 1.0989010989010988,
+     "unit": "Pa",
+     "formula": "s = E(t) e0 / (1 - NU^2)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz0_lo": {
+     "value": 0.3296703296703296,
+     "unit": "Pa",
+     "formula": "SMZZ = NU SMXX",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz0_hi": {
+     "value": 0.3296703296703296,
+     "unit": "Pa",
+     "formula": "SMZZ = NU SMXX",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx1_lo": {
+     "value": 0.9530554613657614,
+     "unit": "Pa",
+     "formula": "s = E(t) e0 / (1 - NU^2)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx1_hi": {
+     "value": 0.9530554613657614,
+     "unit": "Pa",
+     "formula": "s = E(t) e0 / (1 - NU^2)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz1_lo": {
+     "value": 0.2859166384097284,
+     "unit": "Pa",
+     "formula": "SMZZ = NU SMXX",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz1_hi": {
+     "value": 0.2859166384097284,
+     "unit": "Pa",
+     "formula": "SMZZ = NU SMXX",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx2_lo": {
+     "value": 0.6821183128602917,
+     "unit": "Pa",
+     "formula": "s = E(t) e0 / (1 - NU^2)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx2_hi": {
+     "value": 0.6821183128602917,
+     "unit": "Pa",
+     "formula": "s = E(t) e0 / (1 - NU^2)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz2_lo": {
+     "value": 0.2046354938580875,
+     "unit": "Pa",
+     "formula": "SMZZ = NU SMXX",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz2_hi": {
+     "value": 0.2046354938580875,
+     "unit": "Pa",
+     "formula": "SMZZ = NU SMXX",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx3_lo": {
+     "value": 0.670288625787575,
+     "unit": "Pa",
+     "formula": "s = E(t) e0 / (1 - NU^2)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx3_hi": {
+     "value": 0.670288625787575,
+     "unit": "Pa",
+     "formula": "s = E(t) e0 / (1 - NU^2)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz3_lo": {
+     "value": 0.2010865877362725,
+     "unit": "Pa",
+     "formula": "SMZZ = NU SMXX",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz3_hi": {
+     "value": 0.2010865877362725,
+     "unit": "Pa",
+     "formula": "SMZZ = NU SMXX",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx4_lo": {
+     "value": 0.45947080225647374,
+     "unit": "Pa",
+     "formula": "s = E(t) e0 / (1 - NU^2)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx4_hi": {
+     "value": 0.45947080225647374,
+     "unit": "Pa",
+     "formula": "s = E(t) e0 / (1 - NU^2)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz4_lo": {
+     "value": 0.13784124067694212,
+     "unit": "Pa",
+     "formula": "SMZZ = NU SMXX",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz4_hi": {
+     "value": 0.13784124067694212,
+     "unit": "Pa",
+     "formula": "SMZZ = NU SMXX",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx5_lo": {
+     "value": 0.4395606412542773,
+     "unit": "Pa",
+     "formula": "s = E(t) e0 / (1 - NU^2)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx5_hi": {
+     "value": 0.4395606412542773,
+     "unit": "Pa",
+     "formula": "s = E(t) e0 / (1 - NU^2)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz5_lo": {
+     "value": 0.1318681923762832,
+     "unit": "Pa",
+     "formula": "SMZZ = NU SMXX",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz5_hi": {
+     "value": 0.1318681923762832,
+     "unit": "Pa",
+     "formula": "SMZZ = NU SMXX",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    }
+   },
+   "expected_markers": [
+    "GBM smxx0_lo =",
+    "GBM smxx0_hi =",
+    "GBM smzz0_lo =",
+    "GBM smzz0_hi =",
+    "GBM smxx1_lo =",
+    "GBM smxx1_hi =",
+    "GBM smzz1_lo =",
+    "GBM smzz1_hi =",
+    "GBM smxx2_lo =",
+    "GBM smxx2_hi =",
+    "GBM smzz2_lo =",
+    "GBM smzz2_hi =",
+    "GBM smxx3_lo =",
+    "GBM smxx3_hi =",
+    "GBM smzz3_lo =",
+    "GBM smzz3_hi =",
+    "GBM smxx4_lo =",
+    "GBM smxx4_hi =",
+    "GBM smzz4_lo =",
+    "GBM smzz4_hi =",
+    "GBM smxx5_lo =",
+    "GBM smxx5_hi =",
+    "GBM smzz5_lo =",
+    "GBM smzz5_hi =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "ve_creep_plandefo",
+   "path": "ve_creep_plandefo.dgibi",
+   "sha256": "32439ef43c76f7f7225488c2283d9fbd3321d865a6ccfa08e43f99abcf2be94a",
+   "kind": "viscoelasticity",
+   "parameters": {
+    "case": {
+     "value": "ve_creep_plandefo"
+    }
+   },
+   "references": {
+    "e0": {
+     "value": 0.00091,
+     "unit": "1",
+     "formula": "e = J(t) s0 (1 - NU^2)",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    },
+    "smxx0_lo": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "smxx0_hi": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "e1": {
+     "value": 0.0010441941916033478,
+     "unit": "1",
+     "formula": "e = J(t) s0 (1 - NU^2)",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    },
+    "smxx1_lo": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "smxx1_hi": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "e2": {
+     "value": 0.0012934864723559917,
+     "unit": "1",
+     "formula": "e = J(t) s0 (1 - NU^2)",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    },
+    "smxx2_lo": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "smxx2_hi": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "e3": {
+     "value": 0.0014864625118568293,
+     "unit": "1",
+     "formula": "e = J(t) s0 (1 - NU^2)",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    },
+    "smxx3_lo": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "smxx3_hi": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "e4": {
+     "value": 0.0015166666654162337,
+     "unit": "1",
+     "formula": "e = J(t) s0 (1 - NU^2)",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    },
+    "smxx4_lo": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "smxx4_hi": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    }
+   },
+   "expected_markers": [
+    "GBM e0 =",
+    "GBM smxx0_lo =",
+    "GBM smxx0_hi =",
+    "GBM e1 =",
+    "GBM smxx1_lo =",
+    "GBM smxx1_hi =",
+    "GBM e2 =",
+    "GBM smxx2_lo =",
+    "GBM smxx2_hi =",
+    "GBM e3 =",
+    "GBM smxx3_lo =",
+    "GBM smxx3_hi =",
+    "GBM e4 =",
+    "GBM smxx4_lo =",
+    "GBM smxx4_hi =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "ve_prony_plandefo",
+   "path": "ve_prony_plandefo.dgibi",
+   "sha256": "1811971ba91fc04f03317774d9e857e33dea8b5d5250dc5bc4c8e3ba391cd496",
+   "kind": "viscoelasticity",
+   "parameters": {
+    "case": {
+     "value": "ve_prony_plandefo"
+    }
+   },
+   "references": {
+    "smxx0_lo": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx0_hi": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx1_lo": {
+     "value": 0.2245738400049324,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx1_hi": {
+     "value": 0.2245738400049324,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx2_lo": {
+     "value": 0.765204824160074,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx2_hi": {
+     "value": 0.765204824160074,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx3_lo": {
+     "value": 0.677882073586829,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx3_hi": {
+     "value": 0.677882073586829,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx4_lo": {
+     "value": 0.22487784042346434,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx4_hi": {
+     "value": 0.22487784042346434,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx5_lo": {
+     "value": -0.8188968444419835,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx5_hi": {
+     "value": -0.8188968444419835,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx6_lo": {
+     "value": 0.11378139803971246,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx6_hi": {
+     "value": 0.11378139803971246,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx7_lo": {
+     "value": 0.01901727838001209,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx7_hi": {
+     "value": 0.01901727838001209,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx8_lo": {
+     "value": -0.0021266348874202285,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx8_hi": {
+     "value": -0.0021266348874202285,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx9_lo": {
+     "value": -0.00024202384974346882,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx9_hi": {
+     "value": -0.00024202384974346882,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    }
+   },
+   "expected_markers": [
+    "GBM smxx0_lo =",
+    "GBM smxx0_hi =",
+    "GBM smxx1_lo =",
+    "GBM smxx1_hi =",
+    "GBM smxx2_lo =",
+    "GBM smxx2_hi =",
+    "GBM smxx3_lo =",
+    "GBM smxx3_hi =",
+    "GBM smxx4_lo =",
+    "GBM smxx4_hi =",
+    "GBM smxx5_lo =",
+    "GBM smxx5_hi =",
+    "GBM smxx6_lo =",
+    "GBM smxx6_hi =",
+    "GBM smxx7_lo =",
+    "GBM smxx7_hi =",
+    "GBM smxx8_lo =",
+    "GBM smxx8_hi =",
+    "GBM smxx9_lo =",
+    "GBM smxx9_hi =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "ve_relax_axis",
+   "path": "ve_relax_axis.dgibi",
+   "sha256": "dd16fd332d9d26c4f7ac4f6424b447aee751e1cea800b3d282c29111245192be",
+   "kind": "viscoelasticity",
+   "parameters": {
+    "case": {
+     "value": "ve_relax_axis"
+    }
+   },
+   "references": {
+    "smzz0_lo": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz0_hi": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz1_lo": {
+     "value": 0.8672804698428429,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz1_hi": {
+     "value": 0.8672804698428429,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz2_lo": {
+     "value": 0.6207276647028654,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz2_hi": {
+     "value": 0.6207276647028654,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz3_lo": {
+     "value": 0.6099626494666932,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz3_hi": {
+     "value": 0.6099626494666932,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz4_lo": {
+     "value": 0.4181184300533911,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz4_hi": {
+     "value": 0.4181184300533911,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz5_lo": {
+     "value": 0.40000018354139233,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz5_hi": {
+     "value": 0.40000018354139233,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    }
+   },
+   "expected_markers": [
+    "GBM smzz0_lo =",
+    "GBM smzz0_hi =",
+    "GBM smzz1_lo =",
+    "GBM smzz1_hi =",
+    "GBM smzz2_lo =",
+    "GBM smzz2_hi =",
+    "GBM smzz3_lo =",
+    "GBM smzz3_hi =",
+    "GBM smzz4_lo =",
+    "GBM smzz4_hi =",
+    "GBM smzz5_lo =",
+    "GBM smzz5_hi =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "ve_creep_axis",
+   "path": "ve_creep_axis.dgibi",
+   "sha256": "765825c87eff42f97d9ae5771f09754226581d426f4df26c667575c877b7cf95",
+   "kind": "viscoelasticity",
+   "parameters": {
+    "case": {
+     "value": "ve_creep_axis"
+    }
+   },
+   "references": {
+    "e0": {
+     "value": 0.001,
+     "unit": "1",
+     "formula": "e = J(t) s0",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    },
+    "smzz0_lo": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "smzz0_hi": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "e1": {
+     "value": 0.0011474661446190635,
+     "unit": "1",
+     "formula": "e = J(t) s0",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    },
+    "smzz1_lo": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "smzz1_hi": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "e2": {
+     "value": 0.0014214137058857052,
+     "unit": "1",
+     "formula": "e = J(t) s0",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    },
+    "smzz2_lo": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "smzz2_hi": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "e3": {
+     "value": 0.0016334752877547574,
+     "unit": "1",
+     "formula": "e = J(t) s0",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    },
+    "smzz3_lo": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "smzz3_hi": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "e4": {
+     "value": 0.0016666666652925643,
+     "unit": "1",
+     "formula": "e = J(t) s0",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    },
+    "smzz4_lo": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "smzz4_hi": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    }
+   },
+   "expected_markers": [
+    "GBM e0 =",
+    "GBM smzz0_lo =",
+    "GBM smzz0_hi =",
+    "GBM e1 =",
+    "GBM smzz1_lo =",
+    "GBM smzz1_hi =",
+    "GBM e2 =",
+    "GBM smzz2_lo =",
+    "GBM smzz2_hi =",
+    "GBM e3 =",
+    "GBM smzz3_lo =",
+    "GBM smzz3_hi =",
+    "GBM e4 =",
+    "GBM smzz4_lo =",
+    "GBM smzz4_hi =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "ve_prony_axis",
+   "path": "ve_prony_axis.dgibi",
+   "sha256": "b1b758613d5204895373273c1f59fc22cbb1d58e252b564833ca86677f920a0c",
+   "kind": "viscoelasticity",
+   "parameters": {
+    "case": {
+     "value": "ve_prony_axis"
+    }
+   },
+   "references": {
+    "smzz0_lo": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz0_hi": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz1_lo": {
+     "value": 0.20436219440448852,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz1_hi": {
+     "value": 0.20436219440448852,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz2_lo": {
+     "value": 0.6963363899856674,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz2_hi": {
+     "value": 0.6963363899856674,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz3_lo": {
+     "value": 0.6168726869640144,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz3_hi": {
+     "value": 0.6168726869640144,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz4_lo": {
+     "value": 0.20463883478535258,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz4_hi": {
+     "value": 0.20463883478535258,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz5_lo": {
+     "value": -0.7451961284422051,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz5_hi": {
+     "value": -0.7451961284422051,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz6_lo": {
+     "value": 0.10354107221613836,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz6_hi": {
+     "value": 0.10354107221613836,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz7_lo": {
+     "value": 0.017305723325811005,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz7_hi": {
+     "value": 0.017305723325811005,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz8_lo": {
+     "value": -0.0019352377475524082,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz8_hi": {
+     "value": -0.0019352377475524082,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz9_lo": {
+     "value": -0.00022024170326655665,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smzz9_hi": {
+     "value": -0.00022024170326655665,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    }
+   },
+   "expected_markers": [
+    "GBM smzz0_lo =",
+    "GBM smzz0_hi =",
+    "GBM smzz1_lo =",
+    "GBM smzz1_hi =",
+    "GBM smzz2_lo =",
+    "GBM smzz2_hi =",
+    "GBM smzz3_lo =",
+    "GBM smzz3_hi =",
+    "GBM smzz4_lo =",
+    "GBM smzz4_hi =",
+    "GBM smzz5_lo =",
+    "GBM smzz5_hi =",
+    "GBM smzz6_lo =",
+    "GBM smzz6_hi =",
+    "GBM smzz7_lo =",
+    "GBM smzz7_hi =",
+    "GBM smzz8_lo =",
+    "GBM smzz8_hi =",
+    "GBM smzz9_lo =",
+    "GBM smzz9_hi =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "ve_relax_trid",
+   "path": "ve_relax_trid.dgibi",
+   "sha256": "2c38141494943ee8c7d3a81f9f095fc1ae94096c2b6f867145d998247868c9b0",
+   "kind": "viscoelasticity",
+   "parameters": {
+    "case": {
+     "value": "ve_relax_trid"
+    }
+   },
+   "references": {
+    "smxx0_lo": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx0_hi": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx1_lo": {
+     "value": 0.8672804698428429,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx1_hi": {
+     "value": 0.8672804698428429,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx2_lo": {
+     "value": 0.6207276647028654,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx2_hi": {
+     "value": 0.6207276647028654,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx3_lo": {
+     "value": 0.6099626494666932,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx3_hi": {
+     "value": 0.6099626494666932,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx4_lo": {
+     "value": 0.4181184300533911,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx4_hi": {
+     "value": 0.4181184300533911,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx5_lo": {
+     "value": 0.40000018354139233,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx5_hi": {
+     "value": 0.40000018354139233,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    }
+   },
+   "expected_markers": [
+    "GBM smxx0_lo =",
+    "GBM smxx0_hi =",
+    "GBM smxx1_lo =",
+    "GBM smxx1_hi =",
+    "GBM smxx2_lo =",
+    "GBM smxx2_hi =",
+    "GBM smxx3_lo =",
+    "GBM smxx3_hi =",
+    "GBM smxx4_lo =",
+    "GBM smxx4_hi =",
+    "GBM smxx5_lo =",
+    "GBM smxx5_hi =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "ve_creep_trid",
+   "path": "ve_creep_trid.dgibi",
+   "sha256": "b706caa50785659c99a772c652db4033f93ef9fd0bd1cfaebab1f87dc859a53c",
+   "kind": "viscoelasticity",
+   "parameters": {
+    "case": {
+     "value": "ve_creep_trid"
+    }
+   },
+   "references": {
+    "e0": {
+     "value": 0.001,
+     "unit": "1",
+     "formula": "e = J(t) s0",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    },
+    "smxx0_lo": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "smxx0_hi": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "e1": {
+     "value": 0.0011474661446190635,
+     "unit": "1",
+     "formula": "e = J(t) s0",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    },
+    "smxx1_lo": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "smxx1_hi": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "e2": {
+     "value": 0.0014214137058857052,
+     "unit": "1",
+     "formula": "e = J(t) s0",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    },
+    "smxx2_lo": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "smxx2_hi": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "e3": {
+     "value": 0.0016334752877547574,
+     "unit": "1",
+     "formula": "e = J(t) s0",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    },
+    "smxx3_lo": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "smxx3_hi": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "e4": {
+     "value": 0.0016666666652925643,
+     "unit": "1",
+     "formula": "e = J(t) s0",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    },
+    "smxx4_lo": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "smxx4_hi": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "lateral": {
+     "value": -0.0004999999995877693,
+     "unit": "1",
+     "formula": "-NU J(t) s0: Poisson's ratio does not change",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    },
+    "creep": {
+     "value": 0.0006666666652925643,
+     "unit": "1",
+     "formula": "total less elastic strain",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    }
+   },
+   "expected_markers": [
+    "GBM e0 =",
+    "GBM smxx0_lo =",
+    "GBM smxx0_hi =",
+    "GBM e1 =",
+    "GBM smxx1_lo =",
+    "GBM smxx1_hi =",
+    "GBM e2 =",
+    "GBM smxx2_lo =",
+    "GBM smxx2_hi =",
+    "GBM e3 =",
+    "GBM smxx3_lo =",
+    "GBM smxx3_hi =",
+    "GBM e4 =",
+    "GBM smxx4_lo =",
+    "GBM smxx4_hi =",
+    "GBM lateral =",
+    "GBM creep =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "ve_prony_trid",
+   "path": "ve_prony_trid.dgibi",
+   "sha256": "42911011d68e9e10195f7efede3611fd48aeabb24637332508f27428fcf06ee2",
+   "kind": "viscoelasticity",
+   "parameters": {
+    "case": {
+     "value": "ve_prony_trid"
+    }
+   },
+   "references": {
+    "smxx0_lo": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx0_hi": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx1_lo": {
+     "value": 0.20436219440448852,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx1_hi": {
+     "value": 0.20436219440448852,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx2_lo": {
+     "value": 0.6963363899856674,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx2_hi": {
+     "value": 0.6963363899856674,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx3_lo": {
+     "value": 0.6168726869640144,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx3_hi": {
+     "value": 0.6168726869640144,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx4_lo": {
+     "value": 0.20463883478535258,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx4_hi": {
+     "value": 0.20463883478535258,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx5_lo": {
+     "value": -0.7451961284422051,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx5_hi": {
+     "value": -0.7451961284422051,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx6_lo": {
+     "value": 0.10354107221613836,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx6_hi": {
+     "value": 0.10354107221613836,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx7_lo": {
+     "value": 0.017305723325811005,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx7_hi": {
+     "value": 0.017305723325811005,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx8_lo": {
+     "value": -0.0019352377475524082,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx8_hi": {
+     "value": -0.0019352377475524082,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx9_lo": {
+     "value": -0.00022024170326655665,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx9_hi": {
+     "value": -0.00022024170326655665,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    }
+   },
+   "expected_markers": [
+    "GBM smxx0_lo =",
+    "GBM smxx0_hi =",
+    "GBM smxx1_lo =",
+    "GBM smxx1_hi =",
+    "GBM smxx2_lo =",
+    "GBM smxx2_hi =",
+    "GBM smxx3_lo =",
+    "GBM smxx3_hi =",
+    "GBM smxx4_lo =",
+    "GBM smxx4_hi =",
+    "GBM smxx5_lo =",
+    "GBM smxx5_hi =",
+    "GBM smxx6_lo =",
+    "GBM smxx6_hi =",
+    "GBM smxx7_lo =",
+    "GBM smxx7_hi =",
+    "GBM smxx8_lo =",
+    "GBM smxx8_hi =",
+    "GBM smxx9_lo =",
+    "GBM smxx9_hi =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "ve_relax_four",
+   "path": "ve_relax_four.dgibi",
+   "sha256": "a12368b30785cffdfb19f86a6267178237531333f6bafee886c8ef5577bab9ac",
+   "kind": "viscoelasticity",
+   "parameters": {
+    "case": {
+     "value": "ve_relax_four"
+    }
+   },
+   "references": {
+    "effx0_lo": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx0_hi": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx1_lo": {
+     "value": 0.8913548039965279,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx1_hi": {
+     "value": 0.8913548039965279,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx2_lo": {
+     "value": 0.821892352266638,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx2_hi": {
+     "value": 0.821892352266638,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx3_lo": {
+     "value": 0.6135734717077834,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx3_hi": {
+     "value": 0.6135734717077834,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx4_lo": {
+     "value": 0.4820388950048947,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx4_hi": {
+     "value": 0.4820388950048947,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx5_lo": {
+     "value": 0.4183985120515484,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx5_hi": {
+     "value": 0.4183985120515484,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx6_lo": {
+     "value": 0.40000226999648814,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx6_hi": {
+     "value": 0.40000226999648814,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    }
+   },
+   "expected_markers": [
+    "GBM effx0_lo =",
+    "GBM effx0_hi =",
+    "GBM effx1_lo =",
+    "GBM effx1_hi =",
+    "GBM effx2_lo =",
+    "GBM effx2_hi =",
+    "GBM effx3_lo =",
+    "GBM effx3_hi =",
+    "GBM effx4_lo =",
+    "GBM effx4_hi =",
+    "GBM effx5_lo =",
+    "GBM effx5_hi =",
+    "GBM effx6_lo =",
+    "GBM effx6_hi =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "ve_relax_fluid",
+   "path": "ve_relax_fluid.dgibi",
+   "sha256": "7276a849cb44d8d41045387fd2bbafa49a04fc8fc614b6c250ee22e42384488a",
+   "kind": "viscoelasticity",
+   "parameters": {
+    "case": {
+     "value": "ve_relax_fluid"
+    }
+   },
+   "references": {
+    "effx0_lo": {
+     "value": 0.6,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 0.0
+    },
+    "effx0_hi": {
+     "value": 0.6,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 0.0
+    },
+    "effx1_lo": {
+     "value": 0.22072766470286542,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 0.0
+    },
+    "effx1_hi": {
+     "value": 0.22072766470286542,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 0.0
+    },
+    "effx2_lo": {
+     "value": 0.0040427681994512805,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 0.0
+    },
+    "effx2_hi": {
+     "value": 0.0040427681994512805,
+     "unit": "Pa",
+     "formula": "s = E(t) e0",
+     "rtol": 1e-08,
+     "atol": 0.0
+    }
+   },
+   "expected_markers": [
+    "GBM effx0_lo =",
+    "GBM effx0_hi =",
+    "GBM effx1_lo =",
+    "GBM effx1_hi =",
+    "GBM effx2_lo =",
+    "GBM effx2_hi =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "ve_relax_confined",
+   "path": "ve_relax_confined.dgibi",
+   "sha256": "bc154aebb616fdf6309b31f147b0f56fa989d9010ffb28d77363963844482e05",
+   "kind": "viscoelasticity",
+   "parameters": {
+    "case": {
+     "value": "ve_relax_confined"
+    }
+   },
+   "references": {
+    "smxx0_lo": {
+     "value": 1.346153846153846,
+     "unit": "Pa",
+     "formula": "E(t) (1 - NU) e / ((1 + NU)(1 - 2 NU))",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx0_hi": {
+     "value": 1.346153846153846,
+     "unit": "Pa",
+     "formula": "E(t) (1 - NU) e / ((1 + NU)(1 - 2 NU))",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smyy0_lo": {
+     "value": 0.5769230769230769,
+     "unit": "Pa",
+     "formula": "E(t) NU e / ((1 + NU)(1 - 2 NU))",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smyy0_hi": {
+     "value": 0.5769230769230769,
+     "unit": "Pa",
+     "formula": "E(t) NU e / ((1 + NU)(1 - 2 NU))",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx1_lo": {
+     "value": 1.0283516866909732,
+     "unit": "Pa",
+     "formula": "E(t) (1 - NU) e / ((1 + NU)(1 - 2 NU))",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx1_hi": {
+     "value": 1.0283516866909732,
+     "unit": "Pa",
+     "formula": "E(t) (1 - NU) e / ((1 + NU)(1 - 2 NU))",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smyy1_lo": {
+     "value": 0.4407221514389885,
+     "unit": "Pa",
+     "formula": "E(t) NU e / ((1 + NU)(1 - 2 NU))",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smyy1_hi": {
+     "value": 0.4407221514389885,
+     "unit": "Pa",
+     "formula": "E(t) NU e / ((1 + NU)(1 - 2 NU))",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx2_lo": {
+     "value": 0.5786741706048132,
+     "unit": "Pa",
+     "formula": "E(t) (1 - NU) e / ((1 + NU)(1 - 2 NU))",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxx2_hi": {
+     "value": 0.5786741706048132,
+     "unit": "Pa",
+     "formula": "E(t) (1 - NU) e / ((1 + NU)(1 - 2 NU))",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smyy2_lo": {
+     "value": 0.24800321597349137,
+     "unit": "Pa",
+     "formula": "E(t) NU e / ((1 + NU)(1 - 2 NU))",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smyy2_hi": {
+     "value": 0.24800321597349137,
+     "unit": "Pa",
+     "formula": "E(t) NU e / ((1 + NU)(1 - 2 NU))",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    }
+   },
+   "expected_markers": [
+    "GBM smxx0_lo =",
+    "GBM smxx0_hi =",
+    "GBM smyy0_lo =",
+    "GBM smyy0_hi =",
+    "GBM smxx1_lo =",
+    "GBM smxx1_hi =",
+    "GBM smyy1_lo =",
+    "GBM smyy1_hi =",
+    "GBM smxx2_lo =",
+    "GBM smxx2_hi =",
+    "GBM smyy2_lo =",
+    "GBM smyy2_hi =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "ve_relax_shear",
+   "path": "ve_relax_shear.dgibi",
+   "sha256": "5d60372295e5d2ce9836a3f1fa1877fe338809f8524a83169089d4645528be88",
+   "kind": "viscoelasticity",
+   "parameters": {
+    "case": {
+     "value": "ve_relax_shear"
+    }
+   },
+   "references": {
+    "smxy0_lo": {
+     "value": 0.3846153846153846,
+     "unit": "Pa",
+     "formula": "SMXY = G(t) g0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxy0_hi": {
+     "value": 0.3846153846153846,
+     "unit": "Pa",
+     "formula": "SMXY = G(t) g0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxy1_lo": {
+     "value": 0.29381476762599235,
+     "unit": "Pa",
+     "formula": "SMXY = G(t) g0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxy1_hi": {
+     "value": 0.29381476762599235,
+     "unit": "Pa",
+     "formula": "SMXY = G(t) g0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxy2_lo": {
+     "value": 0.16533547731566092,
+     "unit": "Pa",
+     "formula": "SMXY = G(t) g0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "smxy2_hi": {
+     "value": 0.16533547731566092,
+     "unit": "Pa",
+     "formula": "SMXY = G(t) g0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    }
+   },
+   "expected_markers": [
+    "GBM smxy0_lo =",
+    "GBM smxy0_hi =",
+    "GBM smxy1_lo =",
+    "GBM smxy1_hi =",
+    "GBM smxy2_lo =",
+    "GBM smxy2_hi =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "ve_relax_thermal",
+   "path": "ve_relax_thermal.dgibi",
+   "sha256": "794db23e0b5be65d7a42aad16386f6ff4d55e6cdf74d36bb0860966d08981c9c",
+   "kind": "viscoelasticity",
+   "parameters": {
+    "case": {
+     "value": "ve_relax_thermal"
+    }
+   },
+   "references": {
+    "effx0_lo": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) d(-ALPH dT)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx0_hi": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) d(-ALPH dT)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx1_lo": {
+     "value": 0.37752309630642183,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) d(-ALPH dT)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx1_hi": {
+     "value": 0.37752309630642183,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) d(-ALPH dT)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx2_lo": {
+     "value": 0.8721632083448398,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) d(-ALPH dT)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx2_hi": {
+     "value": 0.8721632083448398,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) d(-ALPH dT)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx3_lo": {
+     "value": 0.7677210763964682,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) d(-ALPH dT)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx3_hi": {
+     "value": 0.7677210763964682,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) d(-ALPH dT)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx4_lo": {
+     "value": 0.4639003415352567,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) d(-ALPH dT)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx4_hi": {
+     "value": 0.4639003415352567,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) d(-ALPH dT)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx5_lo": {
+     "value": 0.4000353422801503,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) d(-ALPH dT)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx5_hi": {
+     "value": 0.4000353422801503,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) d(-ALPH dT)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    }
+   },
+   "expected_markers": [
+    "GBM effx0_lo =",
+    "GBM effx0_hi =",
+    "GBM effx1_lo =",
+    "GBM effx1_hi =",
+    "GBM effx2_lo =",
+    "GBM effx2_hi =",
+    "GBM effx3_lo =",
+    "GBM effx3_hi =",
+    "GBM effx4_lo =",
+    "GBM effx4_hi =",
+    "GBM effx5_lo =",
+    "GBM effx5_hi =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "ve_creep_cells",
+   "path": "ve_creep_cells.dgibi",
+   "sha256": "3afb5ef86186020cc5d7177619d9f8b8826d6d54f8cd54e24b1bbf40522cd09d",
+   "kind": "viscoelasticity",
+   "parameters": {
+    "case": {
+     "value": "ve_creep_cells"
+    }
+   },
+   "references": {
+    "e0": {
+     "value": 0.001,
+     "unit": "1",
+     "formula": "e = J(t) s0",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    },
+    "effx0_lo": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "effx0_hi": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "e1": {
+     "value": 0.0012155615969399916,
+     "unit": "1",
+     "formula": "e = J(t) s0",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    },
+    "effx1_lo": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "effx1_hi": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "e2": {
+     "value": 0.0016612115113958789,
+     "unit": "1",
+     "formula": "e = J(t) s0",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    },
+    "effx2_lo": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "effx2_hi": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "e3": {
+     "value": 0.0023820978588636765,
+     "unit": "1",
+     "formula": "e = J(t) s0",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    },
+    "effx3_lo": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "effx3_hi": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "e4": {
+     "value": 0.0027499546000702376,
+     "unit": "1",
+     "formula": "e = J(t) s0",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    },
+    "effx4_lo": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "effx4_hi": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "equilibrium",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    }
+   },
+   "expected_markers": [
+    "GBM e0 =",
+    "GBM effx0_lo =",
+    "GBM effx0_hi =",
+    "GBM e1 =",
+    "GBM effx1_lo =",
+    "GBM effx1_hi =",
+    "GBM e2 =",
+    "GBM effx2_lo =",
+    "GBM effx2_hi =",
+    "GBM e3 =",
+    "GBM effx3_lo =",
+    "GBM effx3_hi =",
+    "GBM e4 =",
+    "GBM effx4_lo =",
+    "GBM effx4_hi =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "ve_creep_ramp",
+   "path": "ve_creep_ramp.dgibi",
+   "sha256": "40aa71adfb068a3f299521b24e84c41b831e40a6f3f1781638b9d90e83c87c91",
+   "kind": "viscoelasticity",
+   "parameters": {
+    "case": {
+     "value": "ve_creep_ramp"
+    }
+   },
+   "references": {
+    "e0": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "integral J(t-s) ds(s)",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    },
+    "e1": {
+     "value": 0.00022332657101028963,
+     "unit": "1",
+     "formula": "integral J(t-s) ds(s)",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    },
+    "e2": {
+     "value": 0.0016149875862248267,
+     "unit": "1",
+     "formula": "integral J(t-s) ds(s)",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    },
+    "e3": {
+     "value": 0.002067799914812382,
+     "unit": "1",
+     "formula": "integral J(t-s) ds(s)",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    }
+   },
+   "expected_markers": [
+    "GBM e0 =",
+    "GBM e1 =",
+    "GBM e2 =",
+    "GBM e3 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "ve_creep_recovery",
+   "path": "ve_creep_recovery.dgibi",
+   "sha256": "444517a2146e3b7171d5cb80b9b4b107e3305648e0a8f8e32b1354fa746d1be3",
+   "kind": "viscoelasticity",
+   "parameters": {
+    "case": {
+     "value": "ve_creep_recovery"
+    }
+   },
+   "references": {
+    "e0": {
+     "value": 0.001,
+     "unit": "1",
+     "formula": "integral J(t-s) ds(s)",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    },
+    "e1": {
+     "value": 0.0016612115113958789,
+     "unit": "1",
+     "formula": "integral J(t-s) ds(s)",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    },
+    "e2": {
+     "value": 0.0019301567176131737,
+     "unit": "1",
+     "formula": "integral J(t-s) ds(s)",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    },
+    "e3": {
+     "value": 0.0007302573990328884,
+     "unit": "1",
+     "formula": "integral J(t-s) ds(s)",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    },
+    "e4": {
+     "value": 0.000405480941857044,
+     "unit": "1",
+     "formula": "integral J(t-s) ds(s)",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    },
+    "e5": {
+     "value": 0.00011073268747497695,
+     "unit": "1",
+     "formula": "integral J(t-s) ds(s)",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    },
+    "e6": {
+     "value": 5.498543943576169e-06,
+     "unit": "1",
+     "formula": "integral J(t-s) ds(s)",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    }
+   },
+   "expected_markers": [
+    "GBM e0 =",
+    "GBM e1 =",
+    "GBM e2 =",
+    "GBM e3 =",
+    "GBM e4 =",
+    "GBM e5 =",
+    "GBM e6 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "ve_ramp_fast",
+   "path": "ve_ramp_fast.dgibi",
+   "sha256": "dc198db61bc78f3424886a6f331f64f7fe77a3b509d62e0bfbf7576103631b95",
+   "kind": "viscoelasticity",
+   "parameters": {
+    "case": {
+     "value": "ve_ramp_fast"
+    }
+   },
+   "references": {
+    "effx0_lo": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx0_hi": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx1_lo": {
+     "value": 0.2888571729238063,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx1_hi": {
+     "value": 0.2888571729238063,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx2_lo": {
+     "value": 0.8978319744747882,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx2_hi": {
+     "value": 0.8978319744747882,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx3_lo": {
+     "value": 0.5316864001470241,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx3_hi": {
+     "value": 0.5316864001470241,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx4_lo": {
+     "value": 0.43532168640456925,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx4_hi": {
+     "value": 0.43532168640456925,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    }
+   },
+   "expected_markers": [
+    "GBM effx0_lo =",
+    "GBM effx0_hi =",
+    "GBM effx1_lo =",
+    "GBM effx1_hi =",
+    "GBM effx2_lo =",
+    "GBM effx2_hi =",
+    "GBM effx3_lo =",
+    "GBM effx3_hi =",
+    "GBM effx4_lo =",
+    "GBM effx4_hi =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "ve_ramp_slow",
+   "path": "ve_ramp_slow.dgibi",
+   "sha256": "74c9b12482b006d2cb40fe989481c516c8f726b86d995820652274f0e517989f",
+   "kind": "viscoelasticity",
+   "parameters": {
+    "case": {
+     "value": "ve_ramp_slow"
+    }
+   },
+   "references": {
+    "effx0_lo": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx0_hi": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx1_lo": {
+     "value": 0.18219966979021662,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx1_hi": {
+     "value": 0.18219966979021662,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx2_lo": {
+     "value": 0.5332924388662807,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx2_hi": {
+     "value": 0.5332924388662807,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx3_lo": {
+     "value": 0.49399939023951334,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx3_hi": {
+     "value": 0.49399939023951334,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx4_lo": {
+     "value": 0.43305246235046785,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx4_hi": {
+     "value": 0.43305246235046785,
+     "unit": "Pa",
+     "formula": "s = integral E(t-s) de(s)",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    }
+   },
+   "expected_markers": [
+    "GBM effx0_lo =",
+    "GBM effx0_hi =",
+    "GBM effx1_lo =",
+    "GBM effx1_hi =",
+    "GBM effx2_lo =",
+    "GBM effx2_hi =",
+    "GBM effx3_lo =",
+    "GBM effx3_hi =",
+    "GBM effx4_lo =",
+    "GBM effx4_hi =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "ve_cycle_maxwell",
+   "path": "ve_cycle_maxwell.dgibi",
+   "sha256": "c512ed3330b58fe409f0c67f9186c28b9ee463407dd16f70c885a4d9785eb1fc",
+   "kind": "viscoelasticity",
+   "parameters": {
+    "case": {
+     "value": "ve_cycle_maxwell"
+    }
+   },
+   "references": {
+    "work": {
+     "value": 0.0004893261369943221,
+     "unit": "J",
+     "formula": "trapezoidal integral of s de, positive",
+     "rtol": 1e-08,
+     "atol": 4e-12
+    },
+    "last_stress": {
+     "value": 0.2072997693024654,
+     "unit": "Pa",
+     "formula": "closed form at the end of the cycle",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "last_strain": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "closed form at the end of the cycle",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    }
+   },
+   "expected_markers": [
+    "GBM work =",
+    "GBM last_stress =",
+    "GBM last_strain =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "ve_cycle_kelvin",
+   "path": "ve_cycle_kelvin.dgibi",
+   "sha256": "77ab1edbf6441d948cdecfed2f479de4638859e002d13619c24f3d736c146348",
+   "kind": "viscoelasticity",
+   "parameters": {
+    "case": {
+     "value": "ve_cycle_kelvin"
+    }
+   },
+   "references": {
+    "work": {
+     "value": 0.0005436957077714692,
+     "unit": "J",
+     "formula": "trapezoidal integral of s de, positive",
+     "rtol": 1e-08,
+     "atol": 4e-12
+    },
+    "last_stress": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "closed form at the end of the cycle",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "last_strain": {
+     "value": -0.00023033307700273938,
+     "unit": "1",
+     "formula": "closed form at the end of the cycle",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    }
+   },
+   "expected_markers": [
+    "GBM work =",
+    "GBM last_stress =",
+    "GBM last_strain =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "ve_internal_bar",
+   "path": "ve_internal_bar.dgibi",
+   "sha256": "c79c4b3628522b5944ccf6064f8e82e32e7c076db4846e65e14c137620a8731a",
+   "kind": "viscoelasticity",
+   "parameters": {
+    "case": {
+     "value": "ve_internal_bar"
+    }
+   },
+   "references": {
+    "branch": {
+     "value": 0.04925099917433928,
+     "unit": "Pa",
+     "formula": "q1 = E1 exp(-t/tau) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "creep": {
+     "value": 0.0005507490008256607,
+     "unit": "1",
+     "formula": "e0 - s / E_instant",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    }
+   },
+   "expected_markers": [
+    "GBM branch =",
+    "GBM creep =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "ve_internal_plancont",
+   "path": "ve_internal_plancont.dgibi",
+   "sha256": "90021d4e6026b4b3f7a6531fc85caba6d2e5460733906691b7b91b7be98f1d2d",
+   "kind": "viscoelasticity",
+   "parameters": {
+    "case": {
+     "value": "ve_internal_plancont"
+    }
+   },
+   "references": {
+    "branch": {
+     "value": 0.04925099917433928,
+     "unit": "Pa",
+     "formula": "q1 = E1 exp(-t/tau) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "creep": {
+     "value": 0.0005507490008256607,
+     "unit": "1",
+     "formula": "e0 - s / E_instant",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    }
+   },
+   "expected_markers": [
+    "GBM branch =",
+    "GBM creep =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "ve_internal_axis",
+   "path": "ve_internal_axis.dgibi",
+   "sha256": "9004aaa07202952382ba362855fdb711f7f48a848d97254a511eb3fe40fe2e84",
+   "kind": "viscoelasticity",
+   "parameters": {
+    "case": {
+     "value": "ve_internal_axis"
+    }
+   },
+   "references": {
+    "branch": {
+     "value": 0.04925099917433928,
+     "unit": "Pa",
+     "formula": "q1 = E1 exp(-t/tau) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "creep": {
+     "value": 0.0005507490008256607,
+     "unit": "1",
+     "formula": "e0 - s / E_instant",
+     "rtol": 1e-08,
+     "atol": 1.0000000000000001e-11
+    }
+   },
+   "expected_markers": [
+    "GBM branch =",
+    "GBM creep =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "ve_second_order_creep",
+   "path": "ve_second_order_creep.dgibi",
+   "sha256": "0108bb48bc1944a604a701fc4e8ebb5182371ff647dc5f5272b74a70d35ab91a",
+   "kind": "viscoelasticity",
+   "parameters": {
+    "case": {
+     "value": "ve_second_order_creep"
+    }
+   },
+   "references": {
+    "e0": {
+     "value": 0.001,
+     "unit": "1",
+     "formula": "standard linear solid creep",
+     "rtol": 0.0001,
+     "atol": 2.5000000000000004e-07
+    },
+    "e40": {
+     "value": 0.0014945199309465411,
+     "unit": "1",
+     "formula": "standard linear solid creep",
+     "rtol": 0.0001,
+     "atol": 2.5000000000000004e-07
+    },
+    "e100": {
+     "value": 0.0019481808382428366,
+     "unit": "1",
+     "formula": "standard linear solid creep",
+     "rtol": 0.0001,
+     "atol": 2.5000000000000004e-07
+    },
+    "e200": {
+     "value": 0.002296997075145081,
+     "unit": "1",
+     "formula": "standard linear solid creep",
+     "rtol": 0.0001,
+     "atol": 2.5000000000000004e-07
+    }
+   },
+   "expected_markers": [
+    "GBM e0 =",
+    "GBM e40 =",
+    "GBM e100 =",
+    "GBM e200 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "ve_second_order_relaxation",
+   "path": "ve_second_order_relaxation.dgibi",
+   "sha256": "f3f231e1bf46dc03eefcc1bf1fe747bdaca554525cf4c03a86c37dd1b7c8f4cf",
+   "kind": "viscoelasticity",
+   "parameters": {
+    "case": {
+     "value": "ve_second_order_relaxation"
+    }
+   },
+   "references": {
+    "effx0_lo": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "standard linear solid relaxation",
+     "rtol": 0.0001,
+     "atol": 0.0001
+    },
+    "effx0_hi": {
+     "value": 1.0,
+     "unit": "Pa",
+     "formula": "standard linear solid relaxation",
+     "rtol": 0.0001,
+     "atol": 0.0001
+    },
+    "effx100_lo": {
+     "value": 0.747151776468577,
+     "unit": "Pa",
+     "formula": "standard linear solid relaxation",
+     "rtol": 0.0001,
+     "atol": 0.0001
+    },
+    "effx100_hi": {
+     "value": 0.747151776468577,
+     "unit": "Pa",
+     "formula": "standard linear solid relaxation",
+     "rtol": 0.0001,
+     "atol": 0.0001
+    },
+    "effx500_lo": {
+     "value": 0.6026951787996342,
+     "unit": "Pa",
+     "formula": "standard linear solid relaxation",
+     "rtol": 0.0001,
+     "atol": 0.0001
+    },
+    "effx500_hi": {
+     "value": 0.6026951787996342,
+     "unit": "Pa",
+     "formula": "standard linear solid relaxation",
+     "rtol": 0.0001,
+     "atol": 0.0001
+    }
+   },
+   "expected_markers": [
+    "GBM effx0_lo =",
+    "GBM effx0_hi =",
+    "GBM effx100_lo =",
+    "GBM effx100_hi =",
+    "GBM effx500_lo =",
+    "GBM effx500_hi =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "ve_saved_between",
+   "path": "ve_saved_between.dgibi",
+   "sha256": "f42530e680dfaad4a0f23a6db80299e5e7541cbc5f74a6e48e4e14d16c7b843c",
+   "kind": "viscoelasticity",
+   "parameters": {
+    "case": {
+     "value": "ve_saved_between"
+    }
+   },
+   "references": {
+    "effx1_lo": {
+     "value": 0.5338780960890579,
+     "unit": "Pa",
+     "formula": "E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx1_hi": {
+     "value": 0.5338780960890579,
+     "unit": "Pa",
+     "formula": "E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx2_lo": {
+     "value": 0.4040427681994513,
+     "unit": "Pa",
+     "formula": "E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    },
+    "effx2_hi": {
+     "value": 0.4040427681994513,
+     "unit": "Pa",
+     "formula": "E(t) e0",
+     "rtol": 1e-08,
+     "atol": 4e-09
+    }
+   },
+   "expected_markers": [
+    "GBM effx1_lo =",
+    "GBM effx1_hi =",
+    "GBM effx2_lo =",
+    "GBM effx2_hi =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "neg_norton",
+   "path": "neg_norton.dgibi",
+   "sha256": "dc35a7a39457222908e3d12f157c413bcec71dbde6a6b6b3d40cc34ff7ec8ccf",
+   "expected_error": true,
+   "error_category": "unsupported",
+   "engine_diagnostic": {
+    "contains": [
+     "NON DISPONIBLE",
+     "VISC"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_chaboche",
+   "path": "neg_chaboche.dgibi",
+   "sha256": "fa0f2466e2c4cf8b89da3930090147d4c018c32d6a303b6a0993d44816fd22fb",
+   "expected_error": true,
+   "error_category": "unsupported",
+   "engine_diagnostic": {
+    "contains": [
+     "NON DISPONIBLE",
+     "VISC"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_viscoelastique",
+   "path": "neg_viscoelastique.dgibi",
+   "sha256": "bb909e3cbcdd7f8c3c3f7dfc5ba644fcd9c1b4d195a82da917f28dca68c20340",
+   "expected_error": true,
+   "error_category": "unsupported",
+   "engine_diagnostic": {
+    "contains": [
+     "NON DISPONIBLE",
+     "VISC"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_fluage_norton",
+   "path": "neg_fluage_norton.dgibi",
+   "sha256": "e5072142d1480519e69ae727492e4d6f6dd1095831cb40c913418bc68dba864c",
+   "expected_error": true,
+   "error_category": "unsupported",
+   "engine_diagnostic": {
+    "contains": [
+     "NON DISPONIBLE",
+     "NORT"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_fluage_alone",
+   "path": "neg_fluage_alone.dgibi",
+   "sha256": "81bfc8fde90a2c28c1947d4dc692a2e8b052452fd1461af7d6b98a4efa60d564",
+   "expected_error": true,
+   "error_category": "unsupported",
+   "engine_diagnostic": {
+    "contains": [
+     "NON DISPONIBLE",
+     "MAXWELL et KELVIN"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_orthotrope_first",
+   "path": "neg_orthotrope_first.dgibi",
+   "sha256": "10e4f6e01d7b067d8af5c4a7ca068928ed0253ddaa350a92ff4a683c654b05c1",
+   "expected_error": true,
+   "error_category": "contradiction",
+   "engine_diagnostic": {
+    "contains": [
+     "MODELE",
+     "contredit",
+     "FLUA"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_orthotrope_after",
+   "path": "neg_orthotrope_after.dgibi",
+   "sha256": "d232d7e1578e8e8b9c689e7b125f0e0e0b1933dc223410c6a814e25a4c9af0b5",
+   "expected_error": true,
+   "error_category": "contradiction",
+   "engine_diagnostic": {
+    "contains": [
+     "MODELE",
+     "contredit",
+     "ORTH"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_plastique_first",
+   "path": "neg_plastique_first.dgibi",
+   "sha256": "d85c6aeef465e44b608e93b4dcf7b32a5980586b567321ab2d5fa506ab763831",
+   "expected_error": true,
+   "error_category": "contradiction",
+   "engine_diagnostic": {
+    "contains": [
+     "MODELE",
+     "contredit",
+     "FLUA"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_plastique_after",
+   "path": "neg_plastique_after.dgibi",
+   "sha256": "84fc0d67dd904c852ea2689c505d02cda0ed820884fa15cc9afbb07d003db6b0",
+   "expected_error": true,
+   "error_category": "contradiction",
+   "engine_diagnostic": {
+    "contains": [
+     "MODELE",
+     "contredit",
+     "PLAS"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_damage",
+   "path": "neg_damage.dgibi",
+   "sha256": "e994581b206235d025f0f2cd2cceb8a0eed569b66edb8a8913870eb778915114",
+   "expected_error": true,
+   "error_category": "contradiction",
+   "engine_diagnostic": {
+    "contains": [
+     "MODELE",
+     "contredit",
+     "FLUA"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_twice",
+   "path": "neg_twice.dgibi",
+   "sha256": "41d90ce7192bb36ce797c6c8d5c4c601e401debbd37e36602b35ce8b75012019",
+   "expected_error": true,
+   "error_category": "contradiction",
+   "engine_diagnostic": {
+    "contains": [
+     "MODELE",
+     "contredit",
+     "FLUA"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_tau_zero",
+   "path": "neg_tau_zero.dgibi",
+   "sha256": "8a4b3f79b7e2ce2a1f30acd5bc5030489b64a8d7b8e739feb2563a466d8abf54",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "MODELE",
+     "TR1"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_tau_negative",
+   "path": "neg_tau_negative.dgibi",
+   "sha256": "4d7003ad348c663684e84f8de053eb966e406c0eb6595a69c8b08e288d7b8527",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "MODELE",
+     "TR1"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_modulus_negative",
+   "path": "neg_modulus_negative.dgibi",
+   "sha256": "d59679df60afd8612aa1ff05eb5dc851977e4d62916613f13bbd3bf70e359ad8",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "MODELE",
+     "EM1"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_modulus_zero",
+   "path": "neg_modulus_zero.dgibi",
+   "sha256": "e9105c4473686b4e582048944f4c1fda3d6292526d842a90e922b9854ffeacaa",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "MODELE",
+     "EM1"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_relaxed_negative",
+   "path": "neg_relaxed_negative.dgibi",
+   "sha256": "db1248bc4e00f6ab91a77bfd8ce3da7c9fbbe5cd8791736763131071b7c28c8c",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "MODELE",
+     "EM0"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_poisson_half",
+   "path": "neg_poisson_half.dgibi",
+   "sha256": "ba2b97e4a6d35fadb7bcb1264aa53a9d114c8ba8471c485d5efba93b6235e972",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "MODELE",
+     "NU"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_poisson_low",
+   "path": "neg_poisson_low.dgibi",
+   "sha256": "60e3612ff70fd764407826b6f446678892d4e5d0f7b37ac4f16fd6668ff24493",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "MODELE",
+     "NU"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_young_negative",
+   "path": "neg_young_negative.dgibi",
+   "sha256": "6306a76d08e72bd9e1c4d722e16dceee84e161c7a38f4acd2b749e860badcb91",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "MODELE",
+     "YOUN"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_young_contradicts",
+   "path": "neg_young_contradicts.dgibi",
+   "sha256": "6f16d57dca6dd2fb7b296a835d2c401a7e40874cd1fed4521a199095945d49a1",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "MODELE",
+     "YOUN",
+     "contredit"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_unpaired",
+   "path": "neg_unpaired.dgibi",
+   "sha256": "dbc600b9181906b1024949f8fb4c09b34c29a69482f55188d20b4439d0457aff",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "MODELE",
+     "EM1",
+     "TR1"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_gap",
+   "path": "neg_gap.dgibi",
+   "sha256": "f8ccd4dde2b74cb4bb1251983edda845e1e3fcb7a9dc03a9bef784c8a3b2b8a0",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "MODELE",
+     "EM2"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_no_branch",
+   "path": "neg_no_branch.dgibi",
+   "sha256": "d4c4c9d10670a82a70684371867686a7d54d1ab43e0597b673590743a31393bd",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "MODELE",
+     "EM1",
+     "TR1",
+     "absents"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_no_relaxed",
+   "path": "neg_no_relaxed.dgibi",
+   "sha256": "e0cce223c8c97ee102e9c7f92dd8b539eb20f7e7375c16176826249fcd8f63b9",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "MODELE",
+     "EM0"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_kelvin_tau",
+   "path": "neg_kelvin_tau.dgibi",
+   "sha256": "0db6844b3c6a018a39a896bc834fb4de5202ff34254a8c55a79ddc72da9b6124",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "MODELE",
+     "TF1"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_kelvin_modulus",
+   "path": "neg_kelvin_modulus.dgibi",
+   "sha256": "a64c3075761bc1b0ac6e304c17fa9ca2495ea37abad2ca81fda4f881893b8020",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "MODELE",
+     "YF1"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_kelvin_no_cell",
+   "path": "neg_kelvin_no_cell.dgibi",
+   "sha256": "dd510320b9e18295baf2631fed298a6f8611af2cad42deb0f22829fbce52dd8f",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "MODELE",
+     "YF1",
+     "TF1",
+     "absents"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_visq",
+   "path": "neg_visq.dgibi",
+   "sha256": "d6431969f6c2e45366a281038872a6e59d65275af44a90404d361045d41ad2ff",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "MODELE",
+     "VISQ",
+     "inconnu"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_branch_on_elastic",
+   "path": "neg_branch_on_elastic.dgibi",
+   "sha256": "f8aaca1b3142ec9b3cb0a52e33466143aabc03a674cf19a6549a317b07f6d3fa",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "MODELE",
+     "EM1",
+     "inconnu"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_dynamic",
+   "path": "neg_dynamic.dgibi",
+   "sha256": "9aa330f19855ebf723b1c50bcbf617c854b3e92d1338df420994e25108d90da6",
+   "expected_error": true,
+   "error_category": "unsupported",
+   "engine_diagnostic": {
+    "contains": [
+     "NON DISPONIBLE",
+     "FLUAGE avec DYNAMIQUE"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_large",
+   "path": "neg_large.dgibi",
+   "sha256": "406cad3a355d43359d3785e7fec54ee32f7d5c4090c9e7006dd4c44b466e79fc",
+   "expected_error": true,
+   "error_category": "unsupported",
+   "engine_diagnostic": {
+    "contains": [
+     "NON DISPONIBLE",
+     "GRANDS_DEPLACEMENTS"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_static_damping",
+   "path": "neg_static_damping.dgibi",
+   "sha256": "cb265c2e155cea77e21ccdfc32a5cfbf2e797d44ad9f3063b9517d1e808db929",
+   "expected_error": true,
+   "error_category": "unsupported",
+   "engine_diagnostic": {
+    "contains": [
+     "NON DISPONIBLE",
+     "AMORTISSEMENT en quasi statique"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_time_backwards",
+   "path": "neg_time_backwards.dgibi",
+   "sha256": "0942941ab23dd26c87d6ede54d302d1f38d5b7bc9f7d4ade8357762c16ecc8c2",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "VALEUR",
+     "croissant"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_ktan",
+   "path": "neg_ktan.dgibi",
+   "sha256": "4b7806457a4f3c037a34afc3a359f21d587502700f9123d7bdf0d6817c8f5769",
+   "expected_error": true,
+   "error_category": "unsupported",
+   "engine_diagnostic": {
+    "contains": [
+     "NON DISPONIBLE",
+     "KTAN"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_beam",
+   "path": "neg_beam.dgibi",
+   "sha256": "6b54747e2eb1ca38f6c7539ca3b792f9b75174e3e87c8a3c382176ba66aecedf",
+   "expected_error": true,
+   "error_category": "unsupported",
+   "engine_diagnostic": {
+    "contains": [
+     "NON DISPONIBLE",
+     "FLUAGE"
+    ],
+    "demonstrates_category": true
+   }
+  }
+ ]
+}

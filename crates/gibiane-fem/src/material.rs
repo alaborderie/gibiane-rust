@@ -62,7 +62,9 @@ pub fn check_parameter(model: &Model, name: &str) -> Result<()> {
             Physics::Coq2 | Physics::Dkt | Physics::Coq4 => &["EPAI"],
             _ => section_names(z),
         };
-        base.contains(&name)
+        // `VISQ` is another viscosity than that of the creep laws.
+        (base.contains(&name) && !(z.behaviour.is_viscoelastic() && name == "VISQ"))
+            || crate::visco::is_parameter(z.behaviour, name)
             || section.contains(&name)
             || (orthotropic && DIRECTIONS.contains(&name))
             || (z.behaviour.is_plastic() && PLASTIC.contains(&name))
@@ -78,7 +80,13 @@ pub fn check_parameter(model: &Model, name: &str) -> Result<()> {
 /// Refuses a uniform value that a law of the model cannot use.
 pub fn check_value(model: &Model, name: &str, value: f64) -> Result<()> {
     let damaged = |z: &ModelZone| z.behaviour == Behaviour::Damage;
-    if model.zones.iter().any(damaged) { crate::damage::check(name, value) } else { Ok(()) }
+    if model.zones.iter().any(damaged) {
+        crate::damage::check(name, value)?;
+    }
+    if model.zones.iter().any(|z| z.behaviour.is_viscoelastic()) {
+        crate::visco::check(name, value)?;
+    }
+    Ok(())
 }
 
 /// Uniform parameters over every zone of the model.

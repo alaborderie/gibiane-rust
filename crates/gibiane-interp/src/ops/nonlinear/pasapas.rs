@@ -474,6 +474,9 @@ impl Analysis {
                 ));
             }
             false => None,
+            true if body.creeps() => {
+                return Err(Error::unsupported("PASAPAS : FLUAGE avec DYNAMIQUE"));
+            }
             true if body.softens() => {
                 return Err(Error::unsupported("PASAPAS : ENDOMMAGEMENT avec DYNAMIQUE"));
             }

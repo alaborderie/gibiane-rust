@@ -1,0 +1,25 @@
+* gibiane-rust original case ve_internal_axis. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 2 'ELEM' 'QUA4' 'MODE' 'AXIS' ;
+A = 0. 0. ; B = 1. 0. ;
+L = 'DROI' 1 A B ;
+V = L 'TRAN' 1 (0. 1.) ;
+MO = 'MODE' V 'MECANIQUE' 'ELASTIQUE' 'ISOTROPE' 'FLUAGE' 'MAXWELL' ;
+MA = 'MATE' MO 'YOUN' 1000.0 'NU' 0.3 'EM0' 400.0 'EM1' 600.0 'TR1' 2.0 ;
+CL = ('BLOQ' 'UR' ('COTE' 4 V)) 'ET' ('BLOQ' 'UZ' L) ;
+FACE = 'COTE' 3 V ; TIP = 'POIN' FACE 'PROC' (1. 1.) ;
+CB = 'BLOQ' 'UZ' FACE ;
+TAB = 'TABL' ;
+TAB . 'MODELE' = MO ;
+TAB . 'CARACTERISTIQUES' = MA ;
+TAB . 'BLOCAGES_MECANIQUES' = CL 'ET' CB ;
+TAB . 'CHARGEMENT' = 'CHAR' 'DIMP' ('DEPI' CB 1.) ('EVOL' 'MANU' ('PROG' 0.0 5.0) ('PROG' 0.001 0.001)) ;
+TAB . 'TEMPS_CALCULES' = ('PROG' 0.0 1.0 5.0) ;
+TAB . 'PRECISION' = 1.E-10 ;
+PASAPAS TAB ;
+V_branch = 'MAXI' ('EXCO' (TAB . 'VARIABLES_INTERNES' . 2) 'B1ZZ') ;
+'MESS' 'GBM branch =' ('CHAI' 'FORMAT' '(E23.15)' V_branch) ;
+V_creep = 'MAXI' ('EXCO' (TAB . 'DEFORMATIONS_INELASTIQUES' . 2) 'EPZZ') ;
+'MESS' 'GBM creep =' ('CHAI' 'FORMAT' '(E23.15)' V_creep) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

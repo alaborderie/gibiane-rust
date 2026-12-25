@@ -14,6 +14,7 @@ use crate::plastic::{Inelastic, Plasticity};
 use crate::post::{TensorField, element_values, per_zone, strain_at, stress, tensor_names};
 use crate::shape::{GaussPoint, gauss_points, stiffness_rule};
 use crate::shell::{self, ShellLaw};
+use crate::visco::{self, Viscosity};
 use gibiane_core::matrix::dual_of;
 use gibiane_core::mesh::{norm, scale, unit};
 use gibiane_core::{
@@ -27,10 +28,11 @@ use std::rc::Rc;
 pub const DAMAGE_VARIABLES: &[&str] = &["D", "KAPP"];
 
 /// What the material of one point remembers.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 enum Past {
     Plastic(Inelastic),
     Damaged(Damage),
+    Viscous(visco::State),
 }
 
 /// State of the integration points of each zone; empty where the material is
@@ -85,6 +87,9 @@ impl Body {
         if let Some(z) = model.zones.iter().find(small_only).filter(|_| large) {
             return Err(Error::unsupported(format!("GRANDS_DEPLACEMENTS pour {}", z.physics.name())));
         }
+        if large && model.zones.iter().any(|z| z.behaviour.is_viscoelastic()) {
+            return Err(Error::unsupported("GRANDS_DEPLACEMENTS avec FLUAGE"));
+        }
         if large && model.zones.iter().any(|z| matches!(z.space, Space::Fourier(_))) {
             return Err(Error::unsupported("GRANDS_DEPLACEMENTS en mode FOUR"));
         }
@@ -104,11 +109,17 @@ impl Body {
         self.model.zones.iter().any(|z| z.behaviour == Behaviour::Damage)
     }
 
+    /// Whether some material creeps: its answer depends on the time elapsed.
+    pub fn creeps(&self) -> bool {
+        self.model.zones.iter().any(|z| z.behaviour.is_viscoelastic())
+    }
+
     pub fn initial(&self) -> Memory {
         let points = |z: &ModelZone| {
             let fresh = match z.behaviour {
                 Behaviour::Damage => Past::Damaged(Damage::default()),
                 b if b.is_plastic() => Past::Plastic(Inelastic::default()),
+                b if b.is_viscoelastic() => Past::Viscous(visco::State::default()),
                 _ => return Vec::new(),
             };
             vec![fresh; z.support.len() * stiffness_rule(z).len()]
@@ -117,7 +128,8 @@ impl Body {
     }
 
     /// Internal forces for the displacement `u`, from the state `memory` left
-    /// by the last converged step. `free` holds the stress-free strains.
+    /// by the last converged step. `free` holds the stress-free strains, and
+    /// `lapse` the time elapsed since that step.
     pub fn respond(
         &self,
         nodes: &NodeStore,
@@ -125,6 +137,7 @@ impl Body {
         memory: &Memory,
         free: Option<&ElemField>,
         tangent: Option<Tangent>,
+        lapse: f64,
     ) -> Result<Response> {
         let mut total = Total {
             forces: NodeField::new(Nature::Discrete),
@@ -143,7 +156,7 @@ impl Body {
                 Physics::Bar | Physics::Elastic => {
                     let states =
                         after.0.get_mut(rank).ok_or_else(|| Error::value("etat du materiau absent"))?;
-                    self.continuum(nodes, zone, &props, u, free, states, &mut total)
+                    self.continuum(nodes, zone, &props, u, free, lapse, states, &mut total)
                 }
                 Physics::Beam | Physics::Timoshenko => {
                     let one = Model { zones: vec![zone.clone()] };
@@ -187,6 +200,7 @@ impl Body {
         props: &Properties,
         u: &NodeField,
         free: Option<&ElemField>,
+        lapse: f64,
         states: &mut [Past],
         total: &mut Total,
     ) -> Result<FieldZone> {
@@ -225,7 +239,7 @@ impl Body {
                     None => motion.strain,
                 };
                 let state = states.get_mut(e * rule.len() + g);
-                let update = law.update(e, g, &strain, state.as_ref().map(|s| **s))?;
+                let update = law.update(e, g, &strain, state.as_deref(), lapse)?;
                 total.linear &= update.linear;
                 let weight = p.weight * depth(e, g);
                 for (i, b) in motion.columns.iter().enumerate() {
@@ -292,10 +306,16 @@ impl Body {
             let comp = |name: &str, value: &dyn Fn(&Past) -> f64| {
                 (name.to_owned(), states.iter().map(value).collect::<Vec<f64>>())
             };
+            if zone.behaviour.is_viscoelastic() {
+                creep_fields(zone, states, &mut strain, &mut variable)?;
+                strains.push(strain);
+                variables.push(variable);
+                continue;
+            }
             if zone.behaviour == Behaviour::Damage {
                 let read = |s: &Past, of: fn(&Damage) -> f64| match s {
                     Past::Damaged(d) => of(d),
-                    Past::Plastic(_) => 0.0,
+                    Past::Plastic(_) | Past::Viscous(_) => 0.0,
                 };
                 let of: [fn(&Damage) -> f64; 2] = [|d| 1.0 - d.intact, |d| d.threshold];
                 let comps = DAMAGE_VARIABLES.iter().zip(of).map(|(name, of)| comp(name, &|s| read(s, of)));
@@ -305,7 +325,7 @@ impl Body {
             }
             let read = |s: &Past| match s {
                 Past::Plastic(p) => *p,
-                Past::Damaged(_) => Inelastic::default(),
+                Past::Damaged(_) | Past::Viscous(_) => Inelastic::default(),
             };
             for (i, name) in tensor_names(zone)?[0].iter().enumerate() {
                 strain.comps.push(comp(name, &|s| read(s).strain[i]));
@@ -319,6 +339,38 @@ impl Body {
         };
         Ok([field(strains, "DEFORMATIONS INELASTIQUES"), field(variables, "VARIABLES INTERNES")])
     }
+}
+
+/// `DEFORMATIONS_INELASTIQUES` (creep strains) and `VARIABLES_INTERNES` of a
+/// zone that creeps: `B1XX`... are the branch stresses of a Maxwell model, or
+/// the cell strains of a Kelvin chain.
+fn creep_fields(
+    zone: &ModelZone,
+    states: &[Past],
+    strain: &mut FieldZone,
+    variable: &mut FieldZone,
+) -> Result<()> {
+    let read = |s: &Past, of: &dyn Fn(&visco::State) -> f64| match s {
+        Past::Viscous(v) => of(v),
+        Past::Plastic(_) | Past::Damaged(_) => 0.0,
+    };
+    let names = tensor_names(zone)?[0];
+    for (i, name) in names.iter().enumerate() {
+        let values = states.iter().map(|s| read(s, &|v| v.creep[i])).collect();
+        strain.comps.push(((*name).to_owned(), values));
+    }
+    let count = states.first().map_or(0, |s| match s {
+        Past::Viscous(v) => v.branches.len(),
+        _ => 0,
+    });
+    for k in 0..count {
+        for (i, name) in names.iter().enumerate() {
+            let values =
+                states.iter().map(|s| read(s, &|v| v.branches.get(k).map_or(0.0, |b| b[i]))).collect();
+            variable.comps.push((format!("B{}{}", k + 1, &name[2..]), values));
+        }
+    }
+    Ok(())
 }
 
 fn mixed(a: &Matrix6, b: &Matrix6, share: f64) -> Matrix6 {
@@ -400,6 +452,7 @@ enum Law<'a> {
     Elastic(Elasticity<'a>),
     Plastic(Plasticity<'a>),
     Damage(Mazars<'a>),
+    Viscous(Viscosity<'a>),
 }
 
 /// Answer of the material of one point to a strain.
@@ -420,12 +473,14 @@ impl<'a> Law<'a> {
             Plasticity::new(zone, props, &rule).map(Self::Plastic)
         } else if zone.behaviour == Behaviour::Damage {
             Mazars::new(zone, props, &rule, large).map(Self::Damage)
+        } else if zone.behaviour.is_viscoelastic() {
+            Viscosity::new(zone, props, &rule).map(Self::Viscous)
         } else {
             Elasticity::new(zone, props, "YOUN", &rule).map(Self::Elastic)
         }
     }
 
-    fn update(&self, e: usize, g: usize, strain: &Tensor, old: Option<Past>) -> Result<Answer> {
+    fn update(&self, e: usize, g: usize, strain: &Tensor, old: Option<&Past>, lapse: f64) -> Result<Answer> {
         Ok(match self {
             Self::Elastic(law) => {
                 let hooke = law.at(e, g)?;
@@ -433,13 +488,13 @@ impl<'a> Law<'a> {
                 Answer { stress, tangent: hooke.stiffness, growth: None, linear: true, past: None }
             }
             Self::Plastic(law) => {
-                let old = if let Some(Past::Plastic(p)) = old { p } else { Inelastic::default() };
+                let old = if let Some(Past::Plastic(p)) = old { *p } else { Inelastic::default() };
                 let u = law.at(e, g)?.update(strain, &old)?;
                 let past = Some(Past::Plastic(u.state));
                 Answer { stress: u.stress, tangent: u.tangent, growth: None, linear: !u.yielding, past }
             }
             Self::Damage(law) => {
-                let old = if let Some(Past::Damaged(d)) = old { d } else { Damage::default() };
+                let old = if let Some(Past::Damaged(d)) = old { *d } else { Damage::default() };
                 let u = law.at(e, g)?.update(strain, &old);
                 let intact = u.state.intact;
                 Answer {
@@ -449,6 +504,13 @@ impl<'a> Law<'a> {
                     linear: intact == 1.0,
                     past: Some(Past::Damaged(u.state)),
                 }
+            }
+            Self::Viscous(law) => {
+                let fresh = visco::State::default();
+                let old = if let Some(Past::Viscous(v)) = old { v } else { &fresh };
+                let u = law.at(e, g)?.update(strain, old, lapse)?;
+                let past = Some(Past::Viscous(u.state));
+                Answer { stress: u.stress, tangent: u.tangent, growth: None, linear: true, past }
             }
         })
     }
@@ -695,6 +757,9 @@ pub fn tangent_stiffness(
     for zone in model.zones.iter().filter(|z| !z.physics.is_thermal()) {
         if zone.behaviour == Behaviour::Damage {
             return Err(Error::unsupported("KTAN d'un modele ENDOMMAGEMENT"));
+        }
+        if zone.behaviour.is_viscoelastic() {
+            return Err(Error::unsupported("KTAN d'un modele FLUAGE"));
         }
         if !zone.behaviour.is_plastic() {
             out.blocks.extend(stiffness(nodes, &Model { zones: vec![zone.clone()] }, material)?.blocks);

@@ -1,0 +1,8 @@
+* gibiane-rust original case neg_visq. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 2 'ELEM' 'QUA4' 'MODE' 'PLAN' 'CONT' ;
+V = ('DROI' 1 (0. 0.) (1. 0.)) 'TRAN' 1 (0. 1.) ;
+MO = 'MODE' V 'MECANIQUE' 'ELASTIQUE' 'ISOTROPE' 'FLUAGE' 'MAXWELL' ;
+MA = 'MATE' MO 'YOUN' 1000.0 'NU' 0.3 'EM0' 400.0 'EM1' 600.0 'TR1' 2.0 'VISQ' 10. ;
+'MESS' 'GBM_END' ;
+'FIN' ;

@@ -1,0 +1,8 @@
+* gibiane-rust original case neg_branch_on_elastic. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 2 'ELEM' 'QUA4' 'MODE' 'PLAN' 'CONT' ;
+V = ('DROI' 1 (0. 0.) (1. 0.)) 'TRAN' 1 (0. 1.) ;
+MO = 'MODE' V 'MECANIQUE' 'ELASTIQUE' 'ISOTROPE' ;
+MA = 'MATE' MO 'YOUN' 1. 'NU' 0.3 'EM1' 1. ;
+'MESS' 'GBM_END' ;
+'FIN' ;
