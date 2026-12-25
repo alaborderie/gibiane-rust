@@ -321,6 +321,11 @@ impl Writer {
                 self.token("CP");
                 self.node_field(f);
             }
+            Value::NodeFields(list) => {
+                self.token("LC");
+                self.token(list.len());
+                list.iter().for_each(|f| self.node_field(f));
+            }
             Value::ElemField(f) => {
                 let given = f.zones.iter().any(|z| !z.given.is_empty());
                 self.token(if given { "CD" } else { "CE" });
@@ -762,6 +767,7 @@ impl<'a> Reader<'a> {
             "LI" => Value::Ints(Rc::new(self.many(Self::parse)?)),
             "LM" => Value::Words(Rc::new(self.many(Self::word)?)),
             "CP" => Value::NodeField(Rc::new(self.node_field()?)),
+            "LC" => Value::NodeFields(Rc::new(self.many(Self::node_field)?)),
             "CE" | "CD" => {
                 let subtype = self.word()?;
                 let zones = self.many(|r| {

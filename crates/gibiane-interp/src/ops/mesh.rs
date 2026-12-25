@@ -512,16 +512,37 @@ pub fn triangulate(it: &mut Interp, args: &mut Args) -> Out {
 }
 
 /// `COUT [n] line1 line2`: a ruled surface between differently cut lines.
+/// `COUT mesh point`: the elements that join a mesh to a point.
 pub fn transition(it: &mut Interp, args: &mut Args) -> Out {
     chained(it, args, transition_alone)
 }
 
 fn transition_alone(it: &mut Interp, args: &mut Args) -> Out {
-    let style = surface_style(it)?;
     let layers = args.int();
-    let (a, b) = (args.need_mesh()?, args.need_mesh()?);
+    let a = args.need_mesh()?;
+    let Some(b) = args.mesh() else {
+        let apex = args.point().ok_or_else(|| args.missing("MAILLAGE ou POINT"))?;
+        if layers.is_some() {
+            return Err(Error::operand("COUT : un maillage relie a un POINT ne se coupe pas en couches"));
+        }
+        // The elements follow those of the mesh, not `OPTI ELEM`.
+        let plane = it.options.dim == 2;
+        return mesh_value(gm::star(&mut it.nodes, &a, apex, plane, &it.options.color)?);
+    };
+    let style = surface_style(it)?;
     let density = it.options.density;
     mesh_value(gm::transition(&mut it.nodes, &a, &b, layers, density, &style)?)
+}
+
+/// `ARET mesh [angle]`: the edges where the facets turn by more than the angle, 20
+/// degrees by default.
+pub fn sharp_edges(it: &mut Interp, args: &mut Args) -> Out {
+    let mesh = args.need_mesh()?;
+    if it.options.dim != 3 {
+        return Err(Error::operand("ARET attend un maillage tridimensionnel (OPTI DIME 3)"));
+    }
+    let angle = args.real().unwrap_or(20.0);
+    mesh_value(gm::sharp_edges(&it.nodes, &mesh, angle)?)
 }
 
 /// `DENS d` sets the current density, `DENS d geometry` the density of its

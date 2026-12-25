@@ -102,6 +102,11 @@ fn chain(
     Ok(out)
 }
 
+/// What meshes lines with elements of `kind`.
+pub(crate) fn style_of(kind: ElemKind, color: &str) -> Style {
+    Style { elem: Some(kind), color: color.to_owned() }
+}
+
 pub(crate) fn line_mesh(chain: &[NodeId], style: &Style) -> Mesh {
     let kind = style.line_kind();
     let step = kind.nodes() - 1;

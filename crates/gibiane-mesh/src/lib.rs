@@ -6,6 +6,8 @@ mod join;
 mod measure;
 mod overlap;
 mod select;
+mod sharp;
+mod star;
 mod topology;
 mod transform;
 
@@ -21,6 +23,8 @@ pub use select::{
     Surface, boundary, closest, containing, element, elements_of_color, elements_of_kind, end_points,
     lying_on, on_surface, polyline, polylines, segment_between, select_elements,
 };
+pub use sharp::sharp_edges;
+pub use star::star;
 pub use topology::{area_vector, difference, envelope, intersection, orient, signed_volume};
 pub use transform::{
     change_kind, eliminate, mapped, points_of, reverse, to_lines, to_points, transformed, unite, with_color,

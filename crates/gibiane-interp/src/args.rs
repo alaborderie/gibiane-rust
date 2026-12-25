@@ -97,6 +97,7 @@ impl Args {
         ints need_ints Ints "LISTENTI" Rc<Vec<i64>>;
         words need_words Words "LISTMOTS" Rc<Vec<String>>;
         node_field need_node_field NodeField "CHPOINT" Rc<NodeField>;
+        node_fields need_node_fields NodeFields "LISTCHPO" Rc<Vec<NodeField>>;
         elem_field need_elem_field ElemField "MCHAML" Rc<ElemField>;
         model need_model Model "MMODEL" Rc<Model>;
         stiffness need_stiffness Stiffness "RIGIDITE" Rc<Stiffness>;

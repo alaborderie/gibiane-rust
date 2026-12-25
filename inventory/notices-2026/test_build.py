@@ -100,17 +100,17 @@ class Reconciliation(unittest.TestCase):
         self.assertEqual(
             denominators["dispatch_status"],
             {
-                "exact_match": 148,
+                "exact_match": 150,
                 "exact_name_semantic_conflict": 2,
                 "intended_four_letter_alias": 1,
                 "refused_prefix_collision": 39,
                 "four_letter_prefix_collision": 0,
-                "not_in_rust": 909,
+                "not_in_rust": 907,
             },
         )
         self.assertEqual(sum(denominators["dispatch_status"].values()), 1099)
-        self.assertEqual(denominators["intended_name_dispatch"], 149)
-        self.assertEqual(denominators["raw_lookup_hits"], 151)
+        self.assertEqual(denominators["intended_name_dispatch"], 151)
+        self.assertEqual(denominators["raw_lookup_hits"], 153)
         self.assertEqual(
             denominators["v1_items_with_notice"],
             sum(bool(row["notices"]) for row in document["v1_reconciliation"]),
@@ -160,7 +160,7 @@ class Reconciliation(unittest.TestCase):
         self.assertEqual(lookup("DECONV"), ("exact_match", "exact", "DECONV"))
         self.assertEqual(lookup("SPO"), ("exact_match", "exact", "SPO"))
         self.assertEqual(lookup("DECONV3D"), ("not_in_rust", "none", None))
-        for name in ("DIAGNEG", "VENV", "FACE", "RACC", "LIAI"):
+        for name in ("DIAGNEG", "VENV", "FACE", "RACC", "LIAI", "ARET", "SUIT"):
             self.assertEqual(lookup(name)[0], "exact_match", name)
         for entry in self.document["notices"]:
             self.assertEqual(

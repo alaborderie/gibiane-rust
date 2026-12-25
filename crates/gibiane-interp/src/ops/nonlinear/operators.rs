@@ -2,11 +2,11 @@
 //! `XTX`, `XTY`, `RAYO` and `KRES`.
 
 use super::Settings;
-use crate::args::{Args, number, short};
+use crate::args::{Args, Item, number, short};
 use crate::eval::Interp;
 use crate::ops::fem::{Out, matrix_value, model_and_material};
 use gibiane_core::matrix::{dual_of, primal_name, primal_of};
-use gibiane_core::{ElemField, Error, Model, NodeField, Result, Value};
+use gibiane_core::{ElemField, Error, Mesh, Model, NodeField, Physics, Result, Value, Zone};
 use gibiane_fem as gf;
 use std::rc::Rc;
 
@@ -14,22 +14,123 @@ fn elem_value(f: ElemField) -> Out {
     Ok(vec![Value::ElemField(Rc::new(f))])
 }
 
-/// `PRES 'MASS' MO P BORD (CAR)` or `PRES 'COQU' MO P (VECTEUR)`, with a number
-/// or a CHPOINT for `P`.
+/// Takes the MCHAML of pressure, of one component whatever its name, out of `fields`:
+/// the one that is not of characteristics.
+fn pressure_among(fields: &mut Vec<Rc<ElemField>>) -> Result<Option<Rc<ElemField>>> {
+    let is_pressure = |f: &Rc<ElemField>| f.subtype != "CARACTERISTIQUES";
+    let found = fields.iter().position(is_pressure).map(|at| fields.remove(at));
+    if fields.iter().any(is_pressure) {
+        return Err(Error::operand("PRES : plusieurs MCHAML de pression"));
+    }
+    Ok(found)
+}
+
+/// The boundary that a field of pressure loads when no mesh is given: the elements of
+/// the contour of the solid where it is known. As the notice warns, a CHPOINT also loads
+/// the elements that have one node only under pressure; it counts for zero at the others.
+fn loaded_boundary(model: &Model, value: &gf::Pressure) -> Result<(Mesh, Option<NodeField>)> {
+    let mut solid = Mesh::default();
+    for zone in model.zones.iter().filter(|z| matches!(z.physics, Physics::Elastic | Physics::Porous)) {
+        solid = solid.union(&Mesh::single((*zone.support).clone()));
+    }
+    let around = match solid.zones.first().map(|z| z.kind.dim()) {
+        Some(3) => gibiane_mesh::envelope(&solid)?,
+        Some(2) => gibiane_mesh::boundary(&solid)?,
+        _ => return Err(Error::operand("PRES MASS sans maillage attend un modele MECANIQUE massif")),
+    };
+    let mut kept = Mesh::default();
+    let mut completed = None;
+    match value {
+        gf::Pressure::Uniform(_) => {
+            return Err(Error::operand(
+                "PRES MASS : un FLOTTANT demande le maillage sur lequel il s'applique",
+            ));
+        }
+        gf::Pressure::Field(f) => {
+            let [(name, values)] = f.comps.as_slice() else {
+                return Err(Error::operand("PRES : le CHPOINT de pression doit avoir une composante"));
+            };
+            // Known there, be it zero: the support tells what is loaded, not the values.
+            kept = gibiane_mesh::select_elements(&around, |e| e.iter().any(|n| values.contains_key(n)));
+            let all = kept.nodes().into_iter().map(|n| (n, values.get(&n).copied().unwrap_or(0.0)));
+            completed = Some(NodeField::scalar(name, all.collect(), f.nature));
+        }
+        gf::Pressure::Elements(f) => {
+            for zone in &around.zones {
+                let mut conn = Vec::new();
+                for e in zone.elements() {
+                    if f.covers(e)? {
+                        conn.extend_from_slice(e);
+                    }
+                }
+                if !conn.is_empty() {
+                    kept.zones.push(Zone::new(zone.kind, &zone.color, conn));
+                }
+            }
+        }
+    }
+    if kept.element_count() == 0 {
+        return Err(Error::operand("PRES : la pression ne touche pas le contour du modele"));
+    }
+    Ok((kept, completed))
+}
+
+/// Side to which `PRES 'COQU'` pushes: `'NORM'`, a vector, or `'POIN'` and a target.
+fn shell_side(it: &Interp, args: &mut Args) -> Result<gf::Direction> {
+    let target = match args.after("POIN")? {
+        None => None,
+        Some(Item { value: Value::Point(p), .. }) => Some(gf::Direction::Toward(it.nodes.xyz(p))),
+        Some(item) => {
+            return Err(Error::operand(format!("PRES : 'POIN' attend un POINT, pas {}", item.describe())));
+        }
+    };
+    let normal = args.keyword(&["NORM"]).map(|_| gf::Direction::Normal);
+    let vector = args.point().map(|p| gf::Direction::Along(it.nodes.xyz(p)));
+    let mut given = [target, normal, vector].into_iter().flatten();
+    // Without a word, the numbering of the elements: an extension of the notice.
+    let side = given.next().unwrap_or(gf::Direction::Normal);
+    if given.next().is_some() {
+        return Err(Error::operand("PRES COQU : une seule direction parmi 'NORM', un vecteur et 'POIN'"));
+    }
+    Ok(side)
+}
+
+/// `PRES 'MASS' MO P (BORD) (CAR)` or `PRES 'COQU' MO P ('NORM' | VECTEUR | 'POIN' POINT)
+/// (CAR)`, with a number, a CHPOINT or a MCHAML for `P`. A number needs `BORD`.
 pub fn pressure(it: &mut Interp, args: &mut Args) -> Out {
-    let kind = args.keyword(&["MASS", "COQU"]).ok_or_else(|| args.missing("MOT (MASS ou COQU)"))?;
+    let kind = args
+        .keyword(&["MASS", "COQU", "FISS", "TUYA", "SHB8"])
+        .ok_or_else(|| args.missing("MOT (MASS ou COQU)"))?;
+    if !matches!(kind, "MASS" | "COQU") {
+        return Err(Error::unsupported(format!("PRES '{kind}' (MASS et COQU sont disponibles)")));
+    }
     let model = args.need_model()?;
+    let mut others = args.elem_fields();
+    let inside = pressure_among(&mut others)?;
     let field = args.node_field();
-    let value = match &field {
-        Some(f) => gf::Pressure::Field(f),
-        None => gf::Pressure::Uniform(args.need_real()?),
+    let elements = inside.as_deref().map(gf::ElementPressure::new).transpose()?;
+    let value = match (&field, &elements) {
+        (Some(_), Some(_)) => return Err(Error::operand("PRES : deux champs de pression")),
+        (Some(f), None) => gf::Pressure::Field(f),
+        (None, Some(f)) => gf::Pressure::Elements(f),
+        (None, None) => gf::Pressure::Uniform(args.need_real()?),
     };
     let load = if kind == "MASS" {
-        let boundary = args.need_mesh()?;
-        let section = gf::merge(&args.elem_fields())?;
+        if let Some(word) = args.keyword(&["NORM", "POIN"]) {
+            return Err(Error::operand(format!(
+                "PRES MASS : '{word}' ne vaut que pour 'COQU', la pression pousse vers l'interieur"
+            )));
+        }
+        let section = gf::merge(&others)?;
+        let (boundary, completed) = match args.mesh() {
+            Some(boundary) => ((*boundary).clone(), None),
+            None => loaded_boundary(&model, &value)?,
+        };
+        let value = completed.as_ref().map_or(value, gf::Pressure::Field);
         gf::pressure(&it.nodes, &model, &section, &value, &boundary)?
     } else {
-        let side = args.point().map(|p| it.nodes.xyz(p));
+        // The pressure acts on the middle surface: the characteristics do not count.
+        let side = shell_side(it, args)?;
         gf::shell_pressure(&it.nodes, &model, &value, side)?
     };
     Ok(vec![Value::NodeField(Rc::new(load))])

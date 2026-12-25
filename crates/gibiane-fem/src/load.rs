@@ -2,10 +2,11 @@
 
 use crate::element::{block, conducting, convective, thickness};
 use crate::material::Properties;
+use crate::post::extrapolation;
 use crate::shape::{gauss_points, mass_quadrature, quadrature, shape, stiffness_rule};
 use crate::{model_error, shell};
 use gibiane_core::matrix::dual_of;
-use gibiane_core::mesh::{add, cross, dot, scale, sub};
+use gibiane_core::mesh::{add, cross, dot, norm, scale, sub};
 use gibiane_core::{
     ElemField, ElemKind, Error, Mesh, Model, Nature, NodeField, NodeId, NodeStore, Physics, Result, Space,
     Stiffness, StiffnessKind,
@@ -131,16 +132,85 @@ impl<'a> EdgeThickness<'a> {
     }
 }
 
-/// Pressure given as a number, or at the nodes by a field of one component.
+/// Pressure given as a number, at the nodes by a field of one component, or inside the
+/// elements.
 pub enum Pressure<'a> {
     Uniform(f64),
     Field(&'a NodeField),
+    Elements(&'a ElementPressure),
+}
+
+/// A MCHAML of pressure, at the nodes of each of its elements. They are the loaded
+/// elements themselves, or the solids behind them.
+pub struct ElementPressure {
+    elements: Vec<(Vec<NodeId>, Vec<f64>)>,
+    around: HashMap<NodeId, Vec<usize>>,
+}
+
+impl ElementPressure {
+    pub fn new(field: &ElemField) -> Result<Self> {
+        let names = field.component_names();
+        let [name] = names.as_slice() else {
+            return Err(Error::operand(format!(
+                "PRES : le MCHAML de pression doit avoir une composante, pas {}",
+                names.len()
+            )));
+        };
+        let mut out = Self { elements: Vec::new(), around: HashMap::new() };
+        for zone in &field.zones {
+            let Some(values) = zone.comp(name) else { continue };
+            if !values.iter().all(|v| v.is_finite()) {
+                return Err(not_finite());
+            }
+            let to_nodes = extrapolation(zone.support.kind, zone.points, zone.per_elem)?;
+            for (elem, known) in zone.support.elements().zip(values.chunks_exact(zone.per_elem)) {
+                let at = to_nodes.iter().map(|row| row.iter().zip(known).map(|(a, b)| a * b).sum()).collect();
+                let rank = out.elements.len();
+                elem.iter().for_each(|&n| out.around.entry(n).or_default().push(rank));
+                out.elements.push((elem.to_vec(), at));
+            }
+        }
+        Ok(out)
+    }
+
+    /// The pressure at the nodes of `elem`, given on it or on the elements that hold it.
+    /// Two of these must agree.
+    fn find(&self, elem: &[NodeId]) -> Result<Option<Vec<f64>>> {
+        let near = self.around.get(&elem[0]).into_iter().flatten().map(|&i| &self.elements[i]);
+        let holders: Vec<_> = near.filter(|(nodes, _)| elem.iter().all(|n| nodes.contains(n))).collect();
+        // The element itself comes before a solid behind it.
+        let least = holders.iter().map(|h| h.0.len()).min().unwrap_or(0);
+        let mut found = holders.iter().filter(|h| h.0.len() == least).map(|(nodes, at)| {
+            let value = |n: &NodeId| nodes.iter().position(|m| m == n).map_or(0.0, |i| at[i]);
+            elem.iter().map(value).collect::<Vec<f64>>()
+        });
+        let Some(first) = found.next() else { return Ok(None) };
+        let size = |v: &[f64]| v.iter().fold(0.0f64, |m, x| m.max(x.abs()));
+        for other in found {
+            let bound = 1e-10 * size(&first).max(size(&other));
+            if first.iter().zip(&other).any(|(a, b)| (a - b).abs() > bound) {
+                return Err(Error::value("PRES : deux pressions differentes sur le meme element"));
+            }
+        }
+        Ok(Some(first))
+    }
+
+    pub fn covers(&self, elem: &[NodeId]) -> Result<bool> {
+        Ok(self.find(elem)?.is_some())
+    }
+}
+
+fn not_finite() -> Error {
+    Error::value("PRES : pression non finie")
 }
 
 impl Pressure<'_> {
     fn at_nodes(&self, elem: &[NodeId]) -> Result<Vec<f64>> {
-        match self {
+        let values = match self {
             Self::Uniform(p) => Ok(vec![*p; elem.len()]),
+            Self::Elements(field) => field.find(elem)?.ok_or_else(|| {
+                Error::operand("PRES : le MCHAML de pression n'est pas defini sur un element charge")
+            }),
             Self::Field(NodeField { comps, .. }) => match comps.as_slice() {
                 [(_, values)] => elem
                     .iter()
@@ -149,7 +219,8 @@ impl Pressure<'_> {
                     .ok_or_else(|| Error::operand("PRES : pression absente de noeuds charges")),
                 _ => Err(Error::operand("PRES : le CHPOINT de pression doit avoir une composante")),
             },
-        }
+        }?;
+        if values.iter().all(|v| v.is_finite()) { Ok(values) } else { Err(not_finite()) }
     }
 }
 
@@ -234,20 +305,57 @@ pub(crate) fn faces(
     Ok((space, out))
 }
 
-/// `PRES COQU`: a positive pressure pushes shells along their normal, the one
-/// given by the numbering of the elements, or towards `side` when given.
+/// Which side of a shell a positive pressure pushes to.
+#[derive(Clone, Copy, Debug)]
+pub enum Direction {
+    /// That of the normal given by the numbering of the elements.
+    Normal,
+    /// The side a vector points to.
+    Along([f64; 3]),
+    /// The side of a point.
+    Toward([f64; 3]),
+}
+
+impl Direction {
+    /// 1 along `normal`, the unit normal of an element of centre `centre`, else -1.
+    fn sign(self, normal: [f64; 3], centre: [f64; 3]) -> Result<f64> {
+        let wanted = match self {
+            Self::Normal => return Ok(1.0),
+            Self::Along(vector) => vector,
+            Self::Toward(target) => sub(target, centre),
+        };
+        let length = norm(wanted);
+        if !(length > 0.0 && length.is_finite()) {
+            return Err(Error::value("PRES : direction de la pression nulle ou non finie"));
+        }
+        let rise = dot(wanted, normal) / length;
+        // Closer to the element, its side is not clear.
+        if rise.abs() <= 1f64.to_radians().sin() {
+            return Err(Error::value(
+                "PRES : la direction de la pression fait moins de 1 degre avec un element de coque",
+            ));
+        }
+        Ok(rise.signum())
+    }
+}
+
+/// `PRES COQU`: the pressure pushes shells along their normal, to the side that
+/// `direction` tells.
 pub fn shell_pressure(
     nodes: &NodeStore,
     model: &Model,
     pressure: &Pressure,
-    side: Option<[f64; 3]>,
+    direction: Direction,
 ) -> Result<NodeField> {
     let mut out = NodeField::new(Nature::Discrete);
     for zone in model.zones.iter().filter(|z| z.physics.is_shell()) {
         for elem in zone.support.elements() {
             let at_nodes = pressure.at_nodes(elem)?;
+            let centre =
+                scale(elem.iter().fold([0.0; 3], |c, &n| add(c, nodes.xyz(n))), 1.0 / elem.len() as f64);
             for point in shell::points(nodes, zone, elem)? {
-                let sign = side.map_or(1.0, |s| dot(s, point.normal).signum());
+                // One normal for the whole element.
+                let sign = direction.sign(point.normal, centre)?;
                 let p: f64 = point.n.iter().zip(&at_nodes).map(|(n, p)| n * p).sum();
                 let force = scale(point.normal, sign * p * point.weight);
                 if point.deflection.is_empty() {

@@ -185,20 +185,20 @@ pub struct Pod {
     pub coefficients: Vec<Vec<f64>>,
 }
 
-/// Singular value decomposition of the snapshots by one-sided Jacobi rotations
-/// (Hestenes) in the inner product `x^T M y`, Euclidean without `metric`. The
-/// snapshots are rotated, not their Gram matrix, so small singular values keep
-/// their accuracy. With `M = L L^T` the rotations act on `L^T x` in the
-/// Euclidean product: no product by `M` is carried along the rotations, where
-/// its round-off would swamp what is left of nearly dependent snapshots.
-pub fn pod(snapshots: &[Vec<f64>], metric: Option<&[Vec<f64>]>) -> Result<Pod> {
-    let count = snapshots.len();
+/// Snapshots scaled to unity and brought to the Euclidean inner product: `L^T s` with
+/// `M = L L^T` scaled as well.
+struct Weighted {
+    x: Vec<Vec<f64>>,
+    /// Scale of the snapshots, and of the metric.
+    largest: f64,
+    unit: f64,
+    factor: Option<Vec<Vec<f64>>>,
+}
+
+fn weighted(snapshots: &[Vec<f64>], metric: Option<&[Vec<f64>]>) -> Result<Weighted> {
     let size = snapshots.first().map_or(0, Vec::len);
-    if count == 0 || size == 0 {
+    if size == 0 {
         return Err(Error::value("POD : aucun instantane"));
-    }
-    if count > MAX_SNAPSHOTS {
-        return Err(Error::unsupported(format!("POD de {count} instantanes (maximum {MAX_SNAPSHOTS})")));
     }
     if snapshots.iter().any(|s| s.len() != size) {
         return Err(Error::value("POD : instantanes de tailles differentes"));
@@ -224,7 +224,7 @@ pub fn pod(snapshots: &[Vec<f64>], metric: Option<&[Vec<f64>]>) -> Result<Pod> {
     if largest == 0.0 {
         return Err(Error::value("POD : tous les instantanes sont nuls"));
     }
-    let mut x: Vec<Vec<f64>> = snapshots
+    let x: Vec<Vec<f64>> = snapshots
         .iter()
         .map(|s| {
             let s: Vec<f64> = s.iter().map(|v| v / largest).collect();
@@ -235,6 +235,69 @@ pub fn pod(snapshots: &[Vec<f64>], metric: Option<&[Vec<f64>]>) -> Result<Pod> {
             }
         })
         .collect();
+    Ok(Weighted { x, largest, unit, factor })
+}
+
+/// Solves `L^T mode = u`, then undoes the scale of the metric.
+fn unweight(mode: &mut [f64], factor: Option<&[Vec<f64>]>, unit: f64) {
+    let Some(l) = factor else { return };
+    let size = mode.len();
+    for i in (0..size).rev() {
+        let above: f64 = (i + 1..size).map(|j| l[j][i] * mode[j]).sum();
+        mode[i] = (mode[i] - above) / l[i][i];
+    }
+    mode.iter_mut().for_each(|a| *a /= unit.sqrt());
+}
+
+/// The same decomposition as [`pod`], by rotations of the unknowns and not of the
+/// snapshots: its cost grows with the square of the number of unknowns, and with the
+/// number of snapshots only, however many.
+pub fn pod_by_unknowns(snapshots: &[Vec<f64>], metric: Option<&[Vec<f64>]>) -> Result<Pod> {
+    let Weighted { x, largest, unit, factor } = weighted(snapshots, metric)?;
+    let size = x[0].len();
+    if size > MAX_SNAPSHOTS {
+        return Err(Error::unsupported(format!(
+            "POD 'CLASSIQUE' de {size} inconnues (maximum {MAX_SNAPSHOTS})"
+        )));
+    }
+    let rows: Vec<Vec<f64>> = (0..size).map(|i| x.iter().map(|s| s[i]).collect()).collect();
+    let turned = pod(&rows, None)?;
+    let length = largest * unit.sqrt();
+    let mut out = Pod {
+        total: turned.total * length * length,
+        shares: turned.shares,
+        values: Vec::new(),
+        modes: Vec::new(),
+        coefficients: Vec::new(),
+    };
+    for ((sigma, in_time), in_space) in turned.values.iter().zip(&turned.modes).zip(&turned.coefficients) {
+        let mut mode: Vec<f64> = in_space.iter().map(|c| c / sigma).collect();
+        unweight(&mut mode, factor.as_deref(), unit);
+        let sign = if orient(&mut mode) { -1.0 } else { 1.0 };
+        let value = product([*sigma, largest, unit.sqrt()]);
+        if value == 0.0 || !value.is_finite() || !mode.iter().all(|a| a.is_finite()) {
+            return Err(Error::value("POD : valeur singuliere ou mode hors de l'intervalle des flottants"));
+        }
+        out.coefficients.push(in_time.iter().map(|c| sign * value * c).collect());
+        out.values.push(value);
+        out.modes.push(mode);
+    }
+    Ok(out)
+}
+
+/// Singular value decomposition of the snapshots by one-sided Jacobi rotations
+/// (Hestenes) in the inner product `x^T M y`, Euclidean without `metric`. The
+/// snapshots are rotated, not their Gram matrix, so small singular values keep
+/// their accuracy. With `M = L L^T` the rotations act on `L^T x` in the
+/// Euclidean product: no product by `M` is carried along the rotations, where
+/// its round-off would swamp what is left of nearly dependent snapshots.
+pub fn pod(snapshots: &[Vec<f64>], metric: Option<&[Vec<f64>]>) -> Result<Pod> {
+    let count = snapshots.len();
+    if count > MAX_SNAPSHOTS {
+        return Err(Error::unsupported(format!("POD de {count} instantanes (maximum {MAX_SNAPSHOTS})")));
+    }
+    let Weighted { mut x, largest, unit, factor } = weighted(snapshots, metric)?;
+    let size = x[0].len();
     let mut v: Vec<Vec<f64>> =
         (0..count).map(|i| (0..count).map(|j| f64::from(u8::from(i == j))).collect()).collect();
     let squares: Vec<f64> = x.iter().map(|a| inner(a, a)).collect();
@@ -287,14 +350,7 @@ pub fn pod(snapshots: &[Vec<f64>], metric: Option<&[Vec<f64>]>) -> Result<Pod> {
         Pod { total, shares: Vec::new(), values: Vec::new(), modes: Vec::new(), coefficients: Vec::new() };
     for k in order {
         let mut mode: Vec<f64> = x[k].iter().map(|a| a / norms[k]).collect();
-        if let Some(l) = &factor {
-            // Solves `L^T mode = u`, then undoes the scale of the metric.
-            for i in (0..size).rev() {
-                let above: f64 = (i + 1..size).map(|j| l[j][i] * mode[j]).sum();
-                mode[i] = (mode[i] - above) / l[i][i];
-            }
-            mode.iter_mut().for_each(|a| *a /= unit.sqrt());
-        }
+        unweight(&mut mode, factor.as_deref(), unit);
         let sign = if orient(&mut mode) { -1.0 } else { 1.0 };
         let value = product([norms[k], largest, unit.sqrt()]);
         let coefficients: Vec<f64> = v[k].iter().map(|c| sign * value * c).collect();

@@ -1,6 +1,6 @@
 # Couverture de Gibiane Rust
 
-Révision source `5085c9b9c1d878df3e0a42cd1f583d97dfa2c7ab`. [Inventaire](inventory/coverage-v1.json) · [Détail par domaine](inventory/COVERAGE.md)
+Révision source `5c0bc5a8189e101a27c70df1f27ce0fee2f46ba3`. [Inventaire](inventory/coverage-v1.json) · [Détail par domaine](inventory/COVERAGE.md)
 
 | Statut | Nombre |
 |---|---:|

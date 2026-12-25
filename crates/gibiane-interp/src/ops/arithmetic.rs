@@ -471,6 +471,9 @@ pub fn and(_: &mut Interp, args: &mut Args) -> Out {
         (Value::Reals(x), Value::Reals(y)) => Value::Reals(Rc::new([x.as_slice(), y].concat())),
         (Value::Ints(x), Value::Ints(y)) => Value::Ints(Rc::new([x.as_slice(), y].concat())),
         (Value::Words(x), Value::Words(y)) => Value::Words(Rc::new([x.as_slice(), y].concat())),
+        (Value::NodeFields(x), Value::NodeFields(y)) => {
+            Value::NodeFields(Rc::new([x.as_slice(), y].concat()))
+        }
         (Value::Word(x), Value::Word(y)) => Value::word(&format!("{}{}", x.trim_end(), y.trim_end())),
         (Value::Model(x), Value::Model(y)) => {
             let mut out = (**x).clone();

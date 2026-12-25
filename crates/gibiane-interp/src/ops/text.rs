@@ -590,6 +590,13 @@ pub fn list(it: &mut Interp, args: &mut Args) -> Out {
                 }
             }
         }
+        Value::NodeFields(list) => {
+            head.push_str(&format!(" : {} champ(s)", list.len()));
+            for (i, f) in list.iter().enumerate() {
+                let names: Vec<&str> = f.comps.iter().map(|c| c.0.as_str()).collect();
+                lines.push(format!("  {:>6} : {} point(s), {}", i + 1, f.nodes().len(), names.join(" ")));
+            }
+        }
         Value::ElemField(f) => {
             head.push_str(&format!(" {} : {} zone(s)", f.subtype, f.zones.len()));
             for z in &f.zones {

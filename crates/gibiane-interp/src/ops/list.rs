@@ -1,6 +1,7 @@
 use crate::args::{Args, Item, Origin, number, short};
 use crate::eval::Interp;
 use gibiane_core::{Curve, Error, Evolution, Key, Mesh, NodeField, Result, Value};
+use std::cell::RefCell;
 use std::collections::HashSet;
 use std::f64::consts::{LOG2_E, SQRT_2};
 use std::iter::{Peekable, repeat_n};
@@ -216,6 +217,12 @@ pub fn words(_: &mut Interp, args: &mut Args) -> Out {
     Ok(vec![Value::Words(Rc::new(out))])
 }
 
+/// `SUIT (CHPO1 (CHPO2 ...))`: a LISTCHPO, empty without a field.
+pub fn fields(_: &mut Interp, args: &mut Args) -> Out {
+    let list: Vec<NodeField> = std::iter::from_fn(|| args.node_field()).map(|f| (*f).clone()).collect();
+    Ok(vec![Value::NodeFields(Rc::new(list))])
+}
+
 pub fn table(_: &mut Interp, args: &mut Args) -> Out {
     // `TABLE T2` gives another name to the same table.
     if let Some(t) = args.table() {
@@ -269,6 +276,12 @@ pub fn extract(it: &mut Interp, args: &mut Args) -> Out {
         let column = cloud.iter().find(|c| c.0 == name);
         let column = column.ok_or_else(|| Error::value(format!("NUAGE sans composante {name}")))?;
         return Ok(vec![column.1.clone()]);
+    }
+    if let Some(list) = args.node_fields() {
+        return Ok(vec![match args.ints() {
+            Some(ranks) => Value::NodeFields(Rc::new(pick(&list, &ranks)?)),
+            None => Value::NodeField(Rc::new(list[rank(args.need_int()?, list.len())?].clone())),
+        }]);
     }
     if let Some(f) = args.node_field() {
         return extract_node_field(it, args, &f).map(|v| vec![v]);
@@ -414,6 +427,7 @@ pub fn dimension(_: &mut Interp, args: &mut Args) -> Out {
         Value::Reals(v) => v.len(),
         Value::Ints(v) => v.len(),
         Value::Words(v) => v.len(),
+        Value::NodeFields(v) => v.len(),
         Value::Table(t) => t.borrow().len(),
         Value::Evolution(e) => e.curves.len(),
         Value::Loading(l) => l.len(),
@@ -460,29 +474,46 @@ pub fn exists(_: &mut Interp, args: &mut Args) -> Out {
     Ok(vec![Value::Bool(found)])
 }
 
+/// Components named by a MOT or a LISTMOTS, each of which must be one of `known`.
+fn named_components(args: &mut Args, kind: &str, known: &[String]) -> Result<Vec<String>> {
+    let names: Vec<String> = match args.words() {
+        Some(list) => list.iter().map(|n| n.trim_end().to_owned()).collect(),
+        None => vec![args.need_word()?],
+    };
+    match names.iter().find(|n| !known.contains(n)) {
+        None => Ok(names),
+        Some(n) => Err(Error::value(format!("composante {n} absente du {kind} ({})", known.join(" ")))),
+    }
+}
+
+/// `ENLE list ranks`, `ENLE table key` and `ENLE field components`: a new object without
+/// them. All of them must be there.
 pub fn remove(_: &mut Interp, args: &mut Args) -> Out {
     if let Some(f) = args.elem_field() {
-        let names = match args.words() {
-            Some(list) => list.to_vec(),
-            None => vec![args.need_word()?],
-        };
+        let mut known = f.component_names();
+        known.extend(f.zones.iter().flat_map(|z| &z.curves).map(|c| c.0.clone()));
+        let names = named_components(args, "MCHAML", &known)?;
         let mut out = (*f).clone();
         for zone in &mut out.zones {
             zone.comps.retain(|c| !names.contains(&c.0));
+            zone.given.retain(|c| !names.contains(&c.0));
+            zone.curves.retain(|c| !names.contains(&c.0));
         }
-        out.zones.retain(|z| !z.comps.is_empty());
+        out.zones.retain(|z| !(z.comps.is_empty() && z.curves.is_empty()));
         return Ok(vec![Value::ElemField(Rc::new(out))]);
     }
     if let Some(t) = args.table() {
         let key = args.pop().ok_or_else(|| args.missing("indice"))?;
-        t.borrow_mut().remove(&Key::try_from(&key.value)?);
-        return Ok(vec![Value::Table(t)]);
+        // The source keeps its entry.
+        let mut out = t.borrow().clone();
+        if out.remove(&Key::try_from(&key.value)?).is_none() {
+            return Err(Error::value(format!("indice absent de la TABLE : {}", key.describe())));
+        }
+        return Ok(vec![Value::Table(Rc::new(RefCell::new(out)))]);
     }
     if let Some(f) = args.node_field() {
-        let names = match args.words() {
-            Some(list) => list.to_vec(),
-            None => vec![args.need_word()?],
-        };
+        let known: Vec<String> = f.comps.iter().map(|c| c.0.clone()).collect();
+        let names = named_components(args, "CHPOINT", &known)?;
         let mut out = (*f).clone();
         out.comps.retain(|c| !names.contains(&c.0));
         return Ok(vec![Value::NodeField(Rc::new(out))]);
@@ -509,6 +540,13 @@ pub fn replace(_: &mut Interp, args: &mut Args) -> Out {
 /// `INSE L N V`: the new value takes rank N, one past the end included. `V` may
 /// be a list of the same type, whose first value takes rank N.
 pub fn insert(_: &mut Interp, args: &mut Args) -> Out {
+    // Neither a table nor a field has ranks, whatever list comes after it.
+    let first = args.items.iter().find(|i| !matches!(i.value, Value::Int(_) | Value::Real(_)));
+    if let Some(item) = first
+        && matches!(item.value, Value::Table(_) | Value::NodeField(_) | Value::ElemField(_))
+    {
+        return Err(Error::operand(format!("INSE attend une liste, pas {}", item.describe())));
+    }
     let (list, mut values) = list_operand(args)?;
     let at = rank(args.need_int()?, values.len() + 1)?;
     let new = args.pop().ok_or_else(|| args.missing("valeur a inserer"))?.value;
@@ -523,8 +561,10 @@ fn list_operand(args: &mut Args) -> Result<(Value, Vec<Value>)> {
     let at = args
         .items
         .iter()
-        .position(|i| matches!(i.value, Value::Reals(_) | Value::Ints(_) | Value::Words(_)))
-        .ok_or_else(|| args.missing("LISTREEL, LISTENTI ou LISTMOTS"))?;
+        .position(|i| {
+            matches!(i.value, Value::Reals(_) | Value::Ints(_) | Value::Words(_) | Value::NodeFields(_))
+        })
+        .ok_or_else(|| args.missing("LISTREEL, LISTENTI, LISTMOTS ou LISTCHPO"))?;
     let list = args.remove(at).value;
     let values = elements(&list);
     Ok((list, values))
@@ -535,6 +575,7 @@ fn elements(list: &Value) -> Vec<Value> {
         Value::Reals(v) => v.iter().map(|x| Value::real(*x)).collect(),
         Value::Ints(v) => v.iter().map(|x| Value::Int(*x)).collect(),
         Value::Words(v) => v.iter().map(|x| Value::word(x)).collect(),
+        Value::NodeFields(v) => v.iter().map(|x| Value::NodeField(Rc::new(x.clone()))).collect(),
         _ => Vec::new(),
     }
 }
@@ -558,6 +599,15 @@ fn same_list(model: &Value, values: &[Value]) -> Result<Value> {
                 .iter()
                 .map(|v| match v {
                     Value::Int(x) => Ok(*x),
+                    _ => Err(wrong(v)),
+                })
+                .collect::<Result<_>>()?,
+        )),
+        Value::NodeFields(_) => Value::NodeFields(Rc::new(
+            values
+                .iter()
+                .map(|v| match v {
+                    Value::NodeField(x) => Ok((**x).clone()),
                     _ => Err(wrong(v)),
                 })
                 .collect::<Result<_>>()?,

@@ -869,7 +869,7 @@ pub fn to_nodes(field: &ElemField) -> Result<NodeField> {
 const CORNERS: [[f64; 2]; 3] = [[0.0, 0.0], [1.0, 0.0], [0.0, 1.0]];
 
 /// Matrix taking the values known in an element to its nodes.
-fn extrapolation(kind: ElemKind, points: Points, per_elem: usize) -> Result<Vec<Vec<f64>>> {
+pub(crate) fn extrapolation(kind: ElemKind, points: Points, per_elem: usize) -> Result<Vec<Vec<f64>>> {
     let n = kind.nodes();
     if per_elem == 1 {
         return Ok(vec![vec![1.0]; n]);

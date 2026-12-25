@@ -74,6 +74,7 @@ const OPERATORS: &[Operator] = &[
     op("PROG", list::reals),
     op("LECT", list::ints),
     op("MOTS", list::words),
+    op("SUIT", list::fields),
     op("TABL", list::table),
     op("INDE", list::indices),
     op("EXTR", list::extract),
@@ -129,6 +130,7 @@ const OPERATORS: &[Operator] = &[
     op("INTE", mesh::intersection),
     op("SURF", mesh::triangulate),
     op("COUT", mesh::transition),
+    op("ARET", mesh::sharp_edges),
     op("DENS", mesh::density),
     op("FACE", mesh::face),
     op("RACC", mesh::join_lines),
@@ -220,7 +222,7 @@ const OPERATORS: &[Operator] = &[
 
 /// Real Cast3M operators this engine lacks. Naming them gives a clear refusal
 /// instead of a confusing operand error.
-const MISSING: &[&str] = &["ACCR", "CAPI", "COMP", "ELFE", "FILT", "INCL", "SUIT", "SYMT", "VARI"];
+const MISSING: &[&str] = &["ACCR", "CAPI", "COMP", "ELFE", "FILT", "INCL", "SYMT", "VARI"];
 
 /// Cast3M 2026 names whose first four letters are those of an unrelated operator
 /// above. `CONTINU` is not `CONT`: without this list it would run as such.
@@ -290,6 +292,9 @@ mod tests {
             ("PASAPAS", "PASA"),
             ("ELIMINATION", "ELIM"),
             ("ERREUR", "ERRE"),
+            ("ARETE", "ARET"),
+            ("COUTURE", "COUT"),
+            ("SUITE", "SUIT"),
             ("DIAG", "DIAG"),
             ("DIAGONAL", "DIAG"),
             ("DIAGNEG", "DIAGNEG"),

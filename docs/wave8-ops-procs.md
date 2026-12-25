@@ -115,11 +115,14 @@ remaining difference.
 - **`CHAN`:** no QUA4 to TRI6 in one step, no `SOMM` nor `MASSE`.
 - **`COND` and the like** want the zones of the material to be those of the model. A
   material in two zones does not fit a model in one.
-- **`INSE`** has no meaning on a field and refuses it.
+- **`INSE`** has no meaning on a field and refuses it. Since Wave 13-C `ENLE` refuses a key
+  or a component that is not there, and leaves its TABLE unchanged: see
+  [`notice-forms.md`](notice-forms.md).
 - **`SURF`:** triangles only, flat contours, no holes. A contour too bent for its
   elements is refused, not cut more finely.
 - **`REGL`, `COUT`:** an element that turns back on itself is found on any surface, two
-  neighbours folded on each other on a flat one only. `COUT` does not sew volumes.
+  neighbours folded on each other on a flat one only. `COUT` sews no volume
+  between two surfaces, but joins a surface to a point (Wave 13-C).
 - **`DALL`, `ROTA`** do not check their elements for folds.
 - **`COUL`:** the sides (`COTE`) of a coloured surface keep their colour. A CHPOINT has
   none.

@@ -46,7 +46,8 @@ P = POD X 'ENER' e ;        fewest modes holding the share e of the energy, 0 < 
 P = POD X K ;               inner product x^T K y (CHPOINT snapshots)
 ```
 
-All of it is an engine choice. `X` is a TABLE indexed by integers, taken in
+This form is an engine choice; those of the notice are in
+[`notice-forms.md`](notice-forms.md). `X` is a TABLE indexed by integers, taken in
 increasing order (from 0 or 1; gaps allowed; a `SOUSTYPE` entry is ignored). The
 entries are all LISTREEL of one length, or all CHPOINT with the same components
 on the same nodes.

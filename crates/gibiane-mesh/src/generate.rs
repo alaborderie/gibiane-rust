@@ -462,7 +462,7 @@ fn cut_like_solids(base: &Mesh, rank: &HashMap<NodeId, usize>) -> Mesh {
 
 /// Where a surface crosses the other, the solids turn over from one element to the
 /// next. Neighbours of the base that turn the same way must give the same sign.
-fn check_same_side(base: &Mesh, signs: &[f64]) -> Result<()> {
+pub(crate) fn check_same_side(base: &Mesh, signs: &[f64]) -> Result<()> {
     // How many elements share each edge, and the sum of their sides.
     let mut edges: HashMap<(NodeId, NodeId), (usize, f64)> = HashMap::new();
     let elements = base.zones.iter().flat_map(|z| z.elements().map(move |e| (z.kind.corners(), e)));
@@ -499,6 +499,26 @@ fn arc_fractions(points: &[[f64; 3]]) -> Result<Vec<f64>> {
     Ok(s.iter().map(|x| x / total).collect())
 }
 
+/// Makes the ring `b` start at its node closest to the start of `a`: which segment
+/// each of them was described from does not twist the surface. Refuses rings that turn
+/// opposite ways.
+fn face_ring(nodes: &NodeStore, a: &[NodeId], b: &mut [NodeId]) -> Result<()> {
+    let area = |c: &[NodeId]| {
+        let origin = nodes.xyz(c[0]);
+        area_vector(&c[1..].iter().map(|&n| sub(nodes.xyz(n), origin)).collect::<Vec<_>>())
+    };
+    if dot(area(a), area(b)) < 0.0 {
+        return Err(mesh_error(format!("COUT : {CROSSED}")));
+    }
+    let gap = |n: NodeId| nodes.distance(a[0], n);
+    let count = b.len() - 1;
+    // The first of equally close nodes, so that a ring already facing stays.
+    let start = (1..count).fold(0, |best, i| if gap(b[i]) < gap(b[best]) { i } else { best });
+    b[..count].rotate_left(start);
+    b[count] = b[0];
+    Ok(())
+}
+
 /// `COUT`: triangles between two lines cut differently. The element count
 /// varies evenly from one line to the other across the layers.
 pub fn transition(
@@ -510,8 +530,13 @@ pub fn transition(
     style: &Style,
 ) -> Result<Mesh> {
     let linear = Style { elem: Some(ElemKind::Tri3), color: style.color.clone() };
-    let (ca, cb) = (side_chain(a, &linear)?, side_chain(b, &linear)?);
+    let (ca, mut cb) = (side_chain(a, &linear)?, side_chain(b, &linear)?);
     let xyz = |nodes: &NodeStore, c: &[NodeId]| c.iter().map(|&n| nodes.xyz(n)).collect::<Vec<_>>();
+    let closed = |c: &[NodeId]| c[0] == c[c.len() - 1];
+    let rings = closed(&ca) && closed(&cb);
+    if rings {
+        face_ring(nodes, &ca, &mut cb)?;
+    }
     let (pa, pb) = (xyz(nodes, &ca), xyz(nodes, &cb));
     let (sa, sb) = (arc_fractions(&pa)?, arc_fractions(&pb)?);
     let gap = nodes.distance(ca[0], cb[0]);
@@ -544,7 +569,10 @@ pub fn transition(
         let s: Vec<f64> = (0..=count).map(|i| i as f64 / count as f64).collect();
         for (i, &s) in s.iter().enumerate() {
             // Lines that share an end keep it, instead of a stack of copies.
-            row.push(if i == 0 && ca[0] == cb[0] {
+            row.push(if rings && i == count {
+                // A ring has no seam.
+                row[0]
+            } else if i == 0 && ca[0] == cb[0] {
                 ca[0]
             } else if i == count && ca[na] == cb[nb] {
                 ca[na]

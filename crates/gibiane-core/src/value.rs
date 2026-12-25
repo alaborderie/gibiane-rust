@@ -140,6 +140,8 @@ pub enum Value {
     Ints(Rc<Vec<i64>>),
     Words(Rc<Vec<String>>),
     NodeField(Rc<NodeField>),
+    /// `LISTCHPO`: fields in order, as `SUIT` and `POD` give them.
+    NodeFields(Rc<Vec<NodeField>>),
     ElemField(Rc<ElemField>),
     Model(Rc<Model>),
     Stiffness(Rc<Stiffness>),
@@ -178,6 +180,7 @@ impl Value {
             Self::Ints(_) => "LISTENTI",
             Self::Words(_) => "LISTMOTS",
             Self::NodeField(_) => "CHPOINT",
+            Self::NodeFields(_) => "LISTCHPO",
             Self::ElemField(_) => "MCHAML",
             Self::Model(_) => "MMODEL",
             Self::Stiffness(_) => "RIGIDITE",
@@ -207,6 +210,9 @@ impl Value {
             Self::Point(p) => Self::Point(nodes.canonical(*p)),
             Self::Mesh(m) => Self::Mesh(Rc::new(nodes.canonical_mesh(m))),
             Self::NodeField(f) => Self::NodeField(Rc::new(f.canonical(nodes)?)),
+            Self::NodeFields(list) => {
+                Self::NodeFields(Rc::new(list.iter().map(|f| f.canonical(nodes)).collect::<Result<_>>()?))
+            }
             Self::ElemField(f) => Self::ElemField(Rc::new(f.canonical(nodes))),
             Self::Stiffness(k) => Self::Stiffness(Rc::new(k.canonical(nodes))),
             Self::Model(m) => {

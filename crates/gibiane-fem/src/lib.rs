@@ -64,8 +64,8 @@ pub use inertia::{SignCount, inertia};
 pub use invariant::{hooke_matrix, principal, von_mises, zero};
 pub use krylov::{Iterative, Method, solve_iterative};
 pub use load::{
-    Outside, Pressure, Radiation, STEFAN, convection_load, flux, nodal_forces, pressure, radiation,
-    shell_pressure, source,
+    Direction, ElementPressure, Outside, Pressure, Radiation, STEFAN, convection_load, flux, nodal_forces,
+    pressure, radiation, shell_pressure, source,
 };
 pub use material::{characteristics, check_parameter, check_value, merge};
 pub use modal::{Mode, Wanted, modes};
@@ -78,7 +78,7 @@ pub use post::{
 };
 pub use shape::{stiffness_points, volume_weights};
 pub use solve::{Solver, solve};
-pub use spectral::{Dense, Pod, Spectrum, assemble_symmetric, diagonalize, pod};
+pub use spectral::{Dense, Pod, Spectrum, assemble_symmetric, diagonalize, pod, pod_by_unknowns};
 pub use stability::check_step;
 pub use tendon::{DrawIn, Friction, Stressed, distance, stress_tendon, tendon_forces, transfer};
 pub use thermal::{Heat, HeatOptions, HeatState, Supply};
