@@ -1,6 +1,8 @@
 //! Element matrices: stiffness, conductivity, mass, capacity and damping.
 
-use crate::material::{Conduction, Elasticity, Matrix6, Properties, Property, Tensor, apply, section_names};
+use crate::material::{
+    Conduction, Elasticity, Matrix6, Properties, Property, Tensor, apply, check_diffusion, section_names,
+};
 use crate::model_error;
 use crate::shape::{GaussPoint, RulePoint, centre, gauss_points, mass_quadrature, stiffness_rule};
 use crate::{fluid, porous, shell};
@@ -24,12 +26,12 @@ pub fn stiffness(nodes: &NodeStore, model: &Model, material: &ElemField) -> Resu
             Physics::Liquid => Some(fluid::stiffness(nodes, zone, props)),
             Physics::Interface => Some(fluid::interface(nodes, model, material, zone)),
             Physics::Porous => Some(porous::stiffness(nodes, zone, props)),
-            Physics::Conduction | Physics::Convection | Physics::Radiation => None,
+            Physics::Conduction | Physics::Convection | Physics::Radiation | Physics::Diffusion(_) => None,
         }
     })
 }
 
-/// `COND`: conductivity of the domain and exchange matrix of its boundary, or
+/// `COND`: conductivity or diffusivity of the domain and exchange matrix of its boundary, or
 /// permeability of a porous domain. Radiation is not linear: `RAYO` linearises
 /// it.
 pub fn conductivity(nodes: &NodeStore, model: &Model, material: &ElemField) -> Result<Stiffness> {
@@ -39,7 +41,7 @@ pub fn conductivity(nodes: &NodeStore, model: &Model, material: &ElemField) -> R
     let linear =
         Model { zones: model.zones.iter().filter(|z| z.physics != Physics::Radiation).cloned().collect() };
     assemble(&linear, material, StiffnessKind::Conductivity, |zone, props| match zone.physics {
-        Physics::Conduction => Some(conduction(nodes, zone, props)),
+        Physics::Conduction | Physics::Diffusion(_) => Some(conduction(nodes, zone, props)),
         Physics::Convection => Some(consistent(nodes, zone, props, &["H"], 1)),
         _ => None,
     })
@@ -61,14 +63,17 @@ pub fn convective(model: &Model) -> Result<Model> {
     Ok(Model { zones })
 }
 
-/// `CAPA`: heat capacity `RHO C`. Exchange boundaries store nothing.
+/// `CAPA`: heat capacity `RHO C`, or `CDIF` of a species. Exchange boundaries
+/// store nothing.
 pub fn capacity(nodes: &NodeStore, model: &Model, material: &ElemField) -> Result<Stiffness> {
-    let domain = Model { zones: conducting(model).cloned().collect() };
+    let stores = |z: &&ModelZone| z.physics == Physics::Conduction || z.physics.species().is_some();
+    let domain = Model { zones: model.zones.iter().filter(stores).cloned().collect() };
     if domain.zones.is_empty() {
-        return Err(model_error("CAPA attend un modele THERMIQUE"));
+        return Err(model_error("CAPA attend un modele THERMIQUE ou DIFFUSION"));
     }
     assemble(&domain, material, StiffnessKind::Capacity, |zone, props| {
-        Some(consistent(nodes, zone, props, &["RHO", "C"], 1))
+        let density: &[&str] = if zone.physics.species().is_some() { &["CDIF"] } else { &["RHO", "C"] };
+        Some(consistent(nodes, zone, props, density, 1))
     })
 }
 
@@ -110,7 +115,7 @@ pub fn damping(nodes: &NodeStore, model: &Model, material: &ElemField) -> Result
         return Err(Error::unsupported(format!("AMOR d'un modele {}", z.physics.name())));
     }
     assemble_scaled(model, material, StiffnessKind::Damping, Some("VISQ"), |zone, props| {
-        (!zone.physics.is_thermal()).then(|| elastic(nodes, zone, props, "VISQ"))
+        (!zone.physics.is_scalar()).then(|| elastic(nodes, zone, props, "VISQ"))
     })
 }
 
@@ -157,7 +162,7 @@ fn assemble_scaled<'a>(
         }
         let data = matrices(zone, &props).ok_or_else(|| {
             let wanted = match kind {
-                StiffnessKind::Conductivity | StiffnessKind::Capacity => "THERMIQUE",
+                StiffnessKind::Conductivity | StiffnessKind::Capacity => "THERMIQUE ou DIFFUSION",
                 _ => "MECANIQUE",
             };
             model_error(format!("un modele {wanted} est attendu"))
@@ -197,6 +202,7 @@ fn proportional(zone: &ModelZone, factor: Option<&'static str>, props: &Properti
 pub fn zone_dofs(zone: &ModelZone) -> Vec<(usize, &'static str)> {
     let names: Vec<&'static str> = match zone.physics {
         Physics::Conduction | Physics::Convection | Physics::Radiation => vec!["T"],
+        Physics::Diffusion(species) => vec![species.primal],
         Physics::Bar | Physics::Elastic => zone.space.translations().to_vec(),
         Physics::Beam | Physics::Timoshenko | Physics::Coq2 | Physics::Dkt | Physics::Coq4 => {
             [zone.space.translations(), zone.space.rotations()].concat()
@@ -633,6 +639,7 @@ fn consistent(
 ) -> Result<Vec<f64>> {
     let kind = zone.support.kind;
     let rule = mass_quadrature(kind);
+    let diffuses = zone.physics.species().is_some();
     let factors: Vec<Property> = density.iter().map(|n| props.require(n, &rule)).collect::<Result<_>>()?;
     let depth = thickness(zone, props, &rule)?;
     let size = axes * kind.nodes();
@@ -640,6 +647,9 @@ fn consistent(
     for (e, (elem, m)) in zone.support.elements().zip(out.chunks_exact_mut(size * size)).enumerate() {
         for (g, p) in gauss_points(kind, &rule, nodes, elem, zone.space)?.iter().enumerate() {
             let c = factors.iter().map(|f| f.at(e, g)).product::<f64>() * p.weight * depth(e, g);
+            if diffuses {
+                check_diffusion("CDIF", factors[0].at(e, g))?;
+            }
             for (i, ni) in p.n.iter().enumerate() {
                 for (j, nj) in p.n.iter().enumerate() {
                     for a in 0..axes {

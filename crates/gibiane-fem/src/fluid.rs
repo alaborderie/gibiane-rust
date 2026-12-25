@@ -174,7 +174,7 @@ pub fn interface(
     if fluid.zones.is_empty() {
         return Err(model_error("RACCORD : le modele doit contenir le LIQUIDE qui le borde"));
     }
-    let structure = of(&|z| !z.physics.is_thermal() && !z.physics.has_pressure());
+    let structure = of(&|z| !z.physics.is_scalar() && !z.physics.has_pressure());
     let held: HashSet<NodeId> = structure.zones.iter().flat_map(|z| z.support.conn.iter().copied()).collect();
     if !held.is_empty() && zone.support.conn.iter().any(|n| !held.contains(n)) {
         return Err(model_error("RACCORD : l'interface n'appartient pas a la structure du modele"));

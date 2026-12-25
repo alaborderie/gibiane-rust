@@ -1,0 +1,18 @@
+* gibiane-rust original case df_bar_source. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 2 'ELEM' 'SEG2' ;
+A = 0. 0. ; B = 2. 0. ;
+V = 'DROI' 6 A B ; X = 'COOR' 1 V ;
+MO = 'MODE' V 'DIFFUSION' 'FICK' 'BARR' ;
+MA = 'MATE' MO 'KD' 0.8 'SECT' 1. ;
+CL = 'BLOQ' 'CO' A ;
+F = ('FORC' 'QCO' 0.3 B) 'ET' ('SOUR' MO 1.5 V) ;
+C = 'RESO' (('COND' MO MA) 'ET' CL) (('DEPI' CL 2.0) 'ET' F) ;
+V_error = 'MAXI' ('ABS' (('EXCO' C 'CO') - (2.0 + (4.124999999999999 * X) - (0.9375 * X * X)))) ;
+'MESS' 'GBM error =' ('CHAI' 'FORMAT' '(E23.15)' V_error) ;
+V_far = 'EXTR' C 'CO' B ;
+'MESS' 'GBM far =' ('CHAI' 'FORMAT' '(E23.15)' V_far) ;
+V_leaves = 'MAXI' ('RESU' ('EXCO' ('REAC' CL C) 'QCO')) ;
+'MESS' 'GBM leaves =' ('CHAI' 'FORMAT' '(E23.15)' V_leaves) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

@@ -369,7 +369,7 @@ fn mode_words_of_the_notice() {
         "MECANIQUE ELASTIQUE NON_LINEAIRE",
         "MECANIQUE FLUAGE",
         "EULER",
-        "DIFFUSION",
+        "DIFFUSION ADVECTION",
         "MECANIQUE MECANIQUE",
         "LIQUIDE MECANIQUE VISCOPLASTIQUE",
     ] {

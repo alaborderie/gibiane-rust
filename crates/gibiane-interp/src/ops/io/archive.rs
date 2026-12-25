@@ -13,7 +13,7 @@ use gibiane_core::matrix::{self, Constraint, ElementBlock, Sense, StiffBlock};
 use gibiane_core::{
     Arrows, Base, Behaviour, Curve, Decimal, ElemField, ElemKind, Error, ErrorKind, Evolution, FieldZone,
     Key, Load, Mesh, Model, ModelZone, Nature, NodeField, NodeId, Options, Physics, PlotDevice, Points, Real,
-    Result, Shape, SortFormat, Source, Space, Stiffness, StiffnessKind, Table, Value, Zone,
+    Result, Shape, SortFormat, Source, Space, Species, Stiffness, StiffnessKind, Table, Value, Zone,
 };
 use std::cell::RefCell;
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -68,12 +68,55 @@ codes! {
     }
     Nature { Undetermined = 0, Diffuse = 1, Discrete = 2 }
     Points { Constant = 0, Nodes = 1, Centre = 2, Gauss = 3 }
-    Physics { Bar = 0, Beam = 1, Timoshenko = 2, Elastic = 3, Conduction = 4, Convection = 5, Radiation = 6, Coq2 = 7, Dkt = 8, Coq4 = 9, Liquid = 10, Interface = 11, Porous = 12 }
     Behaviour { Isotropic = 0, Orthotropic = 1, PlasticIsotropic = 2, PlasticKinematic = 3, PlasticPerfect = 4, PhaseChange = 5, Damage = 6, Maxwell = 7, Kelvin = 8 }
     StiffnessKind { Stiffness = 0, Conductivity = 1, Mass = 2, Capacity = 3, Damping = 4, Geometric = 5 }
     Sense { Equal = 0, AtMost = 1, AtLeast = 2 }
     SortFormat { Vtk = 0, Exce = 1, Avs = 2, Gibi = 3, Med = 4 }
     PlotDevice { Svg = 0, PostScript = 1, Png = 2 }
+}
+
+/// The names of a species follow its code in the file.
+const DIFFUSION: usize = 13;
+
+impl Code for Physics {
+    fn code(self) -> usize {
+        match self {
+            Self::Bar => 0,
+            Self::Beam => 1,
+            Self::Timoshenko => 2,
+            Self::Elastic => 3,
+            Self::Conduction => 4,
+            Self::Convection => 5,
+            Self::Radiation => 6,
+            Self::Coq2 => 7,
+            Self::Dkt => 8,
+            Self::Coq4 => 9,
+            Self::Liquid => 10,
+            Self::Interface => 11,
+            Self::Porous => 12,
+            Self::Diffusion(_) => DIFFUSION,
+        }
+    }
+
+    fn from_code(code: usize) -> Option<Self> {
+        Some(match code {
+            0 => Self::Bar,
+            1 => Self::Beam,
+            2 => Self::Timoshenko,
+            3 => Self::Elastic,
+            4 => Self::Conduction,
+            5 => Self::Convection,
+            6 => Self::Radiation,
+            7 => Self::Coq2,
+            8 => Self::Dkt,
+            9 => Self::Coq4,
+            10 => Self::Liquid,
+            11 => Self::Interface,
+            12 => Self::Porous,
+            DIFFUSION => Self::Diffusion(Species::DEFAULT),
+            _ => return None,
+        })
+    }
 }
 
 /// Codes of the harmonics start here, away from the others: a damaged code must
@@ -128,6 +171,15 @@ impl Writer {
             let _ = write!(self.body, "{b:02x}");
         }
         self.body.push(' ');
+    }
+
+    /// Name of an unknown of a matrix. That of a species brings its dual, which
+    /// nothing else in the file may give.
+    fn unknown(&mut self, name: &str) {
+        match Species::of(name) {
+            Some(s) => self.word(&format!("{}/{}", s.primal, s.dual)),
+            None => self.word(name),
+        }
     }
 
     fn real(&mut self, v: f64) {
@@ -364,6 +416,10 @@ impl Writer {
                     self.token(physics.code());
                     self.token(space.code());
                     self.token(behaviour.code());
+                    if let Some(species) = physics.species() {
+                        self.word(species.primal);
+                        self.word(species.dual);
+                    }
                 }
             }
             Value::Stiffness(k) => {
@@ -379,7 +435,7 @@ impl Writer {
                             self.token(dofs.len());
                             for &(local, name) in dofs {
                                 self.token(local);
-                                self.word(name);
+                                self.unknown(name);
                             }
                             self.reals(unit);
                             self.number(scale);
@@ -395,7 +451,7 @@ impl Writer {
                                 self.token(terms.len());
                                 for &(n, name, v) in terms {
                                     self.node(n);
-                                    self.word(name);
+                                    self.unknown(name);
                                     self.real(v);
                                 }
                             }
@@ -752,6 +808,9 @@ impl<'a> Reader<'a> {
     /// An unknown name as the static string the matrices expect.
     fn unknown(&mut self) -> Result<&'static str> {
         let name = self.word()?;
+        if let Some((primal, dual)) = name.split_once('/') {
+            return Ok(Species::declare(primal, dual)?.primal);
+        }
         matrix::primal_name(&name).ok_or_else(corrupt)
     }
 
@@ -799,8 +858,12 @@ impl<'a> Reader<'a> {
             "MO" => {
                 let zones = self.many(|r| {
                     let support = Rc::new(r.zone()?);
-                    let (physics, space) = (r.pick()?, r.pick()?);
-                    Ok(ModelZone { support, physics, space, behaviour: r.since_second(Self::pick)? })
+                    let (mut physics, space) = (r.pick()?, r.pick()?);
+                    let behaviour = r.since_second(Self::pick)?;
+                    if matches!(physics, Physics::Diffusion(_)) {
+                        physics = Physics::Diffusion(Species::declare(&r.word()?, &r.word()?)?);
+                    }
+                    Ok(ModelZone { support, physics, space, behaviour })
                 })?;
                 Value::Model(Rc::new(Model { zones }))
             }
@@ -1005,7 +1068,37 @@ mod tests {
                 assert_eq!(back[2].data(), matrix[2].data());
             }
         }
-        assert_eq!(models, 27 * 13 * 8 * 9);
+        assert_eq!(models, 27 * 14 * 8 * 9);
+    }
+
+    /// Neither the names of a species nor their pairing are lost, and the codes
+    /// that older files hold keep their meaning.
+    #[test]
+    fn species_survive() {
+        let species = Species::declare("C1", "J1").unwrap();
+        let support = Rc::new(Zone::new(ElemKind::Seg2, "ROUG", vec![0, 1]));
+        let model = Model { zones: vec![ModelZone::new(support, Physics::Diffusion(species), Space::Line)] };
+        let Value::Model(back) = round_trip(&Value::Model(Rc::new(model.clone()))) else {
+            panic!("not a model");
+        };
+        assert_eq!(*back, model);
+        let terms = vec![(0, "C1", 1.0), (1, "CO", 2.0)];
+        let list = vec![Constraint { sense: Sense::Equal, multiplier: 2, terms }];
+        let matrix = Stiffness::single(StiffBlock::Constraints(list), StiffnessKind::Stiffness);
+        let mut w = Writer::default();
+        w.value(&Value::Stiffness(Rc::new(matrix.clone()))).unwrap();
+        // Another run knows nothing of them.
+        let (body, nodes) = (w.body, w.nodes);
+        let (terms, dual) = std::thread::spawn(move || {
+            let mut r = Reader { nodes, ..Reader::new(&body) };
+            let Value::Stiffness(k) = r.value().unwrap() else { panic!("not a matrix") };
+            (k.constraints().next().unwrap().terms.clone(), matrix::dual_of("C1"))
+        })
+        .join()
+        .unwrap();
+        assert_eq!((&terms, dual), (&matrix.constraints().next().unwrap().terms, Some("J1")));
+        let codes = [(0, Physics::Bar), (4, Physics::Conduction), (12, Physics::Porous)];
+        assert!(codes.iter().all(|(code, physics)| Physics::from_code(*code) == Some(*physics)));
     }
 
     #[test]

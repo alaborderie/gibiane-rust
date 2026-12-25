@@ -1,0 +1,14 @@
+* gibiane-rust original case neg_kd_curve. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 2 'ELEM' 'QUA4' 'MODE' 'PLAN' 'DEFO' ;
+A = 0.0 0. ; B = 1.0 0. ;
+V = ('DROI' 1 A B) 'TRAN' 1 (0. 1.0) ;
+X = 'COOR' 1 V ; Y = 'COOR' 2 V ;
+LEFT = 'POIN' V 'DROI' A (0.0 1.0) 1.E-6 ;
+RIGHT = 'POIN' V 'DROI' B (1.0 1.0) 1.E-6 ;
+FACE = ('CONT' V) 'ELEM' 'APPUYE' 'STRICTEMENT' RIGHT ;
+MO = 'MODE' V 'DIFFUSION'  ;
+EV = 'EVOL' 'MANU' 'CO' ('PROG' 0. 1.) 'KD' ('PROG' 1. 2.) ;
+MA = 'MATE' MO 'KD' EV ;
+'MESS' 'GBM_END' ;
+'FIN' ;

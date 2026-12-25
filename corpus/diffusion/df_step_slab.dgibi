@@ -1,0 +1,27 @@
+* gibiane-rust original case df_step_slab. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 1 'ELEM' 'SEG2' ;
+A = 'POIN' 0. ;
+B = 'POIN' 1.0 ;
+V = 'DROI' 100 A B ;
+X = 'COOR' 1 V ;
+MO = 'MODE' V 'DIFFUSION' ; MA = 'MATE' MO 'KD' 0.02 'CDIF' 0.5 ;
+CL = 'BLOQ' 'CO' B ;
+TAB = 'TABL' ;
+TAB . 'MODELE' = MO ;
+TAB . 'CARACTERISTIQUES' = MA ;
+TAB . 'BLOCAGES_DIFFUSIONS' = CL ;
+TAB . 'CONCENTRATIONS' = 'TABL' ;
+TAB . 'CONCENTRATIONS' . 0 = 'MANU' 'CHPO' V 1 'CO' 0. 'NATU' 'DIFFUS' ;
+TAB . 'TEMPS_CALCULES' = 'PROG' 0. 'PAS' 0.01 10.0 ;
+TAB . 'CHARGEMENT' = 'CHAR' 'CIMP' ('DEPI' CL 1.) ('EVOL' 'MANU' ('PROG' 0. 10.0) ('PROG' 1. 1.)) ;
+PASAPAS TAB ;
+C = TAB . 'CONCENTRATIONS' . 1000 ;
+V_c0 = 'EXTR' C 'CO' ('POIN' V 'PROC' ('POIN' 0.0)) ;
+'MESS' 'GBM c0 =' ('CHAI' 'FORMAT' '(E23.15)' V_c0) ;
+V_c1 = 'EXTR' C 'CO' ('POIN' V 'PROC' ('POIN' 0.5)) ;
+'MESS' 'GBM c1 =' ('CHAI' 'FORMAT' '(E23.15)' V_c1) ;
+V_c2 = 'EXTR' C 'CO' ('POIN' V 'PROC' ('POIN' 0.8)) ;
+'MESS' 'GBM c2 =' ('CHAI' 'FORMAT' '(E23.15)' V_c2) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

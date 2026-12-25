@@ -1,0 +1,27 @@
+* gibiane-rust original case df_mode_euler. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 1 'ELEM' 'SEG2' ;
+A = 'POIN' 0. ;
+B = 'POIN' 0.02 ;
+V = 'DROI' 10 A B ;
+X = 'COOR' 1 V ;
+MO = 'MODE' V 'DIFFUSION' ;
+MA = 'MATE' MO 'KD' 2.E-09 'CDIF' 0.4 ;
+CL = 'BLOQ' 'CO' B ;
+E = ('COS' (4500.0 * X)) ;
+TAB = 'TABL' ;
+TAB . 'MODELE' = MO ;
+TAB . 'CARACTERISTIQUES' = MA ;
+TAB . 'BLOCAGES_DIFFUSIONS' = CL ;
+TAB . 'CONCENTRATIONS' = 'TABL' ;
+TAB . 'CONCENTRATIONS' . 0 = 'NOMC' 'CO' (5. * E) 'NATU' 'DIFFUS' ;
+TAB . 'TEMPS_CALCULES' = 'PROG' 0. 'PAS' 1621.1389382774043 32422.778765548086 ;
+TAB . 'RELAXATION_THETA' = 1.0 ;
+PASAPAS TAB ;
+C = TAB . 'CONCENTRATIONS' . 20 ;
+V_discrete_error = 'MAXI' ('ABS' (('EXCO' C 'CO') - (1.8807579559776726 * E))) ;
+'MESS' 'GBM discrete_error =' ('CHAI' 'FORMAT' '(E23.15)' V_discrete_error) ;
+V_reaction = 'MAXI' ('RESU' ('EXCO' (TAB . 'REACTIONS_DIFFUSIONS' . 20) 'QCO')) ;
+'MESS' 'GBM reaction =' ('CHAI' 'FORMAT' '(E23.15)' V_reaction) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

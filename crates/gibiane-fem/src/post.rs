@@ -90,7 +90,7 @@ pub fn stress(
                     |e, g, s| Ok(shell::resultants(&law.at(e, g)?, s)),
                 )
             }
-            Physics::Conduction | Physics::Convection | Physics::Radiation => {
+            Physics::Conduction | Physics::Convection | Physics::Radiation | Physics::Diffusion(_) => {
                 let k = Conduction::new(zone, &props, &rule)?;
                 let names: Vec<String> = axes(zone.space).iter().map(|a| format!("Q{a}")).collect();
                 let names: Vec<&str> = names.iter().map(String::as_str).collect();
@@ -268,7 +268,7 @@ pub fn thermal_strain(
 }
 
 fn mechanical_part(model: &Model) -> Model {
-    Model { zones: model.zones.iter().filter(|z| !z.physics.is_thermal()).cloned().collect() }
+    Model { zones: model.zones.iter().filter(|z| !z.physics.is_scalar()).cloned().collect() }
 }
 
 /// `THET`: stresses `D ALPH (T - reference)` of the thermal strain, with the
@@ -538,11 +538,11 @@ fn beam_end_forces(
     Ok(out)
 }
 
-/// `GRAD`: gradient of a temperature or displacement field, components named
-/// `T,X` or `UX,Y`. The hoop term of an axisymmetric displacement is `UT,T`.
+/// `GRAD`: gradient of a temperature, concentration or displacement field,
+/// components named `T,X`, `CO,X` or `UX,Y`. The hoop term of an axisymmetric displacement is `UT,T`.
 pub fn gradient(nodes: &NodeStore, model: &Model, solution: &NodeField) -> Result<ElemField> {
     per_zone(model, "GRADIENT", |zone| {
-        if !matches!(zone.physics, Physics::Conduction | Physics::Elastic) {
+        if !matches!(zone.physics, Physics::Conduction | Physics::Diffusion(_) | Physics::Elastic) {
             return Err(Error::unsupported(format!("GRAD pour {}", zone.physics.name())));
         }
         if matches!(zone.space, Space::Fourier(_)) {

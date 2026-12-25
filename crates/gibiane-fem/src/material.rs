@@ -20,6 +20,8 @@ const ORTHOTROPIC: &[&str] = &[
     "RHO",
 ];
 const ORTHOTROPIC_THERMAL: &[&str] = &["K1", "K2", "K3", "C", "RHO"];
+const DIFFUSION: &[&str] = &["KD", "CDIF"];
+const ORTHOTROPIC_DIFFUSION: &[&str] = &["KD1", "KD2", "KD3", "CDIF"];
 /// Material axes 1 and 2; the global axes without them.
 const DIRECTIONS: [&str; 6] = ["V1X", "V1Y", "V1Z", "V2X", "V2Y", "V2Z"];
 const LIQUID: &[&str] = &["RHO", "CSON", "RORF", "CREF"];
@@ -48,6 +50,10 @@ pub fn check_parameter(model: &Model, name: &str) -> Result<()> {
             Physics::Conduction if orthotropic => ORTHOTROPIC_THERMAL,
             Physics::Conduction if z.behaviour == Behaviour::PhaseChange => PHASE,
             Physics::Conduction => THERMAL,
+            // A plane has no third direction of diffusion.
+            Physics::Diffusion(_) if orthotropic && z.space.dim() < 3 => &["KD1", "KD2", "CDIF"],
+            Physics::Diffusion(_) if orthotropic => ORTHOTROPIC_DIFFUSION,
+            Physics::Diffusion(_) => DIFFUSION,
             Physics::Convection => &["H", "TE"],
             Physics::Radiation => &["EMIS", "TE"],
             // The size of an interface is that of the fluid behind it.
@@ -86,7 +92,21 @@ pub fn check_value(model: &Model, name: &str, value: f64) -> Result<()> {
     if model.zones.iter().any(|z| z.behaviour.is_viscoelastic()) {
         crate::visco::check(name, value)?;
     }
+    if model.zones.iter().any(|z| z.physics.species().is_some()) {
+        check_diffusion(name, value)?;
+    }
     Ok(())
+}
+
+/// Refuses a diffusivity or capacity that is not positive, and any value that is
+/// not finite. A species that stores nothing is one without `CDIF`.
+pub fn check_diffusion(name: &str, value: f64) -> Result<()> {
+    let positive = DIFFUSION.contains(&name) || ORTHOTROPIC_DIFFUSION.contains(&name);
+    if value.is_finite() && (value > 0.0 || !positive) {
+        return Ok(());
+    }
+    let wanted = if positive { "fini et strictement positif" } else { "fini" };
+    Err(Error::value(format!("DIFFUSION : {name} = {value:E} doit etre {wanted}")))
 }
 
 /// Uniform parameters over every zone of the model.
@@ -541,45 +561,53 @@ pub struct Conduction<'a> {
     uniform: Option<Property<'a>>,
     principal: Vec<Property<'a>>,
     axes: Axes<'a>,
-    /// A conductivity must be positive; an expansion has any sign.
-    positive: bool,
+    kind: Tensorial,
+}
+
+/// A conductivity or a diffusivity must be positive; an expansion has any sign.
+#[derive(Clone, Copy, PartialEq)]
+enum Tensorial {
+    Conductivity,
+    Diffusivity,
+    Expansion,
 }
 
 impl<'a> Conduction<'a> {
+    /// The conductivity of a thermal zone, or the diffusivity of a species.
     pub fn new(zone: &ModelZone, props: &Properties<'a>, rule: &[RulePoint]) -> Result<Self> {
-        Self::named(zone, props, rule, "K", ["K1", "K2", "K3"])
+        let kind = if zone.physics.is_thermal() { Tensorial::Conductivity } else { Tensorial::Diffusivity };
+        Self::named(zone, props, rule, kind)
     }
 
     pub fn expansion(zone: &ModelZone, props: &Properties<'a>, rule: &[RulePoint]) -> Result<Self> {
-        Self::named(zone, props, rule, "ALPH", ["ALP1", "ALP2", "ALP3"])
+        Self::named(zone, props, rule, Tensorial::Expansion)
     }
 
-    fn named(
-        zone: &ModelZone,
-        props: &Properties<'a>,
-        rule: &[RulePoint],
-        uniform: &str,
-        principal: [&str; 3],
-    ) -> Result<Self> {
+    fn named(zone: &ModelZone, props: &Properties<'a>, rule: &[RulePoint], kind: Tensorial) -> Result<Self> {
+        let (uniform, principal) = match kind {
+            Tensorial::Conductivity => ("K", ["K1", "K2", "K3"]),
+            Tensorial::Diffusivity => ("KD", ["KD1", "KD2", "KD3"]),
+            Tensorial::Expansion => ("ALPH", ["ALP1", "ALP2", "ALP3"]),
+        };
         let axes = Axes::new(zone, props, rule)?;
-        let positive = uniform == "K";
         if zone.behaviour != Behaviour::Orthotropic {
             let uniform = Some(props.require(uniform, rule)?);
-            return Ok(Self { uniform, principal: Vec::new(), axes, positive });
+            return Ok(Self { uniform, principal: Vec::new(), axes, kind });
         }
         // Conduction ignores the direction across a plane; expansion does not.
-        let mechanical = !zone.physics.is_thermal() && zone.space != Space::PlaneStress;
+        let mechanical = !zone.physics.is_scalar() && zone.space != Space::PlaneStress;
         let count = if mechanical { 3 } else { zone.space.dim() };
         let principal = principal[..count].iter().map(|n| props.require(n, rule)).collect::<Result<_>>()?;
-        Ok(Self { uniform: None, principal, axes, positive })
+        Ok(Self { uniform: None, principal, axes, kind })
     }
 
     pub fn at(&self, e: usize, g: usize) -> Result<[[f64; 3]; 3]> {
-        let check = |k: f64| {
-            if self.positive && !(k > 0.0 && k.is_finite()) {
-                return Err(model_error(format!("conductivite {k:E} nulle ou negative")));
+        let check = |k: f64| match self.kind {
+            Tensorial::Conductivity if !(k > 0.0 && k.is_finite()) => {
+                Err(model_error(format!("conductivite {k:E} nulle ou negative")))
             }
-            Ok(k)
+            Tensorial::Diffusivity => check_diffusion("KD", k).map(|()| k),
+            _ => Ok(k),
         };
         if let Some(k) = &self.uniform {
             let k = check(k.at(e, g))?;
@@ -594,5 +622,22 @@ impl<'a> Conduction<'a> {
             }
         }
         Ok(out)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn diffusion_parameters_are_finite_and_positive() {
+        for name in ["KD", "KD1", "KD2", "KD3", "CDIF"] {
+            assert!(check_diffusion(name, 1e-300).is_ok());
+            for value in [0.0, -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+                let error = check_diffusion(name, value).unwrap_err();
+                assert_eq!(error.kind, gibiane_core::ErrorKind::Value, "{name} {value}");
+            }
+        }
+        assert!(check_diffusion("V1X", -1.0).is_ok() && check_diffusion("V1X", f64::NAN).is_err());
     }
 }

@@ -3,7 +3,7 @@ use crate::eval::Interp;
 use gibiane_core::matrix::{MULTIPLIER, dual_of, primal_name, primal_of};
 use gibiane_core::{
     Behaviour, Curve, ElemField, ElemKind, Error, ErrorKind, Key, Mesh, Model, ModelZone, NodeField, NodeId,
-    Physics, Real, Result, Sense, Space, Stiffness, StiffnessKind, Table, Value,
+    Physics, Real, Result, Sense, Space, Species, Stiffness, StiffnessKind, Table, Value,
 };
 use gibiane_fem as gf;
 use std::cell::RefCell;
@@ -33,9 +33,13 @@ fn check_element(kind: ElemKind) -> Result<()> {
 /// `MODE geometry formulation behaviour... elements...`
 pub fn model(it: &mut Interp, args: &mut Args) -> Out {
     let mesh = args.need_mesh()?;
-    let mut words = Vec::new();
+    let mut given = Vec::new();
     while let Some(w) = args.word() {
-        words.push(short(&w));
+        given.push(w.trim_end().to_uppercase());
+    }
+    let words: Vec<String> = given.iter().map(|w| short(w)).collect();
+    if words.first().is_some_and(|w| w == "DIFF") {
+        return diffusion_model(it, &mesh, &given[1..]);
     }
     if let Some((physics, elements)) = pressure_formulation(&words)? {
         return pressure_model(it, &mesh, physics, elements);
@@ -204,6 +208,81 @@ pub fn model(it: &mut Interp, args: &mut Args) -> Out {
     Ok(vec![Value::Model(Rc::new(out))])
 }
 
+/// `DIFFUSION (FICK) (ISOTROPE | ORTHOTROPE) (elements) (INCO primal (dual))`.
+fn diffusion_model(it: &Interp, mesh: &Mesh, words: &[String]) -> Out {
+    if it.options.dim == 0 {
+        return Err(model_error("donner OPTI DIME avant MODE"));
+    }
+    let space = it.options.space;
+    if matches!(space, Space::Fourier(_)) {
+        return Err(Error::unsupported("DIFFUSION en mode FOUR"));
+    }
+    let mut behaviour = None;
+    let mut names: Option<(&str, String)> = None;
+    let mut kinds: Vec<ElemKind> = Vec::new();
+    let known = |w: &str| {
+        let kind = ElemKind::from_name(w);
+        kind.is_some() || matches!(w, "FICK" | "ISOT" | "ORTH" | "ANIS" | "ADVE" | "BARR" | "M1D2" | "M1D3")
+    };
+    let mut words = words.iter().peekable();
+    while let Some(word) = words.next() {
+        let w = short(word);
+        match (w.as_str(), ElemKind::from_name(&w)) {
+            ("FICK", _) => {}
+            ("ISOT" | "ORTH", _) => {
+                let law = if w == "ISOT" { Behaviour::Isotropic } else { Behaviour::Orthotropic };
+                if behaviour.replace(law).is_some_and(|old| old != law) {
+                    return Err(contradiction(&w));
+                }
+            }
+            ("INCO", _) => {
+                let primal =
+                    words.next().ok_or_else(|| Error::operand("INCO attend le nom de l'inconnue"))?;
+                // An element or a law may come next instead of the dual.
+                let dual = words.next_if(|next| !known(&short(next)));
+                let dual = dual.map_or_else(|| format!("Q{primal}"), String::clone);
+                if names.replace((primal, dual)).is_some() {
+                    return Err(Error::operand("INCO donne deux fois"));
+                }
+            }
+            ("BARR", _) => kinds.push(ElemKind::Seg2),
+            ("M1D2", _) if space == Space::Line => kinds.push(ElemKind::Seg2),
+            ("M1D3", _) if space == Space::Line => kinds.push(ElemKind::Seg3),
+            (_, Some(kind)) => kinds.push(kind),
+            _ => {
+                return Err(Error::unsupported(format!(
+                    "comportement ou element {word} dans MODE DIFFUSION"
+                )));
+            }
+        }
+    }
+    let behaviour = behaviour.unwrap_or_default();
+    let mut out = Model::default();
+    let default = (Species::DEFAULT.primal, Species::DEFAULT.dual.to_owned());
+    let (primal, dual) = names.unwrap_or(default);
+    let physics = Physics::Diffusion(Species::declare(primal, &dual)?);
+    for zone in mesh.zones.iter().filter(|z| !z.is_empty()) {
+        check_element(zone.kind)?;
+        let (kind, name) = (zone.kind, zone.kind.name());
+        if !kinds.is_empty() && !kinds.contains(&kind) {
+            return Err(model_error(format!("aucun element fini demande ne s'appuie sur {name}")));
+        }
+        let massive = kind.dim() == space.dim();
+        // A bar runs through the plane or the space, but not around an axis.
+        if !massive && (kind != ElemKind::Seg2 || space.is_revolution()) {
+            return Err(Error::unsupported(format!("DIFFUSION sur {name} en mode {}", space.name())));
+        }
+        if behaviour == Behaviour::Orthotropic && !(massive && kind.dim() > 1) {
+            return Err(Error::unsupported(format!("ORTHOTROPE pour DIFFUSION sur {name}")));
+        }
+        out.zones.push(ModelZone { behaviour, ..ModelZone::new(Rc::new(zone.clone()), physics, space) });
+    }
+    if out.zones.is_empty() {
+        return Err(model_error("maillage vide"));
+    }
+    Ok(vec![Value::Model(Rc::new(out))])
+}
+
 fn contradiction(word: &str) -> Error {
     model_error(format!("MODE : {word} contredit un comportement deja donne"))
 }
@@ -343,7 +422,14 @@ pub fn material(it: &mut Interp, args: &mut Args) -> Out {
                 gf::check_value(&model, &name, v.value())?;
                 uniform.push((name, v));
             }
-            (Value::ElemField(f), _) => varying = varying.union(&renamed_parameter(f, &name)?)?,
+            (Value::ElemField(f), _) => {
+                let field = renamed_parameter(f, &name)?;
+                if model.zones.iter().any(|z| z.physics.species().is_some()) {
+                    let values = field.zones.iter().flat_map(|z| &z.comps).flat_map(|c| &c.1);
+                    values.copied().try_for_each(|v| gf::check_value(&model, &name, v))?;
+                }
+                varying = varying.union(&field)?;
+            }
             (Value::Evolution(e), _) if name == "TRAC" => match e.curves.as_slice() {
                 [curve] => curves.push((name, Rc::new(curve.clone()))),
                 _ => return Err(Error::operand("TRAC attend une EVOLUTIO d'une seule courbe")),

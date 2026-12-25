@@ -81,8 +81,7 @@ impl Body {
         if let Some(z) = model.zones.iter().find(|z| z.physics.has_pressure()) {
             return Err(Error::unsupported(format!("equilibre pas a pas pour {}", z.physics.name())));
         }
-        let model =
-            Model { zones: model.zones.iter().filter(|z| !z.physics.is_thermal()).cloned().collect() };
+        let model = Model { zones: model.zones.iter().filter(|z| !z.physics.is_scalar()).cloned().collect() };
         let small_only = |z: &&ModelZone| !matches!(z.physics, Physics::Bar | Physics::Elastic);
         if let Some(z) = model.zones.iter().find(small_only).filter(|_| large) {
             return Err(Error::unsupported(format!("GRANDS_DEPLACEMENTS pour {}", z.physics.name())));
@@ -685,7 +684,7 @@ pub fn geometric_stiffness(
         return Err(Error::unsupported("KSIG en mode FOUR"));
     }
     let mut out = Stiffness { blocks: Vec::new(), kind: StiffnessKind::Geometric };
-    for zone in model.zones.iter().filter(|z| !z.physics.is_thermal()) {
+    for zone in model.zones.iter().filter(|z| !z.physics.is_scalar()) {
         let props = Properties::new(material, zone);
         let data = match zone.physics {
             Physics::Beam | Physics::Timoshenko => beam_geometric(nodes, zone, state)?,
@@ -754,7 +753,7 @@ pub fn tangent_stiffness(
         return Err(Error::unsupported(format!("KTAN pour {}", z.physics.name())));
     }
     let mut out = Stiffness::default();
-    for zone in model.zones.iter().filter(|z| !z.physics.is_thermal()) {
+    for zone in model.zones.iter().filter(|z| !z.physics.is_scalar()) {
         if zone.behaviour == Behaviour::Damage {
             return Err(Error::unsupported("KTAN d'un modele ENDOMMAGEMENT"));
         }

@@ -1,0 +1,24 @@
+* gibiane-rust original case df_filling_euler. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 1 'ELEM' 'SEG3' ;
+A = 'POIN' 0. ;
+B = 'POIN' 1.0 ;
+V = 'DROI' 4 A B ;
+X = 'COOR' 1 V ;
+MO = 'MODE' V 'DIFFUSION' 'INCO' 'NA' 'JNA' ;
+MA = 'MATE' MO 'KD' 0.5 'CDIF' 0.2 ;
+E = 3.0 * X * X ;
+EV = 'EVOL' 'MANU' ('PROG' 0. 10.) ('PROG' 1. 1.) ;
+TAB = 'TABL' ;
+TAB . 'MODELE' = MO ;
+TAB . 'CARACTERISTIQUES' = MA ;
+TAB . 'CONCENTRATIONS' = 'TABL' ;
+TAB . 'CONCENTRATIONS' . 0 = 'NOMC' 'NA' (E) 'NATU' 'DIFFUS' ;
+TAB . 'TEMPS_CALCULES' = 'PROG' 0. 0.3 1. 4. ;
+TAB . 'CHARGEMENT' = 'CHAR' 'QCO' ('FORC' 'JNA' 3.0 B) EV ;
+TAB . 'RELAXATION_THETA' = 1.0 ;
+PASAPAS TAB ;
+V_error = 'MAXI' ('ABS' (('EXCO' (TAB . 'CONCENTRATIONS' . 3) 'NA') - (E + 60.0))) ;
+'MESS' 'GBM error =' ('CHAI' 'FORMAT' '(E23.15)' V_error) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

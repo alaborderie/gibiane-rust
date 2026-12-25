@@ -1,6 +1,6 @@
 //! Equivalent nodal loads.
 
-use crate::element::{block, conducting, convective, thickness};
+use crate::element::{block, convective, thickness};
 use crate::material::Properties;
 use crate::post::extrapolation;
 use crate::shape::{gauss_points, mass_quadrature, quadrature, shape, stiffness_rule};
@@ -37,7 +37,7 @@ pub fn flux(
     density: f64,
     boundary: &Mesh,
 ) -> Result<NodeField> {
-    let model = &thermal_domain(model)?;
+    let (model, dual) = &scalar_domain(model)?;
     let domain: HashSet<NodeId> = model.zones.iter().flat_map(|z| z.support.conn.iter().copied()).collect();
     let (dim, space) = (model.zones[0].support.kind.dim(), model.zones[0].space);
     let depths = match characteristics {
@@ -48,7 +48,7 @@ pub fn flux(
     for zone in &boundary.zones {
         if zone.kind.dim() + 1 != dim || zone.kind.dim() == 0 {
             return Err(Error::operand(format!(
-                "FLUX : des elements {} ne bordent pas ce modele ; pour un flux ponctuel, donner la puissance avec FORC 'Q' ou MANU 'CHPO'",
+                "FLUX : des elements {} ne bordent pas ce modele ; pour un flux ponctuel, donner la puissance avec FORC '{dual}' ou MANU 'CHPO'",
                 zone.kind.name()
             )));
         }
@@ -59,7 +59,7 @@ pub fn flux(
             let density = density * depths.as_ref().map_or(Ok(1.0), |d| d.at(elem))?;
             for p in gauss_points(zone.kind, &quadrature(zone.kind), nodes, elem, space)? {
                 for (&n, shape) in elem.iter().zip(&p.n) {
-                    out.accumulate("Q", n, density * shape * p.weight);
+                    out.accumulate(dual, n, density * shape * p.weight);
                 }
             }
         }
@@ -423,7 +423,7 @@ pub fn source(
     density: f64,
     region: &Mesh,
 ) -> Result<NodeField> {
-    let model = &thermal_domain(model)?;
+    let (model, dual) = &scalar_domain(model)?;
     let inside: HashSet<NodeId> = region.nodes().into_iter().collect();
     let empty = ElemField::default();
     let mut out = NodeField::new(Nature::Discrete);
@@ -439,7 +439,7 @@ pub fn source(
             for (g, p) in gauss_points(kind, &rule, nodes, elem, zone.space)?.iter().enumerate() {
                 let q = density * p.weight * depth(e, g);
                 for (&n, shape) in elem.iter().zip(&p.n) {
-                    out.accumulate("Q", n, q * shape);
+                    out.accumulate(dual, n, q * shape);
                 }
             }
         }
@@ -513,14 +513,22 @@ pub fn convection_load(
     Ok(out)
 }
 
-/// The conducting zones of a thermal model.
-fn thermal_domain(model: &Model) -> Result<Model> {
-    let zones: Vec<_> = conducting(model).cloned().collect();
-    let foreign = model.zones.iter().any(|z| !z.physics.is_thermal());
-    if foreign || zones.is_empty() {
-        return Err(crate::model_error("un modele THERMIQUE est attendu"));
+/// The conducting zones of a thermal model, or those where one species diffuses,
+/// and the name of what enters them.
+fn scalar_domain(model: &Model) -> Result<(Model, &'static str)> {
+    let zones: Vec<_> = model.zones.iter().filter(|z| !z.physics.is_exchange()).cloned().collect();
+    let physics = zones.first().map(|z| z.physics);
+    let dual = match physics {
+        Some(Physics::Conduction) => "Q",
+        Some(Physics::Diffusion(species)) => species.dual,
+        _ => return Err(model_error("un modele THERMIQUE ou DIFFUSION est attendu")),
+    };
+    // Exchange boundaries belong to a thermal domain only.
+    let exchanges = model.zones.len() > zones.len();
+    if zones.iter().any(|z| Some(z.physics) != physics) || (exchanges && dual != "Q") {
+        return Err(model_error("le modele doit porter la THERMIQUE seule ou une seule espece qui diffuse"));
     }
-    Ok(Model { zones })
+    Ok((Model { zones }, dual))
 }
 
 /// Stefan-Boltzmann constant, W/(m2 K4).

@@ -1,0 +1,21 @@
+* gibiane-rust original case df_axis_qua8. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 2 'ELEM' 'QUA8' 'MODE' 'AXIS' ;
+A = 1.0 0. ; B = 2.0 0. ;
+V = ('DROI' 20 A B) 'TRAN' 1 (0. 0.5) ;
+X = 'COOR' 1 V ; Y = 'COOR' 2 V ;
+LEFT = 'POIN' V 'DROI' A (1.0 0.5) 1.E-6 ;
+RIGHT = 'POIN' V 'DROI' B (2.0 0.5) 1.E-6 ;
+FACE = ('CONT' V) 'ELEM' 'APPUYE' 'STRICTEMENT' RIGHT ;
+MO = 'MODE' V 'DIFFUSION' ;
+MA = 'MATE' MO 'KD' 0.7 ;
+C1 = 'BLOQ' 'CO' LEFT ; C2 = 'BLOQ' 'CO' RIGHT ;
+C = 'RESO' (('COND' MO MA) 'ET' C1 'ET' C2) (('DEPI' C1 5.0) 'ET' ('DEPI' C2 1.0)) ;
+V_error = 'MAXI' ('ABS' (('EXCO' C 'CO') - (5.0 + (-5.7707801635558535 * ('LOG' X))))) ;
+'MESS' 'GBM error =' ('CHAI' 'FORMAT' '(E23.15)' V_error) ;
+V_middle = 'EXTR' C 'CO' ('POIN' V 'PROC' (1.5 0.)) ;
+'MESS' 'GBM middle =' ('CHAI' 'FORMAT' '(E23.15)' V_middle) ;
+V_enters = 'MAXI' ('RESU' ('EXCO' ('REAC' C1 C) 'QCO')) ;
+'MESS' 'GBM enters =' ('CHAI' 'FORMAT' '(E23.15)' V_enters) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

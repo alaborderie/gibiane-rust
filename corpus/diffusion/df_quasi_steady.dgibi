@@ -1,0 +1,23 @@
+* gibiane-rust original case df_quasi_steady. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 1 'ELEM' 'SEG2' ;
+A = 'POIN' 0. ;
+B = 'POIN' 2.0 ;
+V = 'DROI' 4 A B ;
+X = 'COOR' 1 V ;
+MO = 'MODE' V 'DIFFUSION' ; MA = 'MATE' MO 'KD' 0.5 ;
+CA = 'BLOQ' 'CO' A ; CB = 'BLOQ' 'CO' B ;
+EV = 'EVOL' 'MANU' ('PROG' 0. 10.) ('PROG' 0. 10.) ;
+TAB = 'TABL' ;
+TAB . 'MODELE' = MO ;
+TAB . 'CARACTERISTIQUES' = MA ;
+TAB . 'BLOCAGES_DIFFUSIONS' = CA 'ET' CB ;
+TAB . 'TEMPS_CALCULES' = 'PROG' 1. 3. ;
+TAB . 'CHARGEMENT' = ('CHAR' 'CIMP' ('DEPI' CB 2.) EV) 'ET' ('CHAR' 'QCO' ('SOUR' MO 0.5 V) EV) ;
+PASAPAS TAB ;
+V_error1 = 'MAXI' ('ABS' (('EXCO' (TAB . 'CONCENTRATIONS' . 1) 'CO') - (1.0 * (X + (0.5 * X * (2. - X)))))) ;
+'MESS' 'GBM error1 =' ('CHAI' 'FORMAT' '(E23.15)' V_error1) ;
+V_error2 = 'MAXI' ('ABS' (('EXCO' (TAB . 'CONCENTRATIONS' . 2) 'CO') - (3.0 * (X + (0.5 * X * (2. - X)))))) ;
+'MESS' 'GBM error2 =' ('CHAI' 'FORMAT' '(E23.15)' V_error2) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

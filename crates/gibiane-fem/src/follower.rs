@@ -105,7 +105,7 @@ impl Follower {
     /// not twist about the segment.
     pub fn forces(nodes: &NodeStore, model: &Model, field: &NodeField, axis: &Mesh) -> Result<Self> {
         let refuse = |why: &str| Err(Error::operand(format!("FSUI : {why}")));
-        let mechanical: Vec<_> = model.zones.iter().filter(|z| !z.physics.is_thermal()).collect();
+        let mechanical: Vec<_> = model.zones.iter().filter(|z| !z.physics.is_scalar()).collect();
         let Some(space) = mechanical.first().map(|z| z.space) else {
             return refuse("un modele MECANIQUE est attendu");
         };

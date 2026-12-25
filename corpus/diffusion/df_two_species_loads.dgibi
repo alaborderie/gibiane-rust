@@ -1,0 +1,26 @@
+* gibiane-rust original case df_two_species_loads. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 1 'ELEM' 'SEG2' ;
+A = 'POIN' 0. ;
+B = 'POIN' 1.0 ;
+V = 'DROI' 4 A B ;
+X = 'COOR' 1 V ;
+W = V 'PLUS' ('POIN' 5.) ; AW = 'POIN' W 'PROC' ('POIN' 5.) ; BW = 'POIN' W 'PROC' ('POIN' 6.) ;
+M1 = 'MODE' V 'DIFFUSION' ; M2 = 'MODE' W 'DIFFUSION' 'INCO' 'C2' ; MO = M1 'ET' M2 ;
+MA = ('MATE' M1 'KD' 2.) 'ET' ('MATE' M2 'KD' 0.5) ;
+C1 = 'BLOQ' 'CO' B ; C2 = 'BLOQ' 'C2' BW ;
+EV = 'EVOL' 'MANU' ('PROG' 0. 1.) ('PROG' 1. 1.) ;
+TAB = 'TABL' ;
+TAB . 'MODELE' = MO ;
+TAB . 'CARACTERISTIQUES' = MA ;
+TAB . 'BLOCAGES_DIFFUSIONS' = C1 'ET' C2 ;
+TAB . 'TEMPS_CALCULES' = 'PROG' 1. ;
+TAB . 'CHARGEMENT' = ('CHAR' 'QC2' ('SOUR' M2 1. W) EV) 'ET' ('CHAR' 'CIMP' ('DEPI' C1 3.) EV) ;
+PASAPAS TAB ;
+C = TAB . 'CONCENTRATIONS' . 1 ;
+V_co = 'EXTR' C 'CO' A ;
+'MESS' 'GBM co =' ('CHAI' 'FORMAT' '(E23.15)' V_co) ;
+V_c2 = 'EXTR' C 'C2' AW ;
+'MESS' 'GBM c2 =' ('CHAI' 'FORMAT' '(E23.15)' V_c2) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

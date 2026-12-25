@@ -1,0 +1,25 @@
+* gibiane-rust original case df_1d_dirichlet. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 1 'ELEM' 'SEG2' ;
+A = 'POIN' 0. ;
+B = 'POIN' 0.02 ;
+V = 'DROI' 8 A B ;
+X = 'COOR' 1 V ;
+MO = 'MODE' V 'DIFFUSION' 'FICK' ;
+MA = 'MATE' MO 'KD' 2.E-09 ;
+C1 = 'BLOQ' 'CO' A ; C2 = 'BLOQ' 'CO' B ;
+C = 'RESO' (('COND' MO MA) 'ET' C1 'ET' C2) (('DEPI' C1 10.0) 'ET' ('DEPI' C2 3.0)) ;
+V_error = 'MAXI' ('ABS' (('EXCO' C 'CO') - (10.0 + (-350.0 * X)))) ;
+'MESS' 'GBM error =' ('CHAI' 'FORMAT' '(E23.15)' V_error) ;
+V_quarter = 'EXTR' C 'CO' ('POIN' V 'PROC' ('POIN' 0.005)) ;
+'MESS' 'GBM quarter =' ('CHAI' 'FORMAT' '(E23.15)' V_quarter) ;
+V_grad_mini = 'MINI' ('EXCO' ('GRAD' MO C) 'CO,X') ;
+'MESS' 'GBM grad_mini =' ('CHAI' 'FORMAT' '(E23.15)' V_grad_mini) ;
+V_grad_maxi = 'MAXI' ('EXCO' ('GRAD' MO C) 'CO,X') ;
+'MESS' 'GBM grad_maxi =' ('CHAI' 'FORMAT' '(E23.15)' V_grad_maxi) ;
+V_enters = 'MAXI' ('RESU' ('EXCO' ('REAC' C1 C) 'QCO')) ;
+'MESS' 'GBM enters =' ('CHAI' 'FORMAT' '(E23.15)' V_enters) ;
+V_leaves = 'MAXI' ('RESU' ('EXCO' ('REAC' C2 C) 'QCO')) ;
+'MESS' 'GBM leaves =' ('CHAI' 'FORMAT' '(E23.15)' V_leaves) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

@@ -1,0 +1,27 @@
+* gibiane-rust original case df_mode_seg3. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 1 'ELEM' 'SEG3' ;
+A = 'POIN' 0. ;
+B = 'POIN' 0.02 ;
+V = 'DROI' 20 A B ;
+X = 'COOR' 1 V ;
+MO = 'MODE' V 'DIFFUSION' ;
+MA = 'MATE' MO 'KD' 2.E-09 'CDIF' 0.4 ;
+CL = 'BLOQ' 'CO' B ;
+E = ('COS' (4500.0 * X)) ;
+TAB = 'TABL' ;
+TAB . 'MODELE' = MO ;
+TAB . 'CARACTERISTIQUES' = MA ;
+TAB . 'BLOCAGES_DIFFUSIONS' = CL ;
+TAB . 'CONCENTRATIONS' = 'TABL' ;
+TAB . 'CONCENTRATIONS' . 0 = 'NOMC' 'CO' (5. * E) 'NATU' 'DIFFUS' ;
+TAB . 'TEMPS_CALCULES' = 'PROG' 0. 'PAS' 162.11389382774044 32422.77876554809 ;
+TAB . 'RELAXATION_THETA' = 0.5 ;
+PASAPAS TAB ;
+C = TAB . 'CONCENTRATIONS' . 200 ;
+V_error = 'MAXI' ('ABS' (('EXCO' C 'CO') - (1.8393972058572117 * E))) ;
+'MESS' 'GBM error =' ('CHAI' 'FORMAT' '(E23.15)' V_error) ;
+V_insulated = 'EXTR' C 'CO' A ;
+'MESS' 'GBM insulated =' ('CHAI' 'FORMAT' '(E23.15)' V_insulated) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

@@ -238,6 +238,19 @@ here was compared with a run of Cast3M: the tests are analytical.
   incoherent `PAS`. Stricter than that text, steps that shrink too fast to reach the last
   value are refused, and so are values that are not finite.
 
+## Done in Wave 15-B
+
+- **`MODE ... DIFFUSION`**: Fick's law, isotropic or orthotropic, with `INCO` names,
+  `KD`/`KD1..3`/`CDIF`, on the solid elements of `THERMIQUE` and `BARR`. `COND`, `CAPA`,
+  `FLUX`, `SOUR`, `GRAD`, `BLOQ`/`DEPI` and `SAUV`/`REST` follow the species.
+- **`PASAPAS`**: `BLOCAGES_DIFFUSIONS`, `CONCENTRATIONS`, `REACTIONS_DIFFUSIONS`, loads
+  `CIMP` and `QCO`, steady or transient, alone or beside `THERMIQUE`.
+- **Refused by name**: `ANISOTROPE`, `ADVECTION`, shells, joints, laws that vary with a
+  field, and any coupling with `MECANIQUE`.
+
+See `docs/diffusion.md`. The evidence is analytical (`corpus/diffusion/`); the 18
+external scripts stopped by this formulation were not run again.
+
 ## Wave 11 alignment queue
 
 1. **Stop wrong dispatch first.** Split `PREC` from `PRECONT`: a script that calls

@@ -1,6 +1,6 @@
 //! Finite element models (`MMODEL`).
 
-use crate::{Zone, options::Options};
+use crate::{Species, Zone, options::Options};
 use std::rc::Rc;
 
 /// Calculation mode of the global options, frozen into each model.
@@ -102,11 +102,22 @@ pub enum Physics {
     Interface,
     /// Saturated porous solid: displacements and the pore pressure `P`.
     Porous,
+    /// Fickian diffusion of a species in a solid.
+    Diffusion(Species),
 }
 
 impl Physics {
     pub fn is_thermal(self) -> bool {
         matches!(self, Self::Conduction | Self::Convection | Self::Radiation)
+    }
+
+    pub fn species(self) -> Option<Species> {
+        if let Self::Diffusion(s) = self { Some(s) } else { None }
+    }
+
+    /// Has a temperature or a concentration for only unknown, and no displacement.
+    pub fn is_scalar(self) -> bool {
+        self.is_thermal() || self.species().is_some()
     }
 
     /// Exchange with the outside, carried by the boundary of a domain.
@@ -138,6 +149,7 @@ impl Physics {
             Self::Liquid => "LIQUIDE",
             Self::Interface => "RACCORD",
             Self::Porous => "POREUX",
+            Self::Diffusion(_) => "DIFFUSION",
         }
     }
 }

@@ -232,7 +232,7 @@ impl Heat {
                 part /= 2.0;
             }
         }
-        Err(diverged(to, residual))
+        Err(diverged("thermique", to, residual))
     }
 
     /// The body of each free node, named by one of its nodes. Nodes that only held

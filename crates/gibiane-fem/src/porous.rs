@@ -295,7 +295,7 @@ impl Consolidation {
         }
         let other = |z: &&ModelZone| {
             z.behaviour.is_plastic()
-                || z.physics.is_thermal()
+                || z.physics.is_scalar()
                 || (z.physics.has_pressure() && z.physics != Physics::Porous)
         };
         if let Some(z) = model.zones.iter().find(other) {

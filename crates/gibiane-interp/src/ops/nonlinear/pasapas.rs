@@ -1,7 +1,10 @@
-//! `PASAPAS`: step-by-step conduction, statics and dynamics driven by a table.
+//! `PASAPAS`: step-by-step conduction, diffusion, statics and dynamics driven by a table.
 //!
 //! A `POREUX` model consolidates: displacements and pore pressures are solved
 //! together, and both are in `DEPLACEMENTS`.
+//!
+//! The concentrations of a `DIFFUSION` model depend on nothing else: they may be
+//! computed beside temperatures, but not with a structure.
 //!
 //! At each step the temperatures come first, then the structure they expand.
 //!
@@ -17,13 +20,19 @@ use crate::args::{Args, Item};
 use crate::eval::Interp;
 use crate::ops::fem::{Out, model_error, table, word};
 use crate::ops::objects::FOLLOWERS;
-use gibiane_core::{ElemField, Error, Key, Load, Model, NodeField, NodeStore, Physics, Result, Value};
+use gibiane_core::matrix::MULTIPLIER_DUAL;
+use gibiane_core::{
+    ElemField, Error, Key, Load, Model, NodeField, NodeStore, Physics, Result, Species, Stiffness, Value,
+};
 use gibiane_fem as gf;
 use std::rc::Rc;
 
 /// Loads on the structure, on the thermal domain, and outside temperatures.
 const MECHANICAL: &[&str] = &["MECA", "DIMP"];
 const THERMAL: &[&str] = &["TIMP", "FLUX", "Q"];
+/// Imposed concentrations, and what enters a domain where species diffuse. The
+/// latter may also take the name that `INCO` gives to the dual.
+const DIFFUSION: &[&str] = &["CIMP", "QCO"];
 /// Loads of a consolidation. `FLUX` holds flow rates `FP` that enter at nodes.
 const POROUS: &[&str] = &["MECA", "DIMP", "FLUX"];
 const OUTSIDE: &[&str] = &["TE", "TECO", "TERA"];
@@ -31,6 +40,8 @@ const OUTSIDE: &[&str] = &["TE", "TECO", "TERA"];
 const RESULTS: &[&str] = &[
     "TEMPS",
     "TEMPERATURES",
+    "CONCENTRATIONS",
+    "REACTIONS_DIFFUSIONS",
     "DEPLACEMENTS",
     "CONTRAINTES",
     "DEFORMATIONS_INELASTIQUES",
@@ -45,6 +56,7 @@ const SETTINGS: &[&str] = &[
     "CARACTERISTIQUES",
     "BLOCAGES_MECANIQUES",
     "BLOCAGES_THERMIQUES",
+    "BLOCAGES_DIFFUSIONS",
     "CHARGEMENT",
     "TEMPS_CALCULES",
     "TEMPS_SAUVES",
@@ -83,6 +95,9 @@ pub fn dyn_nl(it: &mut Interp, args: &mut Args) -> Out {
     let model = settings.model(it, "MODELE")?.ok_or_else(|| absent("MODELE"))?;
     if model.zones.iter().any(|z| z.physics.is_thermal()) {
         return Err(Error::unsupported("DYN_NL : modele thermique (utiliser PASAPAS)"));
+    }
+    if model.zones.iter().any(|z| z.physics.species().is_some()) {
+        return Err(Error::unsupported("DYN_NL : modele DIFFUSION (utiliser PASAPAS)"));
     }
     if model.zones.iter().any(|z| z.physics == Physics::Porous) {
         return Err(Error::unsupported("DYN_NL : modele POREUX (utiliser PASAPAS)"));
@@ -165,7 +180,13 @@ fn drive(it: &mut Interp, settings: &Settings, restitution: Option<f64>) -> Out 
             // The procedure may have changed what comes next.
             analysis.loads = match analysis.porous {
                 Some(_) => histories(it, settings, POROUS)?,
-                None => loads(it, settings, analysis.heat.is_some(), analysis.mechanics.is_some())?,
+                None => loads(
+                    it,
+                    settings,
+                    analysis.heat.is_some(),
+                    analysis.mechanics.is_some(),
+                    analysis.diffusion.as_ref().map_or(&[], |d| &d.species),
+                )?,
             };
         }
     }
@@ -219,19 +240,33 @@ fn times(it: &Interp, settings: &Settings, start: f64) -> Result<Times> {
     Ok((all, saved))
 }
 
-fn loads(it: &Interp, settings: &Settings, thermal: bool, mechanical: bool) -> Result<Histories> {
+fn loads(
+    it: &Interp,
+    settings: &Settings,
+    thermal: bool,
+    mechanical: bool,
+    species: &[Species],
+) -> Result<Histories> {
     let mut known = Vec::new();
     if thermal {
         known.extend(THERMAL.iter().chain(OUTSIDE));
-    } else {
+    } else if mechanical {
         // Known temperatures, which the structure undergoes.
         known.push("T");
+    }
+    if !species.is_empty() {
+        known.extend(DIFFUSION.iter().copied().chain(species.iter().map(|s| s.dual)));
     }
     if mechanical {
         known.extend(MECHANICAL);
         known.extend(FOLLOWERS);
     }
     let Some(given) = settings.loading(it, "CHARGEMENT")? else { return Ok(Histories::default()) };
+    for load in given.iter() {
+        if !species.is_empty() {
+            check_diffusion_load(load, species)?;
+        }
+    }
     let mut out = Histories::new(&given, &known)?;
     for (load, history) in given.iter().zip(&mut out.0) {
         if FOLLOWERS.contains(&load.name.as_str()) {
@@ -239,6 +274,34 @@ fn loads(it: &Interp, settings: &Settings, thermal: bool, mechanical: bool) -> R
         }
     }
     Ok(out)
+}
+
+/// Refuses a load of a species that holds anything but its own component: it
+/// would act on another species, or be lost. `QCO` also names what enters the
+/// only species of a model, whatever its dual.
+fn check_diffusion_load(load: &Load, species: &[Species]) -> Result<()> {
+    let name = load.name.as_str();
+    let expected = match (name, species.iter().find(|s| s.dual == name), species) {
+        ("CIMP", ..) => MULTIPLIER_DUAL,
+        (_, Some(own), _) => own.dual,
+        ("QCO", None, [only]) => only.dual,
+        ("QCO", None, _) => {
+            return Err(Error::operand(
+                "CHARGEMENT QCO : plusieurs especes, nommer le chargement comme la duale de la sienne",
+            ));
+        }
+        _ => return Ok(()),
+    };
+    let given = &load.field.comps;
+    match given.iter().find(|c| c.0 != expected) {
+        Some((other, _)) => Err(Error::operand(format!(
+            "CHARGEMENT {name} : composante {other} inattendue, {expected} attendue"
+        ))),
+        None if given.is_empty() => {
+            Err(Error::operand(format!("CHARGEMENT {name} : composante {expected} absente")))
+        }
+        None => Ok(()),
+    }
 }
 
 fn follower(it: &Interp, settings: &Settings, load: &Load) -> Result<gf::Follower> {
@@ -272,11 +335,19 @@ fn histories(it: &Interp, settings: &Settings, known: &[&str]) -> Result<Histori
 struct Analysis {
     loads: Histories,
     heat: Option<(gf::Heat, gf::HeatState)>,
+    diffusion: Option<Diffusion>,
     mechanics: Option<(gf::Mechanics, gf::State)>,
     expansion: Option<Expansion>,
     porous: Option<(gf::Consolidation, gf::PorousState)>,
     /// Restitution of `DYN_NL`.
     restitution: Option<f64>,
+}
+
+struct Diffusion {
+    species: Vec<Species>,
+    solver: gf::Heat,
+    blocked: Stiffness,
+    state: gf::HeatState,
 }
 
 /// The zones that expand, and the temperature at which they have no strain.
@@ -295,7 +366,7 @@ impl Expansion {
     fn new(model: &Model, material: &ElemField, reference: Reference) -> Result<Option<Self>> {
         let expands = |z: &&gibiane_core::ModelZone| {
             let own = material.zones.iter().filter(|f| f.support.same_support(&z.support));
-            !z.physics.is_thermal() && own.into_iter().any(|f| f.comps.iter().any(|c| c.0.starts_with("ALP")))
+            !z.physics.is_scalar() && own.into_iter().any(|f| f.comps.iter().any(|c| c.0.starts_with("ALP")))
         };
         let model = Model { zones: model.zones.iter().filter(expands).cloned().collect() };
         // `TALP` cancels out between two temperatures for a constant expansion;
@@ -306,7 +377,7 @@ impl Expansion {
             ));
         }
         if let Reference::Field(f) = &reference {
-            covers(f, &model, "la temperature de reference")?;
+            covers(f, "T", &model, "la temperature de reference")?;
         }
         Ok((!model.zones.is_empty()).then(|| Self { model, material: material.clone(), reference }))
     }
@@ -318,7 +389,7 @@ impl Expansion {
                 gf::thermal_strain(&self.model, &self.material, temperature, Some(*t))
             }
             Reference::Field(f) => {
-                covers(temperature, &self.model, "la temperature")?;
+                covers(temperature, "T", &self.model, "la temperature")?;
                 let rise = temperature.add_scaled(f, -1.0);
                 gf::thermal_strain(&self.model, &self.material, gf::Temperature::Nodes(&rise), Some(0.0))
             }
@@ -326,14 +397,14 @@ impl Expansion {
     }
 }
 
-/// Refuses a temperature that some nodes of the model lack.
-fn covers(field: &NodeField, model: &Model, what: &str) -> Result<()> {
-    let values = field.comp("T");
+/// Refuses a temperature or a concentration that some nodes of the model lack.
+fn covers(field: &NodeField, name: &str, model: &Model, what: &str) -> Result<()> {
+    let values = field.comp(name);
     let mut nodes = model.zones.iter().flat_map(|z| z.support.conn.iter());
     if nodes.all(|n| values.is_some_and(|v| v.contains_key(n))) {
         Ok(())
     } else {
-        Err(Error::operand(format!("PASAPAS : {what} ne donne pas T sur tout le modele")))
+        Err(Error::operand(format!("PASAPAS : {what} ne donne pas {name} sur tout le modele")))
     }
 }
 
@@ -351,14 +422,27 @@ impl Analysis {
             return Self::new_porous(it, settings, &model, &material, start);
         }
         let thermal = model.zones.iter().any(|z| z.physics.is_thermal());
-        let mechanical = model.zones.iter().any(|z| !z.physics.is_thermal());
+        let mechanical = model.zones.iter().any(|z| !z.physics.is_scalar());
+        let mut species: Vec<Species> = Vec::new();
+        for one in model.zones.iter().filter_map(|z| z.physics.species()) {
+            if !species.contains(&one) {
+                species.push(one);
+            }
+        }
+        if mechanical && !species.is_empty() {
+            return Err(Error::unsupported("PASAPAS : DIFFUSION couplee a la MECANIQUE"));
+        }
+        if species.is_empty() && settings.stiffness(it, "BLOCAGES_DIFFUSIONS")?.is_some() {
+            return Err(Error::operand("PASAPAS : BLOCAGES_DIFFUSIONS sans modele DIFFUSION"));
+        }
         let precision = settings.real(it, "PRECISION")?.unwrap_or(1e-6);
         if !(precision > 0.0 && precision < 1.0) {
             return Err(Error::value(format!("PRECISION {precision} hors de ]0, 1[")));
         }
         let mut out = Self {
-            loads: loads(it, settings, thermal, mechanical)?,
+            loads: loads(it, settings, thermal, mechanical, &species)?,
             heat: None,
+            diffusion: None,
             mechanics: None,
             expansion: None,
             porous: None,
@@ -367,6 +451,9 @@ impl Analysis {
         let temperature = settings.initial_field(it, "TEMPERATURES")?;
         if thermal {
             out.heat = Some(out.new_heat(it, settings, &model, &material, temperature.as_deref(), start)?);
+        }
+        if !species.is_empty() {
+            out.diffusion = Some(out.new_diffusion(it, settings, &model, &material, species, start)?);
         }
         if mechanical {
             let first = out.temperature(start, None);
@@ -382,7 +469,7 @@ impl Analysis {
             }
             out.mechanics = Some(out.new_mechanics(it, settings, &model, &material, precision, start)?);
         }
-        if out.heat.is_none() && out.mechanics.is_none() {
+        if out.heat.is_none() && out.mechanics.is_none() && out.diffusion.is_none() {
             return Err(model_error("MODELE vide"));
         }
         Ok(out)
@@ -412,7 +499,15 @@ impl Analysis {
         let load = loads.at(POROUS, start).unwrap_or_default();
         let state = porous.start(&it.nodes, start, given.as_deref(), &load)?;
         let porous = Some((porous, state));
-        Ok(Self { loads, heat: None, mechanics: None, expansion: None, porous, restitution: None })
+        Ok(Self {
+            loads,
+            heat: None,
+            diffusion: None,
+            mechanics: None,
+            expansion: None,
+            porous,
+            restitution: None,
+        })
     }
 
     fn new_heat(
@@ -442,7 +537,7 @@ impl Analysis {
         let zones = model.zones.iter().filter(|z| z.physics.is_thermal()).cloned().collect();
         let initial = match initial {
             Some(t) => {
-                covers(t, &Model { zones }, "TEMPERATURES . 0")?;
+                covers(t, "T", &Model { zones }, "TEMPERATURES . 0")?;
                 t.clone()
             }
             None if heat.is_transient() => return Err(absent("TEMPERATURES . 0")),
@@ -450,6 +545,51 @@ impl Analysis {
         };
         let state = heat.start(&it.nodes, start, &initial, &self.supply(start))?;
         Ok((heat, state))
+    }
+
+    fn new_diffusion(
+        &self,
+        it: &Interp,
+        settings: &Settings,
+        model: &Model,
+        material: &ElemField,
+        species: Vec<Species>,
+        start: f64,
+    ) -> Result<Diffusion> {
+        let options = gf::HeatOptions {
+            theta: settings.real(it, "RELAXATION_THETA")?.unwrap_or(1.0),
+            zero: 0.0,
+            precision: settings.real(it, "PRECISION")?.unwrap_or(1e-6).min(1e-8),
+        };
+        let blocked = settings.stiffness(it, "BLOCAGES_DIFFUSIONS")?;
+        let blocked = blocked.as_deref().cloned().unwrap_or_default();
+        let own = |name: &str| species.iter().any(|s| s.primal == name);
+        if let Some(term) = blocked.constraints().flat_map(|c| &c.terms).find(|t| !own(t.1)) {
+            return Err(Error::operand(format!(
+                "BLOCAGES_DIFFUSIONS : {} n'est pas une concentration du modele",
+                term.1
+            )));
+        }
+        let solver = gf::Heat::diffusion(&it.nodes, model, material.clone(), blocked.clone(), &options)?;
+        let initial = match settings.initial_field(it, "CONCENTRATIONS")? {
+            Some(given) => {
+                for one in &species {
+                    let zones = model.zones.iter().filter(|z| z.physics.species() == Some(*one)).cloned();
+                    covers(&given, one.primal, &Model { zones: zones.collect() }, "CONCENTRATIONS . 0")?;
+                }
+                (*given).clone()
+            }
+            None if solver.is_transient() => return Err(absent("CONCENTRATIONS . 0")),
+            None => NodeField::default(),
+        };
+        let state = solver.start(&it.nodes, start, &initial, &self.entering(&species, start))?;
+        Ok(Diffusion { species, solver, blocked, state })
+    }
+
+    /// What enters the domain of the species, and their imposed values.
+    fn entering(&self, species: &[Species], time: f64) -> gf::Supply {
+        let names: Vec<&str> = DIFFUSION.iter().copied().chain(species.iter().map(|s| s.dual)).collect();
+        gf::Supply { power: self.loads.at(&names, time).unwrap_or_default(), ..gf::Supply::default() }
     }
 
     fn new_mechanics(
@@ -579,6 +719,10 @@ impl Analysis {
             let next = heat.advance(nodes, state, to, &supply)?;
             before = Some(std::mem::replace(state, next));
         }
+        if let Some(mut d) = self.diffusion.take() {
+            d.state = d.solver.advance(nodes, &d.state, to, &self.entering(&d.species, to))?;
+            self.diffusion = Some(d);
+        }
         if let Some((mut mechanics, state)) = self.mechanics.take() {
             let actions = |t: f64| self.action(t, self.temperature(t, before.as_ref()));
             let next = mechanics.advance(nodes, &state, to, &actions)?;
@@ -601,6 +745,11 @@ impl Analysis {
             out.push(("TEMPERATURES", nodal(state.solution())));
         } else if let Some(t) = self.temperature(time, None) {
             out.push(("TEMPERATURES", nodal(t)));
+        }
+        if let Some(d) = &self.diffusion {
+            let solution = d.state.solution();
+            out.push(("REACTIONS_DIFFUSIONS", nodal(gf::reactions(&d.blocked, &solution)?)));
+            out.push(("CONCENTRATIONS", nodal(solution)));
         }
         let Some((mechanics, state)) = &self.mechanics else { return Ok(out) };
         let solution = state.solution();

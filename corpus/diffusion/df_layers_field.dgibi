@@ -1,0 +1,19 @@
+* gibiane-rust original case df_layers_field. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 1 'ELEM' 'SEG2' ;
+A = 'POIN' 0. ;
+B = 'POIN' 1.0 ;
+V = 'DROI' 4 A B ;
+X = 'COOR' 1 V ;
+P1 = 'POIN' V 'PROC' ('POIN' 0.5) ;
+V1 = 'DROI' 2 A P1 ; V2 = 'DROI' 2 P1 B ;
+M1 = 'MODE' V1 'DIFFUSION' ; M2 = 'MODE' V2 'DIFFUSION' ; MO = M1 'ET' M2 ;
+MA = 'MATE' MO 'KD' (('MANU' 'CHML' M1 'SCAL' 1.) 'ET' ('MANU' 'CHML' M2 'SCAL' 3.)) ;
+C1 = 'BLOQ' 'CO' A ; C2 = 'BLOQ' 'CO' B ;
+C = 'RESO' (('COND' MO MA) 'ET' C1 'ET' C2) (('DEPI' C1 8.) 'ET' ('DEPI' C2 0.)) ;
+V_interface = 'EXTR' C 'CO' P1 ;
+'MESS' 'GBM interface =' ('CHAI' 'FORMAT' '(E23.15)' V_interface) ;
+V_enters = 'MAXI' ('RESU' ('EXCO' ('REAC' C1 C) 'QCO')) ;
+'MESS' 'GBM enters =' ('CHAI' 'FORMAT' '(E23.15)' V_enters) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

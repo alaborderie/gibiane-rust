@@ -244,8 +244,8 @@ pub fn lumped(it: &mut Interp, args: &mut Args) -> Out {
         return matrix_value(gf::lump(&m)?);
     }
     let (model, material) = model_and_material(args)?;
-    let thermal = model.zones.iter().all(|z| z.physics.is_thermal());
-    let matrix = if thermal { gf::capacity } else { gf::mass };
+    let scalar = model.zones.iter().all(|z| z.physics.is_scalar());
+    let matrix = if scalar { gf::capacity } else { gf::mass };
     matrix_value(gf::lump(&matrix(&it.nodes, &model, &material)?)?)
 }
 

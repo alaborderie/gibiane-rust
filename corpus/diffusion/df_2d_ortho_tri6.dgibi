@@ -1,0 +1,20 @@
+* gibiane-rust original case df_2d_ortho_tri6. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 2 'ELEM' 'TRI6' 'MODE' 'PLAN' 'DEFO' ;
+A = 0.0 0. ; B = 2.0 0. ;
+V = ('DROI' 3 A B) 'TRAN' 2 (0. 1.0) ;
+X = 'COOR' 1 V ; Y = 'COOR' 2 V ;
+LEFT = 'POIN' V 'DROI' A (0.0 1.0) 1.E-6 ;
+RIGHT = 'POIN' V 'DROI' B (2.0 1.0) 1.E-6 ;
+FACE = ('CONT' V) 'ELEM' 'APPUYE' 'STRICTEMENT' RIGHT ;
+MO = 'MODE' V 'DIFFUSION' 'FICK' 'ORTHOTROPE' ;
+MA = 'MATE' MO 'KD1' 5.0 'KD2' 0.5 ;
+E = 1. + X + (2. * Y) + (1.5 * X * X) + (2. * X * Y) - (0.7 * Y * Y) ;
+CL = 'BLOQ' 'CO' ('CONT' V) ;
+C = 'RESO' (('COND' MO MA) 'ET' CL) (('DEPI' CL ('REDU' ('NOMC' 'CO' E 'NATU' 'DIFFUS') ('CONT' V))) 'ET' ('SOUR' MO -14.3 V)) ;
+V_error = 'MAXI' ('ABS' (('EXCO' C 'CO') - (E))) ;
+'MESS' 'GBM error =' ('CHAI' 'FORMAT' '(E23.15)' V_error) ;
+V_leaves = 'MAXI' ('RESU' ('EXCO' ('REAC' CL C) 'QCO')) ;
+'MESS' 'GBM leaves =' ('CHAI' 'FORMAT' '(E23.15)' V_leaves) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

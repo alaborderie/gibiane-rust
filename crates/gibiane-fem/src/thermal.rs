@@ -1,6 +1,7 @@
-//! Transient and steady conduction (`PASAPAS`): theta scheme in time, Newton's
+//! Transient and steady conduction or diffusion (`PASAPAS`): theta scheme in time, Newton's
 //! method for radiation and variable parameters, active set on the enthalpy for
-//! phase change.
+//! phase change. The equations of a species that diffuses are those of a linear
+//! conduction, under other names.
 
 mod newton;
 
@@ -119,11 +120,36 @@ impl Heat {
         blocked: Stiffness,
         options: &HeatOptions,
     ) -> Result<Self> {
-        let model = Model { zones: model.zones.iter().filter(|z| z.physics.is_thermal()).cloned().collect() };
+        let zones = model.zones.iter().filter(|z| z.physics.is_thermal()).cloned().collect();
+        Self::over(nodes, Model { zones }, material, blocked, options, "C")
+    }
+
+    /// Diffusion of the species of a model: the state holds their concentrations.
+    /// `zero` has no meaning there.
+    pub fn diffusion(
+        nodes: &NodeStore,
+        model: &Model,
+        material: ElemField,
+        blocked: Stiffness,
+        options: &HeatOptions,
+    ) -> Result<Self> {
+        let zones = model.zones.iter().filter(|z| z.physics.species().is_some()).cloned().collect();
+        Self::over(nodes, Model { zones }, material, blocked, options, "CDIF")
+    }
+
+    /// `storage` names the parameter that makes a calculation a transient one.
+    fn over(
+        nodes: &NodeStore,
+        model: Model,
+        material: ElemField,
+        blocked: Stiffness,
+        options: &HeatOptions,
+        storage: &str,
+    ) -> Result<Self> {
         if !(0.5..=1.0).contains(&options.theta) {
             return Err(Error::value(format!("theta = {} hors de [1/2, 1]", options.theta)));
         }
-        let stores = material.component_names().iter().any(|n| n == "C");
+        let stores = material.component_names().iter().any(|n| n == storage);
         let (mut varying, material) = split(&model, &material)?;
         let without = |varies: &dyn Fn(&VaryingZone) -> bool| {
             let constant = |z: &&ModelZone| {
@@ -450,7 +476,7 @@ impl Heat {
             add_sizes(&absorbed, &mut scale);
             left = left.add_scaled(&absorbed, -1.0);
         }
-        let both = t.comp("T").into_iter().flatten().map(|(n, _)| at(&grain, *n) + at(&steep, *n));
+        let both = t.comps.iter().flat_map(|c| &c.1).map(|(n, _)| at(&grain, *n) + at(&steep, *n));
         let storage_rounding = f64::EPSILON * both.map(|v| v * v).sum::<f64>().sqrt();
         let mut loaded = self.loaded(supply);
         if self.theta < 1.0 {
@@ -563,7 +589,9 @@ impl Heat {
             }
             settled = self.settle(&t, &mut phases, &mut liquid, iteration >= ONE_BY_ONE);
         }
-        Err(diverged(to, residual))
+        let what =
+            if self.model.zones.iter().any(|z| z.physics.is_thermal()) { "thermique" } else { "diffusion" };
+        Err(diverged(what, to, residual))
     }
 }
 
@@ -621,8 +649,8 @@ fn add_products(matrix: &Stiffness, x: &NodeField, part: impl Fn(f64) -> f64, ou
     }
 }
 
-fn diverged(to: f64, residual: f64) -> Error {
-    Error::value(format!("thermique : pas de convergence a t = {to:E}, residu {residual:.1e}"))
+fn diverged(what: &str, to: f64, residual: f64) -> Error {
+    Error::value(format!("{what} : pas de convergence a t = {to:E}, residu {residual:.1e}"))
 }
 
 #[cfg(test)]

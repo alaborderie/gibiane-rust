@@ -14,7 +14,7 @@ pub mod value;
 
 pub use error::{Error, ErrorKind, Result};
 pub use field::{ElemField, FieldZone, Nature, NodeField, Points};
-pub use matrix::{Constraint, ElementBlock, Sense, StiffBlock, Stiffness, StiffnessKind};
+pub use matrix::{Constraint, ElementBlock, Sense, Species, StiffBlock, Stiffness, StiffnessKind};
 pub use mesh::{ElemKind, Mesh, NodeId, NodeStore, Zone};
 pub use model::{Behaviour, Model, ModelZone, Physics, Space};
 pub use options::{Options, PlotDevice, SortFormat};

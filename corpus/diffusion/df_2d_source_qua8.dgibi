@@ -1,0 +1,26 @@
+* gibiane-rust original case df_2d_source_qua8. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 2 'ELEM' 'QUA8' 'MODE' 'PLAN' 'DEFO' ;
+A = 0.0 0. ; B = 2.0 0. ;
+V = ('DROI' 4 A B) 'TRAN' 2 (0. 1.0) ;
+X = 'COOR' 1 V ; Y = 'COOR' 2 V ;
+LEFT = 'POIN' V 'DROI' A (0.0 1.0) 1.E-6 ;
+RIGHT = 'POIN' V 'DROI' B (2.0 1.0) 1.E-6 ;
+FACE = ('CONT' V) 'ELEM' 'APPUYE' 'STRICTEMENT' RIGHT ;
+MO = 'MODE' V 'DIFFUSION' 'FICK' ;
+MA = 'MATE' MO 'KD' 0.8 ;
+CL = 'BLOQ' 'CO' LEFT ;
+F = ('FLUX' MO 0.3 FACE) 'ET' ('SOUR' MO 1.5 V) ;
+C = 'RESO' (('COND' MO MA) 'ET' CL) (('DEPI' CL 2.0) 'ET' F) ;
+V_error = 'MAXI' ('ABS' (('EXCO' C 'CO') - (2.0 + (4.124999999999999 * X) - (0.9375 * X * X)))) ;
+'MESS' 'GBM error =' ('CHAI' 'FORMAT' '(E23.15)' V_error) ;
+V_far = 'EXTR' C 'CO' B ;
+'MESS' 'GBM far =' ('CHAI' 'FORMAT' '(E23.15)' V_far) ;
+V_insulated_y_mini = 'MINI' ('EXCO' ('GRAD' MO C) 'CO,Y') ;
+'MESS' 'GBM insulated_y_mini =' ('CHAI' 'FORMAT' '(E23.15)' V_insulated_y_mini) ;
+V_insulated_y_maxi = 'MAXI' ('EXCO' ('GRAD' MO C) 'CO,Y') ;
+'MESS' 'GBM insulated_y_maxi =' ('CHAI' 'FORMAT' '(E23.15)' V_insulated_y_maxi) ;
+V_leaves = 'MAXI' ('RESU' ('EXCO' ('REAC' CL C) 'QCO')) ;
+'MESS' 'GBM leaves =' ('CHAI' 'FORMAT' '(E23.15)' V_leaves) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

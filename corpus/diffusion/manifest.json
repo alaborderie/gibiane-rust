@@ -1,0 +1,2159 @@
+{
+ "schema_version": 1,
+ "corpus_version": "diffusion-1",
+ "comparison_rule": "|a-b| <= atol + rtol*max(|a|,|b|)",
+ "tolerance_rationale": "fixed before the first run: 1e-9 of the scale of the case where the elements and the scheme hold the exact solution, or where the reference is that of the discrete equations. Elsewhere the error of the method is bounded: 1e-5 for quadratic elements with Crank-Nicolson, 1e-6 for quadratic elements around an axis, 1e-4 for linear ones there, 1e-3 of the step for a boundary value that jumps. Orders of convergence are asked to 5 %.",
+ "output_format": "GBM <metric> = <E23.15 real>; GBM_END when done",
+ "cases": [
+  {
+   "id": "df_1d_dirichlet",
+   "path": "df_1d_dirichlet.dgibi",
+   "sha256": "3974b4be3203ba2ac6afce11b37e47939ddf58dcbcd6b56f57a1195e21cd9e74",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_1d_dirichlet"
+    }
+   },
+   "references": {
+    "error": {
+     "value": 0.0,
+     "unit": "mol/m3",
+     "formula": "largest nodal error against the closed form",
+     "rtol": 1e-09,
+     "atol": 1e-08
+    },
+    "quarter": {
+     "value": 8.25,
+     "unit": "mol/m3",
+     "formula": "c1 + (c2 - c1) x / L",
+     "rtol": 1e-09,
+     "atol": 1e-08
+    },
+    "grad_mini": {
+     "value": -350.0,
+     "unit": "mol/m4",
+     "formula": "(c2 - c1) / L",
+     "rtol": 1e-09,
+     "atol": 5.000000000000001e-07
+    },
+    "grad_maxi": {
+     "value": -350.0,
+     "unit": "mol/m4",
+     "formula": "(c2 - c1) / L",
+     "rtol": 1e-09,
+     "atol": 5.000000000000001e-07
+    },
+    "enters": {
+     "value": 7.000000000000001e-07,
+     "unit": "mol/s",
+     "formula": "D (c1 - c2) / L",
+     "rtol": 1e-09,
+     "atol": 7.000000000000001e-16
+    },
+    "leaves": {
+     "value": -7.000000000000001e-07,
+     "unit": "mol/s",
+     "formula": "-D (c1 - c2) / L",
+     "rtol": 1e-09,
+     "atol": 7.000000000000001e-16
+    }
+   },
+   "expected_markers": [
+    "GBM error =",
+    "GBM quarter =",
+    "GBM grad_mini =",
+    "GBM grad_maxi =",
+    "GBM enters =",
+    "GBM leaves =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "df_1d_source_seg2",
+   "path": "df_1d_source_seg2.dgibi",
+   "sha256": "25f97db0da4eaa46742e5b3b12d5644a669767592b7021d71e60bae693d6a3f4",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_1d_source_seg2"
+    }
+   },
+   "references": {
+    "error": {
+     "value": 0.0,
+     "unit": "mol/m3",
+     "formula": "largest nodal error against the closed form",
+     "rtol": 1e-09,
+     "atol": 6.499999999999999e-09
+    },
+    "far": {
+     "value": 6.499999999999998,
+     "unit": "mol/m3",
+     "formula": "c0 + (q + s L) L / D - s L^2 / 2D",
+     "rtol": 1e-09,
+     "atol": 6.499999999999999e-09
+    },
+    "leaves": {
+     "value": -3.3,
+     "unit": "mol/s",
+     "formula": "-(q + s L) S",
+     "rtol": 1e-09,
+     "atol": 3.3e-09
+    }
+   },
+   "expected_markers": [
+    "GBM error =",
+    "GBM far =",
+    "GBM leaves =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "df_1d_source_seg3",
+   "path": "df_1d_source_seg3.dgibi",
+   "sha256": "7d4c3248b9ffe2b43defd334895daacc0c11ddc8d35985f70dd1845c658d883c",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_1d_source_seg3"
+    }
+   },
+   "references": {
+    "error": {
+     "value": 0.0,
+     "unit": "mol/m3",
+     "formula": "largest nodal error against the closed form",
+     "rtol": 1e-09,
+     "atol": 6.499999999999999e-09
+    },
+    "far": {
+     "value": 6.499999999999998,
+     "unit": "mol/m3",
+     "formula": "c0 + (q + s L) L / D - s L^2 / 2D",
+     "rtol": 1e-09,
+     "atol": 6.499999999999999e-09
+    },
+    "leaves": {
+     "value": -3.3,
+     "unit": "mol/s",
+     "formula": "-(q + s L) S",
+     "rtol": 1e-09,
+     "atol": 3.3e-09
+    }
+   },
+   "expected_markers": [
+    "GBM error =",
+    "GBM far =",
+    "GBM leaves =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "df_bar_source",
+   "path": "df_bar_source.dgibi",
+   "sha256": "b16508ff65c0e8b75986e3974a3ea5a7ab6c07aff8d42e0ca33d70f4289bd640",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_bar_source"
+    }
+   },
+   "references": {
+    "error": {
+     "value": 0.0,
+     "unit": "mol/m3",
+     "formula": "largest nodal error against the closed form",
+     "rtol": 1e-09,
+     "atol": 6.499999999999999e-09
+    },
+    "far": {
+     "value": 6.499999999999998,
+     "unit": "mol/m3",
+     "formula": "c0 + (q + s L) L / D - s L^2 / 2D",
+     "rtol": 1e-09,
+     "atol": 6.499999999999999e-09
+    },
+    "leaves": {
+     "value": -3.3,
+     "unit": "mol/s",
+     "formula": "-(q + s L) S",
+     "rtol": 1e-09,
+     "atol": 3.3e-09
+    }
+   },
+   "expected_markers": [
+    "GBM error =",
+    "GBM far =",
+    "GBM leaves =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "df_layers",
+   "path": "df_layers.dgibi",
+   "sha256": "ff30476074b54a7786dc6e525747fad8de7817f7d9a34dd524863b9665b07c21",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_layers"
+    }
+   },
+   "references": {
+    "interface": {
+     "value": 2.0,
+     "unit": "mol/m3",
+     "formula": "resistances L/D in series",
+     "rtol": 1e-09,
+     "atol": 8e-09
+    },
+    "enters": {
+     "value": 12.0,
+     "unit": "mol/s",
+     "formula": "(c1 - c2) / (L1/D1 + L2/D2)",
+     "rtol": 1e-09,
+     "atol": 1.2000000000000002e-08
+    }
+   },
+   "expected_markers": [
+    "GBM interface =",
+    "GBM enters =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "df_layers_field",
+   "path": "df_layers_field.dgibi",
+   "sha256": "4ece7b3ff08c871afa5a7c1b579dcefaa07987165961e2f518fac20891be7d79",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_layers_field"
+    }
+   },
+   "references": {
+    "interface": {
+     "value": 2.0,
+     "unit": "mol/m3",
+     "formula": "resistances L/D in series",
+     "rtol": 1e-09,
+     "atol": 8e-09
+    },
+    "enters": {
+     "value": 12.0,
+     "unit": "mol/s",
+     "formula": "(c1 - c2) / (L1/D1 + L2/D2)",
+     "rtol": 1e-09,
+     "atol": 1.2000000000000002e-08
+    }
+   },
+   "expected_markers": [
+    "GBM interface =",
+    "GBM enters =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "df_2d_bilinear_iso",
+   "path": "df_2d_bilinear_iso.dgibi",
+   "sha256": "9c50570bf821e1e1909787b993ec113b6a7b1cc27a42250661e83343a8d066b2",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_2d_bilinear_iso"
+    }
+   },
+   "references": {
+    "error": {
+     "value": 0.0,
+     "unit": "mol/m3",
+     "formula": "largest nodal error against the closed form",
+     "rtol": 1e-09,
+     "atol": 1e-08
+    },
+    "inside": {
+     "value": 2.166666666666667,
+     "unit": "mol/m3",
+     "formula": "1 + 2x - y + 3xy at (1/2, 1/3)",
+     "rtol": 1e-09,
+     "atol": 1e-08
+    }
+   },
+   "expected_markers": [
+    "GBM error =",
+    "GBM inside =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "df_2d_bilinear_ortho",
+   "path": "df_2d_bilinear_ortho.dgibi",
+   "sha256": "e1b5805647784e26c4c7453c99fe81c8d29281c90f8710466cf1c6fb6e9a296a",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_2d_bilinear_ortho"
+    }
+   },
+   "references": {
+    "error": {
+     "value": 0.0,
+     "unit": "mol/m3",
+     "formula": "largest nodal error against the closed form",
+     "rtol": 1e-09,
+     "atol": 1e-08
+    },
+    "inside": {
+     "value": 2.166666666666667,
+     "unit": "mol/m3",
+     "formula": "1 + 2x - y + 3xy at (1/2, 1/3)",
+     "rtol": 1e-09,
+     "atol": 1e-08
+    }
+   },
+   "expected_markers": [
+    "GBM error =",
+    "GBM inside =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "df_2d_source_qua4",
+   "path": "df_2d_source_qua4.dgibi",
+   "sha256": "9ceeea05c60aae42bb5b49a7163758ae472da78bf3acbf3a9620ee6ed64bb8f7",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_2d_source_qua4"
+    }
+   },
+   "references": {
+    "error": {
+     "value": 0.0,
+     "unit": "mol/m3",
+     "formula": "largest nodal error against the closed form",
+     "rtol": 1e-09,
+     "atol": 6.499999999999999e-09
+    },
+    "far": {
+     "value": 6.499999999999998,
+     "unit": "mol/m3",
+     "formula": "c0 + (q + s L) L / D - s L^2 / 2D",
+     "rtol": 1e-09,
+     "atol": 6.499999999999999e-09
+    },
+    "insulated_y_mini": {
+     "value": 0.0,
+     "unit": "mol/m4",
+     "formula": "no flux through the flanks",
+     "rtol": 1e-09,
+     "atol": 3.2499999999999993e-09
+    },
+    "insulated_y_maxi": {
+     "value": 0.0,
+     "unit": "mol/m4",
+     "formula": "no flux through the flanks",
+     "rtol": 1e-09,
+     "atol": 3.2499999999999993e-09
+    },
+    "leaves": {
+     "value": -3.3,
+     "unit": "mol/s",
+     "formula": "-(q + s L) S",
+     "rtol": 1e-09,
+     "atol": 3.3e-09
+    }
+   },
+   "expected_markers": [
+    "GBM error =",
+    "GBM far =",
+    "GBM insulated_y_mini =",
+    "GBM insulated_y_maxi =",
+    "GBM leaves =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "df_2d_source_qua8",
+   "path": "df_2d_source_qua8.dgibi",
+   "sha256": "db971e1721fe2018e72dcef371252fd60bc9d3ced857e4ef580d0c4376969fa4",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_2d_source_qua8"
+    }
+   },
+   "references": {
+    "error": {
+     "value": 0.0,
+     "unit": "mol/m3",
+     "formula": "largest nodal error against the closed form",
+     "rtol": 1e-09,
+     "atol": 6.499999999999999e-09
+    },
+    "far": {
+     "value": 6.499999999999998,
+     "unit": "mol/m3",
+     "formula": "c0 + (q + s L) L / D - s L^2 / 2D",
+     "rtol": 1e-09,
+     "atol": 6.499999999999999e-09
+    },
+    "insulated_y_mini": {
+     "value": 0.0,
+     "unit": "mol/m4",
+     "formula": "no flux through the flanks",
+     "rtol": 1e-09,
+     "atol": 3.2499999999999993e-09
+    },
+    "insulated_y_maxi": {
+     "value": 0.0,
+     "unit": "mol/m4",
+     "formula": "no flux through the flanks",
+     "rtol": 1e-09,
+     "atol": 3.2499999999999993e-09
+    },
+    "leaves": {
+     "value": -3.3,
+     "unit": "mol/s",
+     "formula": "-(q + s L) S",
+     "rtol": 1e-09,
+     "atol": 3.3e-09
+    }
+   },
+   "expected_markers": [
+    "GBM error =",
+    "GBM far =",
+    "GBM insulated_y_mini =",
+    "GBM insulated_y_maxi =",
+    "GBM leaves =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "df_2d_source_tri6",
+   "path": "df_2d_source_tri6.dgibi",
+   "sha256": "5a5d84835ef08bb5fc78f0cea94f4afda8604363630e930a2eb1a12d9423ebf5",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_2d_source_tri6"
+    }
+   },
+   "references": {
+    "error": {
+     "value": 0.0,
+     "unit": "mol/m3",
+     "formula": "largest nodal error against the closed form",
+     "rtol": 1e-09,
+     "atol": 6.499999999999999e-09
+    },
+    "far": {
+     "value": 6.499999999999998,
+     "unit": "mol/m3",
+     "formula": "c0 + (q + s L) L / D - s L^2 / 2D",
+     "rtol": 1e-09,
+     "atol": 6.499999999999999e-09
+    },
+    "insulated_y_mini": {
+     "value": 0.0,
+     "unit": "mol/m4",
+     "formula": "no flux through the flanks",
+     "rtol": 1e-09,
+     "atol": 3.2499999999999993e-09
+    },
+    "insulated_y_maxi": {
+     "value": 0.0,
+     "unit": "mol/m4",
+     "formula": "no flux through the flanks",
+     "rtol": 1e-09,
+     "atol": 3.2499999999999993e-09
+    },
+    "leaves": {
+     "value": -3.3,
+     "unit": "mol/s",
+     "formula": "-(q + s L) S",
+     "rtol": 1e-09,
+     "atol": 3.3e-09
+    }
+   },
+   "expected_markers": [
+    "GBM error =",
+    "GBM far =",
+    "GBM insulated_y_mini =",
+    "GBM insulated_y_maxi =",
+    "GBM leaves =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "df_2d_ortho_qua8",
+   "path": "df_2d_ortho_qua8.dgibi",
+   "sha256": "ab70f45606b5802e6b344b436d189b2c3b82fa7878fbbc9ef25c1dbe7b1cff34",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_2d_ortho_qua8"
+    }
+   },
+   "references": {
+    "error": {
+     "value": 0.0,
+     "unit": "mol/m3",
+     "formula": "largest nodal error against the closed form",
+     "rtol": 1e-09,
+     "atol": 1.2000000000000002e-08
+    },
+    "leaves": {
+     "value": 28.6,
+     "unit": "mol/s",
+     "formula": "-s S",
+     "rtol": 1e-09,
+     "atol": 2.8600000000000005e-08
+    }
+   },
+   "expected_markers": [
+    "GBM error =",
+    "GBM leaves =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "df_2d_ortho_turned_qua8",
+   "path": "df_2d_ortho_turned_qua8.dgibi",
+   "sha256": "1840efdf492fb6d976627cb33d4da657c2b976ad831d19164dbaa5a3c86dcf9a",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_2d_ortho_turned_qua8"
+    }
+   },
+   "references": {
+    "error": {
+     "value": 0.0,
+     "unit": "mol/m3",
+     "formula": "largest nodal error against the closed form",
+     "rtol": 1e-09,
+     "atol": 1.2000000000000002e-08
+    },
+    "leaves": {
+     "value": 34.2884572681199,
+     "unit": "mol/s",
+     "formula": "-s S",
+     "rtol": 1e-09,
+     "atol": 3.42884572681199e-08
+    }
+   },
+   "expected_markers": [
+    "GBM error =",
+    "GBM leaves =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "df_2d_ortho_tri6",
+   "path": "df_2d_ortho_tri6.dgibi",
+   "sha256": "120520b416948224793a1fc8bc445f41397df7e2ce287f8a55093cddf6e42f8b",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_2d_ortho_tri6"
+    }
+   },
+   "references": {
+    "error": {
+     "value": 0.0,
+     "unit": "mol/m3",
+     "formula": "largest nodal error against the closed form",
+     "rtol": 1e-09,
+     "atol": 1.2000000000000002e-08
+    },
+    "leaves": {
+     "value": 28.6,
+     "unit": "mol/s",
+     "formula": "-s S",
+     "rtol": 1e-09,
+     "atol": 2.8600000000000005e-08
+    }
+   },
+   "expected_markers": [
+    "GBM error =",
+    "GBM leaves =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "df_2d_ortho_turned_tri6",
+   "path": "df_2d_ortho_turned_tri6.dgibi",
+   "sha256": "45a463b7148fa8b68d108ca300943929e59c2533506b52b7f35a471cf3e7e929",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_2d_ortho_turned_tri6"
+    }
+   },
+   "references": {
+    "error": {
+     "value": 0.0,
+     "unit": "mol/m3",
+     "formula": "largest nodal error against the closed form",
+     "rtol": 1e-09,
+     "atol": 1.2000000000000002e-08
+    },
+    "leaves": {
+     "value": 34.2884572681199,
+     "unit": "mol/s",
+     "formula": "-s S",
+     "rtol": 1e-09,
+     "atol": 3.42884572681199e-08
+    }
+   },
+   "expected_markers": [
+    "GBM error =",
+    "GBM leaves =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "df_3d_linear_cub8",
+   "path": "df_3d_linear_cub8.dgibi",
+   "sha256": "c0df8b8a180fa122be360a8baadcf3f35df344bffbe88285e751c05f54bea743",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_3d_linear_cub8"
+    }
+   },
+   "references": {
+    "error": {
+     "value": 0.0,
+     "unit": "mol/m3",
+     "formula": "largest nodal error against the closed form",
+     "rtol": 1e-09,
+     "atol": 6.000000000000001e-09
+    },
+    "centre": {
+     "value": 3.0,
+     "unit": "mol/m3",
+     "formula": "closed form at the centre",
+     "rtol": 1e-09,
+     "atol": 6.000000000000001e-09
+    },
+    "leaves": {
+     "value": -0.0,
+     "unit": "mol/s",
+     "formula": "-s V",
+     "rtol": 1e-09,
+     "atol": 1e-09
+    }
+   },
+   "expected_markers": [
+    "GBM error =",
+    "GBM centre =",
+    "GBM leaves =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "df_3d_quadratic_cub8",
+   "path": "df_3d_quadratic_cub8.dgibi",
+   "sha256": "e442514d0869b051c520747b0853425ea5f1cf3c8366804bcc99a92af71ae4c2",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_3d_quadratic_cub8"
+    }
+   },
+   "references": {
+    "error": {
+     "value": 0.0,
+     "unit": "mol/m3",
+     "formula": "largest nodal error against the closed form",
+     "rtol": 1e-09,
+     "atol": 6.000000000000001e-09
+    },
+    "centre": {
+     "value": 2.125,
+     "unit": "mol/m3",
+     "formula": "closed form at the centre",
+     "rtol": 1e-09,
+     "atol": 6.000000000000001e-09
+    },
+    "leaves": {
+     "value": 2.0000000000000004,
+     "unit": "mol/s",
+     "formula": "-s V",
+     "rtol": 1e-09,
+     "atol": 2.0000000000000005e-09
+    }
+   },
+   "expected_markers": [
+    "GBM error =",
+    "GBM centre =",
+    "GBM leaves =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "df_3d_linear_tet4",
+   "path": "df_3d_linear_tet4.dgibi",
+   "sha256": "37efa6240217bd8f3fa8f2abdca07756d88517c758594f96742a4bfaffd85a1e",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_3d_linear_tet4"
+    }
+   },
+   "references": {
+    "error": {
+     "value": 0.0,
+     "unit": "mol/m3",
+     "formula": "largest nodal error against the closed form",
+     "rtol": 1e-09,
+     "atol": 6.000000000000001e-09
+    },
+    "centre": {
+     "value": 3.0,
+     "unit": "mol/m3",
+     "formula": "closed form at the centre",
+     "rtol": 1e-09,
+     "atol": 6.000000000000001e-09
+    },
+    "leaves": {
+     "value": -0.0,
+     "unit": "mol/s",
+     "formula": "-s V",
+     "rtol": 1e-09,
+     "atol": 1e-09
+    }
+   },
+   "expected_markers": [
+    "GBM error =",
+    "GBM centre =",
+    "GBM leaves =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "df_3d_quadratic_tet4",
+   "path": "df_3d_quadratic_tet4.dgibi",
+   "sha256": "e96a91598c58dc37c39205cc0fff4cc87a7eaa26506faa7bfcdcee890f436303",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_3d_quadratic_tet4"
+    }
+   },
+   "references": {
+    "error": {
+     "value": 0.0,
+     "unit": "mol/m3",
+     "formula": "largest nodal error against the closed form",
+     "rtol": 1e-09,
+     "atol": 6.000000000000001e-09
+    },
+    "centre": {
+     "value": 2.125,
+     "unit": "mol/m3",
+     "formula": "closed form at the centre",
+     "rtol": 1e-09,
+     "atol": 6.000000000000001e-09
+    },
+    "leaves": {
+     "value": 2.0000000000000004,
+     "unit": "mol/s",
+     "formula": "-s V",
+     "rtol": 1e-09,
+     "atol": 2.0000000000000005e-09
+    }
+   },
+   "expected_markers": [
+    "GBM error =",
+    "GBM centre =",
+    "GBM leaves =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "df_3d_linear_cu20",
+   "path": "df_3d_linear_cu20.dgibi",
+   "sha256": "906a73379d038f7712805641a2afa4b663f52a9acca6f24a8158b8f4ce6b916f",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_3d_linear_cu20"
+    }
+   },
+   "references": {
+    "error": {
+     "value": 0.0,
+     "unit": "mol/m3",
+     "formula": "largest nodal error against the closed form",
+     "rtol": 1e-09,
+     "atol": 6.000000000000001e-09
+    },
+    "centre": {
+     "value": 3.0,
+     "unit": "mol/m3",
+     "formula": "closed form at the centre",
+     "rtol": 1e-09,
+     "atol": 6.000000000000001e-09
+    },
+    "leaves": {
+     "value": -0.0,
+     "unit": "mol/s",
+     "formula": "-s V",
+     "rtol": 1e-09,
+     "atol": 1e-09
+    }
+   },
+   "expected_markers": [
+    "GBM error =",
+    "GBM centre =",
+    "GBM leaves =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "df_3d_quadratic_cu20",
+   "path": "df_3d_quadratic_cu20.dgibi",
+   "sha256": "eeaf81c59dac0a12ab49686b1153b99d3bf8d7f2cf5f4144725d0e0df979bd36",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_3d_quadratic_cu20"
+    }
+   },
+   "references": {
+    "error": {
+     "value": 0.0,
+     "unit": "mol/m3",
+     "formula": "largest nodal error against the closed form",
+     "rtol": 1e-09,
+     "atol": 6.000000000000001e-09
+    },
+    "centre": {
+     "value": 2.125,
+     "unit": "mol/m3",
+     "formula": "closed form at the centre",
+     "rtol": 1e-09,
+     "atol": 6.000000000000001e-09
+    },
+    "leaves": {
+     "value": 2.2,
+     "unit": "mol/s",
+     "formula": "-s V",
+     "rtol": 1e-09,
+     "atol": 2.2000000000000003e-09
+    }
+   },
+   "expected_markers": [
+    "GBM error =",
+    "GBM centre =",
+    "GBM leaves =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "df_3d_linear_te10",
+   "path": "df_3d_linear_te10.dgibi",
+   "sha256": "c8c82aa7b47bf82d9c7673bb6880caabb61d337e701f1afde0577b75fe022346",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_3d_linear_te10"
+    }
+   },
+   "references": {
+    "error": {
+     "value": 0.0,
+     "unit": "mol/m3",
+     "formula": "largest nodal error against the closed form",
+     "rtol": 1e-09,
+     "atol": 6.000000000000001e-09
+    },
+    "centre": {
+     "value": 3.0,
+     "unit": "mol/m3",
+     "formula": "closed form at the centre",
+     "rtol": 1e-09,
+     "atol": 6.000000000000001e-09
+    },
+    "leaves": {
+     "value": -0.0,
+     "unit": "mol/s",
+     "formula": "-s V",
+     "rtol": 1e-09,
+     "atol": 1e-09
+    }
+   },
+   "expected_markers": [
+    "GBM error =",
+    "GBM centre =",
+    "GBM leaves =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "df_3d_quadratic_te10",
+   "path": "df_3d_quadratic_te10.dgibi",
+   "sha256": "893232dc3354f53982f2627b0a52ba60882d827b69bdf2b431012533f7792ca5",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_3d_quadratic_te10"
+    }
+   },
+   "references": {
+    "error": {
+     "value": 0.0,
+     "unit": "mol/m3",
+     "formula": "largest nodal error against the closed form",
+     "rtol": 1e-09,
+     "atol": 6.000000000000001e-09
+    },
+    "centre": {
+     "value": 2.125,
+     "unit": "mol/m3",
+     "formula": "closed form at the centre",
+     "rtol": 1e-09,
+     "atol": 6.000000000000001e-09
+    },
+    "leaves": {
+     "value": 2.2,
+     "unit": "mol/s",
+     "formula": "-s V",
+     "rtol": 1e-09,
+     "atol": 2.2000000000000003e-09
+    }
+   },
+   "expected_markers": [
+    "GBM error =",
+    "GBM centre =",
+    "GBM leaves =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "df_3d_flux_cub8",
+   "path": "df_3d_flux_cub8.dgibi",
+   "sha256": "a2c7b436572a4fbe36f0d0c5e798559c72e06a087f62e293f4b5b83114ac8be0",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_3d_flux_cub8"
+    }
+   },
+   "references": {
+    "error": {
+     "value": 0.0,
+     "unit": "mol/m3",
+     "formula": "largest nodal error against the closed form",
+     "rtol": 1e-09,
+     "atol": 3.3125000000000003e-09
+    },
+    "far": {
+     "value": 3.3125,
+     "unit": "mol/m3",
+     "formula": "c0 + (q + s L) L / D - s L^2 / 2D",
+     "rtol": 1e-09,
+     "atol": 3.3125000000000003e-09
+    },
+    "insulated_y_mini": {
+     "value": 0.0,
+     "unit": "mol/m4",
+     "formula": "no flux through the flanks",
+     "rtol": 1e-09,
+     "atol": 3.3125000000000003e-09
+    },
+    "insulated_y_maxi": {
+     "value": 0.0,
+     "unit": "mol/m4",
+     "formula": "no flux through the flanks",
+     "rtol": 1e-09,
+     "atol": 3.3125000000000003e-09
+    },
+    "insulated_z_mini": {
+     "value": 0.0,
+     "unit": "mol/m4",
+     "formula": "no flux through the flanks",
+     "rtol": 1e-09,
+     "atol": 3.3125000000000003e-09
+    },
+    "insulated_z_maxi": {
+     "value": 0.0,
+     "unit": "mol/m4",
+     "formula": "no flux through the flanks",
+     "rtol": 1e-09,
+     "atol": 3.3125000000000003e-09
+    },
+    "leaves": {
+     "value": -1.8,
+     "unit": "mol/s",
+     "formula": "-(q + s L) S",
+     "rtol": 1e-09,
+     "atol": 1.8000000000000002e-09
+    }
+   },
+   "expected_markers": [
+    "GBM error =",
+    "GBM far =",
+    "GBM insulated_y_mini =",
+    "GBM insulated_y_maxi =",
+    "GBM insulated_z_mini =",
+    "GBM insulated_z_maxi =",
+    "GBM leaves =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "df_axis_qua8",
+   "path": "df_axis_qua8.dgibi",
+   "sha256": "2fe0f15c4b1b2b4bc7ae8a556c20b1662fae99549df390a5e6ed302e6e316a90",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_axis_qua8"
+    }
+   },
+   "references": {
+    "error": {
+     "value": 0.0,
+     "unit": "mol/m3",
+     "formula": "largest nodal error against the closed form",
+     "rtol": 1e-06,
+     "atol": 4.9999999999999996e-06
+    },
+    "middle": {
+     "value": 2.6601499971153753,
+     "unit": "mol/m3",
+     "formula": "c1 + (c2 - c1) ln(r/r1) / ln(r2/r1)",
+     "rtol": 1e-06,
+     "atol": 4.9999999999999996e-06
+    },
+    "enters": {
+     "value": 12.690608397116142,
+     "unit": "mol/s",
+     "formula": "2 pi H D (c1 - c2) / ln(r2/r1)",
+     "rtol": 1e-06,
+     "atol": 1.2690608397116141e-05
+    }
+   },
+   "expected_markers": [
+    "GBM error =",
+    "GBM middle =",
+    "GBM enters =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "df_axis_qua4",
+   "path": "df_axis_qua4.dgibi",
+   "sha256": "a12d71dc6091c5f0250500f77e093453fff9be661cd4e611bbfba56fbb94992c",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_axis_qua4"
+    }
+   },
+   "references": {
+    "error": {
+     "value": 0.0,
+     "unit": "mol/m3",
+     "formula": "largest nodal error against the closed form",
+     "rtol": 0.0001,
+     "atol": 0.0005
+    },
+    "middle": {
+     "value": 2.6601499971153753,
+     "unit": "mol/m3",
+     "formula": "c1 + (c2 - c1) ln(r/r1) / ln(r2/r1)",
+     "rtol": 0.0001,
+     "atol": 0.0005
+    },
+    "enters": {
+     "value": 12.690608397116142,
+     "unit": "mol/s",
+     "formula": "2 pi H D (c1 - c2) / ln(r2/r1)",
+     "rtol": 0.0001,
+     "atol": 0.0012690608397116143
+    }
+   },
+   "expected_markers": [
+    "GBM error =",
+    "GBM middle =",
+    "GBM enters =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "df_axis_order",
+   "path": "df_axis_order.dgibi",
+   "sha256": "32d4cc1422347a7fb635c478209202df5cdbdf46e99d2d0b72231b42f4cd1b72",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_axis_order"
+    }
+   },
+   "references": {
+    "order": {
+     "value": 2.0,
+     "unit": "1",
+     "formula": "error in h^2",
+     "rtol": 0.025,
+     "atol": 0.025
+    }
+   },
+   "expected_markers": [
+    "GBM order =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "df_capacity",
+   "path": "df_capacity.dgibi",
+   "sha256": "66eee2d86366042a257c4152413b2ed3bf9990d731a00ac969699671521c94f5",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_capacity"
+    }
+   },
+   "references": {
+    "consistent_mini": {
+     "value": 7.0,
+     "unit": "mol/m3",
+     "formula": "capacity matrix of a uniform concentration",
+     "rtol": 1e-09,
+     "atol": 7.000000000000001e-09
+    },
+    "consistent_maxi": {
+     "value": 7.0,
+     "unit": "mol/m3",
+     "formula": "capacity matrix of a uniform concentration",
+     "rtol": 1e-09,
+     "atol": 7.000000000000001e-09
+    },
+    "stored": {
+     "value": 4.2,
+     "unit": "mol",
+     "formula": "CDIF c S",
+     "rtol": 1e-09,
+     "atol": 4.2e-09
+    }
+   },
+   "expected_markers": [
+    "GBM consistent_mini =",
+    "GBM consistent_maxi =",
+    "GBM stored =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "df_mode_euler",
+   "path": "df_mode_euler.dgibi",
+   "sha256": "bf2dd0107a3fd48bd4df77fe043ec5031b29bda4892d8e1017ba80bacd6d9b8e",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_mode_euler"
+    }
+   },
+   "references": {
+    "discrete_error": {
+     "value": 0.0,
+     "unit": "mol/m3",
+     "formula": "largest nodal error against the closed form",
+     "rtol": 1e-09,
+     "atol": 5e-09
+    },
+    "reaction": {
+     "value": -2.9542776672775524e-07,
+     "unit": "mol/s",
+     "formula": "change of the stored quantity over the step",
+     "rtol": 1e-09,
+     "atol": 5e-16
+    }
+   },
+   "expected_markers": [
+    "GBM discrete_error =",
+    "GBM reaction =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "df_mode_crank_nicolson",
+   "path": "df_mode_crank_nicolson.dgibi",
+   "sha256": "7e1be7d34b1d38196f880d076d65e45e619376639a040353bfc5ae1282cbc140",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_mode_crank_nicolson"
+    }
+   },
+   "references": {
+    "discrete_error": {
+     "value": 0.0,
+     "unit": "mol/m3",
+     "formula": "largest nodal error against the closed form",
+     "rtol": 1e-09,
+     "atol": 5e-09
+    },
+    "reaction": {
+     "value": -2.9568373811054634e-07,
+     "unit": "mol/s",
+     "formula": "change of the stored quantity over the step",
+     "rtol": 1e-09,
+     "atol": 5e-16
+    }
+   },
+   "expected_markers": [
+    "GBM discrete_error =",
+    "GBM reaction =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "df_mode_seg3",
+   "path": "df_mode_seg3.dgibi",
+   "sha256": "c91ff9505046d013e4f094f5fa71d6f17e35e3177362382bd954170c0b43a143",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_mode_seg3"
+    }
+   },
+   "references": {
+    "error": {
+     "value": 0.0,
+     "unit": "mol/m3",
+     "formula": "largest nodal error against the closed form",
+     "rtol": 1e-05,
+     "atol": 5e-05
+    },
+    "insulated": {
+     "value": 1.8393972058572117,
+     "unit": "mol/m3",
+     "formula": "c0 exp(-D (pi/2L)^2 t / CDIF)",
+     "rtol": 1e-05,
+     "atol": 5e-05
+    }
+   },
+   "expected_markers": [
+    "GBM error =",
+    "GBM insulated =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "df_mode_euler_order",
+   "path": "df_mode_euler_order.dgibi",
+   "sha256": "30db543a6cf69b2ab78f65a7beef73d4f706e70b2a4d8040f218e80942cb7448",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_mode_euler_order"
+    }
+   },
+   "references": {
+    "order": {
+     "value": 1.0,
+     "unit": "1",
+     "formula": "error in dt",
+     "rtol": 0.025,
+     "atol": 0.025
+    }
+   },
+   "expected_markers": [
+    "GBM order =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "df_mode_2d_qua8",
+   "path": "df_mode_2d_qua8.dgibi",
+   "sha256": "2395f8be4abf2f90d6fb2be192bbf1dc811c3d2fed135646bae9d0e204b9430b",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_mode_2d_qua8"
+    }
+   },
+   "references": {
+    "error": {
+     "value": 0.0,
+     "unit": "mol/m3",
+     "formula": "largest nodal error against the closed form",
+     "rtol": 0.0001,
+     "atol": 0.0001
+    },
+    "corner": {
+     "value": 0.36787944117144233,
+     "unit": "mol/m3",
+     "formula": "exp(-(D1 kx^2 + D2 ky^2) t / CDIF)",
+     "rtol": 0.0001,
+     "atol": 0.0001
+    }
+   },
+   "expected_markers": [
+    "GBM error =",
+    "GBM corner =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "df_mode_2d_tri6",
+   "path": "df_mode_2d_tri6.dgibi",
+   "sha256": "cc52fa3e027e4983d7af55a2256a6942f463cf2415888000f10fd179691699b8",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_mode_2d_tri6"
+    }
+   },
+   "references": {
+    "error": {
+     "value": 0.0,
+     "unit": "mol/m3",
+     "formula": "largest nodal error against the closed form",
+     "rtol": 0.0001,
+     "atol": 0.0001
+    },
+    "corner": {
+     "value": 0.36787944117144233,
+     "unit": "mol/m3",
+     "formula": "exp(-(D1 kx^2 + D2 ky^2) t / CDIF)",
+     "rtol": 0.0001,
+     "atol": 0.0001
+    }
+   },
+   "expected_markers": [
+    "GBM error =",
+    "GBM corner =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "df_step_slab",
+   "path": "df_step_slab.dgibi",
+   "sha256": "ae38b76ac2bb423db1af5ccef000cc22c4e60709661b9906753a1726a00b6080",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_step_slab"
+    }
+   },
+   "references": {
+    "c0": {
+     "value": 0.525512539620251,
+     "unit": "mol/m3",
+     "formula": "Fourier series",
+     "rtol": 0.001,
+     "atol": 0.001
+    },
+    "c1": {
+     "value": 0.6644034038636967,
+     "unit": "mol/m3",
+     "formula": "Fourier series",
+     "rtol": 0.001,
+     "atol": 0.001
+    },
+    "c2": {
+     "value": 0.8533094603884785,
+     "unit": "mol/m3",
+     "formula": "Fourier series",
+     "rtol": 0.001,
+     "atol": 0.001
+    }
+   },
+   "expected_markers": [
+    "GBM c0 =",
+    "GBM c1 =",
+    "GBM c2 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "df_step_erfc",
+   "path": "df_step_erfc.dgibi",
+   "sha256": "d44d711fa8626a01b35b8b45233ef48aa5c3123d5bdf2dab57652a5b1480c6ba",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_step_erfc"
+    }
+   },
+   "references": {
+    "c0": {
+     "value": 0.7798546179649191,
+     "unit": "mol/m3",
+     "formula": "erfc(x / (2 sqrt(D t / CDIF)))",
+     "rtol": 0.001,
+     "atol": 0.001
+    },
+    "c1": {
+     "value": 0.5761501220305789,
+     "unit": "mol/m3",
+     "formula": "erfc(x / (2 sqrt(D t / CDIF)))",
+     "rtol": 0.001,
+     "atol": 0.001
+    },
+    "c2": {
+     "value": 0.2635524772829727,
+     "unit": "mol/m3",
+     "formula": "erfc(x / (2 sqrt(D t / CDIF)))",
+     "rtol": 0.001,
+     "atol": 0.001
+    },
+    "c3": {
+     "value": 0.025347318677468256,
+     "unit": "mol/m3",
+     "formula": "erfc(x / (2 sqrt(D t / CDIF)))",
+     "rtol": 0.001,
+     "atol": 0.001
+    }
+   },
+   "expected_markers": [
+    "GBM c0 =",
+    "GBM c1 =",
+    "GBM c2 =",
+    "GBM c3 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "df_filling_euler",
+   "path": "df_filling_euler.dgibi",
+   "sha256": "9d804a28bbfc9042125e1112ff63cfd799e43e1af5c49cf1e3ba800945c73f57",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_filling_euler"
+    }
+   },
+   "references": {
+    "error": {
+     "value": 0.0,
+     "unit": "mol/m3",
+     "formula": "largest nodal error against the closed form",
+     "rtol": 1e-09,
+     "atol": 6.000000000000001e-08
+    }
+   },
+   "expected_markers": [
+    "GBM error =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "df_filling_crank_nicolson",
+   "path": "df_filling_crank_nicolson.dgibi",
+   "sha256": "f1395580d72e928c63403271c357193d6e30245cb6bb4ab449cbaaf18c21b45f",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_filling_crank_nicolson"
+    }
+   },
+   "references": {
+    "error": {
+     "value": 0.0,
+     "unit": "mol/m3",
+     "formula": "largest nodal error against the closed form",
+     "rtol": 1e-09,
+     "atol": 6.000000000000001e-08
+    }
+   },
+   "expected_markers": [
+    "GBM error =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "df_quasi_steady",
+   "path": "df_quasi_steady.dgibi",
+   "sha256": "bbcd764f75d41eebed18544ab3e0810e2818b18dff2db0a3a2af4c272c605874",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_quasi_steady"
+    }
+   },
+   "references": {
+    "error1": {
+     "value": 0.0,
+     "unit": "mol/m3",
+     "formula": "largest nodal error against the closed form",
+     "rtol": 1e-09,
+     "atol": 2e-09
+    },
+    "error2": {
+     "value": 0.0,
+     "unit": "mol/m3",
+     "formula": "largest nodal error against the closed form",
+     "rtol": 1e-09,
+     "atol": 6.000000000000001e-09
+    }
+   },
+   "expected_markers": [
+    "GBM error1 =",
+    "GBM error2 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "df_heat_and_two_species",
+   "path": "df_heat_and_two_species.dgibi",
+   "sha256": "ebacc96d69a0d7f1e8142a5bb33e53cefff9f92b2d752665ecbd116741cd6004",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_heat_and_two_species"
+    }
+   },
+   "references": {
+    "t": {
+     "value": 0.10976712946806469,
+     "unit": "mol/m3",
+     "formula": "decay of the discrete mode",
+     "rtol": 1e-09,
+     "atol": 1e-09
+    },
+    "co": {
+     "value": 0.8843821364125357,
+     "unit": "mol/m3",
+     "formula": "decay of the discrete mode",
+     "rtol": 1e-09,
+     "atol": 1e-09
+    },
+    "c2": {
+     "value": 0.31173832038968685,
+     "unit": "mol/m3",
+     "formula": "decay of the discrete mode",
+     "rtol": 1e-09,
+     "atol": 1e-09
+    }
+   },
+   "expected_markers": [
+    "GBM t =",
+    "GBM co =",
+    "GBM c2 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "df_two_species_loads",
+   "path": "df_two_species_loads.dgibi",
+   "sha256": "138c28bfeab094d87b83d546da54d1c75a27daedfdc5329ece7466dd4e00684e",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_two_species_loads"
+    }
+   },
+   "references": {
+    "co": {
+     "value": 3.0,
+     "unit": "mol/m3",
+     "formula": "the imposed value, no source",
+     "rtol": 1e-09,
+     "atol": 3.0000000000000004e-09
+    },
+    "c2": {
+     "value": 1.0,
+     "unit": "mol/m3",
+     "formula": "s L^2 / 2D",
+     "rtol": 1e-09,
+     "atol": 1e-09
+    }
+   },
+   "expected_markers": [
+    "GBM co =",
+    "GBM c2 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "df_archive",
+   "path": "df_archive.dgibi",
+   "sha256": "d9f5208547861ac8d98ead85d4ffa82264a9024bfd09090ca96d6ba87812bab0",
+   "kind": "diffusion",
+   "parameters": {
+    "case": {
+     "value": "df_archive"
+    }
+   },
+   "references": {
+    "steady_error": {
+     "value": 0.0,
+     "unit": "mol/m3",
+     "formula": "largest nodal error against the closed form",
+     "rtol": 1e-09,
+     "atol": 4e-09
+    },
+    "capacity_mini": {
+     "value": 7.0,
+     "unit": "mol/m3",
+     "formula": "capacity matrix of a uniform concentration",
+     "rtol": 1e-09,
+     "atol": 7.000000000000001e-09
+    },
+    "capacity_maxi": {
+     "value": 7.0,
+     "unit": "mol/m3",
+     "formula": "capacity matrix of a uniform concentration",
+     "rtol": 1e-09,
+     "atol": 7.000000000000001e-09
+    },
+    "resumed_error": {
+     "value": 0.0,
+     "unit": "mol/m3",
+     "formula": "largest nodal error against the closed form",
+     "rtol": 1e-09,
+     "atol": 1e-09
+    }
+   },
+   "expected_markers": [
+    "GBM steady_error =",
+    "GBM capacity_mini =",
+    "GBM capacity_maxi =",
+    "GBM resumed_error =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "neg_kd_zero",
+   "path": "neg_kd_zero.dgibi",
+   "sha256": "c6314c7e25cb263b746d9ab6b17083e1530de874598c2b2dc27b668e56ef5977",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "VALEUR",
+     "KD"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_kd_negative",
+   "path": "neg_kd_negative.dgibi",
+   "sha256": "732dc9db2b4336aa9b5561c95cb7e854793f3e5be7622392581cbe4cb40d11f2",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "VALEUR",
+     "KD"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_cdif_negative",
+   "path": "neg_cdif_negative.dgibi",
+   "sha256": "b4078894ad9dadf3b7ff389e7924a02dbbc54052f8d7967c15edcc722b5a34c8",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "VALEUR",
+     "CDIF"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_cdif_zero",
+   "path": "neg_cdif_zero.dgibi",
+   "sha256": "4faa0e845eec28c968846c4208a49eacfc70937e2794aa1eb9edc78b83a3a5ae",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "VALEUR",
+     "CDIF"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_kd2_negative",
+   "path": "neg_kd2_negative.dgibi",
+   "sha256": "68074457b49fcf75eb9d3dcc3881dcfe8f2bcbe4564ba1965c171c7ad22a9fc7",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "VALEUR",
+     "KD2"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_kd_field_negative",
+   "path": "neg_kd_field_negative.dgibi",
+   "sha256": "48f3cd300058e71aff548b52d32be175248cd7ae40c23ed5c9b69cf71fbf7fd4",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "VALEUR",
+     "KD"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_kd_turned_negative",
+   "path": "neg_kd_turned_negative.dgibi",
+   "sha256": "1439170d3c24bba2fc4b839551650d3a6337dc04566fd8529b667fa1a430319b",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "VALEUR",
+     "KD"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_kd_infinite",
+   "path": "neg_kd_infinite.dgibi",
+   "sha256": "dc1dac23d6b7018ed211db35eee75735e8879573eb45f51f6774424718445949",
+   "expected_error": true,
+   "error_category": "arithmetic",
+   "engine_diagnostic": {
+    "contains": [
+     "ARITHMETIQUE",
+     "non fini"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_kd_undefined",
+   "path": "neg_kd_undefined.dgibi",
+   "sha256": "3c4c10e317794bbe72f02ef197288bcbe24b07c62368f9b8f2a1e111aae134ca",
+   "expected_error": true,
+   "error_category": "arithmetic",
+   "engine_diagnostic": {
+    "contains": [
+     "ARITHMETIQUE",
+     "non fini"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_kd_missing",
+   "path": "neg_kd_missing.dgibi",
+   "sha256": "e559f94947f8f83f47e5aa90368b775c274058428c96a75bb99f549d1d23917d",
+   "expected_error": true,
+   "error_category": "missing_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "MODELE",
+     "KD",
+     "absent"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_kd2_missing",
+   "path": "neg_kd2_missing.dgibi",
+   "sha256": "8af9a004e04c586b297e54ea3523bdcf52e46a07b61f1af722729780d3261ed1",
+   "expected_error": true,
+   "error_category": "missing_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "MODELE",
+     "KD2",
+     "absent"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_cdif_missing",
+   "path": "neg_cdif_missing.dgibi",
+   "sha256": "d5fad6d86ed8ae57ed2d994f232c1743c5629fe1d77423ff9dfa0820f061e819",
+   "expected_error": true,
+   "error_category": "missing_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "MODELE",
+     "CDIF",
+     "absent"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_thermal_name",
+   "path": "neg_thermal_name.dgibi",
+   "sha256": "4d2dd4105beac95d0343e02e284a0971a41eb988fa3ebdd54879a3c9ef454c64",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "MODELE",
+     "K",
+     "inconnu"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_kd_curve",
+   "path": "neg_kd_curve.dgibi",
+   "sha256": "8a324a8571fa4bc42110cee948f40528eba91dcd75c331a11cfca9a3cab6957a",
+   "expected_error": true,
+   "error_category": "unsupported",
+   "engine_diagnostic": {
+    "contains": [
+     "NON DISPONIBLE",
+     "KD",
+     "variable"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_soret",
+   "path": "neg_soret.dgibi",
+   "sha256": "0fb49db931d45fa6ecd0e968a0087c6740209ed7a32570a328fef7dddb51bf56",
+   "expected_error": true,
+   "error_category": "unsupported",
+   "engine_diagnostic": {
+    "contains": [
+     "NON DISPONIBLE",
+     "SORET"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_utilisateur",
+   "path": "neg_utilisateur.dgibi",
+   "sha256": "5b3dd642aecf5bfafdce1ce18ea9d5bd896cadcc4865b5a547ba49473db0c4c6",
+   "expected_error": true,
+   "error_category": "unsupported",
+   "engine_diagnostic": {
+    "contains": [
+     "NON DISPONIBLE",
+     "UTILISATEUR"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_anisotrope",
+   "path": "neg_anisotrope.dgibi",
+   "sha256": "17c77a75ddccbdf349cb44e4c114f1a4bf8c6ebe994b1ecc379ae6842fa5a3b7",
+   "expected_error": true,
+   "error_category": "unsupported",
+   "engine_diagnostic": {
+    "contains": [
+     "NON DISPONIBLE",
+     "ANISOTROPE"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_advection",
+   "path": "neg_advection.dgibi",
+   "sha256": "9357d47130bf06218748074179d72b47fc8305911c68899d49b9dceeedbb015d",
+   "expected_error": true,
+   "error_category": "unsupported",
+   "engine_diagnostic": {
+    "contains": [
+     "NON DISPONIBLE",
+     "ADVECTION"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_coq4",
+   "path": "neg_coq4.dgibi",
+   "sha256": "6bbdcb464318c8e2f04dd6859224eb6e7fd6fce05f2009a294bf68904e0a1013",
+   "expected_error": true,
+   "error_category": "unsupported",
+   "engine_diagnostic": {
+    "contains": [
+     "NON DISPONIBLE",
+     "COQ4"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_joi1",
+   "path": "neg_joi1.dgibi",
+   "sha256": "dc6dcbb20eace543d373f59634a52af0e47a52c9d14fa749a8e32bcc8f347c1f",
+   "expected_error": true,
+   "error_category": "unsupported",
+   "engine_diagnostic": {
+    "contains": [
+     "NON DISPONIBLE",
+     "JOI1"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_quaf",
+   "path": "neg_quaf.dgibi",
+   "sha256": "ea1723629162b9415073b3157b16db94ff0ddfc9641a289108f21115f3e67ffe",
+   "expected_error": true,
+   "error_category": "unsupported",
+   "engine_diagnostic": {
+    "contains": [
+     "NON DISPONIBLE",
+     "QUAF"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_quaf_mesh",
+   "path": "neg_quaf_mesh.dgibi",
+   "sha256": "4e9dab60dbf7b069acd81f30aad795a599ac8d75cd96f3c320d8c4a9df6e86b7",
+   "expected_error": true,
+   "error_category": "unsupported",
+   "engine_diagnostic": {
+    "contains": [
+     "NON DISPONIBLE",
+     "QUA9"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_line_around_axis",
+   "path": "neg_line_around_axis.dgibi",
+   "sha256": "f43276a3783f731afd8df1ecb7f9e49b84cd289f721a9ccc621546d4df8e3b9f",
+   "expected_error": true,
+   "error_category": "unsupported",
+   "engine_diagnostic": {
+    "contains": [
+     "NON DISPONIBLE",
+     "SEG2",
+     "AXIS"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_inco_long",
+   "path": "neg_inco_long.dgibi",
+   "sha256": "d29916bb4547d0769911b384e3c469bebc8aa293aa3805cb96de669fc81203b7",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "VALEUR",
+     "INCO",
+     "CO2"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_inco_reserved",
+   "path": "neg_inco_reserved.dgibi",
+   "sha256": "5664fa3d8a0773bc0071224f9f18039bd1564ef6ad33cb40d22f5d9b4103275f",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "VALEUR",
+     "INCO"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_inco_two_duals",
+   "path": "neg_inco_two_duals.dgibi",
+   "sha256": "a0814bf630f189e4c2616ade5bc5febf1d57d587003983a67ab1a9635c946457",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "VALEUR",
+     "INCO",
+     "J1"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_inco_flux",
+   "path": "neg_inco_flux.dgibi",
+   "sha256": "429c171bbb99bfef861346a4d5a5deab82294f3b7bef8c544790de9e0b16e514",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "VALEUR",
+     "INCO",
+     "FLUX est reserve"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_inco_sour",
+   "path": "neg_inco_sour.dgibi",
+   "sha256": "ed175f2522d9eed13b0f0d96a6658bac75a705feb9dfca78fbddb2ea46214a35",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "VALEUR",
+     "INCO",
+     "SOUR est reserve"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_inco_cimp",
+   "path": "neg_inco_cimp.dgibi",
+   "sha256": "2a1c63c21139627a25025ef3c5bc7ae1fde70f18cdea368c50fc0ffecd5e5a39",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "VALEUR",
+     "INCO",
+     "CIMP est reserve"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_inco_heat",
+   "path": "neg_inco_heat.dgibi",
+   "sha256": "cd3489a199a2cb6d39b2618a9a6cfe9296495728623dad8407913d61ffccea26",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "VALEUR",
+     "INCO",
+     "T est reserve"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_inco_same",
+   "path": "neg_inco_same.dgibi",
+   "sha256": "8df2475a0f04b0a3c73189c58679127a99290848ea093f728980f4800e2ad8b3",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "VALEUR",
+     "INCO",
+     "sa duale"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_no_start",
+   "path": "neg_no_start.dgibi",
+   "sha256": "37cf29ad61436d434185ebc5ab369828da7bd75490b2945b9127b09d66a25726",
+   "expected_error": true,
+   "error_category": "invalid_operand",
+   "engine_diagnostic": {
+    "contains": [
+     "OPERANDE",
+     "CONCENTRATIONS . 0"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_with_mechanics",
+   "path": "neg_with_mechanics.dgibi",
+   "sha256": "0c28cc7de97717da8f0d21d514f8286dc8f30dd376df8421638fbc7098cef3e1",
+   "expected_error": true,
+   "error_category": "unsupported",
+   "engine_diagnostic": {
+    "contains": [
+     "NON DISPONIBLE",
+     "DIFFUSION",
+     "MECANIQUE"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_flux_load",
+   "path": "neg_flux_load.dgibi",
+   "sha256": "dc4c840df5dc104949636bb388715cf05d6bd54460cea2f887fe2d6662a44a08",
+   "expected_error": true,
+   "error_category": "unsupported",
+   "engine_diagnostic": {
+    "contains": [
+     "NON DISPONIBLE",
+     "CHARGEMENT",
+     "FLUX"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_heat_load",
+   "path": "neg_heat_load.dgibi",
+   "sha256": "067e987cb3d91544b46f76d715af75837776fac9aaf18915cf54ce901c364539",
+   "expected_error": true,
+   "error_category": "invalid_operand",
+   "engine_diagnostic": {
+    "contains": [
+     "OPERANDE",
+     "CHARGEMENT QCO"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_other_species_load",
+   "path": "neg_other_species_load.dgibi",
+   "sha256": "9faa983c5631271c2d6cd39b0b9ef27ad68aa2f6f3c0dc9c2de53b3063025a41",
+   "expected_error": true,
+   "error_category": "invalid_operand",
+   "engine_diagnostic": {
+    "contains": [
+     "OPERANDE",
+     "CHARGEMENT QC2",
+     "QCO"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_theta",
+   "path": "neg_theta.dgibi",
+   "sha256": "b26940e1215344eeb5c6dce655e240595cca83ad8e7293a2222d81911998df66",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "VALEUR",
+     "theta"
+    ],
+    "demonstrates_category": true
+   }
+  }
+ ]
+}

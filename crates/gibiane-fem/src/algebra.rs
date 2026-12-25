@@ -4,8 +4,8 @@ use crate::model_error;
 use crate::modular::{exact_sum, same_place};
 use gibiane_core::matrix::{MULTIPLIER, MULTIPLIER_DUAL, dual_of, primal_name, primal_of};
 use gibiane_core::{
-    Decimal, ElemKind, ElementBlock, Error, Nature, NodeField, NodeId, Real, Result, Source, StiffBlock,
-    Stiffness, StiffnessKind, Zone,
+    Decimal, ElemKind, ElementBlock, Error, Nature, NodeField, NodeId, Real, Result, Source, Species,
+    StiffBlock, Stiffness, StiffnessKind, Zone,
 };
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::rc::Rc;
@@ -92,7 +92,7 @@ pub fn diagonal_matrix(field: &NodeField) -> Result<Stiffness> {
             vec![(0, primal)],
             values.values().copied().collect(),
         ))));
-        if primal == "T" {
+        if primal == "T" || Species::of(primal).is_some() {
             out.kind = StiffnessKind::Conductivity;
         }
     }
