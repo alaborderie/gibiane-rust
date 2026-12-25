@@ -16,12 +16,12 @@ Authoritative machine-readable data: [`coverage-v1.json`](coverage-v1.json). Acc
 | Domain | Items | not_implemented | implemented_unverified | verified_analytical | verified_oracle | blocked_oracle | failed | excluded | Verified | Verified % | Implemented | Implemented % |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | `language_control` | 19 | 0 | 2 | 17 | 0 | 0 | 0 | 0 | 17 | 89.5% | 19 | 100.0% |
-| `objects` | 22 | 0 | 2 | 20 | 0 | 0 | 0 | 0 | 20 | 90.9% | 22 | 100.0% |
+| `objects` | 22 | 0 | 1 | 21 | 0 | 0 | 0 | 0 | 21 | 95.5% | 22 | 100.0% |
 | `procedures` | 9 | 0 | 2 | 7 | 0 | 0 | 0 | 0 | 7 | 77.8% | 9 | 100.0% |
-| `operators_fields` | 29 | 0 | 3 | 26 | 0 | 0 | 0 | 0 | 26 | 89.7% | 29 | 100.0% |
+| `operators_fields` | 29 | 0 | 2 | 27 | 0 | 0 | 0 | 0 | 27 | 93.1% | 29 | 100.0% |
 | `meshing` | 39 | 0 | 3 | 36 | 0 | 0 | 0 | 0 | 36 | 92.3% | 39 | 100.0% |
 | `solvers` | 13 | 0 | 0 | 13 | 0 | 0 | 0 | 0 | 13 | 100.0% | 13 | 100.0% |
-| `materials_constitutive` | 23 | 0 | 2 | 21 | 0 | 0 | 0 | 0 | 21 | 91.3% | 23 | 100.0% |
+| `materials_constitutive` | 23 | 0 | 1 | 22 | 0 | 0 | 0 | 0 | 22 | 95.7% | 23 | 100.0% |
 | `nonlinear` | 8 | 0 | 1 | 7 | 0 | 0 | 0 | 0 | 7 | 87.5% | 8 | 100.0% |
 | `thermal` | 10 | 0 | 0 | 10 | 0 | 0 | 0 | 0 | 10 | 100.0% | 10 | 100.0% |
 | `dynamics` | 7 | 0 | 0 | 7 | 0 | 0 | 0 | 0 | 7 | 100.0% | 7 | 100.0% |
@@ -29,7 +29,7 @@ Authoritative machine-readable data: [`coverage-v1.json`](coverage-v1.json). Acc
 | `formats_io` | 11 | 0 | 1 | 10 | 0 | 0 | 0 | 0 | 10 | 90.9% | 11 | 100.0% |
 | `visualization` | 5 | 0 | 0 | 5 | 0 | 0 | 0 | 0 | 5 | 100.0% | 5 | 100.0% |
 | `negative_and_edge_cases` | 8 | 0 | 0 | 8 | 0 | 0 | 0 | 0 | 8 | 100.0% | 8 | 100.0% |
-| **TOTAL** | **207** | **0** | **17** | **190** | **0** | **0** | **0** | **0** | **190** | **91.8%** | **207** | **100.0%** |
+| **TOTAL** | **207** | **0** | **14** | **193** | **0** | **0** | **0** | **0** | **193** | **93.2%** | **207** | **100.0%** |
 
 ## Items by Domain
 
@@ -84,7 +84,7 @@ Built-in Gibiane data types and finite-element object model.
 | `objects.PROCEDUR` | `PROCEDUR` | Procedure object reference and invocation. | `verified_analytical` |
 | `objects.NUAGE` | `NUAGE` | Point cloud object. | `verified_analytical` |
 | `objects.CHARGEME` | `CHARGEME` | Load case / loading object. | `verified_analytical` |
-| `objects.CONFIGUR` | `CONFIGUR` | Configuration object for analysis options. | `implemented_unverified` |
+| `objects.CONFIGUR` | `CONFIGUR` | Configuration object for analysis options. | `verified_analytical` |
 | `objects.VECTEUR` | `VECTEUR` | Vector object for linear algebra and geometry. | `implemented_unverified` |
 | `objects.DEFORME` | `DEFORME` | Deformed-shape postprocessing result object. | `verified_analytical` |
 
@@ -134,7 +134,7 @@ Field, table, evolution, and generic operator surface.
 | `operators_fields.PSCA` | `PSCA` | PSCA scalar product operator. | `verified_analytical` |
 | `operators_fields.PVEC` | `PVEC` | Compute the vector (cross) product of POINT vectors or CHPOINT/MCHAML fields. | `verified_analytical` |
 | `operators_fields.NOMC` | `NOMC` | NOMC component naming and lookup operator. | `verified_analytical` |
-| `operators_fields.ENLE` | `ENLE` | Remove one or more values at given indices from LISTREEL, LISTENTI, LISTMOTS, or field objects. | `implemented_unverified` |
+| `operators_fields.ENLE` | `ENLE` | Remove one or more values at given indices from LISTREEL, LISTENTI, LISTMOTS, or field objects. | `verified_analytical` |
 | `operators_fields.INSE` | `INSE` | Insert a value or sublist at a given index into LISTREEL, LISTENTI, LISTMOTS, or field objects. | `implemented_unverified` |
 | `operators_fields.DIME` | `DIME` | DIME object dimension query operator. | `verified_analytical` |
 | `operators_fields.TYPE` | `TYPE` | TYPE object type query operator. | `verified_analytical` |
@@ -231,7 +231,7 @@ Material definitions, structural elements, and constitutive laws.
 | `materials_constitutive.solid-3d` | `solid-3d` | Three-dimensional solid continuum formulation. | `verified_analytical` |
 | `materials_constitutive.von-mises-plasticity` | `von-mises-plasticity` | Von Mises elastoplastic constitutive integration. | `verified_analytical` |
 | `materials_constitutive.kinematic-hardening` | `kinematic-hardening` | Kinematic hardening plasticity extension. | `verified_analytical` |
-| `materials_constitutive.viscoelasticity` | `viscoelasticity` | Viscoelastic constitutive behavior. | `implemented_unverified` |
+| `materials_constitutive.viscoelasticity` | `viscoelasticity` | Viscoelastic constitutive behavior. | `verified_analytical` |
 | `materials_constitutive.damage` | `damage` | Continuum damage constitutive behavior. | `verified_analytical` |
 | `materials_constitutive.thermal-isotropic` | `thermal-isotropic` | Isotropic thermal conduction material properties. | `verified_analytical` |
 | `materials_constitutive.thermal-orthotropic` | `thermal-orthotropic` | Orthotropic thermal conduction material properties. | `verified_analytical` |
