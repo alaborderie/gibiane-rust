@@ -1,0 +1,5 @@
+OPTI ECHO 0 ;
+OPTI DIME 2 ELEM SEG2 ;
+A = 0. 0. ; B = 1. 0. ; MO = 'MODE' (DROI 2 A B) 'POREUX' ;
+MESS 'INTERDIT' 1 ;
+FIN ;

@@ -1,0 +1,4 @@
+OPTI ECHO 0 ;
+X = 'A' < 'B' ;
+MESS 'APRES' 1 ;
+FIN ;

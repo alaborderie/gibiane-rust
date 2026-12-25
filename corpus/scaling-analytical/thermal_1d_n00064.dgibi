@@ -1,0 +1,83 @@
+* Uniform steady conduction, adiabatic sides. SI units.
+* gibiane-rust original case thermal_1d_n00064.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 2 'ELEM' 'QUA4' ;
+LL = 1.0 ;
+HH = 0.1 ;
+KK = 10.0 ;
+TG = 300.0 ;
+TD = 400.0 ;
+P1 = 0. 0. ;
+P2 = LL 0. ;
+P3 = LL HH ;
+P4 = 0. HH ;
+LBO = 'DROI' 64 P1 P2 ;
+LRI = 'DROI' 1 P2 P3 ;
+LTO = 'DROI' 64 P3 P4 ;
+LLE = 'DROI' 1 P4 P1 ;
+SUR = 'DALL' LBO LRI LTO LLE ;
+MOD = 'MODE' SUR 'THERMIQUE' ;
+MAT = 'MATE' MOD 'K' KK ;
+CND = 'CONDUCTIVITE' MOD MAT ;
+BL0 = 'BLOQ' 'T' LLE ;
+BL1 = 'BLOQ' 'T' LRI ;
+IMP = ('DEPI' BL0 TG) 'ET' ('DEPI' BL1 TD) ;
+SOL = 'RESO' (CND 'ET' BL0 'ET' BL1) IMP ;
+TF = 'EXCO' SOL 'T' 'T' ;
+V0 = 'EXTR' TF 'T' P1 ;
+VL = 'EXTR' TF 'T' P2 ;
+XM = LL '/' 2. ;
+PMI = 'POIN' LBO 'PROC' (XM 0.) ;
+VM = 'EXTR' TF 'T' PMI ;
+GR = 'GRAD' MOD TF ;
+GX = 'EXCO' GR 'T,X' ;
+GY = 'EXCO' GR 'T,Y' ;
+MK = 0. '-' KK ;
+QMIN = MK '*' ('MAXI' GX) ;
+QMAX = MK '*' ('MINI' GX) ;
+QMAG = 'ABS' QMIN ;
+GYA = 'MAXI' GY 'ABS' ;
+TMIN = 'MINI' TF ;
+TMAX = 'MAXI' TF ;
+RL = 'MAXI' ('RESU' ('REAC' BL0 SOL)) ;
+RR = 'MAXI' ('RESU' ('REAC' BL1 SOL)) ;
+'MESS' 'GBM t_0 ='
+  ('CHAI' 'FORMAT' '(E23.15)' V0) ;
+'MESS' 'GBM t_l ='
+  ('CHAI' 'FORMAT' '(E23.15)' VL) ;
+'MESS' 'GBM t_mid ='
+  ('CHAI' 'FORMAT' '(E23.15)' VM) ;
+'MESS' 'GBM qx_min ='
+  ('CHAI' 'FORMAT' '(E23.15)' QMIN) ;
+'MESS' 'GBM qx_max ='
+  ('CHAI' 'FORMAT' '(E23.15)' QMAX) ;
+'MESS' 'GBM q_mag ='
+  ('CHAI' 'FORMAT' '(E23.15)' QMAG) ;
+'MESS' 'GBM gy_amax ='
+  ('CHAI' 'FORMAT' '(E23.15)' GYA) ;
+'MESS' 'GBM t_min ='
+  ('CHAI' 'FORMAT' '(E23.15)' TMIN) ;
+'MESS' 'GBM t_max ='
+  ('CHAI' 'FORMAT' '(E23.15)' TMAX) ;
+'MESS' 'GBM r_left ='
+  ('CHAI' 'FORMAT' '(E23.15)' RL) ;
+'MESS' 'GBM r_right ='
+  ('CHAI' 'FORMAT' '(E23.15)' RR) ;
+PC = (0.25 '*' LL) 0. ;
+PP = 'POIN' LBO 'PROC' PC ;
+TP = 'EXTR' TF 'T' PP ;
+'MESS' 'GBM t_q1 ='
+  ('CHAI' 'FORMAT' '(E23.15)' TP) ;
+PC = (0.75 '*' LL) 0. ;
+PP = 'POIN' LBO 'PROC' PC ;
+TP = 'EXTR' TF 'T' PP ;
+'MESS' 'GBM t_q3 ='
+  ('CHAI' 'FORMAT' '(E23.15)' TP) ;
+XNEL = 1. '*' ('NBEL' SUR) ;
+XNNO = 1. '*' ('NBNO' SUR) ;
+'MESS' 'GBM n_el ='
+  ('CHAI' 'FORMAT' '(E23.15)' XNEL) ;
+'MESS' 'GBM n_no ='
+  ('CHAI' 'FORMAT' '(E23.15)' XNNO) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

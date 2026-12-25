@@ -1,0 +1,15 @@
+* Negative: RESO without any BLOQ, unbalanced load.
+* Original case of the gibiane-rust project. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 3 'ELEM' 'SEG2' ;
+P1 = 0. 0. 0. ;
+P2 = 1. 0. 0. ;
+LIG = 'DROI' 2 P1 P2 ;
+MO1 = 'MODE' LIG 'MECANIQUE' 'ELASTIQUE' 'BARR' ;
+MA1 = 'MATE' MO1 'YOUN' 210.E9 'NU' 0.3 'SECT' 0.01 ;
+RI1 = 'RIGI' MO1 MA1 ;
+F1 = 'FORC' 'FX' 1000.0 P2 ;
+U1 = 'RESO' RI1 F1 ;
+'MESS' 'GBM reached = 1.0' ;
+'MESS' 'GBM_END' ;
+'FIN' ;

@@ -1,0 +1,5 @@
+OPTI ECHO 0 DIME 2 ELEM SEG2 ;
+A = 0. 0. ; B = 1. 0. ; C = 2. 0. ; D = 1. 1. ;
+L = DROI 2 A C ;
+R = PRECONT L 'TENS' -1. 'ANCR' A ;
+MESS 'APRES' 1 ;

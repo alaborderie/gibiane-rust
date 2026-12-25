@@ -1,0 +1,27 @@
+* Damped oscillator at its natural pulsation.
+* Original case of the gibiane-rust project. SI units: kg, N/m, N.s/m, N, m.
+* Cast3M syntax and conventions: see docs/harmonic-response.md.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 2 'ELEM' 'SEG2' ;
+P1 = 0. 0. ;
+MM = 2.0 ;
+KK = 800.0 ;
+CC = 4.0 ;
+FF = 10.0 ;
+W = 20. ;
+KS = 'RIGI' 'UX' KK P1 ;
+MS = 'MASS' 'UX' MM P1 ;
+CS = 'AMOR' (CC '/' KK) KS ;
+KT = ('IMPE' KS 'RAIDEUR') 'ET' ('IMPE' MS W 'MASSE') 'ET'
+  ('IMPE' CS W 'AMORTISSEMENT') ;
+U = 'RESO' KT ('FORC' 'FX' FF P1) ;
+UR = 'EXTR' U 'UX' P1 ;
+UI = 'EXTR' U 'IUX' P1 ;
+AMP = ((UR '*' UR) '+' (UI '*' UI)) '**' 0.5 ;
+PHA = 'ATG' UI UR ;
+'MESS' 'GBM ur =' ('CHAI' 'FORMAT' '(E23.15)' UR) ;
+'MESS' 'GBM ui =' ('CHAI' 'FORMAT' '(E23.15)' UI) ;
+'MESS' 'GBM amp =' ('CHAI' 'FORMAT' '(E23.15)' AMP) ;
+'MESS' 'GBM phase =' ('CHAI' 'FORMAT' '(E23.15)' PHA) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

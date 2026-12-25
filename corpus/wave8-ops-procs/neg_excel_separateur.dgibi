@@ -1,0 +1,6 @@
+OPTI ECHO 0 ;
+E = (EVOL 'MANU' 'TEMPS' (PROG 0. 0.5) 'U' (PROG 1. -2.25)) ET (EVOL 'MANU' 'X' (PROG 3.) 'a;b' (PROG 1.E-3)) ;
+L = PROG 1. 2. 3. ; N = LECT 4 5 ; W = MOTS 'un' 'deux' 'tr;ois' ;
+@EXCEL1 L 'SEPA' 'TRUC' 'x.csv' ;
+MESS 'APRES' 1 ;
+FIN ;

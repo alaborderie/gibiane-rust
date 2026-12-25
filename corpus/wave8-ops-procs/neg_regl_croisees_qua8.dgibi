@@ -1,0 +1,5 @@
+OPTI ECHO 0 ;
+OPTI DIME 2 ELEM QUA8 ; A = 0. 0. ; B = 2. 0. ; C = 0. 1. ; D = 2. -0.1 ;
+S = REGL 1 (DROI 1 A B) (DROI 1 C D) ;
+MESS 'APRES' 1 ;
+FIN ;

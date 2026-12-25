@@ -1,0 +1,12 @@
+* wave8 ksig_coq2_cylinder: original, clean-room.
+OPTI ECHO 0 ;
+OPTI DIME 2 ELEM SEG2 MODE AXIS ;
+A = 1.0 0. ; B = 1.0 0.4 ; L = DROI 80 A B ;
+MO = MODE L MECANIQUE ELASTIQUE COQ2 ;
+MA = MATE MO YOUN 200000000000.0 NU 0.3 EPAI 0.01 ;
+K = RIGI MO MA ; U = RESO (K ET (BLOQ UZ A)) (FORC FZ -1. B) ;
+KS = KSIG MO (SIGM MO MA U) MA ;
+T = VIBR 'PROCHE' 0.1 (K ET (BLOQ UZ A) ET (BLOQ UR (A ET B))) (KS * -1.) ;
+F = T.MODES.1.FREQUENCE ; NC = ((2. * 3.141592653589793 * F) ** 2) / (2. * 3.141592653589793 * 1.0) ;
+MESS 'GBM' 'NC' '=' NC ;
+FIN ;

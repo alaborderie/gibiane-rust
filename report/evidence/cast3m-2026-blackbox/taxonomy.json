@@ -1,0 +1,5585 @@
+{
+ "note": "first_failure counts the error that stopped each execution. static_* counts words naming a catalogued operator the binary does not know: a heuristic, not a run.",
+ "categories": {
+  "erre_raised": 10,
+  "missing_file": 4,
+  "missing_keyword_or_option": 276,
+  "missing_operator": 301,
+  "operator_gap_arithmetic": 1,
+  "operator_gap_mesh": 61,
+  "operator_gap_model": 69,
+  "operator_gap_operand": 257,
+  "operator_gap_value": 52,
+  "parse_syntax": 215,
+  "undefined_word": 7,
+  "unsupported_element_or_formulation": 266
+ },
+ "first_failure": {
+  "erre_raised": [
+   {
+    "name": "ERRE 0",
+    "scripts": 8
+   },
+   {
+    "name": "ERRE 5",
+    "scripts": 2
+   }
+  ],
+  "missing_file": [
+   {
+    "name": "<auxiliary file>",
+    "scripts": 4
+   }
+  ],
+  "missing_keyword_or_option": [
+   {
+    "name": "CHAN: CHAN vers QUAF",
+    "scripts": 108
+   },
+   {
+    "name": "VOLU: VOLU sans TRAN ni ROTA",
+    "scripts": 66
+   },
+   {
+    "name": "MANU: MANU CHML",
+    "scripts": 12
+   },
+   {
+    "name": "MANU: MANU RIGI",
+    "scripts": 11
+   },
+   {
+    "name": "VALE: VALE PREC",
+    "scripts": 11
+   },
+   {
+    "name": "OPTI: option NORM",
+    "scripts": 9
+   },
+   {
+    "name": "OPTI: OPTI ELEM RAC2",
+    "scripts": 8
+   },
+   {
+    "name": "OPTI: OPTI ELEM LIA4",
+    "scripts": 5
+   },
+   {
+    "name": "MATE: parametre YOUN variable (EVOLUTIO)",
+    "scripts": 4
+   },
+   {
+    "name": "-: indice de TABLE de type TABLE",
+    "scripts": 2
+   },
+   {
+    "name": "COUL: COUL : un EVOLUTIO n'a pas de couleur ici",
+    "scripts": 2
+   },
+   {
+    "name": "DALL: DALL SPHE",
+    "scripts": 2
+   },
+   {
+    "name": "EVOL: cette option de EVOL (MANU et CHPO sont disponibles)",
+    "scripts": 2
+   },
+   {
+    "name": "MANU: MANU PY13",
+    "scripts": 2
+   },
+   {
+    "name": "MATE: parametre C variable (EVOLUTIO)",
+    "scripts": 2
+   },
+   {
+    "name": "OPTI: OPTI ELEM POLY",
+    "scripts": 2
+   },
+   {
+    "name": "OPTI: OPTI ELEM PR15",
+    "scripts": 2
+   },
+   {
+    "name": "PASA: GRANDS_DEPLACEMENTS pour POUT",
+    "scripts": 2
+   },
+   {
+    "name": "ROTA: balayage d'un noeud situe sur l'axe de rotation",
+    "scripts": 2
+   },
+   {
+    "name": "TOUR: deplacement de DEPL",
+    "scripts": 2
+   },
+   {
+    "name": "VALE: VALE PETI",
+    "scripts": 2
+   },
+   {
+    "name": "VOLU: balayage d'un noeud situe sur l'axe de rotation",
+    "scripts": 2
+   },
+   {
+    "name": "**: operation sur un MCHAML dont K ou RHO est une EVOLUTIO",
+    "scripts": 1
+   },
+   {
+    "name": "*: operation sur un MCHAML dont K ou RHO est une EVOLUTIO",
+    "scripts": 1
+   },
+   {
+    "name": "+: operation sur un MCHAML dont K ou RHO est une EVOLUTIO",
+    "scripts": 1
+   },
+   {
+    "name": "-: operation sur un MCHAML dont K ou RHO est une EVOLUTIO",
+    "scripts": 1
+   },
+   {
+    "name": "CHAN: CHAN de CUB8 vers TET4",
+    "scripts": 1
+   },
+   {
+    "name": "CHAN: CHAN de QUA8 vers TRI6",
+    "scripts": 1
+   },
+   {
+    "name": "IPOL: IPOL autre que lineaire",
+    "scripts": 1
+   },
+   {
+    "name": "MANU: MANU SUPE",
+    "scripts": 1
+   },
+   {
+    "name": "OPTI: OPTI ELEM RAC3",
+    "scripts": 1
+   },
+   {
+    "name": "OPTI: OPTI ELEM RAP3",
+    "scripts": 1
+   },
+   {
+    "name": "OPTI: option OMBR",
+    "scripts": 1
+   },
+   {
+    "name": "OPTI: option POLI",
+    "scripts": 1
+   },
+   {
+    "name": "PASA: GRANDS_DEPLACEMENTS pour COQ2",
+    "scripts": 1
+   },
+   {
+    "name": "PLUS: deplacement de DEPL",
+    "scripts": 1
+   },
+   {
+    "name": "VALE: VALE ASSI",
+    "scripts": 1
+   },
+   {
+    "name": "VOLU: VOLU a partir de TRI6 sans OPTI ELEM TE10 : le prisme quadratique PR15 n'existe pas ici",
+    "scripts": 1
+   }
+  ],
+  "missing_operator": [
+   {
+    "name": "VENV",
+    "scripts": 50
+   },
+   {
+    "name": "FACE",
+    "scripts": 29
+   },
+   {
+    "name": "VARI",
+    "scripts": 25
+   },
+   {
+    "name": "BRUI",
+    "scripts": 13
+   },
+   {
+    "name": "HOMO",
+    "scripts": 11
+   },
+   {
+    "name": "DEPL",
+    "scripts": 9
+   },
+   {
+    "name": "RACC",
+    "scripts": 9
+   },
+   {
+    "name": "TOPOPTIM",
+    "scripts": 9
+   },
+   {
+    "name": "TASS",
+    "scripts": 8
+   },
+   {
+    "name": "EXECRXT",
+    "scripts": 7
+   },
+   {
+    "name": "VIDE",
+    "scripts": 7
+   },
+   {
+    "name": "CER3",
+    "scripts": 6
+   },
+   {
+    "name": "TRIA",
+    "scripts": 6
+   },
+   {
+    "name": "BIBLIO",
+    "scripts": 5
+   },
+   {
+    "name": "PAVE",
+    "scripts": 5
+   },
+   {
+    "name": "ARET",
+    "scripts": 4
+   },
+   {
+    "name": "G_ULTIFR",
+    "scripts": 4
+   },
+   {
+    "name": "@REPERE",
+    "scripts": 3
+   },
+   {
+    "name": "BORN",
+    "scripts": 3
+   },
+   {
+    "name": "EXCE",
+    "scripts": 3
+   },
+   {
+    "name": "OBJE",
+    "scripts": 3
+   },
+   {
+    "name": "POSI",
+    "scripts": 3
+   },
+   {
+    "name": "PSIP",
+    "scripts": 3
+   },
+   {
+    "name": "SYMT",
+    "scripts": 3
+   },
+   {
+    "name": "APPU",
+    "scripts": 2
+   },
+   {
+    "name": "COLL",
+    "scripts": 2
+   },
+   {
+    "name": "DEADUTIL",
+    "scripts": 2
+   },
+   {
+    "name": "DOMA",
+    "scripts": 2
+   },
+   {
+    "name": "DYNAMIC",
+    "scripts": 2
+   },
+   {
+    "name": "LIGN",
+    "scripts": 2
+   },
+   {
+    "name": "QUEL",
+    "scripts": 2
+   },
+   {
+    "name": "REGE",
+    "scripts": 2
+   },
+   {
+    "name": "UNIQ",
+    "scripts": 2
+   },
+   {
+    "name": "@DESLIS",
+    "scripts": 1
+   },
+   {
+    "name": "@FIS_3DS",
+    "scripts": 1
+   },
+   {
+    "name": "@INTLIN",
+    "scripts": 1
+   },
+   {
+    "name": "@MATETHM",
+    "scripts": 1
+   },
+   {
+    "name": "@MOD",
+    "scripts": 1
+   },
+   {
+    "name": "@MODTRI",
+    "scripts": 1
+   },
+   {
+    "name": "@RCCMCO2",
+    "scripts": 1
+   },
+   {
+    "name": "ARCGAU",
+    "scripts": 1
+   },
+   {
+    "name": "ASSI",
+    "scripts": 1
+   },
+   {
+    "name": "BGMO",
+    "scripts": 1
+   },
+   {
+    "name": "BIOT",
+    "scripts": 1
+   },
+   {
+    "name": "CHOI",
+    "scripts": 1
+   },
+   {
+    "name": "COMP",
+    "scripts": 1
+   },
+   {
+    "name": "CONG",
+    "scripts": 1
+   },
+   {
+    "name": "COQ2MAS",
+    "scripts": 1
+   },
+   {
+    "name": "COUL",
+    "scripts": 1
+   },
+   {
+    "name": "COUP",
+    "scripts": 1
+   },
+   {
+    "name": "COUR",
+    "scripts": 1
+   },
+   {
+    "name": "DEBI",
+    "scripts": 1
+   },
+   {
+    "name": "DREXUS",
+    "scripts": 1
+   },
+   {
+    "name": "DROI",
+    "scripts": 1
+   },
+   {
+    "name": "ETG",
+    "scripts": 1
+   },
+   {
+    "name": "EXPLORER",
+    "scripts": 1
+   },
+   {
+    "name": "EXTE",
+    "scripts": 1
+   },
+   {
+    "name": "FLAM",
+    "scripts": 1
+   },
+   {
+    "name": "FORM",
+    "scripts": 1
+   },
+   {
+    "name": "FRON",
+    "scripts": 1
+   },
+   {
+    "name": "FTRAN",
+    "scripts": 1
+   },
+   {
+    "name": "GAMM",
+    "scripts": 1
+   },
+   {
+    "name": "IDENTI",
+    "scripts": 1
+   },
+   {
+    "name": "IMPF",
+    "scripts": 1
+   },
+   {
+    "name": "INCL",
+    "scripts": 1
+   },
+   {
+    "name": "INDI",
+    "scripts": 1
+   },
+   {
+    "name": "MESU",
+    "scripts": 1
+   },
+   {
+    "name": "MOCA",
+    "scripts": 1
+   },
+   {
+    "name": "NLIN",
+    "scripts": 1
+   },
+   {
+    "name": "NOMM",
+    "scripts": 1
+   },
+   {
+    "name": "ORDO",
+    "scripts": 1
+   },
+   {
+    "name": "OSCI",
+    "scripts": 1
+   },
+   {
+    "name": "OUBL",
+    "scripts": 1
+   },
+   {
+    "name": "PARA",
+    "scripts": 1
+   },
+   {
+    "name": "PART",
+    "scripts": 1
+   },
+   {
+    "name": "PRIM",
+    "scripts": 1
+   },
+   {
+    "name": "PROB",
+    "scripts": 1
+   },
+   {
+    "name": "PSMO",
+    "scripts": 1
+   },
+   {
+    "name": "PSRS",
+    "scripts": 1
+   },
+   {
+    "name": "QUADRATU",
+    "scripts": 1
+   },
+   {
+    "name": "RAFF",
+    "scripts": 1
+   },
+   {
+    "name": "SIGN",
+    "scripts": 1
+   },
+   {
+    "name": "SIMP",
+    "scripts": 1
+   },
+   {
+    "name": "TEXT",
+    "scripts": 1
+   },
+   {
+    "name": "VERM",
+    "scripts": 1
+   },
+   {
+    "name": "VLOC",
+    "scripts": 1
+   },
+   {
+    "name": "VSUR",
+    "scripts": 1
+   },
+   {
+    "name": "WEIP",
+    "scripts": 1
+   }
+  ],
+  "operator_gap_arithmetic": [
+   {
+    "name": "**: resultat non fini (division par zero ou hors domaine)",
+    "scripts": 1
+   }
+  ],
+  "operator_gap_mesh": [
+   {
+    "name": "TRAN: ligne discontinue ou mal orientee",
+    "scripts": 16
+   },
+   {
+    "name": "CERC: CERC : les deux points ne sont pas a egale distance du centre",
+    "scripts": 15
+   },
+   {
+    "name": "SURF: ligne ramifiee ou mal orientee",
+    "scripts": 6
+   },
+   {
+    "name": "REGL: le maillage doit etre une ligne",
+    "scripts": 4
+   },
+   {
+    "name": "TRAN: ligne ramifiee ou mal orientee",
+    "scripts": 3
+   },
+   {
+    "name": "C: CERC : les deux points ne sont pas a egale distance du centre",
+    "scripts": 2
+   },
+   {
+    "name": "C: CERC : points alignes avec le centre, arc indetermine",
+    "scripts": 2
+   },
+   {
+    "name": "D: ligne de longueur nulle",
+    "scripts": 2
+   },
+   {
+    "name": "DROI: ligne de longueur nulle",
+    "scripts": 2
+   },
+   {
+    "name": "ENVE: ENVE : le maillage doit etre un volume",
+    "scripts": 2
+   },
+   {
+    "name": "REGL: ligne discontinue ou mal orientee",
+    "scripts": 2
+   },
+   {
+    "name": "CERC: CERC : points alignes avec le centre, arc indetermine",
+    "scripts": 1
+   },
+   {
+    "name": "COUT: cote non compose de SEG2 alors que OPTI ELEM l'exige",
+    "scripts": 1
+   },
+   {
+    "name": "DROI: densite nulle ou negative : donner OPTI DENS, DINI ou DFIN",
+    "scripts": 1
+   },
+   {
+    "name": "ORIE: ORIE : le maillage doit etre une surface ou un volume",
+    "scripts": 1
+   },
+   {
+    "name": "VOLU: densite nulle ou negative : donner OPTI DENS, DINI ou DFIN",
+    "scripts": 1
+   }
+  ],
+  "operator_gap_model": [
+   {
+    "name": "MODE: une formulation MECANIQUE commence par ELASTIQUE",
+    "scripts": 33
+   },
+   {
+    "name": "MATE: parametre YOUN inconnu pour ce modele",
+    "scripts": 17
+   },
+   {
+    "name": "MATE: parametre ALPH inconnu pour ce modele",
+    "scripts": 6
+   },
+   {
+    "name": "MATE: parametre TALP inconnu pour ce modele",
+    "scripts": 4
+   },
+   {
+    "name": "MATE: parametre EXCE inconnu pour ce modele",
+    "scripts": 2
+   },
+   {
+    "name": "MATE: parametre TINI inconnu pour ce modele",
+    "scripts": 2
+   },
+   {
+    "name": "AMOR: parametre VISQ absent du materiau pour les elements CU20",
+    "scripts": 1
+   },
+   {
+    "name": "MATE: ENDOMMAGEMENT : ATRA = <TOKEN> doit etre <TOKEN>",
+    "scripts": 1
+   },
+   {
+    "name": "MATE: parametre ECRO inconnu pour ce modele",
+    "scripts": 1
+   },
+   {
+    "name": "MATE: parametre E_IN inconnu pour ce modele",
+    "scripts": 1
+   },
+   {
+    "name": "MATE: parametre LCAR inconnu pour ce modele",
+    "scripts": 1
+   }
+  ],
+  "operator_gap_operand": [
+   {
+    "name": "*: operation impossible entre <FLOTTANT> et POINT",
+    "scripts": 24
+   },
+   {
+    "name": "DROI: operande en trop : <ENTIER>",
+    "scripts": 18
+   },
+   {
+    "name": "ELIM: aucun resultat a affecter",
+    "scripts": 14
+   },
+   {
+    "name": "*: operation impossible entre <ENTIER> et POINT",
+    "scripts": 8
+   },
+   {
+    "name": "*: operation impossible entre POINT et <FLOTTANT>",
+    "scripts": 8
+   },
+   {
+    "name": "D: operande en trop : <ENTIER>",
+    "scripts": 8
+   },
+   {
+    "name": "D: operande en trop : <FLOTTANT>",
+    "scripts": 8
+   },
+   {
+    "name": "INTG: on attend un operande de type MMODEL, on a : EVOLUTIO",
+    "scripts": 8
+   },
+   {
+    "name": "PROG: element refuse : <STR>",
+    "scripts": 8
+   },
+   {
+    "name": "NOMC: on attend un operande de type MCHAML, on a : <STR>",
+    "scripts": 7
+   },
+   {
+    "name": "C: on attend un operande de type POINT, on a : MAILLAGE",
+    "scripts": 6
+   },
+   {
+    "name": "DROI: operande en trop : <FLOTTANT>",
+    "scripts": 6
+   },
+   {
+    "name": "OPTI: on attend un nom d'option, pas LISTMOTS",
+    "scripts": 6
+   },
+   {
+    "name": "-: operande en trop : <STR>",
+    "scripts": 5
+   },
+   {
+    "name": "BLOQ: on attend un operande de type <STR>, on a : <TOKEN>",
+    "scripts": 5
+   },
+   {
+    "name": "DALL: OPTI ELEM TET4 ne permet pas de creer une surface",
+    "scripts": 5
+   },
+   {
+    "name": "LIST: aucun resultat a affecter",
+    "scripts": 5
+   },
+   {
+    "name": "COUT: on attend un operande de type MAILLAGE, on a : POINT",
+    "scripts": 4
+   },
+   {
+    "name": "ET: union impossible entre LISTREEL et <FLOTTANT>",
+    "scripts": 4
+   },
+   {
+    "name": "SOMM: on attend un operande de type EVOLUTIO, on a : LISTREEL",
+    "scripts": 4
+   },
+   {
+    "name": "*: operation impossible entre RIGIDITE et CHPOINT",
+    "scripts": 3
+   },
+   {
+    "name": "-: on ne peut pas indicer : <ENTIER>",
+    "scripts": 3
+   },
+   {
+    "name": "-: operande en trop : FLAM",
+    "scripts": 3
+   },
+   {
+    "name": "C: on attend un operande de type POINT, on a : <TOKEN>",
+    "scripts": 3
+   },
+   {
+    "name": "CERC: on attend un operande de type POINT, on a : <ENTIER>",
+    "scripts": 3
+   },
+   {
+    "name": "EGA: comparaison impossible entre LOGIQUE et N",
+    "scripts": 3
+   },
+   {
+    "name": "POIN: il manque un operande de type ENTIER",
+    "scripts": 3
+   },
+   {
+    "name": "SURF: OPTI ELEM TET4 ne permet pas de creer une surface",
+    "scripts": 3
+   },
+   {
+    "name": "-: <n> resultat(s) pour <n> nom(s) a gauche de =",
+    "scripts": 2
+   },
+   {
+    "name": "-: operande en trop : CHPOINT",
+    "scripts": 2
+   },
+   {
+    "name": "/: operation impossible entre <STR> et <STR>",
+    "scripts": 2
+   },
+   {
+    "name": "CHAN: on attend un operande de type MMODEL, on a : MAILLAGE",
+    "scripts": 2
+   },
+   {
+    "name": "EXTR: on attend un operande de type LISTENTI, on a : <TOKEN>",
+    "scripts": 2
+   },
+   {
+    "name": "INTG: on attend un operande de type MMODEL, on a : <STR>",
+    "scripts": 2
+   },
+   {
+    "name": "MOIN: on attend un operande de type <TOKEN>, on a : <TOKEN>",
+    "scripts": 2
+   },
+   {
+    "name": "NUAG: NUAG attend un nom, pas *",
+    "scripts": 2
+   },
+   {
+    "name": "ORDO: on attend un operande de type LISTENTI, on a : MAILLAGE",
+    "scripts": 2
+   },
+   {
+    "name": "POIN: <n> coordonnee(s) donnee(s) en dimension <n>",
+    "scripts": 2
+   },
+   {
+    "name": "POIN: POIN N attend un maillage de POI1 ou de SEG2",
+    "scripts": 2
+   },
+   {
+    "name": "ROTA: OPTI ELEM SEG2 ne permet pas de creer une surface",
+    "scripts": 2
+   },
+   {
+    "name": "TRAN: OPTI ELEM TET4 ne permet pas de creer une surface",
+    "scripts": 2
+   },
+   {
+    "name": "TRAN: operande en trop : <FLOTTANT>",
+    "scripts": 2
+   },
+   {
+    "name": "+: operation impossible entre EVOLUTIO et EVOLUTIO",
+    "scripts": 1
+   },
+   {
+    "name": "+: operation impossible entre LISTREEL et LISTENTI",
+    "scripts": 1
+   },
+   {
+    "name": "-: operande en trop : DIRE",
+    "scripts": 1
+   },
+   {
+    "name": "-: operande en trop : IMPR",
+    "scripts": 1
+   },
+   {
+    "name": "-: operande en trop : LISTREEL",
+    "scripts": 1
+   },
+   {
+    "name": "-: operande en trop : Y",
+    "scripts": 1
+   },
+   {
+    "name": "/: operation impossible entre POINT et <ENTIER>",
+    "scripts": 1
+   },
+   {
+    "name": "/: operation impossible entre POINT et <FLOTTANT>",
+    "scripts": 1
+   },
+   {
+    "name": ">: comparaison impossible entre LISTREEL et <FLOTTANT>",
+    "scripts": 1
+   },
+   {
+    "name": "AMOR: AMOR attend un FLOTTANT devant chaque RIGIDITE",
+    "scripts": 1
+   },
+   {
+    "name": "CERC: on attend un operande de type POINT, on a : <STR>",
+    "scripts": 1
+   },
+   {
+    "name": "CHAI: CHAI refuse <",
+    "scripts": 1
+   },
+   {
+    "name": "CHAN: on attend un operande de type MAILLAGE, on a : <STR>",
+    "scripts": 1
+   },
+   {
+    "name": "D: il manque un operande de type <TOKEN>",
+    "scripts": 1
+   },
+   {
+    "name": "DALL: OPTI ELEM PYR5 ne permet pas de creer une surface",
+    "scripts": 1
+   },
+   {
+    "name": "DEDU: on attend un operande de type CHPOINT, on a : <TOKEN>",
+    "scripts": 1
+   },
+   {
+    "name": "DESS: DESS attend une EVOLUTIO non vide",
+    "scripts": 1
+   },
+   {
+    "name": "ELEM: on attend un operande de type MAILLAGE, on a : AIDE",
+    "scripts": 1
+   },
+   {
+    "name": "ELIM: donner un critere de distance ou OPTI DENS",
+    "scripts": 1
+   },
+   {
+    "name": "ET: il faut un operande de chaque cote",
+    "scripts": 1
+   },
+   {
+    "name": "ET: union impossible entre LISTMOTS et <STR>",
+    "scripts": 1
+   },
+   {
+    "name": "ET: union impossible entre LISTREEL et <ENTIER>",
+    "scripts": 1
+   },
+   {
+    "name": "EVOL: operande refuse : LISTMOTS",
+    "scripts": 1
+   },
+   {
+    "name": "EXIS: recherche impossible de * dans POINT",
+    "scripts": 1
+   },
+   {
+    "name": "MATE: parametre K variable : on attend EVOL 'MANU' 'T' ... '<STR>' ..., pas '<STR>' et '<STR>'",
+    "scripts": 1
+   },
+   {
+    "name": "NUAG: NUAG attend un nom, pas <FLOTTANT>",
+    "scripts": 1
+   },
+   {
+    "name": "NUAG: NUAG attend un nom, pas CHPOINT",
+    "scripts": 1
+   },
+   {
+    "name": "NUAG: NUAG attend un nom, pas LISTREEL",
+    "scripts": 1
+   },
+   {
+    "name": "OPTI: on attend un nom d'option, pas <FLOTTANT>",
+    "scripts": 1
+   },
+   {
+    "name": "OPTI: option PQ sans valeur",
+    "scripts": 1
+   },
+   {
+    "name": "OPTI: option SAVI sans valeur",
+    "scripts": 1
+   },
+   {
+    "name": "PREC: on attend un operande de type <TOKEN>, on a : <TOKEN>",
+    "scripts": 1
+   },
+   {
+    "name": "PRES: il manque un operande de type MAILLAGE",
+    "scripts": 1
+   },
+   {
+    "name": "PVEC: il manque un operande de type POINT",
+    "scripts": 1
+   },
+   {
+    "name": "REMP: on attend un operande de type <TOKEN>, on a : <STR>",
+    "scripts": 1
+   },
+   {
+    "name": "SI: il manque un operande de type LOGIQUE",
+    "scripts": 1
+   },
+   {
+    "name": "SIGM: on attend un operande de type MMODEL, on a : <STR>",
+    "scripts": 1
+   },
+   {
+    "name": "SORT: on attend un operande de type MAILLAGE, on a : <STR>",
+    "scripts": 1
+   },
+   {
+    "name": "SOUR: on attend un operande de type FLOTTANT, on a : CHPOINT",
+    "scripts": 1
+   },
+   {
+    "name": "SURF: OPTI ELEM SEG2 ne permet pas de creer une surface",
+    "scripts": 1
+   },
+   {
+    "name": "SYME: SYME DROI attend <n> point(s)",
+    "scripts": 1
+   },
+   {
+    "name": "TRAC: TRAC : un champ se trace sur un MAILLAGE ou une DEFORME",
+    "scripts": 1
+   },
+   {
+    "name": "TRAC: aucun resultat a affecter",
+    "scripts": 1
+   },
+   {
+    "name": "TRAN: operande en trop : <ENTIER>",
+    "scripts": 1
+   }
+  ],
+  "operator_gap_value": [
+   {
+    "name": "ENTI: '<STR>' n'est pas un nombre",
+    "scripts": 6
+   },
+   {
+    "name": "COTE: cote <n> inconnu : ce maillage en a <n>",
+    "scripts": 5
+   },
+   {
+    "name": "ELEM: aucun element ne correspond",
+    "scripts": 5
+   },
+   {
+    "name": "COUL: couleur inconnue : FACE",
+    "scripts": 4
+   },
+   {
+    "name": "COUL: couleur inconnue : DIRE",
+    "scripts": 3
+   },
+   {
+    "name": "OPTI: OPTI MODE PLAN impossible en dimension <n>",
+    "scripts": 3
+   },
+   {
+    "name": "POIN: point <n> demande, le maillage en a <n>",
+    "scripts": 3
+   },
+   {
+    "name": "OPTI: OPTI MODE AXIS impossible en dimension <n>",
+    "scripts": 2
+   },
+   {
+    "name": "*: composante D11 absente du second MCHAML",
+    "scripts": 1
+   },
+   {
+    "name": "-: indice absent de la TABLE : <STR>",
+    "scripts": 1
+   },
+   {
+    "name": "BLOQ: inconnue non reconnue : TINF",
+    "scripts": 1
+   },
+   {
+    "name": "COUL: couleur inconnue : BOUT",
+    "scripts": 1
+   },
+   {
+    "name": "COUL: couleur inconnue : CUBT",
+    "scripts": 1
+   },
+   {
+    "name": "DEPI: DEPI : le champ ne donne pas UY a tous les noeuds lies",
+    "scripts": 1
+   },
+   {
+    "name": "ENTI: 'BRUI' n'est pas un nombre",
+    "scripts": 1
+   },
+   {
+    "name": "ENTI: 'PROCHE' n'est pas un nombre",
+    "scripts": 1
+   },
+   {
+    "name": "ENTI: 'SUPE' n'est pas un nombre",
+    "scripts": 1
+   },
+   {
+    "name": "EVOL: composante TURQ absente du CHPOINT (SCAL)",
+    "scripts": 1
+   },
+   {
+    "name": "EXCO: composante FR absente du champ",
+    "scripts": 1
+   },
+   {
+    "name": "EXTR: aucune liste nommee LEGX",
+    "scripts": 1
+   },
+   {
+    "name": "EXTR: aucune liste nommee STYL",
+    "scripts": 1
+   },
+   {
+    "name": "INTE: INTE : aucun element commun",
+    "scripts": 1
+   },
+   {
+    "name": "MATE: parametre K variable : valeurs finies et positives",
+    "scripts": 1
+   },
+   {
+    "name": "PASA: entre t = <TOKEN> et t = <TOKEN>",
+    "scripts": 1
+   },
+   {
+    "name": "PERSO1: indice absent de la TABLE : <STR>",
+    "scripts": 1
+   },
+   {
+    "name": "RELA: inconnue non reconnue : MILI",
+    "scripts": 1
+   },
+   {
+    "name": "RIGI: inconnue non reconnue : SUPE",
+    "scripts": 1
+   },
+   {
+    "name": "VECT: couleur inconnue : FX",
+    "scripts": 1
+   },
+   {
+    "name": "VECT: couleur inconnue : UX",
+    "scripts": 1
+   }
+  ],
+  "parse_syntax": [
+   {
+    "name": "caractere inattendu : $",
+    "scripts": 201
+   },
+   {
+    "name": "on attend un nom avant =, pas <n>",
+    "scripts": 4
+   },
+   {
+    "name": "instruction incomplete",
+    "scripts": 3
+   },
+   {
+    "name": "element inattendu : )",
+    "scripts": 2
+   },
+   {
+    "name": "FINS sans debut de bloc",
+    "scripts": 1
+   },
+   {
+    "name": "bloc SINON jamais ferme",
+    "scripts": 1
+   },
+   {
+    "name": "blocs mal imbriques",
+    "scripts": 1
+   },
+   {
+    "name": "caractere inattendu : \u00a3",
+    "scripts": 1
+   },
+   {
+    "name": "on attend <TOKEN>",
+    "scripts": 1
+   }
+  ],
+  "undefined_word": [
+   {
+    "name": "in ?",
+    "scripts": 4
+   },
+   {
+    "name": "in PROJ",
+    "scripts": 2
+   },
+   {
+    "name": "in *",
+    "scripts": 1
+   }
+  ],
+  "unsupported_element_or_formulation": [
+   {
+    "name": "MODE: comportement ou element VISC dans MODE",
+    "scripts": 38
+   },
+   {
+    "name": "MODE: comportement ou element NON_ dans MODE",
+    "scripts": 23
+   },
+   {
+    "name": "MODE: formulation EULE",
+    "scripts": 17
+   },
+   {
+    "name": "OPTI: OPTI MODE FOUR",
+    "scripts": 17
+   },
+   {
+    "name": "MODE: formulation DIFF",
+    "scripts": 14
+   },
+   {
+    "name": "MODE: comportement ou element CAVI dans MODE",
+    "scripts": 8
+   },
+   {
+    "name": "MODE: comportement ou element CONS dans MODE",
+    "scripts": 8
+   },
+   {
+    "name": "MODE: formulation CONT",
+    "scripts": 7
+   },
+   {
+    "name": "OPTI: OPTI MODE PLAN GENE",
+    "scripts": 7
+   },
+   {
+    "name": "MODE: comportement ou element FLUA dans MODE",
+    "scripts": 6
+   },
+   {
+    "name": "MODE: formulation CHAR",
+    "scripts": 6
+   },
+   {
+    "name": "MODE: comportement ou element ENDO dans MODE",
+    "scripts": 5
+   },
+   {
+    "name": "MODE: formulation META",
+    "scripts": 5
+   },
+   {
+    "name": "MODE: PLASTIQUE pour <TOKEN>",
+    "scripts": 4
+   },
+   {
+    "name": "MODE: comportement ou element BETO dans MODE",
+    "scripts": 4
+   },
+   {
+    "name": "MODE: comportement ou element OUGL dans MODE",
+    "scripts": 4
+   },
+   {
+    "name": "MODE: comportement ou element TUYA dans MODE",
+    "scripts": 4
+   },
+   {
+    "name": "OPTI: OPTI MODE UNID",
+    "scripts": 4
+   },
+   {
+    "name": "MODE: comportement ou element ADVE dans MODE",
+    "scripts": 3
+   },
+   {
+    "name": "MODE: comportement ou element GURS dans MODE",
+    "scripts": 3
+   },
+   {
+    "name": "MODE: comportement ou element MODA dans MODE",
+    "scripts": 3
+   },
+   {
+    "name": "MODE: ORTHOTROPE pour COQ4 sur QUA4",
+    "scripts": 2
+   },
+   {
+    "name": "MODE: ORTHOTROPE pour DKT sur TRI3",
+    "scripts": 2
+   },
+   {
+    "name": "MODE: comportement ou element ANIS dans MODE",
+    "scripts": 2
+   },
+   {
+    "name": "MODE: comportement ou element BLAC dans MODE",
+    "scripts": 2
+   },
+   {
+    "name": "MODE: comportement ou element DP_S dans MODE",
+    "scripts": 2
+   },
+   {
+    "name": "MODE: comportement ou element PAKZ dans MODE",
+    "scripts": 2
+   },
+   {
+    "name": "MODE: comportement ou element PLAS dans MODE POREUX",
+    "scripts": 2
+   },
+   {
+    "name": "MODE: comportement ou element POWD dans MODE",
+    "scripts": 2
+   },
+   {
+    "name": "MODE: comportement ou element QUAS dans MODE",
+    "scripts": 2
+   },
+   {
+    "name": "MODE: comportement ou element RH_C dans MODE",
+    "scripts": 2
+   },
+   {
+    "name": "MODE: comportement ou element RICB dans MODE",
+    "scripts": 2
+   },
+   {
+    "name": "MODE: comportement ou element SOUR dans MODE",
+    "scripts": 2
+   },
+   {
+    "name": "MODE: comportement ou element XQ4R dans MODE",
+    "scripts": 2
+   },
+   {
+    "name": "MODE: formulation CHAN",
+    "scripts": 2
+   },
+   {
+    "name": "MANU: MANU MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element ALON dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element BA1D dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element BAEX dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element BBAR dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element BILI dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element CHAB dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element CISA dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element COQ3 dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element COQ4 dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element COQ6 dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element COQ8 dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element DAMA dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element DRUC dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element DST dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element FATS dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element FUSI dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element GLOB dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element ICQ4 dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element ICQ8 dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element ICT3 dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element ICT6 dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element INFE dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element INFI dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element INTE dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element INTI dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element IWPR dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element J2 dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element JOI1 dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element LEMA dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element LSU4 dans MODE LIQUIDE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element MECA dans MODE LIQUIDE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element MVM dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element NORT dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element OTTO dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element PHAS dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element POLY dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element Q4RI dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element Q8RI dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element RHMC dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element RICC dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element RICR dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element SECT dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element TUFI dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: comportement ou element VMT_ dans MODE",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: formulation FISS",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: formulation MAGN",
+    "scripts": 1
+   },
+   {
+    "name": "MODE: formulation MELA",
+    "scripts": 1
+   }
+  ]
+ },
+ "first_failure_blockers": [
+  {
+   "name": "parse_syntax | caractere inattendu : $",
+   "scripts": 201
+  },
+  {
+   "name": "missing_keyword_or_option | CHAN: CHAN vers QUAF",
+   "scripts": 108
+  },
+  {
+   "name": "missing_keyword_or_option | VOLU: VOLU sans TRAN ni ROTA",
+   "scripts": 66
+  },
+  {
+   "name": "missing_operator | VENV",
+   "scripts": 50
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element VISC dans MODE",
+   "scripts": 38
+  },
+  {
+   "name": "operator_gap_model | MODE: une formulation MECANIQUE commence par ELASTIQUE",
+   "scripts": 33
+  },
+  {
+   "name": "missing_operator | FACE",
+   "scripts": 29
+  },
+  {
+   "name": "missing_operator | VARI",
+   "scripts": 25
+  },
+  {
+   "name": "operator_gap_operand | *: operation impossible entre <FLOTTANT> et POINT",
+   "scripts": 24
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element NON_ dans MODE",
+   "scripts": 23
+  },
+  {
+   "name": "operator_gap_operand | DROI: operande en trop : <ENTIER>",
+   "scripts": 18
+  },
+  {
+   "name": "operator_gap_model | MATE: parametre YOUN inconnu pour ce modele",
+   "scripts": 17
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: formulation EULE",
+   "scripts": 17
+  },
+  {
+   "name": "unsupported_element_or_formulation | OPTI: OPTI MODE FOUR",
+   "scripts": 17
+  },
+  {
+   "name": "operator_gap_mesh | TRAN: ligne discontinue ou mal orientee",
+   "scripts": 16
+  },
+  {
+   "name": "operator_gap_mesh | CERC: CERC : les deux points ne sont pas a egale distance du centre",
+   "scripts": 15
+  },
+  {
+   "name": "operator_gap_operand | ELIM: aucun resultat a affecter",
+   "scripts": 14
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: formulation DIFF",
+   "scripts": 14
+  },
+  {
+   "name": "missing_operator | BRUI",
+   "scripts": 13
+  },
+  {
+   "name": "missing_keyword_or_option | MANU: MANU CHML",
+   "scripts": 12
+  },
+  {
+   "name": "missing_keyword_or_option | MANU: MANU RIGI",
+   "scripts": 11
+  },
+  {
+   "name": "missing_keyword_or_option | VALE: VALE PREC",
+   "scripts": 11
+  },
+  {
+   "name": "missing_operator | HOMO",
+   "scripts": 11
+  },
+  {
+   "name": "missing_keyword_or_option | OPTI: option NORM",
+   "scripts": 9
+  },
+  {
+   "name": "missing_operator | DEPL",
+   "scripts": 9
+  },
+  {
+   "name": "missing_operator | RACC",
+   "scripts": 9
+  },
+  {
+   "name": "missing_operator | TOPOPTIM",
+   "scripts": 9
+  },
+  {
+   "name": "erre_raised | ERRE 0",
+   "scripts": 8
+  },
+  {
+   "name": "missing_keyword_or_option | OPTI: OPTI ELEM RAC2",
+   "scripts": 8
+  },
+  {
+   "name": "missing_operator | TASS",
+   "scripts": 8
+  },
+  {
+   "name": "operator_gap_operand | *: operation impossible entre <ENTIER> et POINT",
+   "scripts": 8
+  },
+  {
+   "name": "operator_gap_operand | *: operation impossible entre POINT et <FLOTTANT>",
+   "scripts": 8
+  },
+  {
+   "name": "operator_gap_operand | D: operande en trop : <ENTIER>",
+   "scripts": 8
+  },
+  {
+   "name": "operator_gap_operand | D: operande en trop : <FLOTTANT>",
+   "scripts": 8
+  },
+  {
+   "name": "operator_gap_operand | INTG: on attend un operande de type MMODEL, on a : EVOLUTIO",
+   "scripts": 8
+  },
+  {
+   "name": "operator_gap_operand | PROG: element refuse : <STR>",
+   "scripts": 8
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element CAVI dans MODE",
+   "scripts": 8
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element CONS dans MODE",
+   "scripts": 8
+  },
+  {
+   "name": "missing_operator | EXECRXT",
+   "scripts": 7
+  },
+  {
+   "name": "missing_operator | VIDE",
+   "scripts": 7
+  },
+  {
+   "name": "operator_gap_operand | NOMC: on attend un operande de type MCHAML, on a : <STR>",
+   "scripts": 7
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: formulation CONT",
+   "scripts": 7
+  },
+  {
+   "name": "unsupported_element_or_formulation | OPTI: OPTI MODE PLAN GENE",
+   "scripts": 7
+  },
+  {
+   "name": "missing_operator | CER3",
+   "scripts": 6
+  },
+  {
+   "name": "missing_operator | TRIA",
+   "scripts": 6
+  },
+  {
+   "name": "operator_gap_mesh | SURF: ligne ramifiee ou mal orientee",
+   "scripts": 6
+  },
+  {
+   "name": "operator_gap_model | MATE: parametre ALPH inconnu pour ce modele",
+   "scripts": 6
+  },
+  {
+   "name": "operator_gap_operand | C: on attend un operande de type POINT, on a : MAILLAGE",
+   "scripts": 6
+  },
+  {
+   "name": "operator_gap_operand | DROI: operande en trop : <FLOTTANT>",
+   "scripts": 6
+  },
+  {
+   "name": "operator_gap_operand | OPTI: on attend un nom d'option, pas LISTMOTS",
+   "scripts": 6
+  },
+  {
+   "name": "operator_gap_value | ENTI: '<STR>' n'est pas un nombre",
+   "scripts": 6
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element FLUA dans MODE",
+   "scripts": 6
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: formulation CHAR",
+   "scripts": 6
+  },
+  {
+   "name": "missing_keyword_or_option | OPTI: OPTI ELEM LIA4",
+   "scripts": 5
+  },
+  {
+   "name": "missing_operator | BIBLIO",
+   "scripts": 5
+  },
+  {
+   "name": "missing_operator | PAVE",
+   "scripts": 5
+  },
+  {
+   "name": "operator_gap_operand | -: operande en trop : <STR>",
+   "scripts": 5
+  },
+  {
+   "name": "operator_gap_operand | BLOQ: on attend un operande de type <STR>, on a : <TOKEN>",
+   "scripts": 5
+  },
+  {
+   "name": "operator_gap_operand | DALL: OPTI ELEM TET4 ne permet pas de creer une surface",
+   "scripts": 5
+  },
+  {
+   "name": "operator_gap_operand | LIST: aucun resultat a affecter",
+   "scripts": 5
+  },
+  {
+   "name": "operator_gap_value | COTE: cote <n> inconnu : ce maillage en a <n>",
+   "scripts": 5
+  },
+  {
+   "name": "operator_gap_value | ELEM: aucun element ne correspond",
+   "scripts": 5
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element ENDO dans MODE",
+   "scripts": 5
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: formulation META",
+   "scripts": 5
+  },
+  {
+   "name": "missing_file | <auxiliary file>",
+   "scripts": 4
+  },
+  {
+   "name": "missing_keyword_or_option | MATE: parametre YOUN variable (EVOLUTIO)",
+   "scripts": 4
+  },
+  {
+   "name": "missing_operator | ARET",
+   "scripts": 4
+  },
+  {
+   "name": "missing_operator | G_ULTIFR",
+   "scripts": 4
+  },
+  {
+   "name": "operator_gap_mesh | REGL: le maillage doit etre une ligne",
+   "scripts": 4
+  },
+  {
+   "name": "operator_gap_model | MATE: parametre TALP inconnu pour ce modele",
+   "scripts": 4
+  },
+  {
+   "name": "operator_gap_operand | COUT: on attend un operande de type MAILLAGE, on a : POINT",
+   "scripts": 4
+  },
+  {
+   "name": "operator_gap_operand | ET: union impossible entre LISTREEL et <FLOTTANT>",
+   "scripts": 4
+  },
+  {
+   "name": "operator_gap_operand | SOMM: on attend un operande de type EVOLUTIO, on a : LISTREEL",
+   "scripts": 4
+  },
+  {
+   "name": "operator_gap_value | COUL: couleur inconnue : FACE",
+   "scripts": 4
+  },
+  {
+   "name": "parse_syntax | on attend un nom avant =, pas <n>",
+   "scripts": 4
+  },
+  {
+   "name": "undefined_word | in ?",
+   "scripts": 4
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: PLASTIQUE pour <TOKEN>",
+   "scripts": 4
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element BETO dans MODE",
+   "scripts": 4
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element OUGL dans MODE",
+   "scripts": 4
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element TUYA dans MODE",
+   "scripts": 4
+  },
+  {
+   "name": "unsupported_element_or_formulation | OPTI: OPTI MODE UNID",
+   "scripts": 4
+  },
+  {
+   "name": "missing_operator | @REPERE",
+   "scripts": 3
+  },
+  {
+   "name": "missing_operator | BORN",
+   "scripts": 3
+  },
+  {
+   "name": "missing_operator | EXCE",
+   "scripts": 3
+  },
+  {
+   "name": "missing_operator | OBJE",
+   "scripts": 3
+  },
+  {
+   "name": "missing_operator | POSI",
+   "scripts": 3
+  },
+  {
+   "name": "missing_operator | PSIP",
+   "scripts": 3
+  },
+  {
+   "name": "missing_operator | SYMT",
+   "scripts": 3
+  },
+  {
+   "name": "operator_gap_mesh | TRAN: ligne ramifiee ou mal orientee",
+   "scripts": 3
+  },
+  {
+   "name": "operator_gap_operand | *: operation impossible entre RIGIDITE et CHPOINT",
+   "scripts": 3
+  },
+  {
+   "name": "operator_gap_operand | -: on ne peut pas indicer : <ENTIER>",
+   "scripts": 3
+  },
+  {
+   "name": "operator_gap_operand | -: operande en trop : FLAM",
+   "scripts": 3
+  },
+  {
+   "name": "operator_gap_operand | C: on attend un operande de type POINT, on a : <TOKEN>",
+   "scripts": 3
+  },
+  {
+   "name": "operator_gap_operand | CERC: on attend un operande de type POINT, on a : <ENTIER>",
+   "scripts": 3
+  },
+  {
+   "name": "operator_gap_operand | EGA: comparaison impossible entre LOGIQUE et N",
+   "scripts": 3
+  },
+  {
+   "name": "operator_gap_operand | POIN: il manque un operande de type ENTIER",
+   "scripts": 3
+  },
+  {
+   "name": "operator_gap_operand | SURF: OPTI ELEM TET4 ne permet pas de creer une surface",
+   "scripts": 3
+  },
+  {
+   "name": "operator_gap_value | COUL: couleur inconnue : DIRE",
+   "scripts": 3
+  },
+  {
+   "name": "operator_gap_value | OPTI: OPTI MODE PLAN impossible en dimension <n>",
+   "scripts": 3
+  },
+  {
+   "name": "operator_gap_value | POIN: point <n> demande, le maillage en a <n>",
+   "scripts": 3
+  },
+  {
+   "name": "parse_syntax | instruction incomplete",
+   "scripts": 3
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element ADVE dans MODE",
+   "scripts": 3
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element GURS dans MODE",
+   "scripts": 3
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element MODA dans MODE",
+   "scripts": 3
+  },
+  {
+   "name": "erre_raised | ERRE 5",
+   "scripts": 2
+  },
+  {
+   "name": "missing_keyword_or_option | -: indice de TABLE de type TABLE",
+   "scripts": 2
+  },
+  {
+   "name": "missing_keyword_or_option | COUL: COUL : un EVOLUTIO n'a pas de couleur ici",
+   "scripts": 2
+  },
+  {
+   "name": "missing_keyword_or_option | DALL: DALL SPHE",
+   "scripts": 2
+  },
+  {
+   "name": "missing_keyword_or_option | EVOL: cette option de EVOL (MANU et CHPO sont disponibles)",
+   "scripts": 2
+  },
+  {
+   "name": "missing_keyword_or_option | MANU: MANU PY13",
+   "scripts": 2
+  },
+  {
+   "name": "missing_keyword_or_option | MATE: parametre C variable (EVOLUTIO)",
+   "scripts": 2
+  },
+  {
+   "name": "missing_keyword_or_option | OPTI: OPTI ELEM POLY",
+   "scripts": 2
+  },
+  {
+   "name": "missing_keyword_or_option | OPTI: OPTI ELEM PR15",
+   "scripts": 2
+  },
+  {
+   "name": "missing_keyword_or_option | PASA: GRANDS_DEPLACEMENTS pour POUT",
+   "scripts": 2
+  },
+  {
+   "name": "missing_keyword_or_option | ROTA: balayage d'un noeud situe sur l'axe de rotation",
+   "scripts": 2
+  },
+  {
+   "name": "missing_keyword_or_option | TOUR: deplacement de DEPL",
+   "scripts": 2
+  },
+  {
+   "name": "missing_keyword_or_option | VALE: VALE PETI",
+   "scripts": 2
+  },
+  {
+   "name": "missing_keyword_or_option | VOLU: balayage d'un noeud situe sur l'axe de rotation",
+   "scripts": 2
+  },
+  {
+   "name": "missing_operator | APPU",
+   "scripts": 2
+  },
+  {
+   "name": "missing_operator | COLL",
+   "scripts": 2
+  },
+  {
+   "name": "missing_operator | DEADUTIL",
+   "scripts": 2
+  },
+  {
+   "name": "missing_operator | DOMA",
+   "scripts": 2
+  },
+  {
+   "name": "missing_operator | DYNAMIC",
+   "scripts": 2
+  },
+  {
+   "name": "missing_operator | LIGN",
+   "scripts": 2
+  },
+  {
+   "name": "missing_operator | QUEL",
+   "scripts": 2
+  },
+  {
+   "name": "missing_operator | REGE",
+   "scripts": 2
+  },
+  {
+   "name": "missing_operator | UNIQ",
+   "scripts": 2
+  },
+  {
+   "name": "operator_gap_mesh | C: CERC : les deux points ne sont pas a egale distance du centre",
+   "scripts": 2
+  },
+  {
+   "name": "operator_gap_mesh | C: CERC : points alignes avec le centre, arc indetermine",
+   "scripts": 2
+  },
+  {
+   "name": "operator_gap_mesh | D: ligne de longueur nulle",
+   "scripts": 2
+  },
+  {
+   "name": "operator_gap_mesh | DROI: ligne de longueur nulle",
+   "scripts": 2
+  },
+  {
+   "name": "operator_gap_mesh | ENVE: ENVE : le maillage doit etre un volume",
+   "scripts": 2
+  },
+  {
+   "name": "operator_gap_mesh | REGL: ligne discontinue ou mal orientee",
+   "scripts": 2
+  },
+  {
+   "name": "operator_gap_model | MATE: parametre EXCE inconnu pour ce modele",
+   "scripts": 2
+  },
+  {
+   "name": "operator_gap_model | MATE: parametre TINI inconnu pour ce modele",
+   "scripts": 2
+  },
+  {
+   "name": "operator_gap_operand | -: <n> resultat(s) pour <n> nom(s) a gauche de =",
+   "scripts": 2
+  },
+  {
+   "name": "operator_gap_operand | -: operande en trop : CHPOINT",
+   "scripts": 2
+  },
+  {
+   "name": "operator_gap_operand | /: operation impossible entre <STR> et <STR>",
+   "scripts": 2
+  },
+  {
+   "name": "operator_gap_operand | CHAN: on attend un operande de type MMODEL, on a : MAILLAGE",
+   "scripts": 2
+  },
+  {
+   "name": "operator_gap_operand | EXTR: on attend un operande de type LISTENTI, on a : <TOKEN>",
+   "scripts": 2
+  },
+  {
+   "name": "operator_gap_operand | INTG: on attend un operande de type MMODEL, on a : <STR>",
+   "scripts": 2
+  },
+  {
+   "name": "operator_gap_operand | MOIN: on attend un operande de type <TOKEN>, on a : <TOKEN>",
+   "scripts": 2
+  },
+  {
+   "name": "operator_gap_operand | NUAG: NUAG attend un nom, pas *",
+   "scripts": 2
+  },
+  {
+   "name": "operator_gap_operand | ORDO: on attend un operande de type LISTENTI, on a : MAILLAGE",
+   "scripts": 2
+  },
+  {
+   "name": "operator_gap_operand | POIN: <n> coordonnee(s) donnee(s) en dimension <n>",
+   "scripts": 2
+  },
+  {
+   "name": "operator_gap_operand | POIN: POIN N attend un maillage de POI1 ou de SEG2",
+   "scripts": 2
+  },
+  {
+   "name": "operator_gap_operand | ROTA: OPTI ELEM SEG2 ne permet pas de creer une surface",
+   "scripts": 2
+  },
+  {
+   "name": "operator_gap_operand | TRAN: OPTI ELEM TET4 ne permet pas de creer une surface",
+   "scripts": 2
+  },
+  {
+   "name": "operator_gap_operand | TRAN: operande en trop : <FLOTTANT>",
+   "scripts": 2
+  },
+  {
+   "name": "operator_gap_value | OPTI: OPTI MODE AXIS impossible en dimension <n>",
+   "scripts": 2
+  },
+  {
+   "name": "parse_syntax | element inattendu : )",
+   "scripts": 2
+  },
+  {
+   "name": "undefined_word | in PROJ",
+   "scripts": 2
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: ORTHOTROPE pour COQ4 sur QUA4",
+   "scripts": 2
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: ORTHOTROPE pour DKT sur TRI3",
+   "scripts": 2
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element ANIS dans MODE",
+   "scripts": 2
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element BLAC dans MODE",
+   "scripts": 2
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element DP_S dans MODE",
+   "scripts": 2
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element PAKZ dans MODE",
+   "scripts": 2
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element PLAS dans MODE POREUX",
+   "scripts": 2
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element POWD dans MODE",
+   "scripts": 2
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element QUAS dans MODE",
+   "scripts": 2
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element RH_C dans MODE",
+   "scripts": 2
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element RICB dans MODE",
+   "scripts": 2
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element SOUR dans MODE",
+   "scripts": 2
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element XQ4R dans MODE",
+   "scripts": 2
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: formulation CHAN",
+   "scripts": 2
+  },
+  {
+   "name": "missing_keyword_or_option | **: operation sur un MCHAML dont K ou RHO est une EVOLUTIO",
+   "scripts": 1
+  },
+  {
+   "name": "missing_keyword_or_option | *: operation sur un MCHAML dont K ou RHO est une EVOLUTIO",
+   "scripts": 1
+  },
+  {
+   "name": "missing_keyword_or_option | +: operation sur un MCHAML dont K ou RHO est une EVOLUTIO",
+   "scripts": 1
+  },
+  {
+   "name": "missing_keyword_or_option | -: operation sur un MCHAML dont K ou RHO est une EVOLUTIO",
+   "scripts": 1
+  },
+  {
+   "name": "missing_keyword_or_option | CHAN: CHAN de CUB8 vers TET4",
+   "scripts": 1
+  },
+  {
+   "name": "missing_keyword_or_option | CHAN: CHAN de QUA8 vers TRI6",
+   "scripts": 1
+  },
+  {
+   "name": "missing_keyword_or_option | IPOL: IPOL autre que lineaire",
+   "scripts": 1
+  },
+  {
+   "name": "missing_keyword_or_option | MANU: MANU SUPE",
+   "scripts": 1
+  },
+  {
+   "name": "missing_keyword_or_option | OPTI: OPTI ELEM RAC3",
+   "scripts": 1
+  },
+  {
+   "name": "missing_keyword_or_option | OPTI: OPTI ELEM RAP3",
+   "scripts": 1
+  },
+  {
+   "name": "missing_keyword_or_option | OPTI: option OMBR",
+   "scripts": 1
+  },
+  {
+   "name": "missing_keyword_or_option | OPTI: option POLI",
+   "scripts": 1
+  },
+  {
+   "name": "missing_keyword_or_option | PASA: GRANDS_DEPLACEMENTS pour COQ2",
+   "scripts": 1
+  },
+  {
+   "name": "missing_keyword_or_option | PLUS: deplacement de DEPL",
+   "scripts": 1
+  },
+  {
+   "name": "missing_keyword_or_option | VALE: VALE ASSI",
+   "scripts": 1
+  },
+  {
+   "name": "missing_keyword_or_option | VOLU: VOLU a partir de TRI6 sans OPTI ELEM TE10 : le prisme quadratique PR15 n'existe pas ici",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | @DESLIS",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | @FIS_3DS",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | @INTLIN",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | @MATETHM",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | @MOD",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | @MODTRI",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | @RCCMCO2",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | ARCGAU",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | ASSI",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | BGMO",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | BIOT",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | CHOI",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | COMP",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | CONG",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | COQ2MAS",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | COUL",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | COUP",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | COUR",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | DEBI",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | DREXUS",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | DROI",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | ETG",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | EXPLORER",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | EXTE",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | FLAM",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | FORM",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | FRON",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | FTRAN",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | GAMM",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | IDENTI",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | IMPF",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | INCL",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | INDI",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | MESU",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | MOCA",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | NLIN",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | NOMM",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | ORDO",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | OSCI",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | OUBL",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | PARA",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | PART",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | PRIM",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | PROB",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | PSMO",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | PSRS",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | QUADRATU",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | RAFF",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | SIGN",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | SIMP",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | TEXT",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | VERM",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | VLOC",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | VSUR",
+   "scripts": 1
+  },
+  {
+   "name": "missing_operator | WEIP",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_arithmetic | **: resultat non fini (division par zero ou hors domaine)",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_mesh | CERC: CERC : points alignes avec le centre, arc indetermine",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_mesh | COUT: cote non compose de SEG2 alors que OPTI ELEM l'exige",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_mesh | DROI: densite nulle ou negative : donner OPTI DENS, DINI ou DFIN",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_mesh | ORIE: ORIE : le maillage doit etre une surface ou un volume",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_mesh | VOLU: densite nulle ou negative : donner OPTI DENS, DINI ou DFIN",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_model | AMOR: parametre VISQ absent du materiau pour les elements CU20",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_model | MATE: ENDOMMAGEMENT : ATRA = <TOKEN> doit etre <TOKEN>",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_model | MATE: parametre ECRO inconnu pour ce modele",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_model | MATE: parametre E_IN inconnu pour ce modele",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_model | MATE: parametre LCAR inconnu pour ce modele",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | +: operation impossible entre EVOLUTIO et EVOLUTIO",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | +: operation impossible entre LISTREEL et LISTENTI",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | -: operande en trop : DIRE",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | -: operande en trop : IMPR",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | -: operande en trop : LISTREEL",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | -: operande en trop : Y",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | /: operation impossible entre POINT et <ENTIER>",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | /: operation impossible entre POINT et <FLOTTANT>",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | >: comparaison impossible entre LISTREEL et <FLOTTANT>",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | AMOR: AMOR attend un FLOTTANT devant chaque RIGIDITE",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | CERC: on attend un operande de type POINT, on a : <STR>",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | CHAI: CHAI refuse <",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | CHAN: on attend un operande de type MAILLAGE, on a : <STR>",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | D: il manque un operande de type <TOKEN>",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | DALL: OPTI ELEM PYR5 ne permet pas de creer une surface",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | DEDU: on attend un operande de type CHPOINT, on a : <TOKEN>",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | DESS: DESS attend une EVOLUTIO non vide",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | ELEM: on attend un operande de type MAILLAGE, on a : AIDE",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | ELIM: donner un critere de distance ou OPTI DENS",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | ET: il faut un operande de chaque cote",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | ET: union impossible entre LISTMOTS et <STR>",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | ET: union impossible entre LISTREEL et <ENTIER>",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | EVOL: operande refuse : LISTMOTS",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | EXIS: recherche impossible de * dans POINT",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | MATE: parametre K variable : on attend EVOL 'MANU' 'T' ... '<STR>' ..., pas '<STR>' et '<STR>'",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | NUAG: NUAG attend un nom, pas <FLOTTANT>",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | NUAG: NUAG attend un nom, pas CHPOINT",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | NUAG: NUAG attend un nom, pas LISTREEL",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | OPTI: on attend un nom d'option, pas <FLOTTANT>",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | OPTI: option PQ sans valeur",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | OPTI: option SAVI sans valeur",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | PREC: on attend un operande de type <TOKEN>, on a : <TOKEN>",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | PRES: il manque un operande de type MAILLAGE",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | PVEC: il manque un operande de type POINT",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | REMP: on attend un operande de type <TOKEN>, on a : <STR>",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | SI: il manque un operande de type LOGIQUE",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | SIGM: on attend un operande de type MMODEL, on a : <STR>",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | SORT: on attend un operande de type MAILLAGE, on a : <STR>",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | SOUR: on attend un operande de type FLOTTANT, on a : CHPOINT",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | SURF: OPTI ELEM SEG2 ne permet pas de creer une surface",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | SYME: SYME DROI attend <n> point(s)",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | TRAC: TRAC : un champ se trace sur un MAILLAGE ou une DEFORME",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | TRAC: aucun resultat a affecter",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_operand | TRAN: operande en trop : <ENTIER>",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_value | *: composante D11 absente du second MCHAML",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_value | -: indice absent de la TABLE : <STR>",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_value | BLOQ: inconnue non reconnue : TINF",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_value | COUL: couleur inconnue : BOUT",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_value | COUL: couleur inconnue : CUBT",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_value | DEPI: DEPI : le champ ne donne pas UY a tous les noeuds lies",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_value | ENTI: 'BRUI' n'est pas un nombre",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_value | ENTI: 'PROCHE' n'est pas un nombre",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_value | ENTI: 'SUPE' n'est pas un nombre",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_value | EVOL: composante TURQ absente du CHPOINT (SCAL)",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_value | EXCO: composante FR absente du champ",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_value | EXTR: aucune liste nommee LEGX",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_value | EXTR: aucune liste nommee STYL",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_value | INTE: INTE : aucun element commun",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_value | MATE: parametre K variable : valeurs finies et positives",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_value | PASA: entre t = <TOKEN> et t = <TOKEN>",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_value | PERSO1: indice absent de la TABLE : <STR>",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_value | RELA: inconnue non reconnue : MILI",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_value | RIGI: inconnue non reconnue : SUPE",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_value | VECT: couleur inconnue : FX",
+   "scripts": 1
+  },
+  {
+   "name": "operator_gap_value | VECT: couleur inconnue : UX",
+   "scripts": 1
+  },
+  {
+   "name": "parse_syntax | FINS sans debut de bloc",
+   "scripts": 1
+  },
+  {
+   "name": "parse_syntax | bloc SINON jamais ferme",
+   "scripts": 1
+  },
+  {
+   "name": "parse_syntax | blocs mal imbriques",
+   "scripts": 1
+  },
+  {
+   "name": "parse_syntax | caractere inattendu : \u00a3",
+   "scripts": 1
+  },
+  {
+   "name": "parse_syntax | on attend <TOKEN>",
+   "scripts": 1
+  },
+  {
+   "name": "undefined_word | in *",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MANU: MANU MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element ALON dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element BA1D dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element BAEX dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element BBAR dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element BILI dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element CHAB dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element CISA dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element COQ3 dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element COQ4 dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element COQ6 dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element COQ8 dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element DAMA dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element DRUC dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element DST dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element FATS dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element FUSI dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element GLOB dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element ICQ4 dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element ICQ8 dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element ICT3 dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element ICT6 dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element INFE dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element INFI dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element INTE dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element INTI dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element IWPR dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element J2 dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element JOI1 dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element LEMA dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element LSU4 dans MODE LIQUIDE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element MECA dans MODE LIQUIDE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element MVM dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element NORT dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element OTTO dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element PHAS dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element POLY dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element Q4RI dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element Q8RI dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element RHMC dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element RICC dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element RICR dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element SECT dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element TUFI dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: comportement ou element VMT_ dans MODE",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: formulation FISS",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: formulation MAGN",
+   "scripts": 1
+  },
+  {
+   "name": "unsupported_element_or_formulation | MODE: formulation MELA",
+   "scripts": 1
+  }
+ ],
+ "parse_only_failures": [
+  {
+   "name": "PARSE_ERROR | caractere inattendu : $",
+   "scripts": 372
+  },
+  {
+   "name": "PARSE_ERROR | instruction incomplete",
+   "scripts": 9
+  },
+  {
+   "name": "PARSE_ERROR | caractere inattendu : \u00a3",
+   "scripts": 6
+  },
+  {
+   "name": "PARSE_ERROR | on attend un nom avant =, pas <n>",
+   "scripts": 6
+  },
+  {
+   "name": "PARSE_ERROR | FINSI sans debut de bloc",
+   "scripts": 5
+  },
+  {
+   "name": "PARSE_ERROR | FINS sans debut de bloc",
+   "scripts": 3
+  },
+  {
+   "name": "PARSE_ERROR | caractere inattendu : ,",
+   "scripts": 3
+  },
+  {
+   "name": "PARSE_ERROR | element inattendu : )",
+   "scripts": 3
+  },
+  {
+   "name": "PARSE_ERROR | on attend un nom avant =, pas (",
+   "scripts": 3
+  },
+  {
+   "name": "PARSE_ERROR | bloc <TOKEN> jamais ferme",
+   "scripts": 2
+  },
+  {
+   "name": "PARSE_ERROR | blocs mal imbriques",
+   "scripts": 2
+  },
+  {
+   "name": "PARSE_ERROR | element inattendu : ERREUR",
+   "scripts": 2
+  },
+  {
+   "name": "PARSE_ERROR | bloc SI jamais ferme",
+   "scripts": 1
+  },
+  {
+   "name": "PARSE_ERROR | bloc SINON jamais ferme",
+   "scripts": 1
+  },
+  {
+   "name": "PARSE_ERROR | caractere inattendu : \"",
+   "scripts": 1
+  },
+  {
+   "name": "PARSE_ERROR | element inattendu : ERRE",
+   "scripts": 1
+  },
+  {
+   "name": "PARSE_ERROR | on attend <TOKEN>",
+   "scripts": 1
+  }
+ ],
+ "static_missing_references": [
+  {
+   "name": "MECA",
+   "scripts": 383,
+   "engine_word": true
+  },
+  {
+   "name": "CHPO",
+   "scripts": 301,
+   "engine_word": true
+  },
+  {
+   "name": "LIGN",
+   "scripts": 190,
+   "engine_word": true
+  },
+  {
+   "name": "DEPL",
+   "scripts": 180,
+   "engine_word": true
+  },
+  {
+   "name": "EXEC",
+   "scripts": 179,
+   "engine_word": false
+  },
+  {
+   "name": "DOMA",
+   "scripts": 168,
+   "engine_word": false
+  },
+  {
+   "name": "KCHT",
+   "scripts": 121,
+   "engine_word": false
+  },
+  {
+   "name": "EQEX",
+   "scripts": 106,
+   "engine_word": false
+  },
+  {
+   "name": "FACE",
+   "scripts": 96,
+   "engine_word": false
+  },
+  {
+   "name": "ISOV",
+   "scripts": 93,
+   "engine_word": true
+  },
+  {
+   "name": "PLAS",
+   "scripts": 93,
+   "engine_word": true
+  },
+  {
+   "name": "KOPS",
+   "scripts": 78,
+   "engine_word": false
+  },
+  {
+   "name": "ELNO",
+   "scripts": 75,
+   "engine_word": false
+  },
+  {
+   "name": "FORM",
+   "scripts": 73,
+   "engine_word": true
+  },
+  {
+   "name": "VIDE",
+   "scripts": 73,
+   "engine_word": false
+  },
+  {
+   "name": "COMP",
+   "scripts": 70,
+   "engine_word": true
+  },
+  {
+   "name": "APPU",
+   "scripts": 57,
+   "engine_word": true
+  },
+  {
+   "name": "KBBT",
+   "scripts": 57,
+   "engine_word": false
+  },
+  {
+   "name": "VENV",
+   "scripts": 47,
+   "engine_word": false
+  },
+  {
+   "name": "VARI",
+   "scripts": 46,
+   "engine_word": true
+  },
+  {
+   "name": "SOMT",
+   "scripts": 44,
+   "engine_word": false
+  },
+  {
+   "name": "DFDT",
+   "scripts": 43,
+   "engine_word": false
+  },
+  {
+   "name": "MESU",
+   "scripts": 42,
+   "engine_word": false
+  },
+  {
+   "name": "SUPE",
+   "scripts": 42,
+   "engine_word": true
+  },
+  {
+   "name": "COPI",
+   "scripts": 41,
+   "engine_word": false
+  },
+  {
+   "name": "EXECRXT",
+   "scripts": 41,
+   "engine_word": false
+  },
+  {
+   "name": "PECHE",
+   "scripts": 37,
+   "engine_word": false
+  },
+  {
+   "name": "ARET",
+   "scripts": 36,
+   "engine_word": false
+  },
+  {
+   "name": "ININLIN",
+   "scripts": 34,
+   "engine_word": false
+  },
+  {
+   "name": "PJBA",
+   "scripts": 34,
+   "engine_word": false
+  },
+  {
+   "name": "FIMP",
+   "scripts": 29,
+   "engine_word": false
+  },
+  {
+   "name": "NOEL",
+   "scripts": 29,
+   "engine_word": false
+  },
+  {
+   "name": "LAPN",
+   "scripts": 28,
+   "engine_word": false
+  },
+  {
+   "name": "METH",
+   "scripts": 28,
+   "engine_word": false
+  },
+  {
+   "name": "RACC",
+   "scripts": 28,
+   "engine_word": true
+  },
+  {
+   "name": "ORTH",
+   "scripts": 26,
+   "engine_word": true
+  },
+  {
+   "name": "SYMT",
+   "scripts": 26,
+   "engine_word": true
+  },
+  {
+   "name": "BORN",
+   "scripts": 24,
+   "engine_word": false
+  },
+  {
+   "name": "DEBU",
+   "scripts": 24,
+   "engine_word": true
+  },
+  {
+   "name": "DBIT",
+   "scripts": 23,
+   "engine_word": false
+  },
+  {
+   "name": "@POMI",
+   "scripts": 22,
+   "engine_word": false
+  },
+  {
+   "name": "LIAI",
+   "scripts": 22,
+   "engine_word": false
+  },
+  {
+   "name": "MENA",
+   "scripts": 22,
+   "engine_word": false
+  },
+  {
+   "name": "@GLOBAL",
+   "scripts": 21,
+   "engine_word": false
+  },
+  {
+   "name": "EXCE",
+   "scripts": 21,
+   "engine_word": true
+  },
+  {
+   "name": "HOMO",
+   "scripts": 21,
+   "engine_word": false
+  },
+  {
+   "name": "NS",
+   "scripts": 21,
+   "engine_word": false
+  },
+  {
+   "name": "POSI",
+   "scripts": 21,
+   "engine_word": false
+  },
+  {
+   "name": "DESTRA",
+   "scripts": 20,
+   "engine_word": false
+  },
+  {
+   "name": "RECO",
+   "scripts": 20,
+   "engine_word": false
+  },
+  {
+   "name": "TASS",
+   "scripts": 20,
+   "engine_word": false
+  },
+  {
+   "name": "TEXT",
+   "scripts": 19,
+   "engine_word": false
+  },
+  {
+   "name": "@REPERE",
+   "scripts": 18,
+   "engine_word": false
+  },
+  {
+   "name": "@STBL",
+   "scripts": 18,
+   "engine_word": false
+  },
+  {
+   "name": "NOMM",
+   "scripts": 18,
+   "engine_word": false
+  },
+  {
+   "name": "PSIP",
+   "scripts": 18,
+   "engine_word": false
+  },
+  {
+   "name": "POUT2MAS",
+   "scripts": 17,
+   "engine_word": false
+  },
+  {
+   "name": "PRIM",
+   "scripts": 17,
+   "engine_word": false
+  },
+  {
+   "name": "REGE",
+   "scripts": 17,
+   "engine_word": false
+  },
+  {
+   "name": "RESI",
+   "scripts": 17,
+   "engine_word": false
+  },
+  {
+   "name": "THET",
+   "scripts": 17,
+   "engine_word": true
+  },
+  {
+   "name": "@TOTAL",
+   "scripts": 15,
+   "engine_word": false
+  },
+  {
+   "name": "DYNAMIC",
+   "scripts": 15,
+   "engine_word": false
+  },
+  {
+   "name": "ECRO",
+   "scripts": 15,
+   "engine_word": false
+  },
+  {
+   "name": "FFOR",
+   "scripts": 15,
+   "engine_word": false
+  },
+  {
+   "name": "KHIS",
+   "scripts": 15,
+   "engine_word": false
+  },
+  {
+   "name": "PARA",
+   "scripts": 15,
+   "engine_word": true
+  },
+  {
+   "name": "TRIE",
+   "scripts": 15,
+   "engine_word": false
+  },
+  {
+   "name": "BRUI",
+   "scripts": 14,
+   "engine_word": false
+  },
+  {
+   "name": "DEADUTIL",
+   "scripts": 14,
+   "engine_word": false
+  },
+  {
+   "name": "DETR",
+   "scripts": 14,
+   "engine_word": false
+  },
+  {
+   "name": "RAYE",
+   "scripts": 14,
+   "engine_word": false
+  },
+  {
+   "name": "CONN",
+   "scripts": 13,
+   "engine_word": false
+  },
+  {
+   "name": "DANS",
+   "scripts": 13,
+   "engine_word": false
+  },
+  {
+   "name": "QUEL",
+   "scripts": 13,
+   "engine_word": true
+  },
+  {
+   "name": "RAYN",
+   "scripts": 13,
+   "engine_word": false
+  },
+  {
+   "name": "TOPOPTIM",
+   "scripts": 13,
+   "engine_word": false
+  },
+  {
+   "name": "@GATTPAR",
+   "scripts": 12,
+   "engine_word": false
+  },
+  {
+   "name": "DARCYSAT",
+   "scripts": 12,
+   "engine_word": false
+  },
+  {
+   "name": "KCHA",
+   "scripts": 12,
+   "engine_word": false
+  },
+  {
+   "name": "PROL",
+   "scripts": 12,
+   "engine_word": false
+  },
+  {
+   "name": "TSCA",
+   "scripts": 12,
+   "engine_word": false
+  },
+  {
+   "name": "COUR",
+   "scripts": 11,
+   "engine_word": true
+  },
+  {
+   "name": "ERF",
+   "scripts": 11,
+   "engine_word": false
+  },
+  {
+   "name": "EXPLORER",
+   "scripts": 11,
+   "engine_word": false
+  },
+  {
+   "name": "INCL",
+   "scripts": 11,
+   "engine_word": true
+  },
+  {
+   "name": "MATR",
+   "scripts": 11,
+   "engine_word": false
+  },
+  {
+   "name": "MULT",
+   "scripts": 11,
+   "engine_word": true
+  },
+  {
+   "name": "COUP",
+   "scripts": 10,
+   "engine_word": false
+  },
+  {
+   "name": "CSON",
+   "scripts": 10,
+   "engine_word": true
+  },
+  {
+   "name": "ENSE",
+   "scripts": 10,
+   "engine_word": true
+  },
+  {
+   "name": "NNOR",
+   "scripts": 10,
+   "engine_word": false
+  },
+  {
+   "name": "RAFF",
+   "scripts": 10,
+   "engine_word": false
+  },
+  {
+   "name": "STRU",
+   "scripts": 10,
+   "engine_word": false
+  },
+  {
+   "name": "TRAJ",
+   "scripts": 10,
+   "engine_word": false
+  },
+  {
+   "name": "VIBC",
+   "scripts": 10,
+   "engine_word": false
+  },
+  {
+   "name": "ASSI",
+   "scripts": 9,
+   "engine_word": true
+  },
+  {
+   "name": "CER3",
+   "scripts": 9,
+   "engine_word": false
+  },
+  {
+   "name": "DEBI",
+   "scripts": 9,
+   "engine_word": false
+  },
+  {
+   "name": "ENUM",
+   "scripts": 9,
+   "engine_word": false
+  },
+  {
+   "name": "FROT",
+   "scripts": 9,
+   "engine_word": true
+  },
+  {
+   "name": "JACO",
+   "scripts": 9,
+   "engine_word": false
+  },
+  {
+   "name": "MDIA",
+   "scripts": 9,
+   "engine_word": false
+  },
+  {
+   "name": "SOUDAGE",
+   "scripts": 9,
+   "engine_word": false
+  },
+  {
+   "name": "TAIL",
+   "scripts": 9,
+   "engine_word": false
+  },
+  {
+   "name": "VNIMP",
+   "scripts": 9,
+   "engine_word": false
+  },
+  {
+   "name": "@MOD",
+   "scripts": 8,
+   "engine_word": false
+  },
+  {
+   "name": "ADVE",
+   "scripts": 8,
+   "engine_word": false
+  },
+  {
+   "name": "CALP",
+   "scripts": 8,
+   "engine_word": false
+  },
+  {
+   "name": "CHI1",
+   "scripts": 8,
+   "engine_word": false
+  },
+  {
+   "name": "CHI2",
+   "scripts": 8,
+   "engine_word": false
+  },
+  {
+   "name": "DARCYTRA",
+   "scripts": 8,
+   "engine_word": false
+  },
+  {
+   "name": "ENER",
+   "scripts": 8,
+   "engine_word": true
+  },
+  {
+   "name": "EQPR",
+   "scripts": 8,
+   "engine_word": false
+  },
+  {
+   "name": "FCOURANT",
+   "scripts": 8,
+   "engine_word": false
+  },
+  {
+   "name": "GENE",
+   "scripts": 8,
+   "engine_word": true
+  },
+  {
+   "name": "HT_PRO",
+   "scripts": 8,
+   "engine_word": false
+  },
+  {
+   "name": "MONTAGNE",
+   "scripts": 8,
+   "engine_word": false
+  },
+  {
+   "name": "NLIN",
+   "scripts": 8,
+   "engine_word": false
+  },
+  {
+   "name": "POSTVIBR",
+   "scripts": 8,
+   "engine_word": false
+  },
+  {
+   "name": "REFE",
+   "scripts": 8,
+   "engine_word": false
+  },
+  {
+   "name": "RTEN",
+   "scripts": 8,
+   "engine_word": false
+  },
+  {
+   "name": "WAAM",
+   "scripts": 8,
+   "engine_word": false
+  },
+  {
+   "name": "XFEM",
+   "scripts": 8,
+   "engine_word": false
+  },
+  {
+   "name": "XTMX",
+   "scripts": 8,
+   "engine_word": false
+  },
+  {
+   "name": "@MISTPAR",
+   "scripts": 7,
+   "engine_word": false
+  },
+  {
+   "name": "ANIME",
+   "scripts": 7,
+   "engine_word": false
+  },
+  {
+   "name": "CNEQ",
+   "scripts": 7,
+   "engine_word": false
+  },
+  {
+   "name": "CORI",
+   "scripts": 7,
+   "engine_word": true
+  },
+  {
+   "name": "EXTE",
+   "scripts": 7,
+   "engine_word": false
+  },
+  {
+   "name": "LOGK",
+   "scripts": 7,
+   "engine_word": false
+  },
+  {
+   "name": "SIGN",
+   "scripts": 7,
+   "engine_word": false
+  },
+  {
+   "name": "TRIA",
+   "scripts": 7,
+   "engine_word": false
+  },
+  {
+   "name": "@ARR",
+   "scripts": 6,
+   "engine_word": false
+  },
+  {
+   "name": "@ISOSURF",
+   "scripts": 6,
+   "engine_word": false
+  },
+  {
+   "name": "@VECOUL",
+   "scripts": 6,
+   "engine_word": false
+  },
+  {
+   "name": "AUTOPILO",
+   "scripts": 6,
+   "engine_word": false
+  },
+  {
+   "name": "BIBLIO",
+   "scripts": 6,
+   "engine_word": false
+  },
+  {
+   "name": "BIOT",
+   "scripts": 6,
+   "engine_word": false
+  },
+  {
+   "name": "BOITE",
+   "scripts": 6,
+   "engine_word": false
+  },
+  {
+   "name": "DSPR",
+   "scripts": 6,
+   "engine_word": false
+  },
+  {
+   "name": "DUDW",
+   "scripts": 6,
+   "engine_word": false
+  },
+  {
+   "name": "EXAC",
+   "scripts": 6,
+   "engine_word": false
+  },
+  {
+   "name": "GAMM",
+   "scripts": 6,
+   "engine_word": false
+  },
+  {
+   "name": "GYRO",
+   "scripts": 6,
+   "engine_word": false
+  },
+  {
+   "name": "HRCAV",
+   "scripts": 6,
+   "engine_word": false
+  },
+  {
+   "name": "KMAB",
+   "scripts": 6,
+   "engine_word": false
+  },
+  {
+   "name": "KONV",
+   "scripts": 6,
+   "engine_word": false
+  },
+  {
+   "name": "KP",
+   "scripts": 6,
+   "engine_word": false
+  },
+  {
+   "name": "MMA",
+   "scripts": 6,
+   "engine_word": false
+  },
+  {
+   "name": "NSKE",
+   "scripts": 6,
+   "engine_word": false
+  },
+  {
+   "name": "OBJE",
+   "scripts": 6,
+   "engine_word": false
+  },
+  {
+   "name": "PART",
+   "scripts": 6,
+   "engine_word": false
+  },
+  {
+   "name": "VERTYTAB",
+   "scripts": 6,
+   "engine_word": false
+  },
+  {
+   "name": "VSUR",
+   "scripts": 6,
+   "engine_word": false
+  },
+  {
+   "name": "CAMPBELL",
+   "scripts": 5,
+   "engine_word": false
+  },
+  {
+   "name": "DATE",
+   "scripts": 5,
+   "engine_word": false
+  },
+  {
+   "name": "FATI",
+   "scripts": 5,
+   "engine_word": false
+  },
+  {
+   "name": "FILTREKE",
+   "scripts": 5,
+   "engine_word": false
+  },
+  {
+   "name": "FLAM",
+   "scripts": 5,
+   "engine_word": true
+  },
+  {
+   "name": "FPU",
+   "scripts": 5,
+   "engine_word": false
+  },
+  {
+   "name": "HBM",
+   "scripts": 5,
+   "engine_word": false
+  },
+  {
+   "name": "HBM_POST",
+   "scripts": 5,
+   "engine_word": false
+  },
+  {
+   "name": "KKT_MMA",
+   "scripts": 5,
+   "engine_word": false
+  },
+  {
+   "name": "MATP",
+   "scripts": 5,
+   "engine_word": false
+  },
+  {
+   "name": "PSATT",
+   "scripts": 5,
+   "engine_word": false
+  },
+  {
+   "name": "SIF",
+   "scripts": 5,
+   "engine_word": false
+  },
+  {
+   "name": "SORE",
+   "scripts": 5,
+   "engine_word": false
+  },
+  {
+   "name": "SUIT",
+   "scripts": 5,
+   "engine_word": true
+  },
+  {
+   "name": "TOPOSURF",
+   "scripts": 5,
+   "engine_word": false
+  },
+  {
+   "name": "VLOC",
+   "scripts": 5,
+   "engine_word": false
+  },
+  {
+   "name": "YTMX",
+   "scripts": 5,
+   "engine_word": false
+  },
+  {
+   "name": "@POWERS",
+   "scripts": 4,
+   "engine_word": false
+  },
+  {
+   "name": "@PVSAT",
+   "scripts": 4,
+   "engine_word": false
+  },
+  {
+   "name": "@SATURA",
+   "scripts": 4,
+   "engine_word": false
+  },
+  {
+   "name": "@SOLVMEC",
+   "scripts": 4,
+   "engine_word": false
+  },
+  {
+   "name": "AFFI",
+   "scripts": 4,
+   "engine_word": false
+  },
+  {
+   "name": "AJUSTE",
+   "scripts": 4,
+   "engine_word": false
+  },
+  {
+   "name": "ANNO",
+   "scripts": 4,
+   "engine_word": false
+  },
+  {
+   "name": "ANNU",
+   "scripts": 4,
+   "engine_word": false
+  },
+  {
+   "name": "BASE",
+   "scripts": 4,
+   "engine_word": false
+  },
+  {
+   "name": "CALCP",
+   "scripts": 4,
+   "engine_word": false
+  },
+  {
+   "name": "CONF",
+   "scripts": 4,
+   "engine_word": true
+  },
+  {
+   "name": "DECONV",
+   "scripts": 4,
+   "engine_word": false
+  },
+  {
+   "name": "DETO",
+   "scripts": 4,
+   "engine_word": false
+  },
+  {
+   "name": "DREXUS",
+   "scripts": 4,
+   "engine_word": false
+  },
+  {
+   "name": "FLAMBAGE",
+   "scripts": 4,
+   "engine_word": false
+  },
+  {
+   "name": "FSUR",
+   "scripts": 4,
+   "engine_word": false
+  },
+  {
+   "name": "G_ULTIFR",
+   "scripts": 4,
+   "engine_word": false
+  },
+  {
+   "name": "HIST",
+   "scripts": 4,
+   "engine_word": false
+  },
+  {
+   "name": "INDIBETA",
+   "scripts": 4,
+   "engine_word": false
+  },
+  {
+   "name": "JEU",
+   "scripts": 4,
+   "engine_word": false
+  },
+  {
+   "name": "MAG_NLIN",
+   "scripts": 4,
+   "engine_word": false
+  },
+  {
+   "name": "MAILVORO",
+   "scripts": 4,
+   "engine_word": false
+  },
+  {
+   "name": "NFIL",
+   "scripts": 4,
+   "engine_word": false
+  },
+  {
+   "name": "OSCI",
+   "scripts": 4,
+   "engine_word": false
+  },
+  {
+   "name": "PARASTAT",
+   "scripts": 4,
+   "engine_word": false
+  },
+  {
+   "name": "PERM",
+   "scripts": 4,
+   "engine_word": true
+  },
+  {
+   "name": "PROB",
+   "scripts": 4,
+   "engine_word": false
+  },
+  {
+   "name": "QUADRATU",
+   "scripts": 4,
+   "engine_word": false
+  },
+  {
+   "name": "SINH",
+   "scripts": 4,
+   "engine_word": false
+  },
+  {
+   "name": "SPO",
+   "scripts": 4,
+   "engine_word": false
+  },
+  {
+   "name": "TANH",
+   "scripts": 4,
+   "engine_word": false
+  },
+  {
+   "name": "TOIM",
+   "scripts": 4,
+   "engine_word": false
+  },
+  {
+   "name": "VERI",
+   "scripts": 4,
+   "engine_word": true
+  },
+  {
+   "name": "VERM",
+   "scripts": 4,
+   "engine_word": false
+  },
+  {
+   "name": "VERS",
+   "scripts": 4,
+   "engine_word": false
+  },
+  {
+   "name": "@PALETTE",
+   "scripts": 3,
+   "engine_word": false
+  },
+  {
+   "name": "@POINTIR",
+   "scripts": 3,
+   "engine_word": false
+  },
+  {
+   "name": "@RSTH",
+   "scripts": 3,
+   "engine_word": false
+  },
+  {
+   "name": "ASIH",
+   "scripts": 3,
+   "engine_word": false
+  },
+  {
+   "name": "BALOURD",
+   "scripts": 3,
+   "engine_word": false
+  },
+  {
+   "name": "CCON",
+   "scripts": 3,
+   "engine_word": false
+  },
+  {
+   "name": "CLST",
+   "scripts": 3,
+   "engine_word": false
+  },
+  {
+   "name": "CONC",
+   "scripts": 3,
+   "engine_word": false
+  },
+  {
+   "name": "CRITLOC",
+   "scripts": 3,
+   "engine_word": false
+  },
+  {
+   "name": "DECO",
+   "scripts": 3,
+   "engine_word": false
+  },
+  {
+   "name": "FISS",
+   "scripts": 3,
+   "engine_word": false
+  },
+  {
+   "name": "FOUR2TRI",
+   "scripts": 3,
+   "engine_word": false
+  },
+  {
+   "name": "FREN",
+   "scripts": 3,
+   "engine_word": false
+  },
+  {
+   "name": "GAM1",
+   "scripts": 3,
+   "engine_word": false
+  },
+  {
+   "name": "HRAYO",
+   "scripts": 3,
+   "engine_word": false
+  },
+  {
+   "name": "INDI",
+   "scripts": 3,
+   "engine_word": false
+  },
+  {
+   "name": "INT_COMP",
+   "scripts": 3,
+   "engine_word": false
+  },
+  {
+   "name": "KRIG",
+   "scripts": 3,
+   "engine_word": false
+  },
+  {
+   "name": "MFIL",
+   "scripts": 3,
+   "engine_word": false
+  },
+  {
+   "name": "MODI",
+   "scripts": 3,
+   "engine_word": false
+  },
+  {
+   "name": "ORBITE",
+   "scripts": 3,
+   "engine_word": false
+  },
+  {
+   "name": "OTER",
+   "scripts": 3,
+   "engine_word": false
+  },
+  {
+   "name": "PLAC",
+   "scripts": 3,
+   "engine_word": true
+  },
+  {
+   "name": "RACP",
+   "scripts": 3,
+   "engine_word": false
+  },
+  {
+   "name": "SIGNSYNT",
+   "scripts": 3,
+   "engine_word": false
+  },
+  {
+   "name": "SIGS",
+   "scripts": 3,
+   "engine_word": false
+  },
+  {
+   "name": "SISSIB",
+   "scripts": 3,
+   "engine_word": false
+  },
+  {
+   "name": "TFR",
+   "scripts": 3,
+   "engine_word": false
+  },
+  {
+   "name": "TRADUIRE",
+   "scripts": 3,
+   "engine_word": false
+  },
+  {
+   "name": "TRES",
+   "scripts": 3,
+   "engine_word": false
+  },
+  {
+   "name": "@CARTOON",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "@HISTOGR",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "ACOH",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "AFFICHE",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "ANTI",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "ATAH",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "CFL",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "CHITRNSP",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "CONG",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "COQ2MAS",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "COSH",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "COSI",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "DEADFONC",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "DEADKTAN",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "DEADRESI",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "DECONV3D",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "DIST",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "DONCHI1",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "DONCHI2",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "DYNC",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "ELST",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "ERFC",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "ETG",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "FIABILI",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "FTRAN",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "H_B",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "IDLI",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "IJET",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "INVA",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "IN_MINI",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "ITRC",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "KENT",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "KPRE",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "KPRO",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "KR_PRO",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "LEGENDE",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "LIESPECE",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "LINVCOMP",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "MODL",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "NAVI",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "NLOC",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "PARMCHI2",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "PILOINDI",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "PRCH",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "PROCHEXT",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "PRODT",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "QULX",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "SENS",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "SOLS",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "UNIQ",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "VALP",
+   "scripts": 2,
+   "engine_word": true
+  },
+  {
+   "name": "VISA",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "VORO",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "VTIMP",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "@A1DDL",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "@CLCH",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "@CLDH",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "@CLDHC",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "@CLIM",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "@CLMI1C",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "@CLMI2C",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "@CLPC",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "@CLPD",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "@DESLIS",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "@FIS_3DS",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "@FRENET",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "@INCLUSI",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "@INTLIN",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "@KEFF",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "@MATETHM",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "@MODTRI",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "@PASHIST",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "@P_BOIT2",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "@P_VORO",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "@RAYO",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "@RCCMCO2",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "@STATIO",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "ACIER",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "ADAPTE",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "AGRE",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "ALEA",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "ANLIMTRE",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "ARCGAU",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "BGMO",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "BIF",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "CAPI",
+   "scripts": 1,
+   "engine_word": true
+  },
+  {
+   "name": "CARB",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "CHAU",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "CHOI",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "CINEMA",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "CINEMB",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "CMCT",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "COAC",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "COLL",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "COLLER1",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "COMT",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "CORMASSE",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "CREER_3D",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "DEADJACO",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "DEBM",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "DESCOUR",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "ECHI",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "ECHIMP",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "ECOU",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "EFFMARTI",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "EXIC",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "EXTC",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "FACTORIE",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "FILC",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "FINM",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "FION",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "FPAL",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "FREQPERI",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "FRON",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "GRAF",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "HDEB",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "HERI",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "HOTA",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "HVIT",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "HYBP",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "IDENTI",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "IMPF",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "INDUCTIO",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "INITOU",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "INSI",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "ISSLEQ",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "JONC",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "JPMA",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "KFPA",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "KFPT",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "KMBT",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "KUET",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "LTL",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "MHYB",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "MOCA",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "MOCU",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "MPMA",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "MRCFRAME",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "MRCSHELL",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "NEUT",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "NOCOMCHI",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "NOESPCHI",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "NTAB",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "OUVFISS",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "PAVE",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "PERT",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "PHASAGE",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "PICA",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "POT_SCAL",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "POT_VECT",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "PPRE",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "PROBABRS",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "PROBDENS",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "PROP",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "PRRA",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "PSMO",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "PSRS",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "RAFT",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "RAY",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "RECOVIBC",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "RENDSOUR",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "RIMP",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "SAIS",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "SAUF",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "SIMP",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "SOUC",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "SPON",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "SQTP",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "SSCH",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "SYNT",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "TENS",
+   "scripts": 1,
+   "engine_word": true
+  },
+  {
+   "name": "TENSION",
+   "scripts": 1,
+   "engine_word": true
+  },
+  {
+   "name": "TFRI",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "THERMIC",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "TOTE",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "TRC",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "USURE",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "WEIBULL",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "WEIP",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "ZONFIS",
+   "scripts": 1,
+   "engine_word": false
+  }
+ ],
+ "static_only_missing_reference": [
+  {
+   "name": "MECA",
+   "scripts": 39,
+   "engine_word": true
+  },
+  {
+   "name": "EXEC",
+   "scripts": 34,
+   "engine_word": false
+  },
+  {
+   "name": "EXECRXT",
+   "scripts": 21,
+   "engine_word": false
+  },
+  {
+   "name": "VARI",
+   "scripts": 19,
+   "engine_word": true
+  },
+  {
+   "name": "DOMA",
+   "scripts": 17,
+   "engine_word": false
+  },
+  {
+   "name": "NOMM",
+   "scripts": 17,
+   "engine_word": false
+  },
+  {
+   "name": "LIGN",
+   "scripts": 11,
+   "engine_word": true
+  },
+  {
+   "name": "CHPO",
+   "scripts": 10,
+   "engine_word": true
+  },
+  {
+   "name": "TOPOPTIM",
+   "scripts": 10,
+   "engine_word": false
+  },
+  {
+   "name": "@POMI",
+   "scripts": 9,
+   "engine_word": false
+  },
+  {
+   "name": "PRIM",
+   "scripts": 8,
+   "engine_word": false
+  },
+  {
+   "name": "ADVE",
+   "scripts": 7,
+   "engine_word": false
+  },
+  {
+   "name": "VENV",
+   "scripts": 6,
+   "engine_word": false
+  },
+  {
+   "name": "DEADUTIL",
+   "scripts": 5,
+   "engine_word": false
+  },
+  {
+   "name": "DEBU",
+   "scripts": 5,
+   "engine_word": true
+  },
+  {
+   "name": "RACC",
+   "scripts": 5,
+   "engine_word": true
+  },
+  {
+   "name": "VIDE",
+   "scripts": 5,
+   "engine_word": false
+  },
+  {
+   "name": "G_ULTIFR",
+   "scripts": 4,
+   "engine_word": false
+  },
+  {
+   "name": "ININLIN",
+   "scripts": 4,
+   "engine_word": false
+  },
+  {
+   "name": "LIAI",
+   "scripts": 4,
+   "engine_word": false
+  },
+  {
+   "name": "MATR",
+   "scripts": 4,
+   "engine_word": false
+  },
+  {
+   "name": "PROL",
+   "scripts": 4,
+   "engine_word": false
+  },
+  {
+   "name": "TAIL",
+   "scripts": 4,
+   "engine_word": false
+  },
+  {
+   "name": "COMP",
+   "scripts": 3,
+   "engine_word": true
+  },
+  {
+   "name": "DETR",
+   "scripts": 3,
+   "engine_word": false
+  },
+  {
+   "name": "MESU",
+   "scripts": 3,
+   "engine_word": false
+  },
+  {
+   "name": "POUT2MAS",
+   "scripts": 3,
+   "engine_word": false
+  },
+  {
+   "name": "SUPE",
+   "scripts": 3,
+   "engine_word": true
+  },
+  {
+   "name": "TOPOSURF",
+   "scripts": 3,
+   "engine_word": false
+  },
+  {
+   "name": "VERI",
+   "scripts": 3,
+   "engine_word": true
+  },
+  {
+   "name": "@GLOBAL",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "AJUSTE",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "BRUI",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "COPI",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "DEPL",
+   "scripts": 2,
+   "engine_word": true
+  },
+  {
+   "name": "DETO",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "EXCE",
+   "scripts": 2,
+   "engine_word": true
+  },
+  {
+   "name": "FORM",
+   "scripts": 2,
+   "engine_word": true
+  },
+  {
+   "name": "KCHT",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "REGE",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "SYMT",
+   "scripts": 2,
+   "engine_word": true
+  },
+  {
+   "name": "VERM",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "VIBC",
+   "scripts": 2,
+   "engine_word": false
+  },
+  {
+   "name": "@ARR",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "@DESLIS",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "@FIS_3DS",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "@INTLIN",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "@ISOSURF",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "@MATETHM",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "@MOD",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "@MODTRI",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "@PASHIST",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "@REPERE",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "@VECOUL",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "ANIME",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "APPU",
+   "scripts": 1,
+   "engine_word": true
+  },
+  {
+   "name": "ARCGAU",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "AUTOPILO",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "BGMO",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "BORN",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "CCON",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "CER3",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "CHOI",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "COLL",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "CONG",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "CORMASSE",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "DEBI",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "DESTRA",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "DIST",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "EXTE",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "FCOURANT",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "FILC",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "FSUR",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "FTRAN",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "KONV",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "MDIA",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "MENA",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "MRCFRAME",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "NFIL",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "ORTH",
+   "scripts": 1,
+   "engine_word": true
+  },
+  {
+   "name": "POSI",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "POSTVIBR",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "RAFF",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "RIMP",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "SIF",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "SIMP",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "SOUC",
+   "scripts": 1,
+   "engine_word": false
+  },
+  {
+   "name": "TENS",
+   "scripts": 1,
+   "engine_word": true
+  },
+  {
+   "name": "TRC",
+   "scripts": 1,
+   "engine_word": false
+  }
+ ]
+}

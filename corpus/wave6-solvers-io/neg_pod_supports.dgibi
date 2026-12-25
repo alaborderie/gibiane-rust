@@ -1,0 +1,7 @@
+OPTI ECHO 0 ;
+OPTI DIME 2 ELEM SEG2 ;
+P1 = 0. 0. ; P2 = 1. 0. ; P3 = 2. 0. ; P4 = 3. 0. ;
+X = TABL ; X . 1 = 'MANU' 'CHPO' P1 1 'T' 1. ;
+X . 2 = 'MANU' 'CHPO' P2 1 'T' 1. ;
+P = POD X ;
+MESS 'INTERDIT' 1 ;

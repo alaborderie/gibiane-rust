@@ -1,0 +1,13 @@
+* wave8 ksig_coq2_column_pinned: original, clean-room.
+OPTI ECHO 0 ;
+OPTI DIME 2 ELEM SEG2 MODE PLAN CONT ;
+A = 0. 0. ; B = 2.0 0. ; L = DROI 40 A B ;
+MO = MODE L MECANIQUE ELASTIQUE COQ2 ;
+MA = MATE MO YOUN 200000000000.0 NU 0.3 EPAI 0.02 ;
+K = RIGI MO MA ;
+U = RESO (K ET (BLOQ UX UY A) ET (BLOQ UY B)) (FORC FX -1. B) ;
+KS = KSIG MO (SIGM MO MA U) MA ;
+T = VIBR 'PROCHE' 1. (K ET (BLOQ UX UY A) ET (BLOQ UY B) ET (BLOQ UX L)) (KS * -1.) ;
+F = T.MODES.1.FREQUENCE ; PC = (2. * 3.141592653589793 * F) ** 2 ;
+MESS 'GBM' 'PC' '=' PC ;
+FIN ;

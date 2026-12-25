@@ -1,0 +1,11 @@
+* wave8 coq2_circular_supported: original, clean-room.
+OPTI ECHO 0 ;
+OPTI DIME 2 ELEM SEG2 MODE AXIS ;
+O = 0. 0. ; P = 1.0 0. ; L = DROI 40 O P ;
+MO = MODE L MECANIQUE ELASTIQUE COQ2 ;
+MA = MATE MO YOUN 200000000000.0 NU 0.3 EPAI 0.01 ;
+K = (RIGI MO MA) ET (BLOQ UR RT O) ET (BLOQ UR UZ P) ;
+U = RESO K (PRES COQU MO 1000.0 (0. 1.)) ;
+W = EXTR U UZ O ;
+MESS 'GBM' 'W' '=' W ;
+FIN ;

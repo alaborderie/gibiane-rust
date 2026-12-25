@@ -1,0 +1,28 @@
+* Clamped-free axial bar, first two natural frequencies.
+* Original case of the gibiane-rust project. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 3 'ELEM' 'SEG2' ;
+LL = 2.0 ;
+AA = 0.01 ;
+EE = 210.E9 ;
+RHO = 7800.0 ;
+P1 = 0. 0. 0. ;
+P2 = LL 0. 0. ;
+LIG = 'DROI' 20 P1 P2 ;
+MO1 = 'MODE' LIG 'MECANIQUE' 'ELASTIQUE' 'BARR' ;
+MA1 = 'MATE' MO1 'YOUN' EE 'NU' 0.3 'RHO' RHO 'SECT' AA ;
+RI1 = 'RIGI' MO1 MA1 ;
+MS1 = 'MASS' MO1 MA1 ;
+CLX = 'BLOQ' 'UX' P1 ;
+CLY = 'BLOQ' 'UY' LIG ;
+CLZ = 'BLOQ' 'UZ' LIG ;
+RTOT = RI1 'ET' CLX 'ET' CLY 'ET' CLZ ;
+TAB = 'VIBR' 'INTERVALLE' 1.0 2500.0 RTOT MS1 ;
+FR1 = TAB . 'MODES' . 1 . 'FREQUENCE' ;
+FR2 = TAB . 'MODES' . 2 . 'FREQUENCE' ;
+'MESS' 'GBM f1 ='
+  ('CHAI' 'FORMAT' '(E23.15)' FR1) ;
+'MESS' 'GBM f2 ='
+  ('CHAI' 'FORMAT' '(E23.15)' FR2) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

@@ -1,0 +1,10 @@
+* Champ connu sur une partie des noeuds, et element POI1.
+OPTI DIME 2 ELEM QUA4 ;
+A = 0. 0. ; B = 2. 0. ; C = 2. 1. ; D = 0. 1. ;
+AB = DROI 2 A B ;
+S = DALL AB (DROI 1 B C) (DROI 2 C D) (DROI 1 D A) ;
+PT = MANU 'POI1' C ;
+F = (COOR S 1) + (10. * (COOR S 2)) + 1. ;
+OPTI SORT 'med_profil.med' ;
+SORT 'MED' (S ET PT) (REDU F AB) 'BORD' F 'PARTOUT' ;
+FIN ;

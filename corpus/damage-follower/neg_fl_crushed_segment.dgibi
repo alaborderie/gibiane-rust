@@ -1,0 +1,23 @@
+* gibiane-rust original case neg_fl_crushed_segment. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 3 'ELEM' 'SEG2' ;
+O = 0. 0. 0. ;
+P = 1. 0. 0. ;
+LIG = 'DROI' 1 O P ;
+MO = 'MODE' LIG 'MECANIQUE' 'ELASTIQUE' 'BARR' ;
+MA = 'MATE' MO 'YOUN' 1.E6 'NU' 0. 'SECT' 1. ;
+CO = 'BLOQ' 'DEPL' O ;
+CX = 'BLOQ' 'UX' P ;
+CY = 'BLOQ' 'UY' P ;
+CZ = 'BLOQ' 'UZ' P ;
+TAB = 'TABL' ;
+TAB . 'MODELE' = MO ;
+TAB . 'CARACTERISTIQUES' = MA ;
+TAB . 'BLOCAGES_MECANIQUES' = CO 'ET' CX 'ET' CY 'ET' CZ ;
+TAB . 'TEMPS_CALCULES' = ('PROG' 1.0) ;
+TAB . 'PRECISION' = 1.E-10 ;
+TAB . 'GRANDS_DEPLACEMENTS' = VRAI ;
+TAB . 'CHARGEMENT' = ('CHAR' 'DIMP' ('DEPI' CX 1.) ('EVOL' 'MANU' ('PROG' 0.0 1.0) ('PROG' 0.0 -1.0))) 'ET' ('CHAR' 'DIMP' ('DEPI' CY 1.) ('EVOL' 'MANU' ('PROG' 0.0 1.0) ('PROG' 0.0 0.0))) 'ET' ('CHAR' 'FSUI' (('FORC' 'FX' 0.0 P) 'ET' ('FORC' 'FY' 0.0 P) 'ET' ('FORC' 'FZ' 100000.0 P)) LIG ('EVOL' 'MANU' ('PROG' 0.0 1.0) ('PROG' 0.0 1.0))) ;
+PASAPAS TAB ;
+'MESS' 'GBM_END' ;
+'FIN' ;

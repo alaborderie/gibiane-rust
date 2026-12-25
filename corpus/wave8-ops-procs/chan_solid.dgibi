@@ -1,0 +1,7 @@
+OPTI ECHO 0 ;
+OPTI DIME 3 ELEM CUB8 ; A = 0. 0. 0. ; B = 2. 0. 0. ; S = (DROI 2 A B) TRAN 2 (0. 1. 0.) ; V8 = VOLU S 'TRAN' 2 (0. 0. 3.) ;
+V = CHAN 'CU20' V8 ; MO = 'MODE' V 'MECANIQUE' 'ELASTIQUE' ; F = 'NOMC' 'UX' ((COOR V 1) * (COOR V 3)) ;
+G = CHAN 'CHAM' F MO 'STRESSES' ;
+MESS 'NB' (NBNO V8) (NBNO V) (NBEL V) ;
+MESS 'INTE' (CHAI 'FORMAT' '(E25.16)' (INTG MO G) (MAXI 'ABS' ((CHAN 'CHPO' MO G) - F))) ;
+FIN ;

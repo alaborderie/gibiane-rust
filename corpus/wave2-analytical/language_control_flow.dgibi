@@ -1,0 +1,84 @@
+* Pure Gibiane language: control flow, procedure, lists, math.
+* Original case of the gibiane-rust project. SI units.
+'OPTI' 'ECHO' 0 ;
+'DEBP' SQSUM ;
+  'ARGU' XA*'FLOTTANT' XB*'FLOTTANT' ;
+  XC = (XA '*' XA) '+' (XB '*' XB) ;
+  'RESP' XC ;
+'FINP' ;
+* REPE, QUIT and SI: sum of 1..6, leaving the loop at 7.
+ACC = 0 ;
+'REPE' BCL 10 ;
+  II = &BCL ;
+  'SI' (II '>' 6) ;
+    'QUIT' BCL ;
+  'FINSI' ;
+  ACC = ACC '+' II ;
+'FIN' BCL ;
+'SI' ('EGA' ACC 21) ;
+  BR1 = 1.0 ;
+'SINON' ;
+  BR1 = 2.0 ;
+'FINSI' ;
+'SI' (ACC '<' 0) ;
+  BR2 = 1.0 ;
+'SINON' ;
+  BR2 = 2.0 ;
+'FINSI' ;
+PRC = SQSUM 3.0 4.0 ;
+LR = 'PROG' 1.5 2.5 3.5 4.5 ;
+SLR = 0.0 ;
+'REPE' B2 ('DIME' LR) ;
+  SLR = SLR '+' ('EXTR' LR &B2) ;
+'FIN' B2 ;
+LI = 'LECT' 2 3 5 7 ;
+PLI = 1 ;
+'REPE' B3 ('DIME' LI) ;
+  PLI = PLI '*' ('EXTR' LI &B3) ;
+'FIN' B3 ;
+LM = 'MOTS' 'AAAA' 'BBBB' 'CCCC' ;
+NLM = 'DIME' LM ;
+TB = 'TABL' ;
+TB . 1 = 10.0 ;
+TB . 'DEUX' = 32.0 ;
+STB = (TB . 1) '+' (TB . 'DEUX') ;
+IDV = 7 '/' 2 ;
+PW = 2.0 '**' 10 ;
+AB = 'ABS' (-2.5) ;
+* Gibiane trigonometry takes degrees.
+SN = 'SIN' 30.0 ;
+CS = 'COS' 60.0 ;
+EX = 'EXP' 1.0 ;
+LG = 'LOG' 10.0 ;
+'MESS' 'GBM acc ='
+  ('CHAI' 'FORMAT' '(E23.15)' ('FLOT' ACC)) ;
+'MESS' 'GBM br_then ='
+  ('CHAI' 'FORMAT' '(E23.15)' BR1) ;
+'MESS' 'GBM br_else ='
+  ('CHAI' 'FORMAT' '(E23.15)' BR2) ;
+'MESS' 'GBM proc ='
+  ('CHAI' 'FORMAT' '(E23.15)' PRC) ;
+'MESS' 'GBM prog_sum ='
+  ('CHAI' 'FORMAT' '(E23.15)' SLR) ;
+'MESS' 'GBM lect_prd ='
+  ('CHAI' 'FORMAT' '(E23.15)' ('FLOT' PLI)) ;
+'MESS' 'GBM mots_dim ='
+  ('CHAI' 'FORMAT' '(E23.15)' ('FLOT' NLM)) ;
+'MESS' 'GBM tabl_sum ='
+  ('CHAI' 'FORMAT' '(E23.15)' STB) ;
+'MESS' 'GBM int_div ='
+  ('CHAI' 'FORMAT' '(E23.15)' ('FLOT' IDV)) ;
+'MESS' 'GBM power ='
+  ('CHAI' 'FORMAT' '(E23.15)' PW) ;
+'MESS' 'GBM abs ='
+  ('CHAI' 'FORMAT' '(E23.15)' AB) ;
+'MESS' 'GBM sin30 ='
+  ('CHAI' 'FORMAT' '(E23.15)' SN) ;
+'MESS' 'GBM cos60 ='
+  ('CHAI' 'FORMAT' '(E23.15)' CS) ;
+'MESS' 'GBM exp1 ='
+  ('CHAI' 'FORMAT' '(E23.15)' EX) ;
+'MESS' 'GBM log10 ='
+  ('CHAI' 'FORMAT' '(E23.15)' LG) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

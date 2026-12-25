@@ -1,0 +1,19 @@
+* QUA4, TRI3 et SEG2 : deux composantes aux noeuds, un MCHAML aux noeuds
+* des elements et un au centre, poses sur les seules surfaces.
+OPTI DIME 2 ELEM QUA4 ;
+A = 0. 0. ; B = 3. 0. ; C = 3. 1. ; D = 0. 1. ; E = 3. 3. ;
+AB = DROI 3 A B ; BC = DROI 2 B C ; CD = DROI 3 C D ; DA = DROI 2 D A ;
+SQ = DALL AB BC CD DA ;
+ST = MANU 'TRI3' D C E ;
+S = SQ ET ST ;
+X = COOR S 1 ; Y = COOR S 2 ;
+UX = NOMC (X + (2. * Y) + 5.) 'UX' ;
+UY = NOMC ((7. * X) - Y) 'UY' ;
+U = UX ET UY ;
+MO = MODE S 'MECANIQUE' 'ELASTIQUE' ;
+F = X + (10. * Y) ;
+F1 = CHAN 'CHAM' F MO 'NOEUD' ;
+F2 = CHAN 'CHAM' F MO 'GRAVITE' ;
+OPTI SORT 'med_plan.med' ;
+SORT 'MED' (S ET AB ET BC) U 'DEPL' F1 'F AUX NOEUDS' F2 'F_CENTRE' ;
+FIN ;

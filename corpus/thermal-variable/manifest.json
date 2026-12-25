@@ -1,0 +1,2440 @@
+{
+  "schema_version": 1,
+  "corpus_version": "thermal-variable-1",
+  "comparison_rule": "|a-b| <= atol + rtol*max(|a|,|b|)",
+  "tolerance_rationale": "Fixed before the first run, by the formulas of closed_forms.py. Uniform temperatures: exact at any step, atol 1e-6 K, or 1e-5 K for two zones. Walls: K sampled inside elements, for any engine; this one is exact there. Half sine: twice the leading errors. Stefan: one element of front position.",
+  "output_format": "GBM <metric> = <E23.15 real>; GBM_END when done",
+  "cases": [
+    {
+      "id": "tv_rho_heat",
+      "path": "tv_rho_heat.dgibi",
+      "sha256": "55462df3dabbff9fb2f595d96f31d81ec948ce76aa2cae59c30a2bcb66f44f5c",
+      "kind": "tv_uniform",
+      "parameters": {
+        "C": {
+          "value": 2000.0
+        },
+        "TPHA": {
+          "value": 300.0
+        },
+        "QLAT": {
+          "value": 0.0
+        },
+        "TABLE": {
+          "value": 0
+        },
+        "Q": {
+          "value": 1000000.0
+        },
+        "T_init": {
+          "value": 280.0
+        },
+        "DT": {
+          "value": 10.0
+        },
+        "STEPS": {
+          "value": 9
+        },
+        "TURN": {
+          "value": 9
+        }
+      },
+      "references": {
+        "t1": {
+          "value": 284.90741798941815,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t2": {
+          "value": 289.8750195251489,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t3": {
+          "value": 295.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t4": {
+          "value": 300.41763566415545,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t5": {
+          "value": 306.1847269287989,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t6": {
+          "value": 312.35239651462814,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t7": {
+          "value": 318.71235167453244,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t8": {
+          "value": 325.2049869174366,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t9": {
+          "value": 331.8389696824885,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM t1 =",
+        "GBM t2 =",
+        "GBM t3 =",
+        "GBM t4 =",
+        "GBM t5 =",
+        "GBM t6 =",
+        "GBM t7 =",
+        "GBM t8 =",
+        "GBM t9 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "tv_rho_cool",
+      "path": "tv_rho_cool.dgibi",
+      "sha256": "2edd8e3028dbfcae81dd3f4afc63c4394670be4dfbc38a3a7fbb080f37453f43",
+      "kind": "tv_uniform",
+      "parameters": {
+        "C": {
+          "value": 2000.0
+        },
+        "TPHA": {
+          "value": 300.0
+        },
+        "QLAT": {
+          "value": 0.0
+        },
+        "TABLE": {
+          "value": 0
+        },
+        "Q": {
+          "value": -1000000.0
+        },
+        "T_init": {
+          "value": 330.0
+        },
+        "DT": {
+          "value": 10.0
+        },
+        "STEPS": {
+          "value": 9
+        },
+        "TURN": {
+          "value": 9
+        }
+      },
+      "references": {
+        "t1": {
+          "value": 323.4058056648822,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t2": {
+          "value": 316.9504831500294,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t3": {
+          "value": 310.62561154657374,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t4": {
+          "value": 304.55996254682464,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t5": {
+          "value": 298.89566420855704,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t6": {
+          "value": 293.56349239007045,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t7": {
+          "value": 288.50280200230543,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t8": {
+          "value": 283.5519713419685,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t9": {
+          "value": 278.66072397593734,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM t1 =",
+        "GBM t2 =",
+        "GBM t3 =",
+        "GBM t4 =",
+        "GBM t5 =",
+        "GBM t6 =",
+        "GBM t7 =",
+        "GBM t8 =",
+        "GBM t9 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "tv_rho_rising_heat",
+      "path": "tv_rho_rising_heat.dgibi",
+      "sha256": "0003603fe753628b3303e5e92baf5448c62d07836441049b26aa118024e088ef",
+      "kind": "tv_uniform",
+      "parameters": {
+        "C": {
+          "value": 2000.0
+        },
+        "TPHA": {
+          "value": 300.0
+        },
+        "QLAT": {
+          "value": 0.0
+        },
+        "TABLE": {
+          "value": 1
+        },
+        "Q": {
+          "value": 1000000.0
+        },
+        "T_init": {
+          "value": 280.0
+        },
+        "DT": {
+          "value": 10.0
+        },
+        "STEPS": {
+          "value": 9
+        },
+        "TURN": {
+          "value": 9
+        }
+      },
+      "references": {
+        "t1": {
+          "value": 286.38584039112754,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t2": {
+          "value": 292.61355820929157,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t3": {
+          "value": 298.4590300647707,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t4": {
+          "value": 303.94147114027965,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t5": {
+          "value": 309.121138007995,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t6": {
+          "value": 314.10394702353506,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t7": {
+          "value": 319.02322672435116,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t8": {
+          "value": 323.8840417314975,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t9": {
+          "value": 328.6884283091664,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM t1 =",
+        "GBM t2 =",
+        "GBM t3 =",
+        "GBM t4 =",
+        "GBM t5 =",
+        "GBM t6 =",
+        "GBM t7 =",
+        "GBM t8 =",
+        "GBM t9 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "tv_phase_heat",
+      "path": "tv_phase_heat.dgibi",
+      "sha256": "8d682418abd1e56ab02b9e52815ac16a1f968355f0c07b903c8ce528d77b24c0",
+      "kind": "tv_uniform",
+      "parameters": {
+        "C": {
+          "value": 2000.0
+        },
+        "TPHA": {
+          "value": 300.0
+        },
+        "QLAT": {
+          "value": 100000.0
+        },
+        "TABLE": {
+          "value": 0
+        },
+        "Q": {
+          "value": 1000000.0
+        },
+        "T_init": {
+          "value": 280.0
+        },
+        "DT": {
+          "value": 10.0
+        },
+        "STEPS": {
+          "value": 18
+        },
+        "TURN": {
+          "value": 18
+        }
+      },
+      "references": {
+        "t1": {
+          "value": 284.90741798941815,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t2": {
+          "value": 289.8750195251489,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t3": {
+          "value": 295.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t4": {
+          "value": 300.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t5": {
+          "value": 300.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t6": {
+          "value": 300.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t7": {
+          "value": 300.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t8": {
+          "value": 300.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t9": {
+          "value": 300.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t10": {
+          "value": 300.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t11": {
+          "value": 300.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t12": {
+          "value": 300.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t13": {
+          "value": 300.41763566415545,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t14": {
+          "value": 306.1847269287989,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t15": {
+          "value": 312.35239651462814,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t16": {
+          "value": 318.71235167453244,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t17": {
+          "value": 325.2049869174366,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t18": {
+          "value": 331.8389696824885,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM t1 =",
+        "GBM t2 =",
+        "GBM t3 =",
+        "GBM t4 =",
+        "GBM t5 =",
+        "GBM t6 =",
+        "GBM t7 =",
+        "GBM t8 =",
+        "GBM t9 =",
+        "GBM t10 =",
+        "GBM t11 =",
+        "GBM t12 =",
+        "GBM t13 =",
+        "GBM t14 =",
+        "GBM t15 =",
+        "GBM t16 =",
+        "GBM t17 =",
+        "GBM t18 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "tv_phase_cool",
+      "path": "tv_phase_cool.dgibi",
+      "sha256": "35f875367cc8559189f8d3d9a55217ca18e1d3d23c96b374357da44cf3b3bfa5",
+      "kind": "tv_uniform",
+      "parameters": {
+        "C": {
+          "value": 2000.0
+        },
+        "TPHA": {
+          "value": 300.0
+        },
+        "QLAT": {
+          "value": 100000.0
+        },
+        "TABLE": {
+          "value": 0
+        },
+        "Q": {
+          "value": -1000000.0
+        },
+        "T_init": {
+          "value": 330.0
+        },
+        "DT": {
+          "value": 10.0
+        },
+        "STEPS": {
+          "value": 18
+        },
+        "TURN": {
+          "value": 18
+        }
+      },
+      "references": {
+        "t1": {
+          "value": 323.4058056648822,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t2": {
+          "value": 316.9504831500294,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t3": {
+          "value": 310.62561154657374,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t4": {
+          "value": 304.55996254682475,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t5": {
+          "value": 300.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t6": {
+          "value": 300.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t7": {
+          "value": 300.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t8": {
+          "value": 300.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t9": {
+          "value": 300.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t10": {
+          "value": 300.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t11": {
+          "value": 300.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t12": {
+          "value": 300.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t13": {
+          "value": 300.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t14": {
+          "value": 298.89566420855704,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t15": {
+          "value": 293.56349239007045,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t16": {
+          "value": 288.50280200230543,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t17": {
+          "value": 283.5519713419685,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t18": {
+          "value": 278.66072397593734,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM t1 =",
+        "GBM t2 =",
+        "GBM t3 =",
+        "GBM t4 =",
+        "GBM t5 =",
+        "GBM t6 =",
+        "GBM t7 =",
+        "GBM t8 =",
+        "GBM t9 =",
+        "GBM t10 =",
+        "GBM t11 =",
+        "GBM t12 =",
+        "GBM t13 =",
+        "GBM t14 =",
+        "GBM t15 =",
+        "GBM t16 =",
+        "GBM t17 =",
+        "GBM t18 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "tv_phase_rising_heat",
+      "path": "tv_phase_rising_heat.dgibi",
+      "sha256": "d6101fe7de320eaabd40e5fad7eed7c2f5bc88c16f00cb39262da15038b41bb7",
+      "kind": "tv_uniform",
+      "parameters": {
+        "C": {
+          "value": 2000.0
+        },
+        "TPHA": {
+          "value": 300.0
+        },
+        "QLAT": {
+          "value": 100000.0
+        },
+        "TABLE": {
+          "value": 1
+        },
+        "Q": {
+          "value": 1000000.0
+        },
+        "T_init": {
+          "value": 280.0
+        },
+        "DT": {
+          "value": 10.0
+        },
+        "STEPS": {
+          "value": 18
+        },
+        "TURN": {
+          "value": 18
+        }
+      },
+      "references": {
+        "t1": {
+          "value": 286.38584039112754,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t2": {
+          "value": 292.61355820929157,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t3": {
+          "value": 298.4590300647707,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t4": {
+          "value": 300.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t5": {
+          "value": 300.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t6": {
+          "value": 300.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t7": {
+          "value": 300.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t8": {
+          "value": 300.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t9": {
+          "value": 300.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t10": {
+          "value": 300.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t11": {
+          "value": 300.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t12": {
+          "value": 300.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t13": {
+          "value": 303.94147114027965,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t14": {
+          "value": 309.121138007995,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t15": {
+          "value": 314.10394702353506,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t16": {
+          "value": 319.02322672435116,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t17": {
+          "value": 323.8840417314975,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t18": {
+          "value": 328.6884283091664,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM t1 =",
+        "GBM t2 =",
+        "GBM t3 =",
+        "GBM t4 =",
+        "GBM t5 =",
+        "GBM t6 =",
+        "GBM t7 =",
+        "GBM t8 =",
+        "GBM t9 =",
+        "GBM t10 =",
+        "GBM t11 =",
+        "GBM t12 =",
+        "GBM t13 =",
+        "GBM t14 =",
+        "GBM t15 =",
+        "GBM t16 =",
+        "GBM t17 =",
+        "GBM t18 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "tv_phase_heat_onestep",
+      "path": "tv_phase_heat_onestep.dgibi",
+      "sha256": "e255e256ef2c8991eeda55e77cc110a44fcafab6bb079f31117f24c5016322b9",
+      "kind": "tv_uniform",
+      "parameters": {
+        "C": {
+          "value": 2000.0
+        },
+        "TPHA": {
+          "value": 300.0
+        },
+        "QLAT": {
+          "value": 100000.0
+        },
+        "TABLE": {
+          "value": 0
+        },
+        "Q": {
+          "value": 1000000.0
+        },
+        "T_init": {
+          "value": 280.0
+        },
+        "DT": {
+          "value": 180.0
+        },
+        "STEPS": {
+          "value": 1
+        },
+        "TURN": {
+          "value": 1
+        }
+      },
+      "references": {
+        "t1": {
+          "value": 331.8389696824885,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM t1 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "tv_phase_cool_onestep",
+      "path": "tv_phase_cool_onestep.dgibi",
+      "sha256": "e22aeb4a193feb90dcb0d6f732ae2b17dad2d9e8c16a396445e8553e070f7924",
+      "kind": "tv_uniform",
+      "parameters": {
+        "C": {
+          "value": 2000.0
+        },
+        "TPHA": {
+          "value": 300.0
+        },
+        "QLAT": {
+          "value": 100000.0
+        },
+        "TABLE": {
+          "value": 0
+        },
+        "Q": {
+          "value": -1000000.0
+        },
+        "T_init": {
+          "value": 330.0
+        },
+        "DT": {
+          "value": 180.0
+        },
+        "STEPS": {
+          "value": 1
+        },
+        "TURN": {
+          "value": 1
+        }
+      },
+      "references": {
+        "t1": {
+          "value": 278.66072397593734,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM t1 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "tv_phase_cycle",
+      "path": "tv_phase_cycle.dgibi",
+      "sha256": "7d1ee99a3f89951783e3b8bff25ebc5ef7bdcea2dcb172a62fbc195cd20908e8",
+      "kind": "tv_uniform",
+      "parameters": {
+        "C": {
+          "value": 2000.0
+        },
+        "TPHA": {
+          "value": 300.0
+        },
+        "QLAT": {
+          "value": 100000.0
+        },
+        "TABLE": {
+          "value": 0
+        },
+        "Q": {
+          "value": 1000000.0
+        },
+        "T_init": {
+          "value": 280.0
+        },
+        "DT": {
+          "value": 30.0
+        },
+        "STEPS": {
+          "value": 12
+        },
+        "TURN": {
+          "value": 6
+        }
+      },
+      "references": {
+        "t1": {
+          "value": 295.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t2": {
+          "value": 300.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t3": {
+          "value": 300.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t4": {
+          "value": 300.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t5": {
+          "value": 312.35239651462814,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t6": {
+          "value": 331.8389696824885,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t7": {
+          "value": 312.35239651462814,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t8": {
+          "value": 300.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t9": {
+          "value": 300.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t10": {
+          "value": 300.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t11": {
+          "value": 295.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t12": {
+          "value": 280.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM t1 =",
+        "GBM t2 =",
+        "GBM t3 =",
+        "GBM t4 =",
+        "GBM t5 =",
+        "GBM t6 =",
+        "GBM t7 =",
+        "GBM t8 =",
+        "GBM t9 =",
+        "GBM t10 =",
+        "GBM t11 =",
+        "GBM t12 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "tv_zones_heat",
+      "path": "tv_zones_heat.dgibi",
+      "sha256": "bb6b2ef515fe82e47f8c0598320eb91139cb728250b13b6f7738d26d30bf8626",
+      "kind": "tv_zones",
+      "parameters": {
+        "CONSTANT": {
+          "value": 0
+        },
+        "Q": {
+          "value": 1000.0
+        },
+        "T_init": {
+          "value": 285.0
+        },
+        "DT": {
+          "value": 15.0
+        },
+        "STEPS": {
+          "value": 14
+        },
+        "TURN": {
+          "value": 14
+        }
+      },
+      "references": {
+        "t1": {
+          "value": 289.6826368592506,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t2": {
+          "value": 294.38514019887793,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t3": {
+          "value": 295.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t4": {
+          "value": 295.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t5": {
+          "value": 295.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t6": {
+          "value": 298.33058487845085,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t7": {
+          "value": 303.097894404557,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t8": {
+          "value": 305.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t9": {
+          "value": 305.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t10": {
+          "value": 305.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t11": {
+          "value": 305.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t12": {
+          "value": 305.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t13": {
+          "value": 307.58032646774416,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t14": {
+          "value": 312.4154908459732,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        }
+      },
+      "expected_markers": [
+        "GBM t1 =",
+        "GBM t2 =",
+        "GBM t3 =",
+        "GBM t4 =",
+        "GBM t5 =",
+        "GBM t6 =",
+        "GBM t7 =",
+        "GBM t8 =",
+        "GBM t9 =",
+        "GBM t10 =",
+        "GBM t11 =",
+        "GBM t12 =",
+        "GBM t13 =",
+        "GBM t14 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "tv_zones_heat_reversed_et",
+      "path": "tv_zones_heat_reversed_et.dgibi",
+      "sha256": "2ab4a4c6648b79329cb718fb36654632cd4be15171ed6e7ee65fe384c00fc28e",
+      "kind": "tv_zones",
+      "parameters": {
+        "CONSTANT": {
+          "value": 0
+        },
+        "Q": {
+          "value": 1000.0
+        },
+        "T_init": {
+          "value": 285.0
+        },
+        "DT": {
+          "value": 15.0
+        },
+        "STEPS": {
+          "value": 14
+        },
+        "TURN": {
+          "value": 14
+        }
+      },
+      "references": {
+        "t1": {
+          "value": 289.6826368592506,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t2": {
+          "value": 294.38514019887793,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t3": {
+          "value": 295.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t4": {
+          "value": 295.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t5": {
+          "value": 295.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t6": {
+          "value": 298.33058487845085,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t7": {
+          "value": 303.097894404557,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t8": {
+          "value": 305.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t9": {
+          "value": 305.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t10": {
+          "value": 305.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t11": {
+          "value": 305.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t12": {
+          "value": 305.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t13": {
+          "value": 307.58032646774416,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t14": {
+          "value": 312.4154908459732,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        }
+      },
+      "expected_markers": [
+        "GBM t1 =",
+        "GBM t2 =",
+        "GBM t3 =",
+        "GBM t4 =",
+        "GBM t5 =",
+        "GBM t6 =",
+        "GBM t7 =",
+        "GBM t8 =",
+        "GBM t9 =",
+        "GBM t10 =",
+        "GBM t11 =",
+        "GBM t12 =",
+        "GBM t13 =",
+        "GBM t14 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "tv_zones_cool",
+      "path": "tv_zones_cool.dgibi",
+      "sha256": "371a5f1e9bce95cf2a5d5dd28861398dfc5b99f5af9ccebf7f8a9949448ff2f2",
+      "kind": "tv_zones",
+      "parameters": {
+        "CONSTANT": {
+          "value": 0
+        },
+        "Q": {
+          "value": -1000.0
+        },
+        "T_init": {
+          "value": 318.0
+        },
+        "DT": {
+          "value": 15.0
+        },
+        "STEPS": {
+          "value": 14
+        },
+        "TURN": {
+          "value": 14
+        }
+      },
+      "references": {
+        "t1": {
+          "value": 313.1503880937785,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t2": {
+          "value": 308.31197534454634,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t3": {
+          "value": 305.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t4": {
+          "value": 305.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t5": {
+          "value": 305.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t6": {
+          "value": 305.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t7": {
+          "value": 305.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t8": {
+          "value": 303.8243058054712,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t9": {
+          "value": 299.051507649,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t10": {
+          "value": 295.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t11": {
+          "value": 295.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t12": {
+          "value": 295.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t13": {
+          "value": 295.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t14": {
+          "value": 290.39387119884475,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        }
+      },
+      "expected_markers": [
+        "GBM t1 =",
+        "GBM t2 =",
+        "GBM t3 =",
+        "GBM t4 =",
+        "GBM t5 =",
+        "GBM t6 =",
+        "GBM t7 =",
+        "GBM t8 =",
+        "GBM t9 =",
+        "GBM t10 =",
+        "GBM t11 =",
+        "GBM t12 =",
+        "GBM t13 =",
+        "GBM t14 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "tv_zones_constant_rho",
+      "path": "tv_zones_constant_rho.dgibi",
+      "sha256": "079d90a5ea8e526f2402d3d6a94ff92e360032f06919d8eeca91867660b467f8",
+      "kind": "tv_zones",
+      "parameters": {
+        "CONSTANT": {
+          "value": 1
+        },
+        "Q": {
+          "value": 1000.0
+        },
+        "T_init": {
+          "value": 285.0
+        },
+        "DT": {
+          "value": 15.0
+        },
+        "STEPS": {
+          "value": 14
+        },
+        "TURN": {
+          "value": 14
+        }
+      },
+      "references": {
+        "t1": {
+          "value": 289.45917350246305,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t2": {
+          "value": 293.9839457423217,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t3": {
+          "value": 295.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t4": {
+          "value": 295.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t5": {
+          "value": 295.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t6": {
+          "value": 297.8519495891039,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t7": {
+          "value": 302.62101498266463,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t8": {
+          "value": 305.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t9": {
+          "value": 305.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t10": {
+          "value": 305.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t11": {
+          "value": 305.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t12": {
+          "value": 305.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t13": {
+          "value": 308.54530890233775,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t14": {
+          "value": 313.6340732955231,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        }
+      },
+      "expected_markers": [
+        "GBM t1 =",
+        "GBM t2 =",
+        "GBM t3 =",
+        "GBM t4 =",
+        "GBM t5 =",
+        "GBM t6 =",
+        "GBM t7 =",
+        "GBM t8 =",
+        "GBM t9 =",
+        "GBM t10 =",
+        "GBM t11 =",
+        "GBM t12 =",
+        "GBM t13 =",
+        "GBM t14 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "tv_zones_cycle_two_steps",
+      "path": "tv_zones_cycle_two_steps.dgibi",
+      "sha256": "f54851b8ff1915ebea87b22740f328156a4f114256d994d8cbefc8737547c91b",
+      "kind": "tv_zones",
+      "parameters": {
+        "CONSTANT": {
+          "value": 0
+        },
+        "Q": {
+          "value": 1000.0
+        },
+        "T_init": {
+          "value": 285.0
+        },
+        "DT": {
+          "value": 210.0
+        },
+        "STEPS": {
+          "value": 2
+        },
+        "TURN": {
+          "value": 1
+        }
+      },
+      "references": {
+        "t1": {
+          "value": 312.4154908459732,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        },
+        "t2": {
+          "value": 285.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-05
+        }
+      },
+      "expected_markers": [
+        "GBM t1 =",
+        "GBM t2 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "tv_k_wall_n16",
+      "path": "tv_k_wall_n16.dgibi",
+      "sha256": "6ae0f4fc1e944618506654e3e22ffce33e19a4845cf648babd3f3760702e5021",
+      "kind": "tv_wall",
+      "parameters": {
+        "T0": {
+          "value": 260.0
+        },
+        "T1": {
+          "value": 340.0
+        },
+        "N": {
+          "value": 16
+        }
+      },
+      "references": {
+        "tq1": {
+          "value": 271.72491186045113,
+          "unit": "K",
+          "formula": "the integral of K is linear in x",
+          "rtol": 0.0,
+          "atol": 2.3618461129036246
+        },
+        "tq2": {
+          "value": 284.5408432995024,
+          "unit": "K",
+          "formula": "the integral of K is linear in x",
+          "rtol": 0.0,
+          "atol": 2.3618461129036246
+        },
+        "tq3": {
+          "value": 300.25158234186847,
+          "unit": "K",
+          "formula": "the integral of K is linear in x",
+          "rtol": 0.0,
+          "atol": 2.3618461129036246
+        }
+      },
+      "expected_markers": [
+        "GBM tq1 =",
+        "GBM tq2 =",
+        "GBM tq3 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "tv_k_wall_n32",
+      "path": "tv_k_wall_n32.dgibi",
+      "sha256": "6a534cd9ad1098c05947183856b16918e03c69e7a14ed5440d7283b4d8f980fe",
+      "kind": "tv_wall",
+      "parameters": {
+        "T0": {
+          "value": 260.0
+        },
+        "T1": {
+          "value": 340.0
+        },
+        "N": {
+          "value": 32
+        }
+      },
+      "references": {
+        "tq1": {
+          "value": 271.72491186045113,
+          "unit": "K",
+          "formula": "the integral of K is linear in x",
+          "rtol": 0.0,
+          "atol": 0.5024637490624784
+        },
+        "tq2": {
+          "value": 284.5408432995024,
+          "unit": "K",
+          "formula": "the integral of K is linear in x",
+          "rtol": 0.0,
+          "atol": 0.5024637490624784
+        },
+        "tq3": {
+          "value": 300.25158234186847,
+          "unit": "K",
+          "formula": "the integral of K is linear in x",
+          "rtol": 0.0,
+          "atol": 0.5024637490624784
+        }
+      },
+      "expected_markers": [
+        "GBM tq1 =",
+        "GBM tq2 =",
+        "GBM tq3 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "tv_k_wall_n64",
+      "path": "tv_k_wall_n64.dgibi",
+      "sha256": "45b0f7bbfb9601fb0aea1e8dd27c8ca24403818c11b0d0b5a371698e78dbcc47",
+      "kind": "tv_wall",
+      "parameters": {
+        "T0": {
+          "value": 260.0
+        },
+        "T1": {
+          "value": 340.0
+        },
+        "N": {
+          "value": 64
+        }
+      },
+      "references": {
+        "tq1": {
+          "value": 271.72491186045113,
+          "unit": "K",
+          "formula": "the integral of K is linear in x",
+          "rtol": 0.0,
+          "atol": 0.11846989056449826
+        },
+        "tq2": {
+          "value": 284.5408432995024,
+          "unit": "K",
+          "formula": "the integral of K is linear in x",
+          "rtol": 0.0,
+          "atol": 0.11846989056449826
+        },
+        "tq3": {
+          "value": 300.25158234186847,
+          "unit": "K",
+          "formula": "the integral of K is linear in x",
+          "rtol": 0.0,
+          "atol": 0.11846989056449826
+        }
+      },
+      "expected_markers": [
+        "GBM tq1 =",
+        "GBM tq2 =",
+        "GBM tq3 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "tv_k_wall_reversed",
+      "path": "tv_k_wall_reversed.dgibi",
+      "sha256": "c939d1f346df7b042b992898fea750081001bb79ac6adca08a7b074d0c38d0c9",
+      "kind": "tv_wall",
+      "parameters": {
+        "T0": {
+          "value": 345.0
+        },
+        "T1": {
+          "value": 255.0
+        },
+        "N": {
+          "value": 16
+        }
+      },
+      "references": {
+        "tq1": {
+          "value": 299.4451952089055,
+          "unit": "K",
+          "formula": "the integral of K is linear in x",
+          "rtol": 0.0,
+          "atol": 3.2591291328281122
+        },
+        "tq2": {
+          "value": 282.19154957515525,
+          "unit": "K",
+          "formula": "the integral of K is linear in x",
+          "rtol": 0.0,
+          "atol": 3.2591291328281122
+        },
+        "tq3": {
+          "value": 267.94367314336193,
+          "unit": "K",
+          "formula": "the integral of K is linear in x",
+          "rtol": 0.0,
+          "atol": 3.2591291328281122
+        }
+      },
+      "expected_markers": [
+        "GBM tq1 =",
+        "GBM tq2 =",
+        "GBM tq3 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "tv_k_wall_qua4",
+      "path": "tv_k_wall_qua4.dgibi",
+      "sha256": "0ff5103d0df721c093b2d489b068afb15c8c15f88e99ea911f644346e15796a0",
+      "kind": "tv_wall",
+      "parameters": {
+        "T0": {
+          "value": 260.0
+        },
+        "T1": {
+          "value": 340.0
+        },
+        "N": {
+          "value": 16
+        }
+      },
+      "references": {
+        "tq1": {
+          "value": 271.72491186045113,
+          "unit": "K",
+          "formula": "the integral of K is linear in x",
+          "rtol": 0.0,
+          "atol": 2.3618461129036246
+        },
+        "tq2": {
+          "value": 284.5408432995024,
+          "unit": "K",
+          "formula": "the integral of K is linear in x",
+          "rtol": 0.0,
+          "atol": 2.3618461129036246
+        },
+        "tq3": {
+          "value": 300.25158234186847,
+          "unit": "K",
+          "formula": "the integral of K is linear in x",
+          "rtol": 0.0,
+          "atol": 2.3618461129036246
+        }
+      },
+      "expected_markers": [
+        "GBM tq1 =",
+        "GBM tq2 =",
+        "GBM tq3 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "tv_k_wall_tri3",
+      "path": "tv_k_wall_tri3.dgibi",
+      "sha256": "a8352feb48d875ee48f2a5417b1f0202611bfd4365aa445c50f9d4d0b9454cfb",
+      "kind": "tv_wall",
+      "parameters": {
+        "T0": {
+          "value": 260.0
+        },
+        "T1": {
+          "value": 340.0
+        },
+        "N": {
+          "value": 16
+        }
+      },
+      "references": {
+        "tq1": {
+          "value": 271.72491186045113,
+          "unit": "K",
+          "formula": "the integral of K is linear in x",
+          "rtol": 0.0,
+          "atol": 2.3618461129036246
+        },
+        "tq2": {
+          "value": 284.5408432995024,
+          "unit": "K",
+          "formula": "the integral of K is linear in x",
+          "rtol": 0.0,
+          "atol": 2.3618461129036246
+        },
+        "tq3": {
+          "value": 300.25158234186847,
+          "unit": "K",
+          "formula": "the integral of K is linear in x",
+          "rtol": 0.0,
+          "atol": 2.3618461129036246
+        }
+      },
+      "expected_markers": [
+        "GBM tq1 =",
+        "GBM tq2 =",
+        "GBM tq3 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "tv_k_exchange_heat",
+      "path": "tv_k_exchange_heat.dgibi",
+      "sha256": "3ebeef60ac52a89353d43241ed2069a1fe63e900ec700d3ff6f2e01bde6901c6",
+      "kind": "tv_exchange",
+      "parameters": {
+        "T0": {
+          "value": 340.0
+        },
+        "TE": {
+          "value": 260.0
+        },
+        "T1": {
+          "value": 260.0
+        },
+        "H": {
+          "value": 5.0
+        },
+        "N": {
+          "value": 16
+        }
+      },
+      "references": {
+        "tend": {
+          "value": 272.4313997265093,
+          "unit": "K",
+          "formula": "conducted flux equals exchanged flux",
+          "rtol": 0.0,
+          "atol": 2.3618461129036246
+        }
+      },
+      "expected_markers": [
+        "GBM tend =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "tv_k_exchange_cool",
+      "path": "tv_k_exchange_cool.dgibi",
+      "sha256": "a3a06888afc06fc3aaf9f0d9dbf195ff1ba0fdadea986f18c4eca6bbad1de249",
+      "kind": "tv_exchange",
+      "parameters": {
+        "T0": {
+          "value": 260.0
+        },
+        "TE": {
+          "value": 345.0
+        },
+        "T1": {
+          "value": 345.0
+        },
+        "H": {
+          "value": 5.0
+        },
+        "N": {
+          "value": 16
+        }
+      },
+      "references": {
+        "tend": {
+          "value": 329.0598357588991,
+          "unit": "K",
+          "formula": "conducted flux equals exchanged flux",
+          "rtol": 0.0,
+          "atol": 2.5068673599593314
+        }
+      },
+      "expected_markers": [
+        "GBM tend =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "tv_mode_n10",
+      "path": "tv_mode_n10.dgibi",
+      "sha256": "3fd933b7345ec9775c2edc944fccc82721e9ed22313d2496c1e3a24f0e24167c",
+      "kind": "tv_mode",
+      "parameters": {
+        "AMP": {
+          "value": 1.0
+        },
+        "TIME": {
+          "value": 0.1
+        },
+        "N": {
+          "value": 10
+        },
+        "STEPS": {
+          "value": 10
+        }
+      },
+      "references": {
+        "tm": {
+          "value": 0.34325230297843756,
+          "unit": "1",
+          "formula": "half sine of the integral of K",
+          "rtol": 0.0,
+          "atol": 0.04235598710462098
+        }
+      },
+      "expected_markers": [
+        "GBM tm =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "tv_mode_n20",
+      "path": "tv_mode_n20.dgibi",
+      "sha256": "89f26ff2d54acbb4cc68b86ff21ec07b93dbc10f698fb922cbb80a083976d5c1",
+      "kind": "tv_mode",
+      "parameters": {
+        "AMP": {
+          "value": 1.0
+        },
+        "TIME": {
+          "value": 0.1
+        },
+        "N": {
+          "value": 20
+        },
+        "STEPS": {
+          "value": 40
+        }
+      },
+      "references": {
+        "tm": {
+          "value": 0.34325230297843756,
+          "unit": "1",
+          "formula": "half sine of the integral of K",
+          "rtol": 0.0,
+          "atol": 0.010588996776155246
+        }
+      },
+      "expected_markers": [
+        "GBM tm =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "tv_mode_n40",
+      "path": "tv_mode_n40.dgibi",
+      "sha256": "24033e432d4c6add85212d1f5d7c469909b254d75041b74f15028eddc83c5977",
+      "kind": "tv_mode",
+      "parameters": {
+        "AMP": {
+          "value": 1.0
+        },
+        "TIME": {
+          "value": 0.1
+        },
+        "N": {
+          "value": 40
+        },
+        "STEPS": {
+          "value": 160
+        }
+      },
+      "references": {
+        "tm": {
+          "value": 0.34325230297843756,
+          "unit": "1",
+          "formula": "half sine of the integral of K",
+          "rtol": 0.0,
+          "atol": 0.0026472491940388115
+        }
+      },
+      "expected_markers": [
+        "GBM tm =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "tv_mode_cold",
+      "path": "tv_mode_cold.dgibi",
+      "sha256": "189e3bd988c13caaabbaf44cd520a0843daa8f41658ad3d8b8c0e82fa014eae1",
+      "kind": "tv_mode",
+      "parameters": {
+        "AMP": {
+          "value": -0.5
+        },
+        "TIME": {
+          "value": 0.1
+        },
+        "N": {
+          "value": 20
+        },
+        "STEPS": {
+          "value": 40
+        }
+      },
+      "references": {
+        "tm": {
+          "value": -0.1959533480829483,
+          "unit": "1",
+          "formula": "half sine of the integral of K",
+          "rtol": 0.0,
+          "atol": 0.005294498388077623
+        }
+      },
+      "expected_markers": [
+        "GBM tm =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "tv_stefan_n20",
+      "path": "tv_stefan_n20.dgibi",
+      "sha256": "e6ecce240eedfd3b450c1ab16d632a57dc04492ba7ec92f7ba574d3382743ab3",
+      "kind": "tv_stefan",
+      "parameters": {
+        "x": {
+          "value": 0.25
+        },
+        "t": {
+          "value": 0.16
+        },
+        "N": {
+          "value": 20
+        },
+        "STEPS": {
+          "value": 25
+        }
+      },
+      "references": {
+        "tq": {
+          "value": 0.5330584750630423,
+          "unit": "1",
+          "formula": "Neumann, for the integral of K",
+          "rtol": 0.0,
+          "atol": 0.11559272771621738
+        }
+      },
+      "expected_markers": [
+        "GBM tq =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "tv_stefan_n40",
+      "path": "tv_stefan_n40.dgibi",
+      "sha256": "bac38102d54f9770c201473ded8f9f316c0734df267ff201bfca2956ec2c54f0",
+      "kind": "tv_stefan",
+      "parameters": {
+        "x": {
+          "value": 0.25
+        },
+        "t": {
+          "value": 0.16
+        },
+        "N": {
+          "value": 40
+        },
+        "STEPS": {
+          "value": 100
+        }
+      },
+      "references": {
+        "tq": {
+          "value": 0.5330584750630423,
+          "unit": "1",
+          "formula": "Neumann, for the integral of K",
+          "rtol": 0.0,
+          "atol": 0.05779636385810869
+        }
+      },
+      "expected_markers": [
+        "GBM tq =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "tv_stefan_n80",
+      "path": "tv_stefan_n80.dgibi",
+      "sha256": "a9ceb48d43e14a198bbc94c732e81aaef6fb146695b5eead5bab9c909d9ac7dd",
+      "kind": "tv_stefan",
+      "parameters": {
+        "x": {
+          "value": 0.25
+        },
+        "t": {
+          "value": 0.16
+        },
+        "N": {
+          "value": 80
+        },
+        "STEPS": {
+          "value": 400
+        }
+      },
+      "references": {
+        "tq": {
+          "value": 0.5330584750630423,
+          "unit": "1",
+          "formula": "Neumann, for the integral of K",
+          "rtol": 0.0,
+          "atol": 0.028898181929054346
+        }
+      },
+      "expected_markers": [
+        "GBM tq =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "neg_tv_heated_past_the_table",
+      "path": "neg_tv_heated_past_the_table.dgibi",
+      "sha256": "935ba1dd7b9e663ac1f38441ee9a0805117b3463a3cd2e8086f50c6ac26be597",
+      "expected_error": true,
+      "error_category": "variable_property_input",
+      "engine_diagnostic": {
+        "contains": [
+          "VALEUR",
+          "hors de la table"
+        ],
+        "demonstrates_category": true
+      }
+    },
+    {
+      "id": "neg_tv_starts_outside_the_table",
+      "path": "neg_tv_starts_outside_the_table.dgibi",
+      "sha256": "e2b718d32332e26284db902b6c1a926c062ed9a1b5b3ce0e4266163f21eb09ba",
+      "expected_error": true,
+      "error_category": "variable_property_input",
+      "engine_diagnostic": {
+        "contains": [
+          "VALEUR",
+          "hors de la table"
+        ],
+        "demonstrates_category": true
+      }
+    },
+    {
+      "id": "neg_tv_transition_without_density",
+      "path": "neg_tv_transition_without_density.dgibi",
+      "sha256": "a6bd9f008f71eeaedc2e97321c6c82bfade09f86253da8608f5b226c56e00c8b",
+      "expected_error": true,
+      "error_category": "variable_property_input",
+      "engine_diagnostic": {
+        "contains": [
+          "VALEUR",
+          "RHO(T)",
+          "hors de la table"
+        ],
+        "demonstrates_category": true
+      }
+    },
+    {
+      "id": "neg_tv_unsorted_temperatures",
+      "path": "neg_tv_unsorted_temperatures.dgibi",
+      "sha256": "1f40c210d4cbbf001bb2ea69fefed4d366c78537a5b3e190cef3d0f18d739d4b",
+      "expected_error": true,
+      "error_category": "variable_property_input",
+      "engine_diagnostic": {
+        "contains": [
+          "VALEUR",
+          "strictement croissantes"
+        ],
+        "demonstrates_category": true
+      }
+    },
+    {
+      "id": "neg_tv_negative_density",
+      "path": "neg_tv_negative_density.dgibi",
+      "sha256": "250e4fcc50d73e46fb85906e1312f42ec02d248a5b0317a18193180da5876ed4",
+      "expected_error": true,
+      "error_category": "variable_property_input",
+      "engine_diagnostic": {
+        "contains": [
+          "VALEUR",
+          "valeurs finies et positives"
+        ],
+        "demonstrates_category": true
+      }
+    },
+    {
+      "id": "neg_tv_curve_of_time",
+      "path": "neg_tv_curve_of_time.dgibi",
+      "sha256": "36686a769bf8819ddc67c5a15d83a5793c9022c2cdee432077f8731c645d21a8",
+      "expected_error": true,
+      "error_category": "variable_property_input",
+      "engine_diagnostic": {
+        "contains": [
+          "OPERANDE",
+          "parametre K variable"
+        ],
+        "demonstrates_category": true
+      }
+    },
+    {
+      "id": "neg_tv_variable_capacity",
+      "path": "neg_tv_variable_capacity.dgibi",
+      "sha256": "0d37e14e2e16c433f2f04a1c5a6168c0f6abad235a44592a52734e62fc762e22",
+      "expected_error": true,
+      "error_category": "variable_property_input",
+      "engine_diagnostic": {
+        "contains": [
+          "NON DISPONIBLE",
+          "parametre C variable"
+        ],
+        "demonstrates_category": true
+      }
+    },
+    {
+      "id": "neg_tv_conductivity_matrix",
+      "path": "neg_tv_conductivity_matrix.dgibi",
+      "sha256": "e7fb4b012cc19bf5e5c76d83b678803297ed01f9aaf160e913e46a1e98e3b919",
+      "expected_error": true,
+      "error_category": "variable_property_input",
+      "engine_diagnostic": {
+        "contains": [
+          "NON DISPONIBLE",
+          "parametre K variable"
+        ],
+        "demonstrates_category": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+OPTI ECHO 0 ;
+V = VECT 2. ;
+MESS 'APRES' 1 ;
+FIN ;

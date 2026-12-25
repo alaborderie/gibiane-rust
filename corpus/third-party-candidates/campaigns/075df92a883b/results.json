@@ -1,0 +1,165 @@
+{
+  "verdict": "PASS_ORACLE_BLOCKED",
+  "date_utc": "2026-12-24T21:20:08+00:00",
+  "source": {
+    "commit": "075df92a883bac45a748df1c4296e78fb1be3f75",
+    "tree": "1b5c1be1c9f442e278bf8bd316717d4a453d28d6"
+  },
+  "harness_commit": "a5f5c58480729d163260645435b93e9e4ebdfe9d",
+  "binary": {
+    "sha256": "5c157f167414a3ae326c2521395cd0ea92027202a33f6442c860c43aff6e5f2f",
+    "version": "gibiane 0.1.0",
+    "build": "cargo build --release --locked --offline -j 2 -p gibiane-cli",
+    "rustc": [
+      "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "binary: rustc",
+      "commit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67",
+      "commit-date: 2026-10-13",
+      "host: x86_64-unknown-linux-gnu",
+      "release: 1.99.1",
+      "LLVM version: 23.1.1"
+    ]
+  },
+  "harness_sha256": {
+    "corpus/third-party-candidates/campaign.py": "d1aeb5bc1e3eea814c4972739e39bc82bf14fcd96dbb064dc399911118e090f9",
+    "tests/third_party_candidates/verify.py": "c4d06d2669d47d492d8991767a993ec19b3a4f4a56928af3b0267eada9fa55fd",
+    "scripts/run_cast3m_oracle.sh": "af6ce9e4ac616b2895b9d7b01953db536bcec2adb59a1dc937765410f922fdc5",
+    "scripts/install_cast3m.sh": "ab21d58838ded6d3452ac13ea488166a9d748d2122d7b07bea318c4862fb8779"
+  },
+  "inputs_sha256": {
+    "fz-cast3m/poutre.dgibi": "9702f5c333eaa07e1bfc902c97d30d0d0d06d68347a879f650f26971ed527d4c",
+    "kd-railway/KD_ModeModal.dgibi": "2e39d9c575302a083164b6c4fc1baa04b2b5a8fd3c1134bbdce2595a5574f9de",
+    "failurecriteria/ct20_2d.dgibi": "d0093725b34e4c400330946883663743de492949503ad05ea5d56f5f6d06400e",
+    "failurecriteria/psnt2_shear.dgibi": "ad4f111a2eee383f15b1498d60c0c172c15827eaab387658ec82f7cc982ae060",
+    "fz-cast3m/LICENSE": "853f9b0852787a85390f3ec3b442ae16a9ac644aa1d0d552c1c1ddc4f3d2cd3c",
+    "kd-railway/LICENSE": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+    "failurecriteria/LICENSE": "20c17d8b8c48a600800dfd14f95d5cb9ff47066a9641ddeab48dc54aec96e331",
+    "manifest.json": "d137df15ef76c3929639827cbc0f820896c17f13c503369a5d9f9b54999cfa6f"
+  },
+  "expected_dep_P2": -0.05142857142857142,
+  "rel_tolerance": 1e-05,
+  "input_tolerance": 1e-12,
+  "limits": {
+    "wall_s": 30,
+    "prlimit": [
+      "--cpu=10",
+      "--as=1073741824",
+      "--fsize=1048576",
+      "--core=0"
+    ],
+    "build_wall_s": 900,
+    "oracle_wall_s": 120,
+    "oracle_prlimit": [
+      "--cpu=90",
+      "--as=4294967296",
+      "--fsize=67108864",
+      "--core=0"
+    ]
+  },
+  "oracle": {
+    "status": "BLOCKED",
+    "reason": "oracle manifest status is BLOCKED: no Cast3M install found and no --tarball/--existing/--url given; see docs/oracle-status.md",
+    "manifest_sha256": "0ed2b37ec72bf106ab3efdb63730971264d9bd6ac6cdfac9b44f456a3017d309"
+  },
+  "summary": {
+    "candidates": 4,
+    "parsed": 4,
+    "executed": 1,
+    "invariants_pass": 1,
+    "not_executed": {
+      "kd-railway-modal": "undefined inputs: Mk ASEC L Nbe EK IK FMAXK TBAS",
+      "failurecriteria-ct20-2d": "missing ../mesh/ct20_2d.med and ./src/libUmatBehaviour.so; no external loading",
+      "failurecriteria-psnt2-shear": "missing ../mesh/nt2_10.med and ./src/libUmatBehaviour.so; no external loading"
+    },
+    "oracle_compared": 0
+  },
+  "results": [
+    {
+      "id": "fz-cast3m-poutre",
+      "path": "fz-cast3m/poutre.dgibi",
+      "sha256": "9702f5c333eaa07e1bfc902c97d30d0d0d06d68347a879f650f26971ed527d4c",
+      "repository": "https://github.com/Funz/fz-Cast3M",
+      "commit": "c4038746236f482a9336bd01a76c081d04472b47",
+      "parse": {
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "files_created": []
+      },
+      "execution": {
+        "exit_code": 0,
+        "stdout": " $ * POUTRE CONSOLE EN FLEXION SIMPLE\n $ *                           \n $ *                          | F\n $ *                          |\n $ *  |                       |\n $ *  |P1                     v P2\n $ *  |------------------------\n $ *  |\n $ *  |\n $ *\n $ * Formule analytique de la fl\u00c3\u00a8che en fonction de l'effort :\n $ * u = F*L^3/(3*E*I)\n $ * o\u00c3\u00b9 F est la force, L la longueur, \n $ *    E le module de Young (210e9 pour l'acier),\n $ *    I le moment d'inertie de la section de la poutre (largeur*hauteur^3/12)\n $ \n $ * OPTIONS DU CALCUL ********************************************\n $ \n $ * Dimension 2 et \u00c3\u00a9l\u00c3\u00a9ments finis de type SEG2\n $ OPTI DIME 2 ELEM SEG2;\n $ \n $ * ACQUISITION DES VARIABLES D'ENTREE ***************************\n $ \n $ ** OPTI ACQU 'input.txt';\n $ ** ACQU long*FLOTTANT haut*FLOTTANT larg*FLOTTANT F*FLOTTANT;\n $ long = 0.30;\n $ haut = 0.001;\n $ larg = 0.01;\n $ F = 1.;\n $ \n $ * Section\n $ sect = haut*larg;\n $ * Inertie\n $ inrz = (larg*(haut**3))/12.;\n $ \n $ * MAILLAGE ******************************************************\n $ \n $ * Cr\u00c3\u00a9ation des noeuds\n $ P1 = 0. 0.;\n $ P2 = long 0.;\n $ * Cr\u00c3\u00a9ation de l'\u00c3\u00a9l\u00c3\u00a9ment fini\n $ poutre = DROI 1 P1 P2;\n $ \n $ * MODELE ET MATERIAU ********************************************\n $ \n $ mo_pout = MODE poutre 'MECANIQUE' 'ELASTIQUE' 'ISOTROPE' 'POUT';\n $ ma_pout = MATE mo_pout 'YOUN' 210e9 'NU' 0.3 \n $ \t'SECT' sect 'INRZ' inrz;\n $ \n $ * CONDITIONS AUX LIMITES ****************************************\n $ \n $ * Encastrement du point P1\n $ enca = BLOQ 'DEPL' 'ROTA' P1;\n $ \n $ * Calcul de la matrice de rigidit\u00c3\u00a9\n $ rigi1 = RIGI mo_pout ma_pout;\n $ rigitot = enca et rigi1;\n $ \n $ * Chargement\n $ char1 = FORC 'FY' (-1.*F) P2;\n $ \n $ * CALCUL ********************************************************\n $ \n $ * R\u00c3\u00a9solution\n $ dep1 = RESO rigitot char1;\n $ \n $ * Extraction du d\u00c3\u00a9placement au point d'int\u00c3\u00a9r\u00c3\u00aat\n $ dep_P2 = EXTR dep1 'UY' P2;\n $ \n $ MESS 'dep_P2=' dep_P2;\n dep_P2= -5.14286E-02\n $ \n $ \n $ *  FIN DE l'EXECUTION *******************************************\n $ \n $ FIN;\n{\"status\":\"ok\",\"error\":null,\"finished\":true,\"statements\":20,\"nodes\":5,\"warnings\":[],\"scalars\":{\"DEP_P2\":-5.142857142857138e-2,\"F\":1e0,\"FAUX\":false,\"HAUT\":1e-3,\"INRZ\":8.333333333333334e-13,\"LARG\":1e-2,\"LONG\":3e-1,\"PI\":3.141592653589793e0,\"SECT\":1e-5,\"VRAI\":true}}\n",
+        "stderr": "",
+        "files_created": []
+      },
+      "invariants": {
+        "exit_zero": true,
+        "summary_ok_and_finished": true,
+        "no_warning": true,
+        "no_file_created": true,
+        "inputs_as_written": true,
+        "deflects_with_the_load": true,
+        "printed_matches_analytical": true,
+        "full_precision_matches_analytical": true
+      },
+      "oracle": "BLOCKED"
+    },
+    {
+      "id": "kd-railway-modal",
+      "path": "kd-railway/KD_ModeModal.dgibi",
+      "sha256": "2e39d9c575302a083164b6c4fc1baa04b2b5a8fd3c1134bbdce2595a5574f9de",
+      "repository": "https://github.com/lekhuong/KD-Railway",
+      "commit": "14bd33d83949a0313df540278d12d804e790d881",
+      "parse": {
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "files_created": []
+      },
+      "execution": {
+        "status": "NOT_EXECUTED",
+        "reason": "undefined inputs: Mk ASEC L Nbe EK IK FMAXK TBAS"
+      },
+      "invariants": null,
+      "oracle": "NOT_RUN: same missing resources"
+    },
+    {
+      "id": "failurecriteria-ct20-2d",
+      "path": "failurecriteria/ct20_2d.dgibi",
+      "sha256": "d0093725b34e4c400330946883663743de492949503ad05ea5d56f5f6d06400e",
+      "repository": "https://github.com/thelfer/FailureCriteria",
+      "commit": "2a2ece2fce1db8d4c82fa4e2c9c6b27eaff042d5",
+      "parse": {
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "files_created": []
+      },
+      "execution": {
+        "status": "NOT_EXECUTED",
+        "reason": "missing ../mesh/ct20_2d.med and ./src/libUmatBehaviour.so; no external loading"
+      },
+      "invariants": null,
+      "oracle": "NOT_RUN: same missing resources"
+    },
+    {
+      "id": "failurecriteria-psnt2-shear",
+      "path": "failurecriteria/psnt2_shear.dgibi",
+      "sha256": "ad4f111a2eee383f15b1498d60c0c172c15827eaab387658ec82f7cc982ae060",
+      "repository": "https://github.com/thelfer/FailureCriteria",
+      "commit": "2a2ece2fce1db8d4c82fa4e2c9c6b27eaff042d5",
+      "parse": {
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "files_created": []
+      },
+      "execution": {
+        "status": "NOT_EXECUTED",
+        "reason": "missing ../mesh/nt2_10.med and ./src/libUmatBehaviour.so; no external loading"
+      },
+      "invariants": null,
+      "oracle": "NOT_RUN: same missing resources"
+    }
+  ]
+}

@@ -1,0 +1,571 @@
+{
+  "schema_version": 1,
+  "corpus_version": "wave3-advanced",
+  "comparison_rule": "|a-b| <= atol + rtol*max(|a|,|b|)",
+  "tolerance_rationale": "Each case states its own in tolerance_note.",
+  "output_format": "GBM <metric> = <E23.15 real>; GBM_END when done",
+  "runner": "python3 harness/compare.py --manifest corpus/wave3-advanced/manifest.json --engine-parse-only-flag --parse-only",
+  "execution_status": "Never run by Cast3M: syntax and tolerances are unconfirmed by the oracle. gibiane parses all ten; it executes solid_3d_cube_traction and solid_3d_tet4_thermal and refuses the others as unsupported (commit 296915c).",
+  "cases": [
+    {
+      "id": "axis_thick_cylinder",
+      "kind": "axis_cylinder",
+      "path": "axis_thick_cylinder.dgibi",
+      "sha256": "3a54fd4b2969e80339972c8e709997333933462a2ed14a1b31157655e6f6007d",
+      "parameters": {
+        "a": {
+          "value": 0.1,
+          "unit": "m"
+        },
+        "b": {
+          "value": 0.2,
+          "unit": "m"
+        },
+        "E": {
+          "value": 210000000000.0,
+          "unit": "Pa"
+        },
+        "NU": {
+          "value": 0.3,
+          "unit": "1"
+        },
+        "p": {
+          "value": 10000000.0,
+          "unit": "Pa"
+        }
+      },
+      "tolerance_note": "20 QUA8 radially. Displacements converge as h^4; nodal stresses are extrapolated from Gauss points (error order (h/r)^2), hence 0.5 %.",
+      "references": {
+        "ur_a": {
+          "value": 9.07936507936508e-06,
+          "unit": "m",
+          "formula": "(1+NU)*p*a^2/(E*(b^2-a^2))*((1-2NU)*r+b^2/r), r=a",
+          "rtol": 0.0001,
+          "atol": 1e-12
+        },
+        "ur_b": {
+          "value": 5.777777777777777e-06,
+          "unit": "m",
+          "formula": "(1+NU)*p*a^2/(E*(b^2-a^2))*((1-2NU)*r+b^2/r), r=b",
+          "rtol": 0.0001,
+          "atol": 1e-12
+        },
+        "stt_a": {
+          "value": 16666666.666666668,
+          "unit": "Pa",
+          "formula": "p*(a^2+b^2)/(b^2-a^2)",
+          "rtol": 0.005,
+          "atol": 1.0
+        },
+        "srr_a": {
+          "value": -10000000.0,
+          "unit": "Pa",
+          "formula": "-p",
+          "rtol": 0.005,
+          "atol": 1.0
+        }
+      },
+      "expected_markers": [
+        "GBM ur_a =",
+        "GBM ur_b =",
+        "GBM stt_a =",
+        "GBM srr_a =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "solid_3d_cube_traction",
+      "kind": "cube_traction",
+      "path": "solid_3d_cube_traction.dgibi",
+      "sha256": "0b72a15b016e1419fa4968864bc1b0dbed7ffe9cffe3b0f420146daf8decd890",
+      "parameters": {
+        "L": {
+          "value": 1.0,
+          "unit": "m"
+        },
+        "E": {
+          "value": 210000000000.0,
+          "unit": "Pa"
+        },
+        "NU": {
+          "value": 0.3,
+          "unit": "1"
+        },
+        "sxx": {
+          "value": 1000000.0,
+          "unit": "Pa"
+        }
+      },
+      "tolerance_note": "Exact for this element and load: only solver round-off.",
+      "references": {
+        "ux_l": {
+          "value": 4.7619047619047615e-06,
+          "unit": "m",
+          "formula": "sxx*L/E",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "uy_l": {
+          "value": -1.4285714285714286e-06,
+          "unit": "m",
+          "formula": "-NU*sxx*L/E",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "uz_l": {
+          "value": -1.4285714285714286e-06,
+          "unit": "m",
+          "formula": "-NU*sxx*L/E",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "sxx": {
+          "value": 1000000.0,
+          "unit": "Pa",
+          "formula": "applied traction",
+          "rtol": 1e-06,
+          "atol": 0.0001
+        }
+      },
+      "expected_markers": [
+        "GBM ux_l =",
+        "GBM uy_l =",
+        "GBM uz_l =",
+        "GBM sxx =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "solid_3d_tet4_thermal",
+      "kind": "thermal_cube",
+      "path": "solid_3d_tet4_thermal.dgibi",
+      "sha256": "cb025b60aef357b530ff1a8d493685538f73a9ea9448424da860c9c1b756958d",
+      "parameters": {
+        "L": {
+          "value": 1.0,
+          "unit": "m"
+        },
+        "k": {
+          "value": 10.0,
+          "unit": "W/(m K)"
+        },
+        "T0": {
+          "value": 300.0,
+          "unit": "K"
+        },
+        "T1": {
+          "value": 400.0,
+          "unit": "K"
+        }
+      },
+      "tolerance_note": "Exact for this element and load: only solver round-off.",
+      "references": {
+        "t_mid": {
+          "value": 350.0,
+          "unit": "K",
+          "formula": "(T0+T1)/2",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        "qx_min": {
+          "value": -1000.0,
+          "unit": "W/m^2",
+          "formula": "-k*(T1-T0)/L",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "qx_max": {
+          "value": -1000.0,
+          "unit": "W/m^2",
+          "formula": "-k*(T1-T0)/L",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM t_mid =",
+        "GBM qx_min =",
+        "GBM qx_max =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "thermal_1d_convection",
+      "kind": "convection",
+      "path": "thermal_1d_convection.dgibi",
+      "sha256": "1a033e1e88445dd878248e244b15c0afa7eca6e094d452c836fb8250fda43728",
+      "parameters": {
+        "L": {
+          "value": 1.0,
+          "unit": "m"
+        },
+        "k": {
+          "value": 10.0,
+          "unit": "W/(m K)"
+        },
+        "T0": {
+          "value": 400.0,
+          "unit": "K"
+        },
+        "h": {
+          "value": 20.0,
+          "unit": "W/(m^2 K)"
+        },
+        "T_inf": {
+          "value": 300.0,
+          "unit": "K"
+        }
+      },
+      "tolerance_note": "Exact for this element and load: only solver round-off.",
+      "references": {
+        "t_l": {
+          "value": 333.3333333333333,
+          "unit": "K",
+          "formula": "(k/L*T0+h*Tinf)/(k/L+h)",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        "qx": {
+          "value": 666.6666666666663,
+          "unit": "W/m^2",
+          "formula": "h*(T(L)-Tinf)",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM t_l =",
+        "GBM qx =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "beam_modal_cantilever",
+      "kind": "beam_modal_cantilever",
+      "path": "beam_modal_cantilever.dgibi",
+      "sha256": "c299532d11db27fa9a555d8010ff862b1b026fdc0994a443befa0421b3fa1d23",
+      "parameters": {
+        "L": {
+          "value": 2.0,
+          "unit": "m"
+        },
+        "E": {
+          "value": 210000000000.0,
+          "unit": "Pa"
+        },
+        "I": {
+          "value": 8e-06,
+          "unit": "m^4"
+        },
+        "A": {
+          "value": 0.01,
+          "unit": "m^2"
+        },
+        "RHO": {
+          "value": 7800.0,
+          "unit": "kg/m^3"
+        }
+      },
+      "tolerance_note": "N=20 Hermite elements leave under 1e-5. The 1 % covers section rotary inertia or lumping in the solver's mass matrix, which Euler-Bernoulli theory omits (order (beta L)^2 I/(A L^2), under 0.5 % for mode 2).",
+      "references": {
+        "f1": {
+          "value": 20.531384306045208,
+          "unit": "Hz",
+          "formula": "(beta1L)^2/(2 pi L^2)*sqrt(E*I/(RHO*A))",
+          "rtol": 0.01,
+          "atol": 1e-09
+        },
+        "f2": {
+          "value": 128.66798911697205,
+          "unit": "Hz",
+          "formula": "(beta2L)^2/(2 pi L^2)*sqrt(E*I/(RHO*A))",
+          "rtol": 0.01,
+          "atol": 1e-09
+        }
+      },
+      "expected_markers": [
+        "GBM f1 =",
+        "GBM f2 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "plastic_bar_von_mises",
+      "kind": "plastic_bar",
+      "path": "plastic_bar_von_mises.dgibi",
+      "sha256": "852d8ffbaa7468b406edcd04619e472b39d8fb55a74a0415e0ca5b58f78b26b6",
+      "parameters": {
+        "L": {
+          "value": 1.0,
+          "unit": "m"
+        },
+        "E": {
+          "value": 210000000000.0,
+          "unit": "Pa"
+        },
+        "SIGY": {
+          "value": 250000000.0,
+          "unit": "Pa"
+        },
+        "H": {
+          "value": 10000000000.0,
+          "unit": "Pa"
+        },
+        "sigma": {
+          "value": 300000000.0,
+          "unit": "Pa"
+        }
+      },
+      "tolerance_note": "Uniform stress and monotonic load: the return mapping is exact. 1e-4 covers the PASAPAS convergence criterion.",
+      "references": {
+        "u_tip": {
+          "value": 0.0064285714285714285,
+          "unit": "m",
+          "formula": "(sigma/E+eps_p)*L",
+          "rtol": 0.0001,
+          "atol": 1e-12
+        },
+        "eps_p": {
+          "value": 0.005,
+          "unit": "1",
+          "formula": "(sigma-SIGY)/H",
+          "rtol": 0.0001,
+          "atol": 1e-12
+        },
+        "eps_tot": {
+          "value": 0.0064285714285714285,
+          "unit": "1",
+          "formula": "sigma/E+eps_p",
+          "rtol": 0.0001,
+          "atol": 1e-12
+        }
+      },
+      "expected_markers": [
+        "GBM u_tip =",
+        "GBM eps_p =",
+        "GBM eps_tot =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "thermal_1d_transient",
+      "kind": "thermal_transient",
+      "path": "thermal_1d_transient.dgibi",
+      "sha256": "5165173e8450fad7bb91f9afc9d4a16265633a289649c047375f16ee134ba48d",
+      "parameters": {
+        "L": {
+          "value": 1.0,
+          "unit": "m"
+        },
+        "k": {
+          "value": 10.0,
+          "unit": "W/(m K)"
+        },
+        "rho": {
+          "value": 1000.0,
+          "unit": "kg/m^3"
+        },
+        "c": {
+          "value": 1000.0,
+          "unit": "J/(kg K)"
+        },
+        "T_init": {
+          "value": 100.0,
+          "unit": "K"
+        },
+        "t1": {
+          "value": 5000.0,
+          "unit": "s"
+        },
+        "t2": {
+          "value": 10000.0,
+          "unit": "s"
+        }
+      },
+      "tolerance_note": "40 elements, 50 s steps. Implicit Euler error is about lambda^2*t*dt/2 (under 0.3 %), Crank-Nicolson less; 1 % covers either theta scheme.",
+      "references": {
+        "t_5000": {
+          "value": 77.23116068585904,
+          "unit": "K",
+          "formula": "Fourier sine series at x=L/2, t=5000 s",
+          "rtol": 0.01,
+          "atol": 1e-09
+        },
+        "t_10000": {
+          "value": 47.4487460379749,
+          "unit": "K",
+          "formula": "Fourier sine series at x=L/2, t=10000 s",
+          "rtol": 0.01,
+          "atol": 1e-09
+        }
+      },
+      "expected_markers": [
+        "GBM t_5000 =",
+        "GBM t_10000 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "dynamics_bar_step",
+      "kind": "dynamics_step",
+      "path": "dynamics_bar_step.dgibi",
+      "sha256": "3095aff8b2ab7de9fceb27524955cf46c574597d1081079a90d784495291b887",
+      "parameters": {
+        "L": {
+          "value": 2.0,
+          "unit": "m"
+        },
+        "A": {
+          "value": 0.01,
+          "unit": "m^2"
+        },
+        "E": {
+          "value": 210000000000.0,
+          "unit": "Pa"
+        },
+        "RHO": {
+          "value": 7800.0,
+          "unit": "kg/m^3"
+        },
+        "F": {
+          "value": 10000.0,
+          "unit": "N"
+        }
+      },
+      "tolerance_note": "200 Newmark steps per period: sampled peak and period error under 1e-4. t_peak assumes a consistent mass matrix, within one time step.",
+      "references": {
+        "u_max": {
+          "value": 1.9047619047619046e-05,
+          "unit": "m",
+          "formula": "2*F/k, k=E*A/L",
+          "rtol": 0.001,
+          "atol": 1e-12
+        },
+        "daf": {
+          "value": 2.0,
+          "unit": "1",
+          "formula": "u_max/(F/k)",
+          "rtol": 0.001,
+          "atol": 1e-12
+        },
+        "t_peak": {
+          "value": 0.000699128320435456,
+          "unit": "s",
+          "formula": "pi*sqrt(m/k), m=RHO*A*L/3",
+          "rtol": 0.0,
+          "atol": 6.9912832043545595e-06
+        }
+      },
+      "expected_markers": [
+        "GBM u_max =",
+        "GBM daf =",
+        "GBM t_peak =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "shell_cantilever_bending",
+      "kind": "shell_strip",
+      "path": "shell_cantilever_bending.dgibi",
+      "sha256": "3a4e9f4122bd6b2aa668a8e786b8c98989bf871a30cd8042ac6ecb37800d8b18",
+      "parameters": {
+        "L": {
+          "value": 2.0,
+          "unit": "m"
+        },
+        "b": {
+          "value": 0.2,
+          "unit": "m"
+        },
+        "h": {
+          "value": 0.02,
+          "unit": "m"
+        },
+        "E": {
+          "value": 210000000000.0,
+          "unit": "Pa"
+        },
+        "NU": {
+          "value": 0.0,
+          "unit": "1"
+        },
+        "F": {
+          "value": 100.0,
+          "unit": "N"
+        }
+      },
+      "tolerance_note": "NU=0 makes the strip an Euler-Bernoulli beam. 0.1 % covers the DKT discretisation and the drilling stiffness.",
+      "references": {
+        "w_tip": {
+          "value": 0.009523809523809521,
+          "unit": "m",
+          "formula": "F*L^3/(3*b*D), D=E*h^3/(12(1-NU^2))",
+          "rtol": 0.001,
+          "atol": 1e-12
+        }
+      },
+      "expected_markers": [
+        "GBM w_tip =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "contact_unilateral_bar",
+      "kind": "contact_bar",
+      "path": "contact_unilateral_bar.dgibi",
+      "sha256": "20e584f72e87fc54183bef25854d3ee6b4ae60fd0ac3a969d29c4fa59f116a62",
+      "parameters": {
+        "L": {
+          "value": 2.0,
+          "unit": "m"
+        },
+        "A": {
+          "value": 0.01,
+          "unit": "m^2"
+        },
+        "E": {
+          "value": 210000000000.0,
+          "unit": "Pa"
+        },
+        "F": {
+          "value": 10000.0,
+          "unit": "N"
+        },
+        "gap": {
+          "value": 5e-06,
+          "unit": "m"
+        }
+      },
+      "tolerance_note": "Exact for this element and load: only solver round-off.",
+      "references": {
+        "u_tip": {
+          "value": 5e-06,
+          "unit": "m",
+          "formula": "min(g, F*L/(E*A))",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "r_clamp": {
+          "value": -5250.0,
+          "unit": "N",
+          "formula": "-E*A*u/L",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "r_stop": {
+          "value": -4750.0,
+          "unit": "N",
+          "formula": "-(F-E*A*u/L)",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM u_tip =",
+        "GBM r_clamp =",
+        "GBM r_stop =",
+        "GBM_END"
+      ]
+    }
+  ]
+}

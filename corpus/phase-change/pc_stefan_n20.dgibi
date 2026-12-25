@@ -1,0 +1,26 @@
+* gibiane-rust original case pc_stefan_n20. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 1 'ELEM' 'SEG2' ;
+P1 = 'POIN' 0. ;
+P2 = 'POIN' 1. ;
+BAR = 'DROI' 20 P1 P2 ;
+MOD = 'MODE' BAR 'THERMIQUE' 'PHASE' ;
+MAT = 'MATE' MOD 'K' 1. 'RHO' 1. 'C' 1. 'TPHA' 0. 'QLAT' 1. ;
+BL = 'BLOQ' 'T' P1 ;
+EV = 'EVOL' 'MANU' ('PROG' 0. 1.) ('PROG' 1. 1.) ;
+TAB = 'TABL' ;
+TAB . 'MODELE' = MOD ;
+TAB . 'CARACTERISTIQUES' = MAT ;
+TAB . 'BLOCAGES_THERMIQUES' = BL ;
+TAB . 'CHARGEMENT' = 'CHAR' 'TIMP' ('DEPI' BL 1.) EV ;
+TAB . 'TEMPERATURES' = 'TABL' ;
+TAB . 'TEMPERATURES' . 0 = 'MANU' 'CHPO' BAR 1 'T' -1.E-9 ;
+TAB . 'TEMPS_CALCULES' = 'PROG' 0. 'PAS' 0.01 0.25 ;
+TAB . 'TEMPS_SAUVES' = 'PROG' 0.25 ;
+PASAPAS TAB ;
+XP = 'POIN' 0.25 ;
+XQ = 'POIN' BAR 'PROC' XP ;
+TQ = 'EXTR' (TAB . 'TEMPERATURES' . 1) 'T' XQ ;
+'MESS' 'GBM tq =' ('CHAI' 'FORMAT' '(E23.15)' TQ) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

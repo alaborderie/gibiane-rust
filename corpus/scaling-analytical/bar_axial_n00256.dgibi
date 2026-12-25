@@ -1,0 +1,73 @@
+* Clamped axial bar with tip force. SI units.
+* gibiane-rust original case bar_axial_n00256.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 3 'ELEM' 'SEG2' ;
+LL = 2.0 ;
+AA = 0.01 ;
+EE = 210000000000.0 ;
+FF = 10000.0 ;
+P1 = 0. 0. 0. ;
+P2 = LL 0. 0. ;
+LIG = 'DROI' 256 P1 P2 ;
+MOD = 'MODE' LIG 'MECANIQUE' 'ELASTIQUE' 'BARR' ;
+MAT = 'MATE' MOD 'YOUN' EE 'NU' 0.3 'SECT' AA ;
+CLX = 'BLOQ' 'UX' P1 ;
+CLT = ('BLOQ' 'UY' LIG) 'ET' ('BLOQ' 'UZ' LIG) ;
+RTOT = ('RIGI' MOD MAT) 'ET' CLX 'ET' CLT ;
+SOL = 'RESO' RTOT ('FORC' 'FX' FF P2) ;
+UTIP = 'EXTR' SOL 'UX' P2 ;
+RX = 'EXTR' ('REAC' CLX SOL) 'FX' P1 ;
+SIG = 'SIGM' MOD MAT SOL ;
+NAX = 'EXCO' SIG 'EFFX' ;
+NMIN = 'MINI' NAX ;
+NMAX = 'MAXI' NAX ;
+SMIN = NMIN '/' AA ;
+SMAX = NMAX '/' AA ;
+UXF = 'EXCO' SOL 'UX' ;
+UMIN = 'MINI' UXF ;
+UMAX = 'MAXI' UXF ;
+RT = 'REAC' CLT SOL ;
+RTY = 'MAXI' ('EXCO' RT 'FY') 'ABS' ;
+RTZ = 'MAXI' ('EXCO' RT 'FZ') 'ABS' ;
+RTR = RTY '+' RTZ ;
+'MESS' 'GBM u_tip ='
+  ('CHAI' 'FORMAT' '(E23.15)' UTIP) ;
+'MESS' 'GBM r_x ='
+  ('CHAI' 'FORMAT' '(E23.15)' RX) ;
+'MESS' 'GBM sxx_min ='
+  ('CHAI' 'FORMAT' '(E23.15)' SMIN) ;
+'MESS' 'GBM sxx_max ='
+  ('CHAI' 'FORMAT' '(E23.15)' SMAX) ;
+'MESS' 'GBM n_min ='
+  ('CHAI' 'FORMAT' '(E23.15)' NMIN) ;
+'MESS' 'GBM n_max ='
+  ('CHAI' 'FORMAT' '(E23.15)' NMAX) ;
+'MESS' 'GBM ux_min ='
+  ('CHAI' 'FORMAT' '(E23.15)' UMIN) ;
+'MESS' 'GBM ux_max ='
+  ('CHAI' 'FORMAT' '(E23.15)' UMAX) ;
+'MESS' 'GBM r_trans ='
+  ('CHAI' 'FORMAT' '(E23.15)' RTR) ;
+PC = (0.25 '*' LL) 0. 0. ;
+PP = 'POIN' LIG 'PROC' PC ;
+UP = 'EXTR' SOL 'UX' PP ;
+'MESS' 'GBM u_q1 ='
+  ('CHAI' 'FORMAT' '(E23.15)' UP) ;
+PC = (0.5 '*' LL) 0. 0. ;
+PP = 'POIN' LIG 'PROC' PC ;
+UP = 'EXTR' SOL 'UX' PP ;
+'MESS' 'GBM u_mid ='
+  ('CHAI' 'FORMAT' '(E23.15)' UP) ;
+PC = (0.75 '*' LL) 0. 0. ;
+PP = 'POIN' LIG 'PROC' PC ;
+UP = 'EXTR' SOL 'UX' PP ;
+'MESS' 'GBM u_q3 ='
+  ('CHAI' 'FORMAT' '(E23.15)' UP) ;
+XNEL = 1. '*' ('NBEL' LIG) ;
+XNNO = 1. '*' ('NBNO' LIG) ;
+'MESS' 'GBM n_el ='
+  ('CHAI' 'FORMAT' '(E23.15)' XNEL) ;
+'MESS' 'GBM n_no ='
+  ('CHAI' 'FORMAT' '(E23.15)' XNNO) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

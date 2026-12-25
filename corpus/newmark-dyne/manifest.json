@@ -1,0 +1,1647 @@
+{
+  "schema_version": 1,
+  "corpus_version": "newmark-dyne-1",
+  "comparison_rule": "|a-b| <= atol + rtol*max(|a|,|b|)",
+  "tolerance_rationale": "The precision 1e-8 to which DYNE balances the forces of a step.",
+  "output_format": "GBM <metric> = <E23.15 real>; GBM_END when done",
+  "cases": [
+    {
+      "id": "nd_light_damped",
+      "path": "nd_light_damped.dgibi",
+      "sha256": "156435716989bb59c9cdf6fc9d28584bf355c2d94c7d687f3fc02e10942fea87",
+      "kind": "newmark_steps",
+      "parameters": {
+        "M": {
+          "value": [
+            [
+              9.094947017729282e-13
+            ]
+          ]
+        },
+        "C": {
+          "value": [
+            [
+              8.0
+            ]
+          ]
+        },
+        "K": {
+          "value": [
+            [
+              400.0
+            ]
+          ]
+        },
+        "F": {
+          "value": [
+            400.0
+          ]
+        },
+        "DT": {
+          "value": 0.25
+        },
+        "LOAD": {
+          "value": "step"
+        },
+        "STEPS": {
+          "value": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      "references": {
+        "u1_1": {
+          "value": 1.7241379310342664,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v1_1": {
+          "value": 13.793103448274131,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "u1_2": {
+          "value": 0.47562425683784454,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v1_2": {
+          "value": -23.78121284184551,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "u1_3": {
+          "value": 1.3797203657372534,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v1_3": {
+          "value": 31.013981713040778,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        }
+      },
+      "expected_markers": [
+        "GBM u1_1 =",
+        "GBM v1_1 =",
+        "GBM u1_2 =",
+        "GBM v1_2 =",
+        "GBM u1_3 =",
+        "GBM v1_3 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "nd_light_damped_cancel",
+      "path": "nd_light_damped_cancel.dgibi",
+      "sha256": "e048d0d2cacdcc76bf777c47e920d7d7d56ffd3ace7711eebada4e6334967b22",
+      "kind": "newmark_steps",
+      "parameters": {
+        "M": {
+          "value": [
+            [
+              9.094947017729282e-13
+            ]
+          ]
+        },
+        "C": {
+          "value": [
+            [
+              8.0
+            ]
+          ]
+        },
+        "K": {
+          "value": [
+            [
+              400.0
+            ]
+          ]
+        },
+        "F": {
+          "value": [
+            400.0
+          ]
+        },
+        "DT": {
+          "value": 0.25
+        },
+        "LOAD": {
+          "value": "step"
+        },
+        "STEPS": {
+          "value": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      "references": {
+        "u1_1": {
+          "value": 1.7241379310342664,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v1_1": {
+          "value": 13.793103448274131,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "u1_2": {
+          "value": 0.47562425683784454,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v1_2": {
+          "value": -23.78121284184551,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "u1_3": {
+          "value": 1.3797203657372534,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v1_3": {
+          "value": 31.013981713040778,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        }
+      },
+      "expected_markers": [
+        "GBM u1_1 =",
+        "GBM v1_1 =",
+        "GBM u1_2 =",
+        "GBM v1_2 =",
+        "GBM u1_3 =",
+        "GBM v1_3 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "nd_light_free",
+      "path": "nd_light_free.dgibi",
+      "sha256": "b11e2227460d56fe692faa9cf8de8376e71cf312e9af6621ff3e832aea23ca10",
+      "kind": "newmark_steps",
+      "parameters": {
+        "M": {
+          "value": [
+            [
+              9.094947017729282e-13
+            ]
+          ]
+        },
+        "C": {
+          "value": [
+            [
+              0.0
+            ]
+          ]
+        },
+        "K": {
+          "value": [
+            [
+              400.0
+            ]
+          ]
+        },
+        "F": {
+          "value": [
+            400.0
+          ]
+        },
+        "DT": {
+          "value": 0.25
+        },
+        "LOAD": {
+          "value": "step"
+        },
+        "STEPS": {
+          "value": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      "references": {
+        "u1_1": {
+          "value": 1.999999999999709,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v1_1": {
+          "value": 15.999999999997671,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "u1_2": {
+          "value": 1.1641532182690093e-12,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v1_2": {
+          "value": -31.99999999998603,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "u1_3": {
+          "value": 1.9999999999973808,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v1_3": {
+          "value": 47.99999999995576,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        }
+      },
+      "expected_markers": [
+        "GBM u1_1 =",
+        "GBM v1_1 =",
+        "GBM u1_2 =",
+        "GBM v1_2 =",
+        "GBM u1_3 =",
+        "GBM v1_3 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "nd_light_free_cancel",
+      "path": "nd_light_free_cancel.dgibi",
+      "sha256": "508152558d3d1f59fd63771a8609f34ed66467d2bbcc75e07b7f355fe483b34e",
+      "kind": "newmark_steps",
+      "parameters": {
+        "M": {
+          "value": [
+            [
+              9.094947017729282e-13
+            ]
+          ]
+        },
+        "C": {
+          "value": [
+            [
+              0.0
+            ]
+          ]
+        },
+        "K": {
+          "value": [
+            [
+              400.0
+            ]
+          ]
+        },
+        "F": {
+          "value": [
+            400.0
+          ]
+        },
+        "DT": {
+          "value": 0.25
+        },
+        "LOAD": {
+          "value": "step"
+        },
+        "STEPS": {
+          "value": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      "references": {
+        "u1_1": {
+          "value": 1.999999999999709,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v1_1": {
+          "value": 15.999999999997671,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "u1_2": {
+          "value": 1.1641532182690093e-12,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v1_2": {
+          "value": -31.99999999998603,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "u1_3": {
+          "value": 1.9999999999973808,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v1_3": {
+          "value": 47.99999999995576,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        }
+      },
+      "expected_markers": [
+        "GBM u1_1 =",
+        "GBM v1_1 =",
+        "GBM u1_2 =",
+        "GBM v1_2 =",
+        "GBM u1_3 =",
+        "GBM v1_3 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "nd_light_long",
+      "path": "nd_light_long.dgibi",
+      "sha256": "da0e1d56f024303187d3575e831708e66c53e2320f236898767a240d77b0f74c",
+      "kind": "newmark_steps",
+      "parameters": {
+        "M": {
+          "value": [
+            [
+              9.094947017729282e-13
+            ]
+          ]
+        },
+        "C": {
+          "value": [
+            [
+              0.125
+            ]
+          ]
+        },
+        "K": {
+          "value": [
+            [
+              400.0
+            ]
+          ]
+        },
+        "F": {
+          "value": [
+            400.0
+          ]
+        },
+        "DT": {
+          "value": 0.25
+        },
+        "LOAD": {
+          "value": "step"
+        },
+        "STEPS": {
+          "value": [
+            999,
+            1000
+          ]
+        }
+      },
+      "references": {
+        "u1_999": {
+          "value": 1.0067716282929897,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v1_999": {
+          "value": 3178.33049130722,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "u1_1000": {
+          "value": 0.9932621455295478,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v1_1000": {
+          "value": -3178.4385671693276,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        }
+      },
+      "expected_markers": [
+        "GBM u1_999 =",
+        "GBM v1_999 =",
+        "GBM u1_1000 =",
+        "GBM v1_1000 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "nd_ordinary_damped",
+      "path": "nd_ordinary_damped.dgibi",
+      "sha256": "e960fe04b6059febec7cf43fc0b5b6e5eba80c0c5e95e2ef505842620429e1dc",
+      "kind": "newmark_steps",
+      "parameters": {
+        "M": {
+          "value": [
+            [
+              1.0
+            ]
+          ]
+        },
+        "C": {
+          "value": [
+            [
+              8.0
+            ]
+          ]
+        },
+        "K": {
+          "value": [
+            [
+              400.0
+            ]
+          ]
+        },
+        "F": {
+          "value": [
+            400.0
+          ]
+        },
+        "DT": {
+          "value": 0.25
+        },
+        "LOAD": {
+          "value": "step"
+        },
+        "STEPS": {
+          "value": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      "references": {
+        "u1_1": {
+          "value": 1.5151515151515151,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v1_1": {
+          "value": 12.121212121212121,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "u1_2": {
+          "value": 1.1019283746556474,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v1_2": {
+          "value": -15.426997245179063,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "u1_3": {
+          "value": 0.4800066783537858,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v1_3": {
+          "value": 10.451623674764171,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        }
+      },
+      "expected_markers": [
+        "GBM u1_1 =",
+        "GBM v1_1 =",
+        "GBM u1_2 =",
+        "GBM v1_2 =",
+        "GBM u1_3 =",
+        "GBM v1_3 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "nd_ordinary_cancel",
+      "path": "nd_ordinary_cancel.dgibi",
+      "sha256": "0340f1f2749ed36069888aac092411537440094912c5f91231de1b0d7fad92b1",
+      "kind": "newmark_steps",
+      "parameters": {
+        "M": {
+          "value": [
+            [
+              1.0
+            ]
+          ]
+        },
+        "C": {
+          "value": [
+            [
+              8.0
+            ]
+          ]
+        },
+        "K": {
+          "value": [
+            [
+              400.0
+            ]
+          ]
+        },
+        "F": {
+          "value": [
+            400.0
+          ]
+        },
+        "DT": {
+          "value": 0.25
+        },
+        "LOAD": {
+          "value": "step"
+        },
+        "STEPS": {
+          "value": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      "references": {
+        "u1_1": {
+          "value": 1.5151515151515151,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v1_1": {
+          "value": 12.121212121212121,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "u1_2": {
+          "value": 1.1019283746556474,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v1_2": {
+          "value": -15.426997245179063,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "u1_3": {
+          "value": 0.4800066783537858,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v1_3": {
+          "value": 10.451623674764171,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        }
+      },
+      "expected_markers": [
+        "GBM u1_1 =",
+        "GBM v1_1 =",
+        "GBM u1_2 =",
+        "GBM v1_2 =",
+        "GBM u1_3 =",
+        "GBM v1_3 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "nd_ordinary_small_step",
+      "path": "nd_ordinary_small_step.dgibi",
+      "sha256": "d57a9fb39707f0c4b4a59982aa852bc1432b7280a0ebf2dc4c4f3b4d5b8fda9f",
+      "kind": "newmark_steps",
+      "parameters": {
+        "M": {
+          "value": [
+            [
+              1.0
+            ]
+          ]
+        },
+        "C": {
+          "value": [
+            [
+              8.0
+            ]
+          ]
+        },
+        "K": {
+          "value": [
+            [
+              400.0
+            ]
+          ]
+        },
+        "F": {
+          "value": [
+            400.0
+          ]
+        },
+        "DT": {
+          "value": 0.0009765625
+        },
+        "LOAD": {
+          "value": "step"
+        },
+        "STEPS": {
+          "value": [
+            100,
+            1000
+          ]
+        }
+      },
+      "references": {
+        "u1_100": {
+          "value": 1.0973673019427763,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v1_100": {
+          "value": 13.008507897902676,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "u1_1000": {
+          "value": 0.9795366842066848,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v1_1000": {
+          "value": 0.11610672519306571,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        }
+      },
+      "expected_markers": [
+        "GBM u1_100 =",
+        "GBM v1_100 =",
+        "GBM u1_1000 =",
+        "GBM v1_1000 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "nd_light_modal",
+      "path": "nd_light_modal.dgibi",
+      "sha256": "5a12f2e8055abdeb163aec6a192943e0a60d0f35406939a89bfaab21b74e9b6b",
+      "kind": "newmark_steps",
+      "parameters": {
+        "M": {
+          "value": [
+            [
+              9.094947017729282e-13
+            ]
+          ]
+        },
+        "C": {
+          "value": [
+            [
+              8.0
+            ]
+          ]
+        },
+        "K": {
+          "value": [
+            [
+              400.0
+            ]
+          ]
+        },
+        "F": {
+          "value": [
+            400.0
+          ]
+        },
+        "DT": {
+          "value": 0.25
+        },
+        "LOAD": {
+          "value": "step"
+        },
+        "STEPS": {
+          "value": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      "references": {
+        "u1_1": {
+          "value": 1.7241379310342664,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v1_1": {
+          "value": 13.793103448274131,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "u1_2": {
+          "value": 0.47562425683784454,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v1_2": {
+          "value": -23.78121284184551,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "u1_3": {
+          "value": 1.3797203657372534,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v1_3": {
+          "value": 31.013981713040778,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        }
+      },
+      "expected_markers": [
+        "GBM u1_1 =",
+        "GBM v1_1 =",
+        "GBM u1_2 =",
+        "GBM v1_2 =",
+        "GBM u1_3 =",
+        "GBM v1_3 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "nd_massless_ramp",
+      "path": "nd_massless_ramp.dgibi",
+      "sha256": "a2a195df0ffd9c7b345cd4c40e830643eca591761c624400b4eb1c887bca470b",
+      "kind": "newmark_steps",
+      "parameters": {
+        "M": {
+          "value": [
+            [
+              0.0
+            ]
+          ]
+        },
+        "C": {
+          "value": [
+            [
+              8.0
+            ]
+          ]
+        },
+        "K": {
+          "value": [
+            [
+              400.0
+            ]
+          ]
+        },
+        "F": {
+          "value": [
+            400.0
+          ]
+        },
+        "DT": {
+          "value": 0.25
+        },
+        "LOAD": {
+          "value": "ramp"
+        },
+        "STEPS": {
+          "value": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      "references": {
+        "u1_1": {
+          "value": 0.21551724137931033,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v1_1": {
+          "value": 1.7241379310344827,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "u1_2": {
+          "value": 0.49048751486325803,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v1_2": {
+          "value": 0.4756242568370987,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "u1_3": {
+          "value": 0.722405592685227,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v1_3": {
+          "value": 1.3797203657386528,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        }
+      },
+      "expected_markers": [
+        "GBM u1_1 =",
+        "GBM v1_1 =",
+        "GBM u1_2 =",
+        "GBM v1_2 =",
+        "GBM u1_3 =",
+        "GBM v1_3 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "nd_light_and_heavy",
+      "path": "nd_light_and_heavy.dgibi",
+      "sha256": "66dc4bf14b58f01bcd11f38a73862baa3e66651e38d505e0df114f46d0684ec1",
+      "kind": "newmark_steps",
+      "parameters": {
+        "M": {
+          "value": [
+            [
+              9.094947017729282e-13,
+              0.0
+            ],
+            [
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "C": {
+          "value": [
+            [
+              9.0,
+              1.0
+            ],
+            [
+              1.0,
+              1.0
+            ]
+          ]
+        },
+        "K": {
+          "value": [
+            [
+              400.0,
+              0.0
+            ],
+            [
+              0.0,
+              100.0
+            ]
+          ]
+        },
+        "F": {
+          "value": [
+            400.0,
+            0.0
+          ]
+        },
+        "DT": {
+          "value": 0.25
+        },
+        "LOAD": {
+          "value": "step"
+        },
+        "STEPS": {
+          "value": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      "references": {
+        "u1_1": {
+          "value": 1.6962524654830253,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v1_1": {
+          "value": 13.570019723864203,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "u2_1": {
+          "value": -0.07889546351083838,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v2_1": {
+          "value": -0.6311637080867071,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "u1_2": {
+          "value": 0.5146722998345942,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v1_2": {
+          "value": -23.022661049051653,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "u2_2": {
+          "value": 0.009087761477346573,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v2_2": {
+          "value": 1.3350295079921868,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "u1_3": {
+          "value": 1.335983298158494,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v1_3": {
+          "value": 29.59314903564285,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "u2_3": {
+          "value": 0.08450887685998888,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v2_3": {
+          "value": -0.7316605849310484,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        }
+      },
+      "expected_markers": [
+        "GBM u1_1 =",
+        "GBM v1_1 =",
+        "GBM u2_1 =",
+        "GBM v2_1 =",
+        "GBM u1_2 =",
+        "GBM v1_2 =",
+        "GBM u2_2 =",
+        "GBM v2_2 =",
+        "GBM u1_3 =",
+        "GBM v1_3 =",
+        "GBM u2_3 =",
+        "GBM v2_3 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "nd_skew_free",
+      "path": "nd_skew_free.dgibi",
+      "sha256": "12f03114f8735d86b4637260fab84dbe7cf809e62465c84b550f72d9472a8738",
+      "kind": "newmark_steps",
+      "parameters": {
+        "M": {
+          "value": [
+            [
+              1.0000000000009095,
+              1.0
+            ],
+            [
+              1.0,
+              1.0000000000009095
+            ]
+          ]
+        },
+        "C": {
+          "value": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ]
+        },
+        "K": {
+          "value": [
+            [
+              400.0,
+              0.0
+            ],
+            [
+              0.0,
+              100.0
+            ]
+          ]
+        },
+        "F": {
+          "value": [
+            400.0,
+            0.0
+          ]
+        },
+        "DT": {
+          "value": 0.25
+        },
+        "LOAD": {
+          "value": "step"
+        },
+        "STEPS": {
+          "value": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      "references": {
+        "u1_1": {
+          "value": 1.8222222222219437,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v1_1": {
+          "value": 14.57777777777555,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "u2_1": {
+          "value": -0.7111111111107501,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v2_1": {
+          "value": -5.688888888886001,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "u1_2": {
+          "value": 0.39506172839623405,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v1_2": {
+          "value": -25.995061728381227,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "u2_2": {
+          "value": 1.580246913578348,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v2_2": {
+          "value": 24.019753086398786,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "u1_3": {
+          "value": 1.734430727020373,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v1_3": {
+          "value": 36.71001371737434,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "u2_3": {
+          "value": -1.062277091902324,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v2_3": {
+          "value": -45.15994513024416,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        }
+      },
+      "expected_markers": [
+        "GBM u1_1 =",
+        "GBM v1_1 =",
+        "GBM u2_1 =",
+        "GBM v2_1 =",
+        "GBM u1_2 =",
+        "GBM v1_2 =",
+        "GBM u2_2 =",
+        "GBM v2_2 =",
+        "GBM u1_3 =",
+        "GBM v1_3 =",
+        "GBM u2_3 =",
+        "GBM v2_3 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "nd_skew_damped",
+      "path": "nd_skew_damped.dgibi",
+      "sha256": "0dd43c992c2e3a9400fa3f64c1137597f13c0eb73c928fe4eb91c4219df33ad4",
+      "kind": "newmark_steps",
+      "parameters": {
+        "M": {
+          "value": [
+            [
+              1.0000000000009095,
+              1.0
+            ],
+            [
+              1.0,
+              1.0000000000009095
+            ]
+          ]
+        },
+        "C": {
+          "value": [
+            [
+              8.0,
+              0.0
+            ],
+            [
+              0.0,
+              8.0
+            ]
+          ]
+        },
+        "K": {
+          "value": [
+            [
+              400.0,
+              0.0
+            ],
+            [
+              0.0,
+              100.0
+            ]
+          ]
+        },
+        "F": {
+          "value": [
+            400.0,
+            0.0
+          ]
+        },
+        "DT": {
+          "value": 0.25
+        },
+        "LOAD": {
+          "value": "step"
+        },
+        "STEPS": {
+          "value": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      "references": {
+        "u1_1": {
+          "value": 1.5685195376993115,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v1_1": {
+          "value": 12.548156301594492,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "u2_1": {
+          "value": -0.440286186020747,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v2_1": {
+          "value": -3.522289488165976,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "u1_2": {
+          "value": 0.8319882331887489,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v1_2": {
+          "value": -18.440406737678995,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "u2_2": {
+          "value": 0.7860695583106523,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v2_2": {
+          "value": 13.33313544281717,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "u1_3": {
+          "value": 1.0667979877201732,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v1_3": {
+          "value": 20.318884773930385,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "u2_3": {
+          "value": -0.32778165515282104,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v2_3": {
+          "value": -22.243945150524958,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        }
+      },
+      "expected_markers": [
+        "GBM u1_1 =",
+        "GBM v1_1 =",
+        "GBM u2_1 =",
+        "GBM v2_1 =",
+        "GBM u1_2 =",
+        "GBM v1_2 =",
+        "GBM u2_2 =",
+        "GBM v2_2 =",
+        "GBM u1_3 =",
+        "GBM v1_3 =",
+        "GBM u2_3 =",
+        "GBM v2_3 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "nd_reaction",
+      "path": "nd_reaction.dgibi",
+      "sha256": "23da822db1d6a2108b2a459945d9a5fabb4e730793223c2772cfded2cc58800a",
+      "kind": "newmark_steps",
+      "parameters": {
+        "M": {
+          "value": [
+            [
+              9.094947017729282e-13
+            ]
+          ]
+        },
+        "C": {
+          "value": [
+            [
+              8.0
+            ]
+          ]
+        },
+        "K": {
+          "value": [
+            [
+              400.0
+            ]
+          ]
+        },
+        "F": {
+          "value": [
+            400.0
+          ]
+        },
+        "DT": {
+          "value": 0.25
+        },
+        "LOAD": {
+          "value": "step"
+        },
+        "STEPS": {
+          "value": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      "references": {
+        "u1_1": {
+          "value": 1.7241379310342664,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v1_1": {
+          "value": 13.793103448274131,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "r_1": {
+          "value": -1089.6551724137066,
+          "unit": "N",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u1_2": {
+          "value": 0.47562425683784454,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v1_2": {
+          "value": -23.78121284184551,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "r_2": {
+          "value": -590.2497027351378,
+          "unit": "N",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u1_3": {
+          "value": 1.3797203657372534,
+          "unit": "m",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v1_3": {
+          "value": 31.013981713040778,
+          "unit": "m/s",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "r_3": {
+          "value": -951.8881462949014,
+          "unit": "N",
+          "formula": "trapezoidal rule from rest, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM u1_1 =",
+        "GBM v1_1 =",
+        "GBM r_1 =",
+        "GBM u1_2 =",
+        "GBM v1_2 =",
+        "GBM r_2 =",
+        "GBM u1_3 =",
+        "GBM v1_3 =",
+        "GBM r_3 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "neg_nd_loaded_without_mass",
+      "path": "neg_nd_loaded_without_mass.dgibi",
+      "sha256": "fca7038d156e164d5ef7ff31a2e84e65504729cfbc68bf49666024a31d2315b5",
+      "expected_error": true,
+      "error_category": "dyne_input",
+      "engine_diagnostic": {
+        "contains": [
+          "MATRICE SINGULIERE",
+          "masse incomplete"
+        ],
+        "demonstrates_category": true
+      }
+    },
+    {
+      "id": "neg_nd_written_zero_mass",
+      "path": "neg_nd_written_zero_mass.dgibi",
+      "sha256": "20853b3c05f1c0d81fa954e8294b9b66c4d5661f62d454a234f3a8798af0fd3d",
+      "expected_error": true,
+      "error_category": "dyne_input",
+      "engine_diagnostic": {
+        "contains": [
+          "MATRICE SINGULIERE",
+          "masse incomplete"
+        ],
+        "demonstrates_category": true
+      }
+    },
+    {
+      "id": "neg_nd_free_overshoot",
+      "path": "neg_nd_free_overshoot.dgibi",
+      "sha256": "aa6c7275a7551080a8f1fa20fd8691a27723ef49afec566729a5d63a301bad4c",
+      "expected_error": true,
+      "error_category": "dyne_input",
+      "engine_diagnostic": {
+        "contains": [
+          "VALEUR",
+          "structure instable, 1 mode(s) croissent trop vite"
+        ],
+        "demonstrates_category": true
+      }
+    },
+    {
+      "id": "neg_nd_free_damp_lost",
+      "path": "neg_nd_free_damp_lost.dgibi",
+      "sha256": "0bbe3d5103b6041bd7e9244915626c2ba4cef72715f641deadd80c1e06be6260",
+      "expected_error": true,
+      "error_category": "dyne_input",
+      "engine_diagnostic": {
+        "contains": [
+          "VALEUR",
+          "structure instable, 1 mode(s) croissent trop vite"
+        ],
+        "demonstrates_category": true
+      }
+    }
+  ]
+}

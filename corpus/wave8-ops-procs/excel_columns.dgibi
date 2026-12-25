@@ -1,0 +1,8 @@
+OPTI ECHO 0 ;
+E = (EVOL 'MANU' 'TEMPS' (PROG 0. 0.5) 'U' (PROG 1. -2.25)) ET (EVOL 'MANU' 'X' (PROG 3.) 'a;b' (PROG 1.E-3)) ;
+L = PROG 1. 2. 3. ; N = LECT 4 5 ; W = MOTS 'un' 'deux' 'tr;ois' ;
+@EXCEL1 E L N W 'SEPA' 'PVIR' 'a.csv' ; @EXCEL1 E L N W 'b' ; @EXCEL1 'c.tsv' E L N W ;
+T = LIRE 'CSV' 'SEPA' 'PVIR' 'a.csv' ; LL = T . 'L5' ;
+MESS 'RELU' (CHAI 'FORMAT' '(E25.16)' (EXTR LL 1) (EXTR LL 2) (EXTR LL 3)) ;
+MESS 'MOTS' (EXTR (T . 'L7') 3) ;
+FIN ;

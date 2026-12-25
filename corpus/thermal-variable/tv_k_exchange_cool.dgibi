@@ -1,0 +1,28 @@
+* gibiane-rust original case tv_k_exchange_cool. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 1 'ELEM' 'SEG2' ;
+P1 = 'POIN' 0. ;
+P2 = 'POIN' 1. ;
+BAR = 'DROI' 16 P1 P2 ;
+KT = 'EVOL' 'MANU' 'T' ('PROG' 250.0 290.0 310.0 350.0) 'K' ('PROG' 2.0 1.5 0.5 0.4) ;
+MOD = 'MODE' BAR 'THERMIQUE' ;
+MAT = 'MATE' MOD 'K' KT ;
+END2 = 'MANU' 'POI1' P2 ;
+MOC = 'MODE' END2 'THERMIQUE' 'CONVECTION' ;
+MAC = 'MATE' MOC 'H' 5.0 ;
+BL = 'BLOQ' 'T' P1 ;
+EV = 'EVOL' 'MANU' ('PROG' 0. 10.) ('PROG' 1. 1.) ;
+TAB = 'TABL' ;
+TAB . 'MODELE' = MOD 'ET' MOC ;
+TAB . 'CARACTERISTIQUES' = MAT 'ET' MAC ;
+TAB . 'BLOCAGES_THERMIQUES' = BL ;
+CTE = 'MANU' 'CHPO' END2 1 'T' 345.0 'NATURE' 'DIFFUS' ;
+TAB . 'CHARGEMENT' = ('CHAR' 'TIMP' ('DEPI' BL 260.0) EV) 'ET' ('CHAR' 'TECO' CTE EV) ;
+TAB . 'TEMPERATURES' = 'TABL' ;
+TAB . 'TEMPERATURES' . 0 = 'MANU' 'CHPO' BAR 1 'T' 260.0 ;
+TAB . 'TEMPS_CALCULES' = 'PROG' 0. 1. ;
+PASAPAS TAB ;
+TEND = 'EXTR' (TAB . 'TEMPERATURES' . 1) 'T' P2 ;
+'MESS' 'GBM tend =' ('CHAI' 'FORMAT' '(E23.15)' TEND) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

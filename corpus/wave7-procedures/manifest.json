@@ -1,0 +1,480 @@
+{
+  "schema_version": 1,
+  "corpus_version": "wave7-procedures-1",
+  "comparison_rule": "|got - value| <= atol",
+  "disclosure": "References are derived from the mathematics of each case. No Cast3M run validates the syntax or any value. During development the engine ran these inputs before the launcher was first called; run.py calls the launcher first on every case. After the first engine runs two inputs were corrected (the lumped load of pre_parabola, the mesh of neg_dyn_crush) and a moment filter of the engine was fixed; no numeric reference changed.",
+  "cases": [
+    {
+      "id": "dyn_plastic_step",
+      "path": "dyn_plastic_step.dgibi",
+      "sha256": "5c8607b4548be81d3668f24a99ae741d2d53f08ec67013d57d8f263d2ff73375",
+      "justification": "Step force F under Fy < 2F: energy F u = Fy uy/2 + Fy (u - uy) gives the peak.",
+      "checks": [
+        {
+          "label": "UMAX",
+          "values": [
+            0.018000000000000002
+          ],
+          "atol": 1e-05
+        },
+        {
+          "label": "EPSP",
+          "values": [
+            0.005999999999999998
+          ],
+          "atol": 1e-05
+        },
+        {
+          "label": "BALANCE",
+          "values": [
+            0.0
+          ],
+          "atol": 1e-07
+        },
+        {
+          "label": "WEXT",
+          "values": [
+            0.0
+          ],
+          "atol": 1e-12
+        },
+        {
+          "label": "WPL",
+          "values": [
+            0.0072
+          ],
+          "atol": 1e-05
+        }
+      ]
+    },
+    {
+      "id": "dyn_kinematic_step",
+      "path": "dyn_kinematic_step.dgibi",
+      "sha256": "716a777bf2a722aa4d6c4b30534287feb4cc0e483644448266328de7593c91eb",
+      "justification": "Step force: the area under the bilinear curve equals F u at the peak.",
+      "checks": [
+        {
+          "label": "UMAX",
+          "values": [
+            0.01941640786499874
+          ],
+          "atol": 1e-05
+        },
+        {
+          "label": "EPSP",
+          "values": [
+            0.0037082039324993696
+          ],
+          "atol": 1e-05
+        }
+      ]
+    },
+    {
+      "id": "dyn_impact",
+      "path": "dyn_impact.dgibi",
+      "sha256": "111b2168a5a9daa06d4ab8032b30ba46678ba6d4405a22353645c89f2f6cc59f",
+      "justification": "u = u0 cos wt until t1, mirrored at each elastic impact; no energy is lost.",
+      "checks": [
+        {
+          "label": "UMIN",
+          "values": [
+            -0.2
+          ],
+          "atol": 0.001
+        },
+        {
+          "label": "U03",
+          "values": [
+            0.2848619993235818
+          ],
+          "atol": 0.0005
+        },
+        {
+          "label": "U10",
+          "values": [
+            -0.15874563958959106
+          ],
+          "atol": 0.0005
+        },
+        {
+          "label": "V03",
+          "values": [
+            4.109180469891432
+          ],
+          "atol": 0.001
+        },
+        {
+          "label": "PERTE",
+          "values": [
+            0.0
+          ],
+          "atol": 1e-10
+        },
+        {
+          "label": "ENERGIE",
+          "values": [
+            0.0
+          ],
+          "atol": 1e-06
+        }
+      ]
+    },
+    {
+      "id": "dyn_impact_plastic",
+      "path": "dyn_impact_plastic.dgibi",
+      "sha256": "c69010819aa1785b71e569e84e71736dcc9276170a0c4c60ceac696913734518",
+      "justification": "Inelastic impact: all of m v^2 / 2 is lost, then u = stop cos w(t - t1).",
+      "checks": [
+        {
+          "label": "U05",
+          "values": [
+            0.19846669781203638
+          ],
+          "atol": 0.0005
+        },
+        {
+          "label": "UMIN",
+          "values": [
+            -0.2
+          ],
+          "atol": 0.001
+        },
+        {
+          "label": "PERTE",
+          "values": [
+            10.5
+          ],
+          "atol": 0.001
+        }
+      ]
+    },
+    {
+      "id": "dyn_cubic",
+      "path": "dyn_cubic.dgibi",
+      "sha256": "a7a785810d3b9be60eb4d38a5c0d8f7a4c991e6c0854848684bc903c90d0f117",
+      "justification": "Green strain of two bars: w'' + E A w^3 / a^3 = 0, period 7.4162987 / sqrt(k3 w0^2).",
+      "checks": [
+        {
+          "label": "WQ",
+          "values": [
+            0.0
+          ],
+          "atol": 0.0001
+        },
+        {
+          "label": "VQ",
+          "values": [
+            -0.894427190999916
+          ],
+          "atol": 0.0001
+        },
+        {
+          "label": "WH",
+          "values": [
+            -0.2
+          ],
+          "atol": 1e-05
+        },
+        {
+          "label": "WF",
+          "values": [
+            0.2
+          ],
+          "atol": 1e-05
+        }
+      ]
+    },
+    {
+      "id": "neg_dyn_nomodel",
+      "path": "neg_dyn_nomodel.dgibi",
+      "sha256": "0855017f355612aa9a07c53c5270c431dc27b3a02209d604d1d2e7d570a8cb41",
+      "justification": "MODELE is required.",
+      "expected_error": {
+        "category": "OPERANDE",
+        "operator": "DYN_NL",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_dyn_times",
+      "path": "neg_dyn_times.dgibi",
+      "sha256": "78894f8dac6d61dc8ae9e68341ea152f1a7edd861777556f9ae4828b52d043f0",
+      "justification": "TEMPS_CALCULES must increase.",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "DYN_NL",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_dyn_mass",
+      "path": "neg_dyn_mass.dgibi",
+      "sha256": "2c92accde261160daf421066f228591e74967cf354b2f1009c4275b40633f65a",
+      "justification": "A null mass has no motion.",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "DYN_NL",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_dyn_unstable",
+      "path": "neg_dyn_unstable.dgibi",
+      "sha256": "2fbf026246f048bb1b392dca023a1b5676dd8001644987b9053d50867214cf67",
+      "justification": "Newmark beta = 0 is refused.",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "DYN_NL",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_dyn_crush",
+      "path": "neg_dyn_crush.dgibi",
+      "sha256": "ba615990a4d6e6120a72828af670f6521a26cb508e6f1c0ef4582f171e46914e",
+      "justification": "A square turned inside out is refused.",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "DYN_NL",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "pre_wobble_bar",
+      "path": "pre_wobble_bar.dgibi",
+      "sha256": "93b0665bdc75473e60796e17c903d7f547d66dedffd89dc5299a1893ed96db7a",
+      "justification": "T = P0 exp(-phi x); u(L) = -integral of T / (E A).",
+      "checks": [
+        {
+          "label": "TB",
+          "values": [
+            606.5306597126335
+          ],
+          "atol": 0.002
+        },
+        {
+          "label": "UB",
+          "values": [
+            -0.03934693402873665
+          ],
+          "atol": 1e-07
+        },
+        {
+          "label": "SOMX",
+          "values": [
+            0.0
+          ],
+          "atol": 1e-09
+        }
+      ]
+    },
+    {
+      "id": "pre_arc",
+      "path": "pre_arc.dgibi",
+      "sha256": "5699ab08045c9cce59a3e097c9b1a14465cc4e2db9a8ccfacc74fd5e6433472e",
+      "justification": "T = P0 exp(-(mu + phi R) angle); self-equilibrium.",
+      "checks": [
+        {
+          "label": "TB",
+          "values": [
+            624.2284336485698
+          ],
+          "atol": 0.002
+        },
+        {
+          "label": "SOMX",
+          "values": [
+            0.0
+          ],
+          "atol": 1e-09
+        },
+        {
+          "label": "SOMY",
+          "values": [
+            0.0
+          ],
+          "atol": 1e-09
+        },
+        {
+          "label": "SOMM",
+          "values": [
+            0.0
+          ],
+          "atol": 1e-09
+        }
+      ]
+    },
+    {
+      "id": "pre_two_ends",
+      "path": "pre_two_ends.dgibi",
+      "sha256": "27fa5899f08ad656471b19b1d272200f235e9bd5f522610aae3e1cec0b4c27da",
+      "justification": "Maximum of the two profiles, equal at mid angle.",
+      "checks": [
+        {
+          "label": "TA",
+          "values": [
+            1000.0
+          ],
+          "atol": 0.01
+        },
+        {
+          "label": "TM",
+          "values": [
+            790.0812829377556
+          ],
+          "atol": 0.002
+        },
+        {
+          "label": "TB",
+          "values": [
+            1000.0
+          ],
+          "atol": 0.01
+        }
+      ]
+    },
+    {
+      "id": "pre_camber",
+      "path": "pre_camber.dgibi",
+      "sha256": "0a167125ff4f7f164e951c59024e4734c4498ebfbd9d096f2eb5b0640f6567e3",
+      "justification": "End couples P e: w = P e L^2 / (8 E I), upward.",
+      "checks": [
+        {
+          "label": "WM",
+          "values": [
+            0.008333333333333333
+          ],
+          "atol": 1e-08
+        }
+      ]
+    },
+    {
+      "id": "pre_parabola",
+      "path": "pre_parabola.dgibi",
+      "sha256": "6e595c2cde741b1a635a3714629d7eaee83a18f8f4eef8b815b414f18acc3f26",
+      "justification": "Drape e balances q = 8 P e / L^2 to the order of the slopes: w = 5 q L^4 / (384 E I) alone, 0 together.",
+      "checks": [
+        {
+          "label": "WPRE",
+          "values": [
+            0.001736111111111111
+          ],
+          "atol": 2e-06
+        },
+        {
+          "label": "WBAL",
+          "values": [
+            0.0
+          ],
+          "atol": 2e-06
+        }
+      ]
+    },
+    {
+      "id": "pre_slip",
+      "path": "pre_slip.dgibi",
+      "sha256": "7125a5b66b8f13a45ae1e19e53e5a30d6d8140c81ff7924416934573dfd847b5",
+      "justification": "Wobble only: P0 (1 - exp(-phi lp))^2 / phi = g E A; anchor P0 exp(-2 phi lp).",
+      "checks": [
+        {
+          "label": "LP",
+          "values": [
+            14.667030996327307
+          ],
+          "atol": 0.0001
+        },
+        {
+          "label": "TA",
+          "values": [
+            863578.6437626906
+          ],
+          "atol": 5.0
+        },
+        {
+          "label": "TB",
+          "values": [
+            818730.7530779819
+          ],
+          "atol": 5.0
+        }
+      ]
+    },
+    {
+      "id": "neg_pre_tension",
+      "path": "neg_pre_tension.dgibi",
+      "sha256": "715740316669d718e998fa2a82d386f1e1919bc8735c1fe3df6ce9589c82e958",
+      "justification": "negative TENS",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "PRECONT",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_pre_friction",
+      "path": "neg_pre_friction.dgibi",
+      "sha256": "8d5de812e3539938eef40fe8a79e59a1ace99f6201b764995a29f19df67cc809",
+      "justification": "negative FROT",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "PRECONT",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_pre_wobble",
+      "path": "neg_pre_wobble.dgibi",
+      "sha256": "bdb560f9e283217888ac1d95979bc291891bb172ac2074bf8aecfe488dc27239",
+      "justification": "negative PHI",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "PRECONT",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_pre_branch",
+      "path": "neg_pre_branch.dgibi",
+      "sha256": "00cda61c9b692f795645dc19071f145aca19a230a48473e109c498c699392f02",
+      "justification": "branching cable",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "PRECONT",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_pre_split",
+      "path": "neg_pre_split.dgibi",
+      "sha256": "75e4e187f5b39c5d6a8f023e2d00d91aa3a2efc9b3b954c3fccd5bda0da9ec4b",
+      "justification": "cable in two pieces",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "PRECONT",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_pre_rigidity",
+      "path": "neg_pre_rigidity.dgibi",
+      "sha256": "0ef0d994e3ae1139c0ae7bab40b529a1ded43f07335bb4499deee0ee345c9701",
+      "justification": "draw-in with E A = 0",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "PRECONT",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_pre_inner",
+      "path": "neg_pre_inner.dgibi",
+      "sha256": "d0bf8fadb0fee34c182f5098951ca723ded207aff102dcf3da5024422f881bd9",
+      "justification": "anchorage inside the cable",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "PRECONT",
+        "forbidden_label": "APRES"
+      }
+    }
+  ]
+}

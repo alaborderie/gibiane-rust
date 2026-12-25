@@ -1,0 +1,6 @@
+* wave8 neg_ve_maxwell: original, clean-room.
+OPTI ECHO 0 ;
+OPTI DIME 2 ELEM SEG2 ;
+L = DROI 1 (0. 0.) (1. 0.) ;
+MO = MODE L MECANIQUE VISCOELASTIQUE MAXWELL ;
+FIN ;

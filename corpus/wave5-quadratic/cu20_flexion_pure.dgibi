@@ -1,0 +1,23 @@
+* Poutre 3D en CU20, flexion pure imposee sur toute la peau.
+* ux = -k x z , uy = nu k y z , uz = k (x2 + nu (z2 - y2)) / 2 donne sxx = -E k z
+OPTI ECHO 0 DIME 3 ELEM CU20 ;
+E1 = 7.E10 ; NU1 = 0.33 ; K1 = 1.E-3 ;
+A = 0. -0.1 -0.25 ; B = 4. -0.1 -0.25 ;
+LIG = DROI 3 A B ;
+SUR1 = LIG TRAN 1 (0. 0.2 0.) ;
+VOL1 = SUR1 VOLU 2 TRAN (0. 0. 0.5) ;
+MO1 = MODE VOL1 MECANIQUE ELASTIQUE ISOTROPE CU20 ;
+MA1 = MATE MO1 YOUN E1 NU NU1 ;
+PEAU = ENVE VOL1 ;
+X = COOR 1 PEAU ; Y = COOR 2 PEAU ; Z = COOR 3 PEAU ;
+U1 = NOMC UX (X * Z * (-1. * K1)) ;
+U2 = NOMC UY (Y * Z * (NU1 * K1)) ;
+U3 = NOMC UZ (((X * X) + (((Z * Z) - (Y * Y)) * NU1)) * (K1 / 2.)) ;
+CL1 = BLOQ UX UY UZ PEAU ;
+U = RESO ((RIGI MO1 MA1) ET CL1) (DEPI CL1 (U1 + U2 + U3)) ;
+SG = SIGM MO1 MA1 U ;
+NNO = NBNO VOL1 ;
+NEL = NBEL VOL1 ;
+SMAX = MAXI (EXCO (CHAN CHPO MO1 SG) SMXX) ;
+MESS 'NOEUDS' NNO 'ELEMENTS' NEL 'SMXX' SMAX ;
+FIN ;

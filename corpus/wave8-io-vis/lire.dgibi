@@ -1,0 +1,15 @@
+OPTI ECHO 0 ;
+T = LIRE 'CSV' 'lire_bom_crlf.csv' ;
+N = T . 'n' ; X = T . 'x' ; W = T . 'name' ;
+MESS 'BOM' (DIME N) (EXTR N 2) (EXTR X 1) (EXTR X 2) ; MESS 'Q1' (EXTR W 1) ; MESS 'Q2' (EXTR W 2) ;
+OPTI LECT 'lire_semi.csv' ; T = LIRE 'CSV' 'SEPA' 'PVIR' ;
+MESS 'LECT' (EXTR (T . 'i') 2) (EXTR (T . 'v') 1) (EXTR (T . 'v') 2) ;
+T = LIRE 'CSV' 'SEPA' 'ESPA' 'lire_blank.txt' ;
+MESS 'BLANK' (DIME (T . 'value')) (EXTR (T . 'value') 1) (EXTR (T . 'n') 2) ; MESS 'BW' (EXTR (T . 'word') 1) ;
+T = LIRE 'CSV' 'SEPA' 'TABU' 'lire_noheader.csv' ;
+MESS 'NOHEAD' (EXTR (T . 1) 3) (EXTR (T . 2) 1) ;
+T = LIRE 'CSV' 'lire_bad_number.csv' ; C = T . 'x' ; MESS 'BADNUM' (TYPE C) ;
+OPTI ACQU 'acqu.txt' ;
+ACQU I*ENTIER F*FLOTTANT ; ACQU M*MOT B*LOGIQUE ; ACQU L*LISTREEL 3 ;
+MESS 'ACQU' I F (EXTR L 3) ; MESS 'AM' M ;
+FIN ;

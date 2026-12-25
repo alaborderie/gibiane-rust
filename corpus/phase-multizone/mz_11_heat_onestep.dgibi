@@ -1,0 +1,25 @@
+* gibiane-rust original case mz_11_heat_onestep. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 1 'ELEM' 'SEG2' ;
+PA = 'POIN' 0. ;
+PM = 'POIN' 1. ;
+PB = 'POIN' 2. ;
+L1 = 'DROI' 1 PA PM ;
+L2 = 'DROI' 1 PM PB ;
+MOD1 = 'MODE' L1 'THERMIQUE' 'PHASE' ;
+MOD2 = 'MODE' L2 'THERMIQUE' 'PHASE' ;
+MAT1 = 'MATE' MOD1 'K' 1.E8 'RHO' 2. 'C' 1.5 'TPHA' 0. 'QLAT' 5.0 ;
+MAT2 = 'MATE' MOD2 'K' 1.E8 'RHO' 4. 'C' 0.5 'TPHA' 1. 'QLAT' 5.0 ;
+EV = 'EVOL' 'MANU' ('PROG' 0. 100.) ('PROG' 1. 1.) ;
+TAB = 'TABL' ;
+TAB . 'MODELE' = MOD1 'ET' MOD2 ;
+TAB . 'CARACTERISTIQUES' = MAT1 'ET' MAT2 ;
+TAB . 'CHARGEMENT' = 'CHAR' 'Q' ('MANU' 'CHPO' ('MANU' 'POI1' PM) 1 'Q' 8.0) EV ;
+TAB . 'TEMPERATURES' = 'TABL' ;
+TAB . 'TEMPERATURES' . 0 = 'MANU' 'CHPO' (L1 'ET' L2) 1 'T' -2.0 ;
+TAB . 'TEMPS_CALCULES' = 'PROG' 0. 'PAS' 6.0 6.0 ;
+PASAPAS TAB ;
+T1 = 'EXTR' (TAB . 'TEMPERATURES' . 1) 'T' PM ;
+'MESS' 'GBM t1 =' ('CHAI' 'FORMAT' '(E23.15)' T1) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

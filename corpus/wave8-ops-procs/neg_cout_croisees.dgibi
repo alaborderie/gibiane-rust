@@ -1,0 +1,5 @@
+OPTI ECHO 0 ;
+OPTI DIME 2 ELEM TRI3 ; A = 0. 0. ; B = 2. 0. ; C = 0. 1. ; D = 2. -0.1 ;
+S = COUT 1 (DROI 1 A B) (DROI 3 C D) ;
+MESS 'APRES' 1 ;
+FIN ;

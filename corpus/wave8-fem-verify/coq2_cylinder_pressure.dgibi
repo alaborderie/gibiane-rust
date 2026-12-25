@@ -1,0 +1,16 @@
+* wave8 coq2_cylinder_pressure: original, clean-room.
+OPTI ECHO 0 ;
+OPTI DIME 2 ELEM SEG2 MODE AXIS ;
+A = 2.0 0. ; B = 2.0 1.5 ; L = DROI 10 A B ;
+MO = MODE L MECANIQUE ELASTIQUE COQ2 ;
+MA = MATE MO YOUN 200000000000.0 NU 0.3 EPAI 0.01 ;
+K = (RIGI MO MA) ET (BLOQ UZ A) ;
+U = RESO K (PRES COQU MO 100000.0 (1. 0.)) ;
+UR = EXTR U UR B ; UZ = EXTR U UZ B ;
+MESS 'GBM' 'UR' '=' UR ;
+MESS 'GBM' 'UZ' '=' UZ ;
+GUR = UR '-' (2.0000000000000001E-04) ;
+MESS 'GBM' 'GUR' '=' GUR ;
+GUZ = UZ '-' ((0. - 4.5000000000000003E-05)) ;
+MESS 'GBM' 'GUZ' '=' GUZ ;
+FIN ;

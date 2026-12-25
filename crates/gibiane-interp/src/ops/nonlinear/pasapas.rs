@@ -1,0 +1,632 @@
+//! `PASAPAS`: step-by-step conduction, statics and dynamics driven by a table.
+//!
+//! A `POREUX` model consolidates: displacements and pore pressures are solved
+//! together, and both are in `DEPLACEMENTS`.
+//!
+//! At each step the temperatures come first, then the structure they expand.
+//!
+//! In statics the first state (rank 0) balances the loads, imposed values and
+//! temperatures of the first time, unless `DEPLACEMENTS . 0` is given.
+//!
+//! `DYN_NL` runs the same steps as a nonlinear transient of a structure: it
+//! follows the impacts on unilateral bounds and returns the energies.
+
+use super::operators::CELSIUS;
+use super::{Histories, Settings, absent};
+use crate::args::{Args, Item};
+use crate::eval::Interp;
+use crate::ops::fem::{Out, model_error, table, word};
+use crate::ops::objects::FOLLOWERS;
+use gibiane_core::{ElemField, Error, Key, Load, Model, NodeField, NodeStore, Physics, Result, Value};
+use gibiane_fem as gf;
+use std::rc::Rc;
+
+/// Loads on the structure, on the thermal domain, and outside temperatures.
+const MECHANICAL: &[&str] = &["MECA", "DIMP"];
+const THERMAL: &[&str] = &["TIMP", "FLUX", "Q"];
+/// Loads of a consolidation. `FLUX` holds flow rates `FP` that enter at nodes.
+const POROUS: &[&str] = &["MECA", "DIMP", "FLUX"];
+const OUTSIDE: &[&str] = &["TE", "TECO", "TERA"];
+
+const RESULTS: &[&str] = &[
+    "TEMPS",
+    "TEMPERATURES",
+    "DEPLACEMENTS",
+    "CONTRAINTES",
+    "DEFORMATIONS_INELASTIQUES",
+    "VARIABLES_INTERNES",
+    "REACTIONS",
+    "VITESSES",
+    "ACCELERATIONS",
+];
+const SETTINGS: &[&str] = &[
+    "SOUSTYPE",
+    "MODELE",
+    "CARACTERISTIQUES",
+    "BLOCAGES_MECANIQUES",
+    "BLOCAGES_THERMIQUES",
+    "CHARGEMENT",
+    "TEMPS_CALCULES",
+    "TEMPS_SAUVES",
+    "DYNAMIQUE",
+    "AMORTISSEMENT",
+    "NEWMARK_BETA",
+    "NEWMARK_GAMMA",
+    "HHT_ALPHA",
+    "GRANDS_DEPLACEMENTS",
+    "PRECISION",
+    "RELAXATION_THETA",
+    "CELSIUS",
+    "TALPHA_REFERENCE",
+    "PROCEDURE_PERSO1",
+    "ESTIMATION",
+];
+/// Settings that only `DYN_NL` reads.
+const DYNAMIC: &[&str] = &["DEPLACEMENT_INITIAL", "VITESSE_INITIALE", "RESTITUTION"];
+
+pub fn pasapas(it: &mut Interp, args: &mut Args) -> Out {
+    let settings = Settings(args.need_table()?);
+    drive(it, &settings, None)
+}
+
+/// `DYN_NL table`: `PASAPAS` in dynamics for a structure, with `DYNAMIQUE`
+/// implied, `DEPLACEMENT_INITIAL`, `VITESSE_INITIALE` and `RESTITUTION` (1, an
+/// elastic impact, when left out).
+pub fn dyn_nl(it: &mut Interp, args: &mut Args) -> Out {
+    let settings = Settings(args.need_table()?);
+    if settings.get(it, "DYNAMIQUE")?.is_some() && !settings.logical(it, "DYNAMIQUE")? {
+        return Err(Error::operand("DYN_NL est une analyse dynamique : DYNAMIQUE ne peut pas etre FAUX"));
+    }
+    if settings.get(it, "BLOCAGES_THERMIQUES")?.is_some() || settings.get(it, "TEMPERATURES")?.is_some() {
+        return Err(Error::unsupported("DYN_NL : thermique (utiliser PASAPAS)"));
+    }
+    let model = settings.model(it, "MODELE")?.ok_or_else(|| absent("MODELE"))?;
+    if model.zones.iter().any(|z| z.physics.is_thermal()) {
+        return Err(Error::unsupported("DYN_NL : modele thermique (utiliser PASAPAS)"));
+    }
+    if model.zones.iter().any(|z| z.physics == Physics::Porous) {
+        return Err(Error::unsupported("DYN_NL : modele POREUX (utiliser PASAPAS)"));
+    }
+    let material = settings.elem_field(it, "CARACTERISTIQUES")?.ok_or_else(|| absent("CARACTERISTIQUES"))?;
+    positive_masses(&material)?;
+    let restitution = settings.real(it, "RESTITUTION")?.unwrap_or(1.0);
+    drive(it, &settings, Some(restitution))
+}
+
+/// A mass that is null or negative gives no motion, damped or not.
+fn positive_masses(material: &ElemField) -> Result<()> {
+    let densities: Vec<f64> =
+        material.zones.iter().filter_map(|z| z.comp("RHO")).flatten().copied().collect();
+    if densities.is_empty() {
+        return Err(Error::operand("DYN_NL : le materiau doit donner RHO"));
+    }
+    if densities.iter().any(|r| !(r.is_finite() && *r > 0.0)) {
+        return Err(Error::value("DYN_NL : RHO doit etre strictement positif"));
+    }
+    Ok(())
+}
+
+/// `restitution` is that of `DYN_NL`, absent for `PASAPAS`.
+fn drive(it: &mut Interp, settings: &Settings, restitution: Option<f64>) -> Out {
+    let dynamic = restitution.is_some();
+    let name = if dynamic { "DYN_NL" } else { "PASAPAS" };
+    // Only `DYN_NL` writes `ENERGIES`: for `PASAPAS` it stays the user's.
+    let written: Vec<&str> = RESULTS.iter().copied().chain(dynamic.then_some("ENERGIES")).collect();
+    for key in settings.0.borrow().keys() {
+        if let Key::Word(key) = key
+            && !SETTINGS.contains(&key.as_str())
+            && !written.contains(&key.as_str())
+            && !(dynamic && DYNAMIC.contains(&key.as_str()))
+        {
+            it.warn(format!("{name} : indice {key} ignore"));
+        }
+    }
+    let hook = match settings.logical(it, "PROCEDURE_PERSO1")? {
+        false => None,
+        true => match it.lookup("PERSO1") {
+            Some(Value::Procedure(p)) => Some(p.clone()),
+            _ => return Err(Error::operand("PROCEDURE_PERSO1 : la procedure PERSO1 n'est pas definie")),
+        },
+    };
+    let start = first_time(it, settings)?;
+    let (times, saved) = times(it, settings, start)?;
+    let mut analysis = Analysis::new(it, settings, start, restitution)?;
+    let first = analysis.results(&it.nodes, start)?;
+    for name in &written {
+        let kept = first.iter().any(|r| r.0 == *name);
+        let old = settings.table(it, name)?;
+        match old {
+            Some(t) if kept => t.0.borrow_mut().clear(),
+            _ if kept => {
+                settings.0.borrow_mut().insert(word(name), Interp::new_table());
+            }
+            _ => {}
+        }
+    }
+    let mut rank = 0;
+    store(it, settings, rank, first)?;
+    for time in times {
+        analysis.advance(&it.nodes, time)?;
+        let results = analysis.results(&it.nodes, time)?;
+        if hook.is_some() {
+            let estimation = results.iter().map(|(name, v)| (word(name), v.clone()));
+            settings.0.borrow_mut().insert(word("ESTIMATION"), table(estimation));
+        }
+        if saved.as_ref().is_none_or(|s| s.iter().any(|t| same_time(*t, time))) {
+            rank += 1;
+            store(it, settings, rank, results)?;
+        }
+        if let Some(procedure) = &hook {
+            let item = Item::computed(Value::Table(settings.0.clone()));
+            it.call(procedure, &mut Args { items: vec![item], split: 0 })?;
+            if it.finished {
+                return Ok(Vec::new());
+            }
+            // The procedure may have changed what comes next.
+            analysis.loads = match analysis.porous {
+                Some(_) => histories(it, settings, POROUS)?,
+                None => loads(it, settings, analysis.heat.is_some(), analysis.mechanics.is_some())?,
+            };
+        }
+    }
+    Ok(Vec::new())
+}
+
+type Results = Vec<(&'static str, Value)>;
+
+fn store(it: &Interp, settings: &Settings, rank: i64, results: Results) -> Result<()> {
+    for (name, value) in results {
+        let holder = settings.table(it, name)?.ok_or_else(|| absent(name))?;
+        holder.0.borrow_mut().insert(Key::Int(rank), value);
+    }
+    Ok(())
+}
+
+fn same_time(a: f64, b: f64) -> bool {
+    (a - b).abs() <= 1e-9 * a.abs().max(b.abs())
+}
+
+fn first_time(it: &Interp, settings: &Settings) -> Result<f64> {
+    let Some(times) = settings.table(it, "TEMPS")? else { return Ok(0.0) };
+    if times.0.borrow().len() > 1 {
+        return Err(Error::unsupported("reprise d'un calcul PASAPAS : partir d'une TABLE sans resultats"));
+    }
+    match settings.initial(it, "TEMPS")? {
+        None => Ok(0.0),
+        Some(Value::Real(t)) => Ok(t.value()),
+        Some(Value::Int(t)) => Ok(t as f64),
+        Some(_) => Err(Error::operand("TEMPS . 0 doit etre un FLOTTANT")),
+    }
+}
+
+type Times = (Vec<f64>, Option<Rc<Vec<f64>>>);
+
+/// Times to compute after the first one, and those to keep if not all.
+fn times(it: &Interp, settings: &Settings, start: f64) -> Result<Times> {
+    let asked = settings.reals(it, "TEMPS_CALCULES")?.ok_or_else(|| absent("TEMPS_CALCULES"))?;
+    if asked.iter().any(|t| !t.is_finite()) || asked.windows(2).any(|t| t[0] >= t[1]) {
+        return Err(Error::value("TEMPS_CALCULES doit etre strictement croissant"));
+    }
+    let saved = settings.reals(it, "TEMPS_SAUVES")?;
+    let mut all = asked.to_vec();
+    all.extend(saved.iter().flat_map(|s| s.iter().copied()));
+    all.retain(|t| *t > start && !same_time(*t, start));
+    all.sort_by(f64::total_cmp);
+    all.dedup_by(|a, b| same_time(*a, *b));
+    if all.is_empty() {
+        return Err(Error::value(format!("TEMPS_CALCULES : aucun temps apres {start:E}")));
+    }
+    Ok((all, saved))
+}
+
+fn loads(it: &Interp, settings: &Settings, thermal: bool, mechanical: bool) -> Result<Histories> {
+    let mut known = Vec::new();
+    if thermal {
+        known.extend(THERMAL.iter().chain(OUTSIDE));
+    } else {
+        // Known temperatures, which the structure undergoes.
+        known.push("T");
+    }
+    if mechanical {
+        known.extend(MECHANICAL);
+        known.extend(FOLLOWERS);
+    }
+    let Some(given) = settings.loading(it, "CHARGEMENT")? else { return Ok(Histories::default()) };
+    let mut out = Histories::new(&given, &known)?;
+    for (load, history) in given.iter().zip(&mut out.0) {
+        if FOLLOWERS.contains(&load.name.as_str()) {
+            history.follower = Some(Rc::new(follower(it, settings, load)?));
+        }
+    }
+    Ok(out)
+}
+
+fn follower(it: &Interp, settings: &Settings, load: &Load) -> Result<gf::Follower> {
+    let name = &load.name;
+    if !settings.logical(it, "GRANDS_DEPLACEMENTS")? {
+        return Err(Error::operand(format!(
+            "CHARGEMENT {name} : un chargement suiveur demande GRANDS_DEPLACEMENTS = VRAI"
+        )));
+    }
+    if settings.logical(it, "DYNAMIQUE")? {
+        return Err(Error::unsupported(format!("CHARGEMENT {name} (suiveur) avec DYNAMIQUE")));
+    }
+    let support = load.follows.as_ref().ok_or_else(|| {
+        Error::operand(format!("CHARGEMENT {name} sans le MAILLAGE suivi : le creer avec CHAR '{name}'"))
+    })?;
+    let model = settings.model(it, "MODELE")?.ok_or_else(|| absent("MODELE"))?;
+    if name == "FSUI" {
+        return gf::Follower::forces(&it.nodes, &model, &load.field, support);
+    }
+    let material = settings.elem_field(it, "CARACTERISTIQUES")?.ok_or_else(|| absent("CARACTERISTIQUES"))?;
+    gf::Follower::pressure(&it.nodes, &model, &material, &load.field, support)
+}
+
+/// The loads of `CHARGEMENT`, whose names must be `known`.
+fn histories(it: &Interp, settings: &Settings, known: &[&str]) -> Result<Histories> {
+    settings
+        .loading(it, "CHARGEMENT")?
+        .map_or_else(|| Ok(Histories::default()), |l| Histories::new(&l, known))
+}
+
+struct Analysis {
+    loads: Histories,
+    heat: Option<(gf::Heat, gf::HeatState)>,
+    mechanics: Option<(gf::Mechanics, gf::State)>,
+    expansion: Option<Expansion>,
+    porous: Option<(gf::Consolidation, gf::PorousState)>,
+    /// Restitution of `DYN_NL`.
+    restitution: Option<f64>,
+}
+
+/// The zones that expand, and the temperature at which they have no strain.
+struct Expansion {
+    model: Model,
+    material: ElemField,
+    reference: Reference,
+}
+
+enum Reference {
+    Uniform(f64),
+    Field(NodeField),
+}
+
+impl Expansion {
+    fn new(model: &Model, material: &ElemField, reference: Reference) -> Result<Option<Self>> {
+        let expands = |z: &&gibiane_core::ModelZone| {
+            let own = material.zones.iter().filter(|f| f.support.same_support(&z.support));
+            !z.physics.is_thermal() && own.into_iter().any(|f| f.comps.iter().any(|c| c.0.starts_with("ALP")))
+        };
+        let model = Model { zones: model.zones.iter().filter(expands).cloned().collect() };
+        if let Reference::Field(f) = &reference {
+            covers(f, &model, "la temperature de reference")?;
+        }
+        Ok((!model.zones.is_empty()).then(|| Self { model, material: material.clone(), reference }))
+    }
+
+    fn strain(&self, temperature: &NodeField) -> Result<ElemField> {
+        match &self.reference {
+            Reference::Uniform(t) => gf::thermal_strain(&self.model, &self.material, temperature, *t),
+            Reference::Field(f) => {
+                covers(temperature, &self.model, "la temperature")?;
+                gf::thermal_strain(&self.model, &self.material, &temperature.add_scaled(f, -1.0), 0.0)
+            }
+        }
+    }
+}
+
+/// Refuses a temperature that some nodes of the model lack.
+fn covers(field: &NodeField, model: &Model, what: &str) -> Result<()> {
+    let values = field.comp("T");
+    let mut nodes = model.zones.iter().flat_map(|z| z.support.conn.iter());
+    if nodes.all(|n| values.is_some_and(|v| v.contains_key(n))) {
+        Ok(())
+    } else {
+        Err(Error::operand(format!("PASAPAS : {what} ne donne pas T sur tout le modele")))
+    }
+}
+
+impl Analysis {
+    fn new(it: &mut Interp, settings: &Settings, start: f64, restitution: Option<f64>) -> Result<Self> {
+        for name in ["CONTRAINTES", "DEFORMATIONS_INELASTIQUES", "VARIABLES_INTERNES"] {
+            if settings.initial(it, name)?.is_some() {
+                return Err(Error::unsupported(format!("PASAPAS : etat initial {name} . 0")));
+            }
+        }
+        let model = settings.model(it, "MODELE")?.ok_or_else(|| absent("MODELE"))?;
+        let material =
+            settings.elem_field(it, "CARACTERISTIQUES")?.ok_or_else(|| absent("CARACTERISTIQUES"))?;
+        if model.zones.iter().any(|z| z.physics == Physics::Porous) {
+            return Self::new_porous(it, settings, &model, &material, start);
+        }
+        let thermal = model.zones.iter().any(|z| z.physics.is_thermal());
+        let mechanical = model.zones.iter().any(|z| !z.physics.is_thermal());
+        let precision = settings.real(it, "PRECISION")?.unwrap_or(1e-6);
+        if !(precision > 0.0 && precision < 1.0) {
+            return Err(Error::value(format!("PRECISION {precision} hors de ]0, 1[")));
+        }
+        let mut out = Self {
+            loads: loads(it, settings, thermal, mechanical)?,
+            heat: None,
+            mechanics: None,
+            expansion: None,
+            porous: None,
+            restitution,
+        };
+        let temperature = settings.initial_field(it, "TEMPERATURES")?;
+        if thermal {
+            out.heat = Some(out.new_heat(it, settings, &model, &material, temperature.as_deref(), start)?);
+        }
+        if mechanical {
+            let first = out.temperature(start, None);
+            let given = settings.read(it, "TALPHA_REFERENCE", "FLOTTANT ou CHPOINT", |v| match v {
+                Value::Int(t) => Some(Reference::Uniform(*t as f64)),
+                Value::Real(t) => Some(Reference::Uniform(t.value())),
+                Value::NodeField(f) => Some(Reference::Field((**f).clone())),
+                _ => None,
+            })?;
+            let initial = temperature.as_deref().cloned().or_else(|| first.clone());
+            if let Some(reference) = given.or(initial.map(Reference::Field)).filter(|_| first.is_some()) {
+                out.expansion = Expansion::new(&model, &material, reference)?;
+            }
+            out.mechanics = Some(out.new_mechanics(it, settings, &model, &material, precision, start)?);
+        }
+        if out.heat.is_none() && out.mechanics.is_none() {
+            return Err(model_error("MODELE vide"));
+        }
+        Ok(out)
+    }
+
+    fn new_porous(
+        it: &Interp,
+        settings: &Settings,
+        model: &Model,
+        material: &ElemField,
+        start: f64,
+    ) -> Result<Self> {
+        for name in ["DYNAMIQUE", "GRANDS_DEPLACEMENTS"] {
+            if settings.logical(it, name)? {
+                return Err(Error::unsupported(format!("PASAPAS : {name} d'un modele POREUX")));
+            }
+        }
+        if settings.stiffness(it, "BLOCAGES_THERMIQUES")?.is_some() {
+            return Err(Error::operand("PASAPAS : mettre les blocages de P dans BLOCAGES_MECANIQUES"));
+        }
+        let loads = histories(it, settings, POROUS)?;
+        let blocked = settings.stiffness(it, "BLOCAGES_MECANIQUES")?;
+        let blocked = blocked.as_deref().cloned().unwrap_or_default();
+        let theta = settings.real(it, "RELAXATION_THETA")?.unwrap_or(1.0);
+        let porous = gf::Consolidation::new(&it.nodes, model, material.clone(), blocked, theta)?;
+        let given = settings.initial_field(it, "DEPLACEMENTS")?;
+        let load = loads.at(POROUS, start).unwrap_or_default();
+        let state = porous.start(&it.nodes, start, given.as_deref(), &load)?;
+        let porous = Some((porous, state));
+        Ok(Self { loads, heat: None, mechanics: None, expansion: None, porous, restitution: None })
+    }
+
+    fn new_heat(
+        &self,
+        it: &mut Interp,
+        settings: &Settings,
+        model: &Model,
+        material: &ElemField,
+        initial: Option<&NodeField>,
+        start: f64,
+    ) -> Result<(gf::Heat, gf::HeatState)> {
+        let options = gf::HeatOptions {
+            theta: settings.real(it, "RELAXATION_THETA")?.unwrap_or(1.0),
+            zero: if settings.logical(it, "CELSIUS")? { CELSIUS } else { 0.0 },
+            // The matrices are cheap to reuse: no reason to stop early.
+            precision: settings.real(it, "PRECISION")?.unwrap_or(1e-6).min(1e-8),
+        };
+        let blocked = settings.stiffness(it, "BLOCAGES_THERMIQUES")?;
+        let blocked = blocked.as_deref().cloned().unwrap_or_default();
+        let heat = gf::Heat::new(&it.nodes, model, material.clone(), blocked, &options)?;
+        if heat.changes_phase() {
+            it.warn("PASAPAS : QLAT lue par unite de masse (J/kg), convention non verifiee avec Cast3M");
+        }
+        if heat.stores_variable_density() {
+            it.warn("PASAPAS : RHO(T) stocke RHO(T) C dT a volume fixe, convention non verifiee avec Cast3M");
+        }
+        let zones = model.zones.iter().filter(|z| z.physics.is_thermal()).cloned().collect();
+        let initial = match initial {
+            Some(t) => {
+                covers(t, &Model { zones }, "TEMPERATURES . 0")?;
+                t.clone()
+            }
+            None if heat.is_transient() => return Err(absent("TEMPERATURES . 0")),
+            None => NodeField::default(),
+        };
+        let state = heat.start(&it.nodes, start, &initial, &self.supply(start))?;
+        Ok((heat, state))
+    }
+
+    fn new_mechanics(
+        &self,
+        it: &Interp,
+        settings: &Settings,
+        model: &Model,
+        material: &ElemField,
+        precision: f64,
+        start: f64,
+    ) -> Result<(gf::Mechanics, gf::State)> {
+        let blocked = settings.stiffness(it, "BLOCAGES_MECANIQUES")?;
+        let blocked = blocked.as_deref().cloned().unwrap_or_default();
+        let large = settings.logical(it, "GRANDS_DEPLACEMENTS")?;
+        let body = gf::Body::new(model, material.clone(), large)?;
+        let inertia = match self.restitution.is_some() || settings.logical(it, "DYNAMIQUE")? {
+            // Statics does not integrate `C du/dt`: ignoring it would answer
+            // the elastic state instead of the creeping one.
+            false if settings.stiffness(it, "AMORTISSEMENT")?.is_some() => {
+                return Err(Error::unsupported(
+                    "PASAPAS : AMORTISSEMENT en quasi statique, demander DYNAMIQUE = VRAI",
+                ));
+            }
+            false => None,
+            true if body.softens() => {
+                return Err(Error::unsupported("PASAPAS : ENDOMMAGEMENT avec DYNAMIQUE"));
+            }
+            true => Some(gf::Inertia {
+                mass: gf::mass(&it.nodes, body.model(), material)?,
+                damping: settings.stiffness(it, "AMORTISSEMENT")?.map(|c| (*c).clone()),
+                scheme: scheme(it, settings)?,
+            }),
+        };
+        let zero = Rc::new(NodeField::default());
+        let given = self.first_field(it, settings, "DEPLACEMENTS", "DEPLACEMENT_INITIAL")?;
+        // In dynamics the accelerations balance the forces, and a given state
+        // is the user's.
+        let settles = inertia.is_none() && given.is_none();
+        let displacement = given.unwrap_or_else(|| zero.clone());
+        let velocity = self.first_field(it, settings, "VITESSES", "VITESSE_INITIALE")?.unwrap_or(zero);
+        let mut mechanics = gf::Mechanics::new(gf::Structure::Body(body), blocked, inertia, precision);
+        if let Some(e) = self.restitution {
+            mechanics = mechanics.with_restitution(e)?;
+        }
+        let action = self.action(start, self.temperature(start, None))?;
+        let rate = self.loads.rate(MECHANICAL, start).unwrap_or_default();
+        let mut state = mechanics.start(&it.nodes, start, &displacement, &velocity, &action, &rate)?;
+        if settles {
+            state = mechanics.settle(&it.nodes, state, &action)?;
+        }
+        if self.restitution.is_some() {
+            let actions = |t: f64| self.action(t, self.temperature(t, None));
+            state = mechanics.touch(&it.nodes, state, &actions)?;
+        }
+        Ok((mechanics, state))
+    }
+
+    /// `name . 0`, or the field that `DYN_NL` takes under `initial`.
+    fn first_field(
+        &self,
+        it: &Interp,
+        settings: &Settings,
+        name: &str,
+        initial: &str,
+    ) -> Result<Option<Rc<NodeField>>> {
+        let history = settings.initial_field(it, name)?;
+        if self.restitution.is_none() {
+            return Ok(history);
+        }
+        let given = settings.read(it, initial, "CHPOINT", |v| match v {
+            Value::NodeField(f) => Some(f.clone()),
+            _ => None,
+        })?;
+        match (history, given) {
+            (Some(_), Some(_)) => {
+                Err(Error::operand(format!("donner {initial} ou {name} . 0, pas les deux")))
+            }
+            (history, given) => Ok(history.or(given)),
+        }
+    }
+
+    /// Temperature at a time, between those of `from` and the current ones when
+    /// they are computed.
+    fn temperature(&self, time: f64, from: Option<&gf::HeatState>) -> Option<NodeField> {
+        let Some((_, now)) = &self.heat else { return self.loads.at(&["T"], time) };
+        Some(match from {
+            Some(from) if time < now.time => {
+                let share = (time - from.time) / (now.time - from.time);
+                from.temperature.map(|t| t * (1.0 - share)).add_scaled(&now.temperature, share)
+            }
+            _ => now.temperature.clone(),
+        })
+    }
+
+    fn supply(&self, time: f64) -> gf::Supply {
+        gf::Supply {
+            power: self.loads.at(THERMAL, time).unwrap_or_default(),
+            convection: self.loads.at(&["TECO"], time).or_else(|| self.loads.at(&["TE"], time)),
+            radiation: self.loads.at(&["TERA"], time).or_else(|| self.loads.at(&["TE"], time)),
+        }
+    }
+
+    fn action(&self, time: f64, temperature: Option<NodeField>) -> Result<gf::Action> {
+        let free_strain = match (&self.expansion, temperature) {
+            (Some(e), Some(t)) => Some(e.strain(&t)?),
+            _ => None,
+        };
+        Ok(gf::Action {
+            load: self.loads.at(MECHANICAL, time).unwrap_or_default(),
+            free_strain,
+            following: self.loads.following(time),
+            rate: self.loads.rate(MECHANICAL, time).unwrap_or_default(),
+        })
+    }
+
+    fn advance(&mut self, nodes: &NodeStore, to: f64) -> Result<()> {
+        if let Some((porous, state)) = &mut self.porous {
+            *state = porous.advance(nodes, state, to, &self.loads.at(POROUS, to).unwrap_or_default())?;
+            return Ok(());
+        }
+        let supply = self.supply(to);
+        let mut before = None;
+        if let Some((heat, state)) = &mut self.heat {
+            let next = heat.advance(nodes, state, to, &supply)?;
+            before = Some(std::mem::replace(state, next));
+        }
+        if let Some((mut mechanics, state)) = self.mechanics.take() {
+            let actions = |t: f64| self.action(t, self.temperature(t, before.as_ref()));
+            let next = mechanics.advance(nodes, &state, to, &actions)?;
+            self.mechanics = Some((mechanics, next));
+        }
+        Ok(())
+    }
+
+    fn results(&self, nodes: &NodeStore, time: f64) -> Result<Results> {
+        let nodal = |f: NodeField| Value::NodeField(Rc::new(f));
+        let mut out = vec![("TEMPS", Value::real(time))];
+        if let Some((porous, state)) = &self.porous {
+            let solution = state.solution();
+            out.push(("REACTIONS", nodal(gf::reactions(porous.blocked(), &solution)?)));
+            out.push(("CONTRAINTES", Value::ElemField(Rc::new(porous.stress(nodes, state)?))));
+            out.push(("DEPLACEMENTS", nodal(solution)));
+            return Ok(out);
+        }
+        if let Some((_, state)) = &self.heat {
+            out.push(("TEMPERATURES", nodal(state.solution())));
+        } else if let Some(t) = self.temperature(time, None) {
+            out.push(("TEMPERATURES", nodal(t)));
+        }
+        let Some((mechanics, state)) = &self.mechanics else { return Ok(out) };
+        let solution = state.solution();
+        out.push(("REACTIONS", nodal(gf::reactions(&mechanics.blocked, &solution)?)));
+        out.push(("DEPLACEMENTS", nodal(solution)));
+        if let Some(stress) = &state.stress {
+            out.push(("CONTRAINTES", Value::ElemField(Rc::new(stress.clone()))));
+        }
+        if let gf::Structure::Body(body) = &mechanics.structure {
+            let fields = body.inelastic_fields(&state.memory)?;
+            let named = ["DEFORMATIONS_INELASTIQUES", "VARIABLES_INTERNES"].into_iter().zip(fields);
+            out.extend(named.filter_map(|(name, f)| Some((name, Value::ElemField(Rc::new(f?))))));
+        }
+        if mechanics.inertia.is_some() {
+            out.push(("VITESSES", nodal(state.velocity.clone())));
+            out.push(("ACCELERATIONS", nodal(state.acceleration.clone())));
+        }
+        if self.restitution.is_some() {
+            let e = mechanics.energies(state);
+            let entries = [
+                ("CINETIQUE", mechanics.kinetic(state)?),
+                ("TRAVAIL_EXTERIEUR", e.external),
+                ("TRAVAIL_INTERNE", e.internal),
+                ("TRAVAIL_AMORTISSEMENT", e.damping),
+                ("PERTE_IMPACT", e.impact),
+            ];
+            out.push(("ENERGIES", table(entries.map(|(k, v)| (word(k), Value::real(v))))));
+        }
+        Ok(out)
+    }
+}
+
+fn scheme(it: &Interp, settings: &Settings) -> Result<gf::Newmark> {
+    let (beta, gamma) = (settings.real(it, "NEWMARK_BETA")?, settings.real(it, "NEWMARK_GAMMA")?);
+    match (settings.real(it, "HHT_ALPHA")?, beta, gamma) {
+        (Some(alpha), None, None) => gf::Newmark::hht(alpha),
+        (Some(_), ..) => {
+            Err(Error::operand("donner HHT_ALPHA ou NEWMARK_BETA et NEWMARK_GAMMA, pas les deux"))
+        }
+        (None, None, None) => Ok(gf::Newmark::AVERAGE),
+        (None, beta, gamma) => gf::Newmark::new(beta.unwrap_or(0.25), gamma.unwrap_or(0.5)),
+    }
+}

@@ -1,0 +1,21 @@
+* CUB8, PRI6, PYR5 et TET4, plusieurs elements par type.
+OPTI DIME 3 ELEM CUB8 ;
+A = 0. 0. 0. ; B = 2. 0. 0. ; C = 2. 1. 0. ; D = 0. 1. 0. ;
+S = DALL (DROI 2 A B) (DROI 1 B C) (DROI 2 C D) (DROI 1 D A) ;
+CU = S VOLU 2 'TRAN' (0. 0. 2.) ;
+P = 4. 0. 0. ; Q = 5. 0. 0. ; R = 4. 1. 0. ;
+T = MANU 'TRI3' P Q R ;
+PR = T VOLU 2 'TRAN' (0. 0. 2.) ;
+G1 = 0. 3. 0. ; G2 = 1. 3. 0. ; G3 = 1. 4. 0. ; G4 = 0. 4. 0. ;
+H1 = 0.5 3.5 1. ; H2 = 0.5 3.5 (-2.) ;
+PY = (MANU 'PYR5' G1 G2 G3 G4 H1) ET (MANU 'PYR5' G1 G4 G3 G2 H2) ;
+K1 = 1. 3. 1. ; K2 = 2. 3. 0. ;
+TE = (MANU 'TET4' G2 K2 G3 K1) ET (MANU 'TET4' G2 G3 H1 K1) ;
+V = CU ET PR ET PY ET TE ;
+MO = MODE V 'MECANIQUE' 'ELASTIQUE' ;
+F = (COOR V 1) + (10. * (COOR V 2)) + (100. * (COOR V 3)) ;
+F1 = CHAN 'CHAM' F MO 'NOEUD' ;
+F2 = CHAN 'CHAM' F MO 'GRAVITE' ;
+OPTI SORT 'med_solides.med' ;
+SORT 'MED' V F 'F' F1 'F_NOEUDS' F2 'F_CENTRE' ;
+FIN ;

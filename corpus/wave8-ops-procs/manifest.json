@@ -1,0 +1,3580 @@
+{
+  "schema_version": 1,
+  "corpus_version": "wave8-ops-procs-1",
+  "comparison_rule": "|got - value| <= rtol |value| + atol; words and files compare exactly",
+  "disclosure": "References are closed forms or exact counts. No Cast3M run validates the syntax or any value.",
+  "cases": [
+    {
+      "id": "expr_left_to_right",
+      "path": "expr_left_to_right.dgibi",
+      "sha256": "933d9331c23983d6188712b3be6b41c48ac644fe6a1f93903aa8925705258ad7",
+      "items": [
+        "language_control.expressions"
+      ],
+      "justification": "No precedence: the leftmost operator runs first, parentheses change it. A sign glued to a literal belongs to it, so -2 ** 2 is 4.",
+      "unit": "1",
+      "checks": [
+        {
+          "label": "ENT",
+          "values": [
+            9,
+            7,
+            64,
+            512,
+            3,
+            9,
+            4,
+            -4,
+            15
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "SIGN",
+          "values": [
+            -3,
+            2,
+            2,
+            -6
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "expr_mixed_numbers",
+      "path": "expr_mixed_numbers.dgibi",
+      "sha256": "522038bc4ae1c574cdb028f52d82045ec679d9e0f2aa723aec0586f68a6c866d",
+      "items": [
+        "language_control.expressions"
+      ],
+      "justification": "Two ENTIER divide towards zero, one FLOTTANT makes the result one. Powers of a LISTENTI.",
+      "unit": "1",
+      "checks": [
+        {
+          "label": "ENT",
+          "values": [
+            3,
+            -3,
+            -3,
+            0
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "REEL",
+          "values": [
+            3.5,
+            3.5,
+            1.5,
+            1.4142135623730951,
+            0.25,
+            1.0
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "LIST",
+          "values": [
+            1,
+            4,
+            9,
+            1,
+            2,
+            1024
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        }
+      ],
+      "words": {
+        "TYPE": [
+          "ENTIER",
+          "FLOTTANT",
+          "ENTIER"
+        ]
+      }
+    },
+    {
+      "id": "expr_logic",
+      "path": "expr_logic.dgibi",
+      "sha256": "b915434826e49a3e97a03ec7aabd2ef691875b6b5a10657fe2a567c3b625f9e7",
+      "items": [
+        "language_control.expressions"
+      ],
+      "justification": "Truth tables, orders and equalities, with trailing blanks and a tolerance.",
+      "unit": "1",
+      "words": {
+        "ET": [
+          "VRAI",
+          "FAUX",
+          "FAUX",
+          "FAUX"
+        ],
+        "OU": [
+          "VRAI",
+          "VRAI",
+          "VRAI",
+          "FAUX"
+        ],
+        "NON": [
+          "FAUX",
+          "VRAI",
+          "FAUX",
+          "VRAI"
+        ],
+        "ORDRE": [
+          "VRAI",
+          "FAUX",
+          "VRAI",
+          "FAUX",
+          "VRAI",
+          "VRAI",
+          "VRAI"
+        ],
+        "EGAL": [
+          "VRAI",
+          "FAUX",
+          "VRAI",
+          "VRAI",
+          "VRAI",
+          "VRAI",
+          "FAUX"
+        ],
+        "SUITE": [
+          "VRAI"
+        ]
+      }
+    },
+    {
+      "id": "expr_large_integers",
+      "path": "expr_large_integers.dgibi",
+      "sha256": "5bd0d9ee3e4d08c6634641cb6fc1df36f65b953875940efe96ca6b7b36dc0848",
+      "items": [
+        "language_control.expressions"
+      ],
+      "justification": "2^53 + 1 is above the double 2^53, although it rounds to it.",
+      "unit": "1",
+      "words": {
+        "GRAND": [
+          "VRAI",
+          "VRAI",
+          "FAUX",
+          "FAUX",
+          "FAUX",
+          "VRAI",
+          "FAUX"
+        ]
+      }
+    },
+    {
+      "id": "expr_integer_tolerance",
+      "path": "expr_integer_tolerance.dgibi",
+      "sha256": "04e0a9c319ec8bc8bb0597daf7754c778c07419819b6379ab27d6aeb50006d75",
+      "items": [
+        "language_control.expressions"
+      ],
+      "justification": "2^53 + 1 and 2^53 differ by 1, whatever the tolerance and the types. The ends of ENTIER differ by 2^64 - 1, about 1.845E19.",
+      "unit": "1",
+      "words": {
+        "ZERO": [
+          "FAUX",
+          "FAUX",
+          "FAUX",
+          "VRAI",
+          "VRAI",
+          "VRAI"
+        ],
+        "DEMI": [
+          "FAUX",
+          "FAUX",
+          "VRAI",
+          "VRAI"
+        ],
+        "LOIN": [
+          "FAUX",
+          "VRAI"
+        ]
+      }
+    },
+    {
+      "id": "expr_exact_distance",
+      "path": "expr_exact_distance.dgibi",
+      "sha256": "e609ac2d834ba7b1670e7e99c2cdcf42df630c61216a5381810ef8b0e2c09213",
+      "items": [
+        "language_control.expressions"
+      ],
+      "justification": "2^53 + 1 is 2^52 + 1.5 away from 2^52 - 0.5. 1E40 - 1 is above 1E39, below 1E40; 1E40 + 1 is above it. 2^63 - 1 is 1 away from 2^63.",
+      "unit": "1",
+      "words": {
+        "DEMI": [
+          "FAUX",
+          "VRAI",
+          "FAUX",
+          "VRAI"
+        ],
+        "LOIN": [
+          "FAUX",
+          "VRAI",
+          "FAUX",
+          "VRAI",
+          "FAUX"
+        ],
+        "BORD": [
+          "FAUX",
+          "VRAI",
+          "VRAI",
+          "FAUX",
+          "FAUX"
+        ]
+      }
+    },
+    {
+      "id": "expr_strings",
+      "path": "expr_strings.dgibi",
+      "sha256": "38e22345aa15cfd3015207d98f354119debb986e662532ff3ebb91136243b42b",
+      "items": [
+        "language_control.expressions"
+      ],
+      "justification": "Concatenation by ET and CHAI, substring, length.",
+      "unit": "1",
+      "checks": [
+        {
+          "label": "LONG",
+          "values": [
+            6,
+            4
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        }
+      ],
+      "words": {
+        "MOTS": [
+          "abcdef",
+          "x12y",
+          "bcd",
+          "ABCDEF",
+          "MOT"
+        ]
+      }
+    },
+    {
+      "id": "neg_expr_entier",
+      "path": "neg_expr_entier.dgibi",
+      "sha256": "962f2821a1794efd62e090b2408059ee9d05af34e7a0a9fc75a56f117cb7d6e0",
+      "items": [
+        "language_control.expressions"
+      ],
+      "justification": "Integer division by zero.",
+      "unit": "1",
+      "expected_error": {
+        "category": "ARITHMETIQUE",
+        "operator": "/",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_expr_reel",
+      "path": "neg_expr_reel.dgibi",
+      "sha256": "5a032aaa674dd69bdbdc814e8c3cd682aac2e04e1b72f81ee300c7cf7a5dabd3",
+      "items": [
+        "language_control.expressions"
+      ],
+      "justification": "Real division by zero.",
+      "unit": "1",
+      "expected_error": {
+        "category": "ARITHMETIQUE",
+        "operator": "/",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_expr_liste",
+      "path": "neg_expr_liste.dgibi",
+      "sha256": "3aa57895d37031d970f6f0f6ab5368d29456c81858b66e46dc33707c37f35f35",
+      "items": [
+        "language_control.expressions"
+      ],
+      "justification": "Every value of a list divided by zero.",
+      "unit": "1",
+      "expected_error": {
+        "category": "ARITHMETIQUE",
+        "operator": "/",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_expr_court_circuit",
+      "path": "neg_expr_court_circuit.dgibi",
+      "sha256": "9e58f7a0c06ffff2ad8a4b96e256bd616b1d2dc0f91410d72f6b4f96a491d735",
+      "items": [
+        "language_control.expressions"
+      ],
+      "justification": "No short-circuit: both sides are evaluated.",
+      "unit": "1",
+      "expected_error": {
+        "category": "ARITHMETIQUE",
+        "operator": "/",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_expr_debordement",
+      "path": "neg_expr_debordement.dgibi",
+      "sha256": "7d5f7667cee183abb69f134e04125b6378104da526321e80f53dc92b41ebd057",
+      "items": [
+        "language_control.expressions"
+      ],
+      "justification": "ENTIER overflow never wraps.",
+      "unit": "1",
+      "expected_error": {
+        "category": "ARITHMETIQUE",
+        "operator": "+",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_expr_puissance",
+      "path": "neg_expr_puissance.dgibi",
+      "sha256": "9a3abf65c090395d4def767aa1ceec03df2ec50ccd29577bdd08971f442ac292",
+      "items": [
+        "language_control.expressions"
+      ],
+      "justification": "An ENTIER has no negative power.",
+      "unit": "1",
+      "expected_error": {
+        "category": "ARITHMETIQUE",
+        "operator": "**",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_expr_racine",
+      "path": "neg_expr_racine.dgibi",
+      "sha256": "cec5bc0ad04d14978cfb8c5d9d001be507a2792f445c3b3411da51cff4b6217c",
+      "items": [
+        "language_control.expressions"
+      ],
+      "justification": "Not a real number.",
+      "unit": "1",
+      "expected_error": {
+        "category": "ARITHMETIQUE",
+        "operator": "**",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_expr_types",
+      "path": "neg_expr_types.dgibi",
+      "sha256": "653ef2d0bd6f7527b23dda1db5f0c3a37efe6c75c8e6ebaeb865191d9cf98071",
+      "items": [
+        "language_control.expressions"
+      ],
+      "justification": "ET joins LOGIQUE or objects, not numbers.",
+      "unit": "1",
+      "expected_error": {
+        "category": "OPERANDE",
+        "operator": "ET",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_expr_ou_nombre",
+      "path": "neg_expr_ou_nombre.dgibi",
+      "sha256": "289036652c3f4471e38d7cc698371c5714faeaf8595c806bf1e9d61146f223a5",
+      "items": [
+        "language_control.expressions"
+      ],
+      "justification": "OU needs two LOGIQUE.",
+      "unit": "1",
+      "expected_error": {
+        "category": "OPERANDE",
+        "operator": "OU",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_expr_ordre_mots",
+      "path": "neg_expr_ordre_mots.dgibi",
+      "sha256": "0d4a5998b9d909b9320708841df0e398a57a27abaf3367f21486016b0895a14e",
+      "items": [
+        "language_control.expressions"
+      ],
+      "justification": "MOT have no order.",
+      "unit": "1",
+      "expected_error": {
+        "category": "OPERANDE",
+        "operator": "<",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_expr_un_cote",
+      "path": "neg_expr_un_cote.dgibi",
+      "sha256": "1e09061498a24867a561062651d111c5781b9de7d29bf13359b20f91e64ca0e5",
+      "items": [
+        "language_control.expressions"
+      ],
+      "justification": "An infix operator needs both sides.",
+      "unit": "1",
+      "expected_error": {
+        "category": "OPERANDE",
+        "operator": "+",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "temps_monotone",
+      "path": "temps_monotone.dgibi",
+      "sha256": "b1ec572cadbac379119e5e41afd66bbfa84898d9bdebb46374e1d9cecaba07e5",
+      "items": [
+        "language_control.TEMPS"
+      ],
+      "justification": "Processor time (ms) and clock (s since 1970) never go back, ZERO restarts the first. No duration is asserted: it depends on the machine.",
+      "unit": "ms, s",
+      "words": {
+        "SIGNE": [
+          "VRAI",
+          "VRAI",
+          "VRAI",
+          "VRAI",
+          "VRAI",
+          "VRAI",
+          "VRAI"
+        ],
+        "TYPE": [
+          "ENTIER",
+          "ENTIER"
+        ]
+      }
+    },
+    {
+      "id": "neg_temps_sans_valeur",
+      "path": "neg_temps_sans_valeur.dgibi",
+      "sha256": "ea695f0099aa8d4e705e8341017fba0ad481643197f6ffdb198ab2e36bfadfbe",
+      "items": [
+        "language_control.TEMPS"
+      ],
+      "justification": "Alone, TEMPS prints and returns nothing.",
+      "unit": "1",
+      "expected_error": {
+        "category": "OPERANDE",
+        "operator": "TEMP",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_temps_place",
+      "path": "neg_temps_place.dgibi",
+      "sha256": "0d4ffe2a0a8c201dd605f01406461dd0037ab29c4aa47176233428e426df0089",
+      "items": [
+        "language_control.TEMPS"
+      ],
+      "justification": "Memory readout is not provided.",
+      "unit": "1",
+      "expected_error": {
+        "category": "NON DISPONIBLE",
+        "operator": "TEMP",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "vect_arrows",
+      "path": "vect_arrows.dgibi",
+      "sha256": "3b74d1ca21918f11978ec22001b22ab4d9235ece97ce9ef9131fe788131d96b0",
+      "items": [
+        "objects.VECTEUR"
+      ],
+      "justification": "Arrows of 0.5 (3, 4) and 0.5 (-4, 3) in the units of the line drawn from 0 to 10. The picture rounds to 0.01 point.",
+      "unit": "m",
+      "words": {
+        "TYPE": [
+          "VECTEUR",
+          "VECTEUR"
+        ]
+      },
+      "vectors": {
+        "file": "v.svg",
+        "reference_length": 10.0,
+        "colours": 3,
+        "arrows": [
+          [
+            1.5,
+            2.0
+          ],
+          [
+            -2.0,
+            1.5
+          ],
+          [
+            1.5,
+            2.0
+          ],
+          [
+            -2.0,
+            1.5
+          ]
+        ],
+        "atol": 0.001
+      }
+    },
+    {
+      "id": "neg_vect_composante",
+      "path": "neg_vect_composante.dgibi",
+      "sha256": "18d8d5cc7a0582ec53c2a373ad144b77772cacbfe96f6e4fac09c40e7ad2a883",
+      "items": [
+        "objects.VECTEUR"
+      ],
+      "justification": "Unknown components used to give arrows of zero length.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "VECT",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_vect_scalaire",
+      "path": "neg_vect_scalaire.dgibi",
+      "sha256": "99b6ac690e3211c23ae1203fd490e0255be1243af5272e90f334e6f8b5ca0cad",
+      "items": [
+        "objects.VECTEUR"
+      ],
+      "justification": "No vector component.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "VECT",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_vect_couleur",
+      "path": "neg_vect_couleur.dgibi",
+      "sha256": "bf653addfb065cc5bffee65bcbbce14cfdfb7ba3b6dd1dbc0f81908c87f88c0e",
+      "items": [
+        "objects.VECTEUR"
+      ],
+      "justification": "Unknown colour.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "VECT",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_vect_sans_champ",
+      "path": "neg_vect_sans_champ.dgibi",
+      "sha256": "fec5905bc05a5bb4aba5f42452a5032a3cac8482a30c097f71d3e113d9538188",
+      "items": [
+        "objects.VECTEUR"
+      ],
+      "justification": "A field is needed.",
+      "unit": "1",
+      "expected_error": {
+        "category": "OPERANDE",
+        "operator": "VECT",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "charther_steady_convection",
+      "path": "charther_steady_convection.dgibi",
+      "sha256": "472b2f6e35504a98754d1bbcfd30c75c33c71df4dd1813fef672d45992aba37f",
+      "items": [
+        "procedures.CHARTHER"
+      ],
+      "justification": "T(x) = Te + (q + s L) / h + (q + s L) x / k - s x^2 / 2k, exact at the nodes. At t = 1.5 the source is 1.5 s and the flux 0.5 q.",
+      "unit": "K",
+      "checks": [
+        {
+          "label": "UN",
+          "values": [
+            310.5,
+            342.84375,
+            361.125
+          ],
+          "rtol": 1e-11,
+          "atol": 0.0
+        },
+        {
+          "label": "DEUX",
+          "values": [
+            312.75,
+            350.015625,
+            366.1875
+          ],
+          "rtol": 1e-11,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "charther_imposed_temperature",
+      "path": "charther_imposed_temperature.dgibi",
+      "sha256": "ae990da16844de139934e6a38f7091bfb9552203c5e2d3b44de93b4f1a7b2614",
+      "items": [
+        "procedures.CHARTHER"
+      ],
+      "justification": "T(0) = 290 at t = 1 and T(x) = 290 + q x / k with a quarter of the flux.",
+      "unit": "K",
+      "checks": [
+        {
+          "label": "TEMP",
+          "values": [
+            290.0,
+            292.8125,
+            295.625
+          ],
+          "rtol": 1e-11,
+          "atol": 0.0
+        },
+        {
+          "label": "PART",
+          "values": [
+            290.0,
+            7.5
+          ],
+          "rtol": 1e-11,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "charther_transient_outside",
+      "path": "charther_transient_outside.dgibi",
+      "sha256": "ba2c2427c602c1dd6fad5bbf29bed70021e88bfdb1bba114842dfde7db4e8c15",
+      "items": [
+        "procedures.CHARTHER"
+      ],
+      "justification": "Lumped body under an outside temperature in ramp: T = Te(t) - (dTe/dt / r) (1 - exp(-r t)), r = h / rho c L. Midpoint rule, relative error (r dt)^2 / 12.",
+      "unit": "K",
+      "checks": [
+        {
+          "label": "TEMP",
+          "values": [
+            303.21517850208494,
+            310.2665072340507
+          ],
+          "rtol": 1e-07,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "charther_transient_power",
+      "path": "charther_transient_power.dgibi",
+      "sha256": "12c8bc0b0f17e5ab14d0192e350d8e6bed2167f8571eb1b9965f5d120227a4d3",
+      "items": [
+        "procedures.CHARTHER"
+      ],
+      "justification": "Adiabatic body under a uniform source: rho c (T - T0) = s times the area under the time curve, which the midpoint rule integrates exactly.",
+      "unit": "K",
+      "checks": [
+        {
+          "label": "TEMP",
+          "values": [
+            23.125,
+            32.5,
+            57.5
+          ],
+          "rtol": 1e-11,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "neg_charther_mecanique",
+      "path": "neg_charther_mecanique.dgibi",
+      "sha256": "94ee5e98536a191e4b14d59644a4ff6b96a48b14ad8ce9c8d954cc77e0a1ef51",
+      "items": [
+        "procedures.CHARTHER"
+      ],
+      "justification": "Not a thermal field.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "CHARTHER",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_charther_nom",
+      "path": "neg_charther_nom.dgibi",
+      "sha256": "519e577b10bcd8ad9004b78afcab969e469b83cb0a23a732773437d88666e0d2",
+      "items": [
+        "procedures.CHARTHER"
+      ],
+      "justification": "Powers are not an outside temperature.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "CHARTHER",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_charther_deux_courbes",
+      "path": "neg_charther_deux_courbes.dgibi",
+      "sha256": "4b04476b0a96d587e05986fb24cd91a3550c14fdc9b10f071a737a6e32e4bb7b",
+      "items": [
+        "procedures.CHARTHER"
+      ],
+      "justification": "The second curve used to be ignored.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "CHARTHER",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_charther_temps_desordonnes",
+      "path": "neg_charther_temps_desordonnes.dgibi",
+      "sha256": "c0dd876c1fe737be38bd66cdb1edd35bfb6a05dd84a2dc22a730bd7ad66dfb21",
+      "items": [
+        "procedures.CHARTHER"
+      ],
+      "justification": "Times must be ordered.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "CHARTHER",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_charther_sans_evolution",
+      "path": "neg_charther_sans_evolution.dgibi",
+      "sha256": "5b16257aeb186e1ee5e1e7c22aa9c1437c521660ce8c6a277c2b60e170bd84a7",
+      "items": [
+        "procedures.CHARTHER"
+      ],
+      "justification": "No function of time.",
+      "unit": "1",
+      "expected_error": {
+        "category": "OPERANDE",
+        "operator": "CHARTHER",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_charther_vide",
+      "path": "neg_charther_vide.dgibi",
+      "sha256": "a32ca826b64675a56139b1c7402735c8f559e16fa72267f957ad05285aed5477",
+      "items": [
+        "procedures.CHARTHER"
+      ],
+      "justification": "No field.",
+      "unit": "1",
+      "expected_error": {
+        "category": "OPERANDE",
+        "operator": "CHARTHER",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "gtheta_williams_strain_qua8",
+      "path": "gtheta_williams_strain_qua8.dgibi",
+      "sha256": "8a20f37d91b6cf7ea4ead6d6c908f04f5aff7a53a527226b3d79ffe9e1947e08",
+      "items": [
+        "procedures.G_THETA"
+      ],
+      "justification": "Nodal values of the Williams field for KI = 1: J = KI^2 / E' on three contours, E' = E / (1 - nu^2) in plane strain and E in plane stress.",
+      "unit": "N/mm",
+      "checks": [
+        {
+          "label": "J",
+          "values": [
+            4.333333333333333e-06,
+            4.333333333333333e-06,
+            4.333333333333333e-06
+          ],
+          "rtol": 0.002,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "gtheta_williams_strain_tri6",
+      "path": "gtheta_williams_strain_tri6.dgibi",
+      "sha256": "4192798035e7c0e60ed1fafa2da11d79ec0b1659fb235f31d77185881c6e1103",
+      "items": [
+        "procedures.G_THETA"
+      ],
+      "justification": "Nodal values of the Williams field for KI = 1: J = KI^2 / E' on three contours, E' = E / (1 - nu^2) in plane strain and E in plane stress.",
+      "unit": "N/mm",
+      "checks": [
+        {
+          "label": "J",
+          "values": [
+            4.333333333333333e-06,
+            4.333333333333333e-06,
+            4.333333333333333e-06
+          ],
+          "rtol": 0.002,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "gtheta_williams_stress_qua8",
+      "path": "gtheta_williams_stress_qua8.dgibi",
+      "sha256": "354df330ce8dfafd2369695b4c19ae232de5024a73cf8fca24d4b5eba089f660",
+      "items": [
+        "procedures.G_THETA"
+      ],
+      "justification": "Nodal values of the Williams field for KI = 1: J = KI^2 / E' on three contours, E' = E / (1 - nu^2) in plane strain and E in plane stress.",
+      "unit": "N/mm",
+      "checks": [
+        {
+          "label": "J",
+          "values": [
+            4.7619047619047615e-06,
+            4.7619047619047615e-06,
+            4.7619047619047615e-06
+          ],
+          "rtol": 0.002,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "gtheta_williams_turned",
+      "path": "gtheta_williams_turned.dgibi",
+      "sha256": "74e90b8b1074e7af5540b7174144cdb9f909b78c8d76ba84eba3f73d4f2bfe94",
+      "items": [
+        "procedures.G_THETA"
+      ],
+      "justification": "The same crack turned by 90 degrees, extension along DIRE.",
+      "unit": "N/mm",
+      "checks": [
+        {
+          "label": "J",
+          "values": [
+            4.333333333333333e-06
+          ],
+          "rtol": 0.002,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "gtheta_convergence",
+      "path": "gtheta_convergence.dgibi",
+      "sha256": "de9fd7fcece11e59616480e94b277c56cb3ecba3e3f297c979eaa33044c06dcd",
+      "items": [
+        "procedures.G_THETA"
+      ],
+      "justification": "Linear elements, mesh halved twice: the error of J falls by 4 each time on both contours, below 0.5 % on the last mesh.",
+      "unit": "1",
+      "checks": [
+        {
+          "label": "TAUX",
+          "values": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "rtol": 0.1,
+          "atol": 0.0
+        },
+        {
+          "label": "FIN",
+          "values": [
+            0,
+            0
+          ],
+          "rtol": 1e-12,
+          "atol": 0.005
+        }
+      ]
+    },
+    {
+      "id": "gtheta_strip",
+      "path": "gtheta_strip.dgibi",
+      "sha256": "52a80d2280ebd719534cba193753d0a3e0c29b274f9d071bba9a1312f7d0fd02",
+      "items": [
+        "procedures.G_THETA"
+      ],
+      "justification": "Rice's strip: rigid edges moved by +-v0, crack to the middle. Far ahead eps_yy = v0 / h alone, far behind nothing: G = (lambda + 2 mu) v0^2 / h whatever the crack length, so KI^2 = E' G.",
+      "unit": "N/mm",
+      "checks": [
+        {
+          "label": "J",
+          "values": [
+            0.12000000000000001,
+            0.12000000000000001
+          ],
+          "rtol": 0.0002,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "gtheta_strip_convergence",
+      "path": "gtheta_strip_convergence.dgibi",
+      "sha256": "181e0103ca1a4457850188665c4b893cceecf3d00c32f777ef366aaaa1261a46",
+      "items": [
+        "procedures.G_THETA"
+      ],
+      "justification": "Solved on uniform QUA4 of side h/8, h/16, h/32: on both contours each halving at least halves the error of J, below 0.05 % at the end.",
+      "unit": "1",
+      "checks": [
+        {
+          "label": "FIN",
+          "values": [
+            0,
+            0
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0005
+        }
+      ],
+      "words": {
+        "BAISSE": [
+          "VRAI",
+          "VRAI",
+          "VRAI",
+          "VRAI"
+        ]
+      }
+    },
+    {
+      "id": "neg_gtheta_rayons",
+      "path": "neg_gtheta_rayons.dgibi",
+      "sha256": "e3e1e6378ef3ce18b96f1e239f24c275cffd493e9becf253bacc463544ca2e70",
+      "items": [
+        "procedures.G_THETA"
+      ],
+      "justification": "Inner radius above the outer one.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "G_THETA",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_gtheta_bord",
+      "path": "neg_gtheta_bord.dgibi",
+      "sha256": "509c04e07b0833599f814d4b2260ec19f6cd6b9e877165a6bf013b4962d4bd41",
+      "items": [
+        "procedures.G_THETA"
+      ],
+      "justification": "The edge of the mesh cuts the domain.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "G_THETA",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_gtheta_direction",
+      "path": "neg_gtheta_direction.dgibi",
+      "sha256": "c3ef316aa0c3d34518041eb998688c7bd5c3b09e444ea0fe09cd00f3ba7ca6d3",
+      "items": [
+        "procedures.G_THETA"
+      ],
+      "justification": "The crack is not along DIRE.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "G_THETA",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_gtheta_direction_nulle",
+      "path": "neg_gtheta_direction_nulle.dgibi",
+      "sha256": "9d3095f88450bf4844ee0bdb7524bf46a104247bc13883bf0756ee8afc6c66f5",
+      "items": [
+        "procedures.G_THETA"
+      ],
+      "justification": "Null vector.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "G_THETA",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_gtheta_syme_complet",
+      "path": "neg_gtheta_syme_complet.dgibi",
+      "sha256": "1bdfe920bdc10a93fe59b59702c1911941e2879913cb408c700dba5d6e571276",
+      "items": [
+        "procedures.G_THETA"
+      ],
+      "justification": "SYME on both sides of the crack doubled J.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "G_THETA",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_gtheta_sans_materiau",
+      "path": "neg_gtheta_sans_materiau.dgibi",
+      "sha256": "30b68c23dff2900e3e9c54743ab77d64c8e14e4f925a9829b2b6d19ee496e852",
+      "items": [
+        "procedures.G_THETA"
+      ],
+      "justification": "No material.",
+      "unit": "1",
+      "expected_error": {
+        "category": "OPERANDE",
+        "operator": "G_THETA",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_gtheta_un_rayon",
+      "path": "neg_gtheta_un_rayon.dgibi",
+      "sha256": "9b19a03d8a7dabebba5651aab49a33317260bf66dad4ab2078ddeb9b955ff68f",
+      "items": [
+        "procedures.G_THETA"
+      ],
+      "justification": "One radius.",
+      "unit": "1",
+      "expected_error": {
+        "category": "OPERANDE",
+        "operator": "G_THETA",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "excel_columns",
+      "path": "excel_columns.dgibi",
+      "sha256": "20203953ea78921397cee9c64f04f3453a2d9aa1dd4e91fd8e2b303358b121df",
+      "items": [
+        "procedures.@EXCEL1"
+      ],
+      "justification": "Two columns a curve, one a list, short columns padded with empty cells, separators quoted. The exact bytes are compared.",
+      "unit": "1",
+      "checks": [
+        {
+          "label": "RELU",
+          "values": [
+            1,
+            2,
+            3
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        }
+      ],
+      "words": {
+        "MOTS": [
+          "tr;ois"
+        ]
+      },
+      "files": {
+        "a.csv": "TEMPS;U;X;\"a;b\";L5;L6;L7\n0e0;1e0;3e0;1e-3;1e0;4;un\n5e-1;-2.25e0;;;2e0;5;deux\n;;;;3e0;;\"tr;ois\"\n",
+        "b.csv": "TEMPS,U,X,a;b,L5,L6,L7\n0e0,1e0,3e0,1e-3,1e0,4,un\n5e-1,-2.25e0,,,2e0,5,deux\n,,,,3e0,,tr;ois\n",
+        "c.tsv": "TEMPS\tU\tX\ta;b\tL5\tL6\tL7\n0e0\t1e0\t3e0\t1e-3\t1e0\t4\tun\n5e-1\t-2.25e0\t\t\t2e0\t5\tdeux\n\t\t\t\t3e0\t\ttr;ois\n"
+      }
+    },
+    {
+      "id": "excel_round_trip",
+      "path": "excel_round_trip.dgibi",
+      "sha256": "7026bdc76cef6a5852bf0ca0d69bdacc87279bfb2b9675d84d7d2cd6e562dd65",
+      "items": [
+        "procedures.@EXCEL1"
+      ],
+      "justification": "Every double is written with enough digits to come back unchanged.",
+      "unit": "1",
+      "words": {
+        "MEME": [
+          "VRAI"
+        ]
+      }
+    },
+    {
+      "id": "neg_excel_sans_nom",
+      "path": "neg_excel_sans_nom.dgibi",
+      "sha256": "5d901e5beaffe1026d8a9c437bef04a47f09ec8ce587ccb86e85b90ccfa36062",
+      "items": [
+        "procedures.@EXCEL1"
+      ],
+      "justification": "No file name.",
+      "unit": "1",
+      "expected_error": {
+        "category": "OPERANDE",
+        "operator": "@EXCEL1",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_excel_sans_donnee",
+      "path": "neg_excel_sans_donnee.dgibi",
+      "sha256": "f43833c2f1de7be0a4bcebe47ce53b260c1fd08cc13ac76ec7900a0b2b56634c",
+      "items": [
+        "procedures.@EXCEL1"
+      ],
+      "justification": "Nothing to write.",
+      "unit": "1",
+      "expected_error": {
+        "category": "OPERANDE",
+        "operator": "@EXCEL1",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_excel_separateur",
+      "path": "neg_excel_separateur.dgibi",
+      "sha256": "ff3a75cc85a2c80f640f3ed7be62327f65bd93223bc766a65f64721e77b92732",
+      "items": [
+        "procedures.@EXCEL1"
+      ],
+      "justification": "Unknown separator.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "@EXCEL1",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_excel_maillage",
+      "path": "neg_excel_maillage.dgibi",
+      "sha256": "19c01f96877bbd7fc1c4296dfbfb57335948783d5e722252f87a0ec5255b6e5f",
+      "items": [
+        "procedures.@EXCEL1"
+      ],
+      "justification": "A number is not a column.",
+      "unit": "1",
+      "expected_error": {
+        "category": "OPERANDE",
+        "operator": "@EXCEL1",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_excel_blancs",
+      "path": "neg_excel_blancs.dgibi",
+      "sha256": "f028efbe252433f223e4483da495c408371aa75c306a12baa2d9654449a2fd72",
+      "items": [
+        "procedures.@EXCEL1"
+      ],
+      "justification": "Blank cells between blanks used to shift columns.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "@EXCEL1",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_excel_repertoire",
+      "path": "neg_excel_repertoire.dgibi",
+      "sha256": "0ed85bda09d6cdc1993afbcabfa0935ed2915a28b8fad7e36bd90b602d3c47f9",
+      "items": [
+        "procedures.@EXCEL1"
+      ],
+      "justification": "No such directory.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "@EXCEL1",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "char_histories",
+      "path": "char_histories.dgibi",
+      "sha256": "7915aba2b37f8e8056e705240ca0dc3012c79e6abd1ceb5436006350b0fb57ee",
+      "items": [
+        "operators_fields.CHAR"
+      ],
+      "justification": "Without a name a load is MECA. The field is scaled by the interpolated curve, constant past its ends, and loads of one name add up.",
+      "unit": "N",
+      "checks": [
+        {
+          "label": "MECA",
+          "values": [
+            3,
+            -4,
+            -3,
+            4,
+            -6,
+            8,
+            12,
+            -16
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "THER",
+          "values": [
+            20
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "DIME",
+          "values": [
+            3
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        }
+      ],
+      "words": {
+        "NATU": [
+          "DISCRET",
+          "CHARGEME"
+        ]
+      }
+    },
+    {
+      "id": "neg_char_deux_courbes",
+      "path": "neg_char_deux_courbes.dgibi",
+      "sha256": "b2f8df6358c3026f6d2647d71e5025db3d8fc9d06ba298a994dfe16c2375a4c7",
+      "items": [
+        "operators_fields.CHAR"
+      ],
+      "justification": "The second curve used to be ignored.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "CHAR",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_char_temps",
+      "path": "neg_char_temps.dgibi",
+      "sha256": "8b0ea3873f57e595d7cacab06ab08a0ddf6afdf23735c678d45e6d9d597d5bc2",
+      "items": [
+        "operators_fields.CHAR"
+      ],
+      "justification": "Unordered times, once accepted until TIRE.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "CHAR",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_char_sans_evolution",
+      "path": "neg_char_sans_evolution.dgibi",
+      "sha256": "29593122937ad4d52acee04b52011c063cd3864fe8704c9b03be44cf8bd93749",
+      "items": [
+        "operators_fields.CHAR"
+      ],
+      "justification": "No function of time.",
+      "unit": "1",
+      "expected_error": {
+        "category": "OPERANDE",
+        "operator": "CHAR",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_char_nom",
+      "path": "neg_char_nom.dgibi",
+      "sha256": "1f71a5fa565fcb9257c0ce16be8e122f26a6b9ce094873d36fd285aad48d865d",
+      "items": [
+        "operators_fields.CHAR"
+      ],
+      "justification": "No load of that name.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "TIRE",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "redu_parts",
+      "path": "redu_parts.dgibi",
+      "sha256": "16f88679fcc0a3f7cae9d790e5d44dc0db4ae94007c264837150d31311ec5abb",
+      "items": [
+        "operators_fields.REDU"
+      ],
+      "justification": "On the half [0, 1]: largest x = y = 1, 9 of 15 nodes. K is 3 and 5 on halves of area 1, x integrates to 1/2 and 3/2. A field on several zones, or on a part of the mesh, keeps all its elements.",
+      "unit": "1",
+      "checks": [
+        {
+          "label": "NOEUD",
+          "values": [
+            1,
+            1
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "NB",
+          "values": [
+            9,
+            1,
+            15,
+            4
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "INTE",
+          "values": [
+            8,
+            5,
+            0.5,
+            1.5
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "neg_redu_disjoint",
+      "path": "neg_redu_disjoint.dgibi",
+      "sha256": "4a2df9270cb25cfa1a592440972b786c6b85351dee927e271b0cace7ba5ed8e5",
+      "items": [
+        "operators_fields.REDU"
+      ],
+      "justification": "No common element.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "REDU",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_redu_modele",
+      "path": "neg_redu_modele.dgibi",
+      "sha256": "20d0cc585d5eba8a34ba8898ce281630f0b69a7881bd4a1562488f78646bc517",
+      "items": [
+        "operators_fields.REDU"
+      ],
+      "justification": "No common element.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "REDU",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_redu_composante",
+      "path": "neg_redu_composante.dgibi",
+      "sha256": "5e6fde6118d7188bd0e9c489fabe06d4d9bb093e60d45fdcb1c0b39caba3bf8d",
+      "items": [
+        "operators_fields.REDU"
+      ],
+      "justification": "Unknown component.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "REDU",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_redu_rigidite",
+      "path": "neg_redu_rigidite.dgibi",
+      "sha256": "44889b77a97723cc8d2b3df76fb64a9411ce201ff5be6c432e9fa527568c32cc",
+      "items": [
+        "operators_fields.REDU"
+      ],
+      "justification": "RIGIDITE are not reduced here.",
+      "unit": "1",
+      "expected_error": {
+        "category": "OPERANDE",
+        "operator": "REDU",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "chan_quadratic_field",
+      "path": "chan_quadratic_field.dgibi",
+      "sha256": "7617152fce7a88671984c84b8116a4742e8b38223673aa9889d9b5b34a0c2968",
+      "items": [
+        "operators_fields.CHAN"
+      ],
+      "justification": "x^2 lies in the QUA8 space: exact at the nodes, integration points and centres whatever the path. Integral 8/3; 21/8 with one value a cell, at x = 1/4 ... 7/4.",
+      "unit": "m",
+      "checks": [
+        {
+          "label": "INTE",
+          "values": [
+            2.6666666666666665,
+            2.6666666666666665,
+            2.625
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "ECART",
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "rtol": 1e-12,
+          "atol": 1e-13
+        },
+        {
+          "label": "CENTRE",
+          "values": [
+            0.0625,
+            0.0625,
+            3.0625
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "chan_jump_between_zones",
+      "path": "chan_jump_between_zones.dgibi",
+      "sha256": "9cfde42e71cdb497493344760acea2793f9f6970915724d8c8819d180f69c302",
+      "items": [
+        "operators_fields.CHAN",
+        "thermal.CHAN-thermal"
+      ],
+      "justification": "K = 1 beside K = 3. Moved between points of its elements the field keeps the jump, which was smeared over the neighbours. Only a CHPOINT averages, over the elements of the model when one is given.",
+      "unit": "W/m/K",
+      "checks": [
+        {
+          "label": "BORNES",
+          "values": [
+            1,
+            1,
+            3,
+            3,
+            1,
+            1,
+            3,
+            3,
+            1,
+            1,
+            3,
+            3
+          ],
+          "rtol": 1e-13,
+          "atol": 0.0
+        },
+        {
+          "label": "NOEUD",
+          "values": [
+            1,
+            2
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "chan_attributes",
+      "path": "chan_attributes.dgibi",
+      "sha256": "a9aa3e158b1ee296f9465da2248ccce84176bc606e0fa7a05ebc51ad1e9cdba6",
+      "items": [
+        "operators_fields.CHAN"
+      ],
+      "justification": "Names, nature and subtype change, values do not.",
+      "unit": "1",
+      "checks": [
+        {
+          "label": "MEME",
+          "values": [
+            0,
+            2,
+            0
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        }
+      ],
+      "words": {
+        "MOTS": [
+          "DIFFUS",
+          "DISCRET",
+          "UX",
+          "B",
+          "ESSAI"
+        ]
+      }
+    },
+    {
+      "id": "chan_elements",
+      "path": "chan_elements.dgibi",
+      "sha256": "e640fa9475412bcd9a63d44bfbd888970e4988dfaa2d75bfd07bd596093f7734",
+      "items": [
+        "operators_fields.CHAN"
+      ],
+      "justification": "4 x 2 cells: 15 nodes, 22 edges, 8 faces. Middles add one node an edge, and cutting 8 quadrilaterals adds 8 edges.",
+      "unit": "m2",
+      "checks": [
+        {
+          "label": "NB",
+          "values": [
+            37,
+            8,
+            15,
+            8,
+            15,
+            16,
+            45,
+            16,
+            15,
+            22,
+            15,
+            15
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "AIRES",
+          "values": [
+            2,
+            2,
+            2
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "chan_solid",
+      "path": "chan_solid.dgibi",
+      "sha256": "13c083dcfc3059759fa7c24eec9813b5ef15fdb5396ac46c1f483239e67f7677",
+      "items": [
+        "operators_fields.CHAN"
+      ],
+      "justification": "2 x 2 x 2 cells: 27 corners and 54 edges. x z integrates to 2 x 1 x 9/2 = 9 over the box.",
+      "unit": "m",
+      "checks": [
+        {
+          "label": "NB",
+          "values": [
+            27,
+            81,
+            8
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "INTE",
+          "values": [
+            9,
+            0
+          ],
+          "rtol": 1e-12,
+          "atol": 1e-12
+        }
+      ]
+    },
+    {
+      "id": "neg_chan_tri6",
+      "path": "neg_chan_tri6.dgibi",
+      "sha256": "cc8bd8eb160e75762c38a06c4da714cf5f60697499a1dc7d605d57f6d9c890f7",
+      "items": [
+        "operators_fields.CHAN"
+      ],
+      "justification": "Two steps are needed: TRI3, then QUAD.",
+      "unit": "1",
+      "expected_error": {
+        "category": "NON DISPONIBLE",
+        "operator": "CHAN",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_chan_nature",
+      "path": "neg_chan_nature.dgibi",
+      "sha256": "948b06fdcebfca9c4102ded1aa028198df3995490dc6e2b143176b58426cc6d7",
+      "items": [
+        "operators_fields.CHAN"
+      ],
+      "justification": "Unknown nature.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "CHAN",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_chan_doublon",
+      "path": "neg_chan_doublon.dgibi",
+      "sha256": "631a24789c1d183b7d0d83bb0f099bab926110a51ec92d46decb0f02fd9d2b4a",
+      "items": [
+        "operators_fields.CHAN"
+      ],
+      "justification": "Two components of one name hid the second.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "CHAN",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_chan_doublon_exco",
+      "path": "neg_chan_doublon_exco.dgibi",
+      "sha256": "ac6af5f4d1d5d73953a3fdc43d1ec1c1e9226667a2a4135d885fe9efdb3c077d",
+      "items": [
+        "operators_fields.CHAN"
+      ],
+      "justification": "The same by EXCO.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "EXCO",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_chan_sans_noeud",
+      "path": "neg_chan_sans_noeud.dgibi",
+      "sha256": "1c4e8ae7e2a80caf72c7e8725d135cd902d4dceb5564ed00354af7a6b2e767bc",
+      "items": [
+        "operators_fields.CHAN"
+      ],
+      "justification": "The field misses the model.",
+      "unit": "1",
+      "expected_error": {
+        "category": "OPERANDE",
+        "operator": "CHAN",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_chan_hors_modele",
+      "path": "neg_chan_hors_modele.dgibi",
+      "sha256": "b6104e69bfdcad4b09bb77734f32e274180c3032a3aa5c13985ea76b35416026",
+      "items": [
+        "operators_fields.CHAN"
+      ],
+      "justification": "The field is not on the model.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "CHAN",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_chan_incomplet",
+      "path": "neg_chan_incomplet.dgibi",
+      "sha256": "e8b2f7b06513167ba6c758c7fa4c89de2bb9f69cc5475b7427c11f94bcc69fa6",
+      "items": [
+        "operators_fields.CHAN"
+      ],
+      "justification": "The field is on one zone of two.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "CHAN",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_chan_recouvre",
+      "path": "neg_chan_recouvre.dgibi",
+      "sha256": "d8e943d6836617c8643bfe4a6dc7827111b8dff2fd7f11c441c7c4ac153d9a82",
+      "items": [
+        "operators_fields.CHAN"
+      ],
+      "justification": "K is 1 and 3 on the same element: the first zone used to win.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "CHAN",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_chan_recouvre_inverse",
+      "path": "neg_chan_recouvre_inverse.dgibi",
+      "sha256": "b99c30c2081ce5f9b25330a54ce0a45357dfd3f4706b7cb5dfa80a7cd6cc365b",
+      "items": [
+        "operators_fields.CHAN"
+      ],
+      "justification": "The same zones the other way round.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "CHAN",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_chan_hors_champ",
+      "path": "neg_chan_hors_champ.dgibi",
+      "sha256": "bb1ba251fc04586c456798607be95be375fd97ee35b156c74317c65b1319acff",
+      "items": [
+        "operators_fields.CHAN"
+      ],
+      "justification": "No value at some nodes.",
+      "unit": "1",
+      "expected_error": {
+        "category": "OPERANDE",
+        "operator": "CHAN",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "chan_thermal_flux",
+      "path": "chan_thermal_flux.dgibi",
+      "sha256": "d6ee6417a39050eb5dd34a1d8c08ab1affda8b05402506f1276d850369ad7fbe",
+      "items": [
+        "thermal.CHAN-thermal"
+      ],
+      "justification": "Two layers in series: q = 100 / (1/2 + 1/6) = 150 everywhere, gradients -75 and -25 that CHAN NOEUD keeps apart at the interface, T = 325 there, 381.25 and 306.25 in the outer cells.",
+      "unit": "K, W/m2, K/m",
+      "checks": [
+        {
+          "label": "FLUX",
+          "values": [
+            150,
+            150
+          ],
+          "rtol": 1e-11,
+          "atol": 0.0
+        },
+        {
+          "label": "GRAD",
+          "values": [
+            -75,
+            -75,
+            -25,
+            -25
+          ],
+          "rtol": 1e-11,
+          "atol": 0.0
+        },
+        {
+          "label": "TEMP",
+          "values": [
+            325,
+            0,
+            381.25,
+            306.25
+          ],
+          "rtol": 1e-11,
+          "atol": 1e-10
+        }
+      ]
+    },
+    {
+      "id": "chan_thermal_quadratic",
+      "path": "chan_thermal_quadratic.dgibi",
+      "sha256": "908b81ba7859b1e2cab11652a7e5afef2232e7ea69ce723e7f0ff2748ef4ffae",
+      "items": [
+        "thermal.CHAN-thermal"
+      ],
+      "justification": "T = x^2 - y^2 + 300 is harmonic: q = (-4 x, 4 y) for k = 2. Mean of T 300 + 4/3 - 1/3, of qx -4.",
+      "unit": "K, W/m2",
+      "checks": [
+        {
+          "label": "ECART",
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "rtol": 1e-12,
+          "atol": 1e-10
+        },
+        {
+          "label": "MOYEN",
+          "values": [
+            301,
+            -4
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "neg_chan_thermal_convection",
+      "path": "neg_chan_thermal_convection.dgibi",
+      "sha256": "55948c7d37a47510a0f71c28466214695b2b9fe39e7399ba222f8e32416d9fa6",
+      "items": [
+        "thermal.CHAN-thermal"
+      ],
+      "justification": "An exchange surface has no field inside.",
+      "unit": "1",
+      "expected_error": {
+        "category": "MODELE",
+        "operator": "CHAN",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "mini_maxi_pairs",
+      "path": "mini_maxi_pairs.dgibi",
+      "sha256": "d2fd129479075db95a2429a6ef252aa9682ba6ff5da3e68915033825bf9217b4",
+      "items": [
+        "operators_fields.MINI"
+      ],
+      "justification": "Smallest and largest of numbers, lists, pairs of lists, fields. min(a,b) + max(a,b) = a + b.",
+      "unit": "1",
+      "checks": [
+        {
+          "label": "NOMB",
+          "values": [
+            1,
+            3,
+            7,
+            -9,
+            4,
+            9
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "REEL",
+          "values": [
+            1.5,
+            3,
+            -7,
+            5,
+            7,
+            3
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "LISTE",
+          "values": [
+            1,
+            -7,
+            -5,
+            3,
+            8,
+            5,
+            3,
+            8,
+            5
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "ENTI",
+          "values": [
+            4,
+            -9,
+            1
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "CHAMP",
+          "values": [
+            -0.5,
+            1.5,
+            -9,
+            0,
+            9,
+            -0.2886751345948129,
+            1.2886751345948129
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "SOMME",
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "mini_least_integer",
+      "path": "mini_least_integer.dgibi",
+      "sha256": "5c7fcf8433cec8716e6748a0007a7be897bf21079ed5f185755c095f0d022eb5",
+      "items": [
+        "operators_fields.MINI"
+      ],
+      "justification": "The least ENTIER, -2^63, is compared by its magnitude although 2^63 is not an ENTIER.",
+      "unit": "1",
+      "checks": [
+        {
+          "label": "PETIT",
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "REEL",
+          "values": [
+            1e+30,
+            2.5
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "neg_maxi_least_integer",
+      "path": "neg_maxi_least_integer.dgibi",
+      "sha256": "1b3d6bfc9973f5711468d5ebfd178a74cd336cd0115a41696a322ba66f2d0384",
+      "items": [
+        "operators_fields.MINI"
+      ],
+      "justification": "The answer, 2^63, is not an ENTIER.",
+      "unit": "1",
+      "expected_error": {
+        "category": "ARITHMETIQUE",
+        "operator": "MAXI",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_mini_vide",
+      "path": "neg_mini_vide.dgibi",
+      "sha256": "10253214bf858333f00f1499eda808cf3007e7b3c4deab439100e1114b839155",
+      "items": [
+        "operators_fields.MINI"
+      ],
+      "justification": "Nothing to compare.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "MINI",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_mini_longueurs",
+      "path": "neg_mini_longueurs.dgibi",
+      "sha256": "bcdbc89e19b2096a5b47dafb7ee7ee17b809b03d54edafbbf39b41ff2284ea58",
+      "items": [
+        "operators_fields.MINI"
+      ],
+      "justification": "Lists of two lengths.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "MINI",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_mini_composante",
+      "path": "neg_mini_composante.dgibi",
+      "sha256": "a8ed018e4a392ff74cce719715780b9aea11ce57c7becccda0ff2b14b5b86e22",
+      "items": [
+        "operators_fields.MINI"
+      ],
+      "justification": "No such component.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "MINI",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_mini_mot",
+      "path": "neg_mini_mot.dgibi",
+      "sha256": "d0db571977691d1079a0930c1b2f7104ee0c15d843418ac04402b67d3e26efca",
+      "items": [
+        "operators_fields.MINI"
+      ],
+      "justification": "A MOT has no order.",
+      "unit": "1",
+      "expected_error": {
+        "category": "OPERANDE",
+        "operator": "MINI",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_mini_un_nombre",
+      "path": "neg_mini_un_nombre.dgibi",
+      "sha256": "11189a4bffe0adea68bae19bae0b396c953d829a14877b8a55b87e20354b9dbf",
+      "items": [
+        "operators_fields.MINI"
+      ],
+      "justification": "One number alone.",
+      "unit": "1",
+      "expected_error": {
+        "category": "OPERANDE",
+        "operator": "MINI",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "div_linear",
+      "path": "div_linear.dgibi",
+      "sha256": "9ba6f174333425aa51372e4e1c76adffa42b9a335249773298f087d79dc2c95a",
+      "items": [
+        "operators_fields.DIV"
+      ],
+      "justification": "div (2x + 7y, 3y - x) = 5, a rotation has none.",
+      "unit": "1",
+      "checks": [
+        {
+          "label": "DIV",
+          "values": [
+            5,
+            5,
+            5,
+            5,
+            10
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "ROT",
+          "values": [
+            0
+          ],
+          "rtol": 1e-12,
+          "atol": 1e-13
+        }
+      ]
+    },
+    {
+      "id": "div_quadratic_qua8",
+      "path": "div_quadratic_qua8.dgibi",
+      "sha256": "126851ecc85d884815592794bd2f11f016533e0aef92fcde7a00888f051a4d3c",
+      "items": [
+        "operators_fields.DIV"
+      ],
+      "justification": "div (x^2 + xy, 3y^2 - xy) = x + 7y at every integration point; its integral, 2 + 7, is the flux through the edges.",
+      "unit": "1",
+      "checks": [
+        {
+          "label": "ECART",
+          "values": [
+            0
+          ],
+          "rtol": 1e-12,
+          "atol": 1e-12
+        },
+        {
+          "label": "INTE",
+          "values": [
+            9
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "div_quadratic_tri6",
+      "path": "div_quadratic_tri6.dgibi",
+      "sha256": "e28828a9663eb1d1d4044c7df9c4412609257952137f1fba2fffd31150df6298",
+      "items": [
+        "operators_fields.DIV"
+      ],
+      "justification": "div (x^2 + xy, 3y^2 - xy) = x + 7y at every integration point; its integral, 2 + 7, is the flux through the edges.",
+      "unit": "1",
+      "checks": [
+        {
+          "label": "ECART",
+          "values": [
+            0
+          ],
+          "rtol": 1e-12,
+          "atol": 1e-12
+        },
+        {
+          "label": "INTE",
+          "values": [
+            9
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "div_solid_cub8",
+      "path": "div_solid_cub8.dgibi",
+      "sha256": "561f1bd3d2b9b713c3e2e5c19ed62dfe9c69631e9959abe4866ef9c74659c1cb",
+      "items": [
+        "operators_fields.DIV"
+      ],
+      "justification": "div (2x, -5y, 4z) = 1, integral 6.",
+      "unit": "1",
+      "checks": [
+        {
+          "label": "ECART",
+          "values": [
+            0
+          ],
+          "rtol": 1e-12,
+          "atol": 1e-11
+        },
+        {
+          "label": "INTE",
+          "values": [
+            6
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "div_solid_cu20",
+      "path": "div_solid_cu20.dgibi",
+      "sha256": "c811be5d58168a75f6ad9ba3548893f4ee39547bce8cf34df7773648558edd4c",
+      "items": [
+        "operators_fields.DIV"
+      ],
+      "justification": "div (x^2, yz, zx) = 2x + z + x at every integration point, integral 18 + 9 over the box 2 x 1 x 3.",
+      "unit": "1",
+      "checks": [
+        {
+          "label": "ECART",
+          "values": [
+            0
+          ],
+          "rtol": 1e-12,
+          "atol": 1e-11
+        },
+        {
+          "label": "INTE",
+          "values": [
+            27
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "div_solid_te10",
+      "path": "div_solid_te10.dgibi",
+      "sha256": "57aa0192a60f7bcebd8b386abd56acac9859b9453063c94d48dcd334ab27dfea",
+      "items": [
+        "operators_fields.DIV"
+      ],
+      "justification": "div (x^2, yz, zx) = 2x + z + x at every integration point, integral 18 + 9 over the box 2 x 1 x 3.",
+      "unit": "1",
+      "checks": [
+        {
+          "label": "ECART",
+          "values": [
+            0
+          ],
+          "rtol": 1e-12,
+          "atol": 1e-11
+        },
+        {
+          "label": "INTE",
+          "values": [
+            27
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "div_axisymmetric",
+      "path": "div_axisymmetric.dgibi",
+      "sha256": "302671e9a27531979eff7804132fcf81a891f2a65aa926f73a2a12d976846f1a",
+      "items": [
+        "operators_fields.DIV"
+      ],
+      "justification": "du/dr + u/r + dw/dz = 3 r + 4 for u = r^2, w = 4 z.",
+      "unit": "1",
+      "checks": [
+        {
+          "label": "ECART",
+          "values": [
+            0
+          ],
+          "rtol": 1e-12,
+          "atol": 1e-12
+        }
+      ]
+    },
+    {
+      "id": "neg_div_thermique",
+      "path": "neg_div_thermique.dgibi",
+      "sha256": "2b45ee3877c24e655649445a4a561264c4d2bc872bcd177ceefea9c070df299f",
+      "items": [
+        "operators_fields.DIV"
+      ],
+      "justification": "The gradient of a temperature has no divergence.",
+      "unit": "1",
+      "expected_error": {
+        "category": "OPERANDE",
+        "operator": "DIV",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_div_composante",
+      "path": "neg_div_composante.dgibi",
+      "sha256": "4998776c42a8f4f9328439690c73c582e6a9ed43701d012639c74563a6c833f3",
+      "items": [
+        "operators_fields.DIV"
+      ],
+      "justification": "UY is missing.",
+      "unit": "1",
+      "expected_error": {
+        "category": "OPERANDE",
+        "operator": "DIV",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_div_contraintes",
+      "path": "neg_div_contraintes.dgibi",
+      "sha256": "8bc0d3279144a176058ec09871ba27b28b94ff0722ed187ee3316af89310cc66",
+      "items": [
+        "operators_fields.DIV"
+      ],
+      "justification": "Not a gradient.",
+      "unit": "1",
+      "expected_error": {
+        "category": "OPERANDE",
+        "operator": "DIV",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "pvec_space",
+      "path": "pvec_space.dgibi",
+      "sha256": "1a7936a36352cd395802102ec0dd45d3c3b7ccd7681629ce49f2565a41dd5272",
+      "items": [
+        "operators_fields.PVEC"
+      ],
+      "justification": "(1,2,3) x (-4,5,1/2) = (-14, -12.5, 13), opposite when swapped, orthogonal to both. |a x b|^2 + (a.b)^2 = |a|^2 |b|^2. The same at nodes and integration points.",
+      "unit": "1",
+      "checks": [
+        {
+          "label": "POINT",
+          "values": [
+            -14.0,
+            -12.5,
+            13.0,
+            14.0,
+            12.5,
+            -13.0
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "ORTHO",
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "rtol": 1e-12,
+          "atol": 1e-13
+        },
+        {
+          "label": "LAGR",
+          "values": [
+            0
+          ],
+          "rtol": 1e-12,
+          "atol": 1e-11
+        },
+        {
+          "label": "NOEUD",
+          "values": [
+            -14.0,
+            -14.0,
+            -12.5,
+            -12.5,
+            13.0,
+            13.0
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "ANTI",
+          "values": [
+            0
+          ],
+          "rtol": 1e-12,
+          "atol": 1e-13
+        },
+        {
+          "label": "ELEM",
+          "values": [
+            -14.0,
+            -12.5,
+            13.0
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "pvec_plane",
+      "path": "pvec_plane.dgibi",
+      "sha256": "f22d5d09480a8979b0763c9ce7a6df8c87638317d8d72b1465b615e93fcf1f30",
+      "items": [
+        "operators_fields.PVEC"
+      ],
+      "justification": "In the plane only 3 x 5 - 1 x 2 = 13 along z. A field on one point times a field on the square works in either order.",
+      "unit": "1",
+      "checks": [
+        {
+          "label": "PLAN",
+          "values": [
+            13,
+            -13,
+            13,
+            -13
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "neg_pvec_nombre",
+      "path": "neg_pvec_nombre.dgibi",
+      "sha256": "e48f0217fe3082501ade96edfe09e9a1abb2eda2e85e710df2fee050cf5ecd1e",
+      "items": [
+        "operators_fields.PVEC"
+      ],
+      "justification": "A number is not a vector.",
+      "unit": "1",
+      "expected_error": {
+        "category": "OPERANDE",
+        "operator": "PVEC",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_pvec_supports",
+      "path": "neg_pvec_supports.dgibi",
+      "sha256": "bd8dbc9de42186a5ad252ccb0b517feb5159bb5870296c976be7f36e49837479",
+      "items": [
+        "operators_fields.PVEC"
+      ],
+      "justification": "Two fields without a common node.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "PVEC",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_pvec_deux_composantes",
+      "path": "neg_pvec_deux_composantes.dgibi",
+      "sha256": "80d3f9acff806be70ce0b60f0936a72a771755c7056c1d653aba7e0a0888c99d",
+      "items": [
+        "operators_fields.PVEC"
+      ],
+      "justification": "Three components are needed in space.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "PVEC",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_pvec_composante",
+      "path": "neg_pvec_composante.dgibi",
+      "sha256": "da296a92d8ccdffa9a8d2607188a5136d873505a96b40a614cf79bcb04e4ad74",
+      "items": [
+        "operators_fields.PVEC"
+      ],
+      "justification": "No UX in the second field.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "PVEC",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "enle_ranks",
+      "path": "enle_ranks.dgibi",
+      "sha256": "e59ea069af95f219725b58207882d5ced2e01968a524e5dee2df293d136c7927",
+      "items": [
+        "operators_fields.ENLE"
+      ],
+      "justification": "First, last, middle and several ranks of the list as given; the source is unchanged. Key of a TABLE, component of a CHPOINT.",
+      "unit": "1",
+      "checks": [
+        {
+          "label": "L1",
+          "values": [
+            3,
+            2,
+            3,
+            4
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "L4",
+          "values": [
+            3,
+            1,
+            2,
+            3
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "LR",
+          "values": [
+            2,
+            1,
+            3
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "N2",
+          "values": [
+            2,
+            10,
+            30
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "NR",
+          "values": [
+            1,
+            20
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "VIDE",
+          "values": [
+            0,
+            4
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "RESTE",
+          "values": [
+            1,
+            1
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "UY",
+          "values": [
+            4
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        }
+      ],
+      "words": {
+        "W3": [
+          "A",
+          "B"
+        ]
+      }
+    },
+    {
+      "id": "inse_ranks",
+      "path": "inse_ranks.dgibi",
+      "sha256": "e8deed72622706aa20bbbd0b836fd5f67c5d22ae54ccb57859a97fab8194eeba",
+      "items": [
+        "operators_fields.INSE"
+      ],
+      "justification": "The new value, or the first of a list, takes the rank given, one past the end included. ENLE undoes INSE.",
+      "unit": "1",
+      "checks": [
+        {
+          "label": "L1",
+          "values": [
+            5,
+            0.5,
+            1,
+            2,
+            3,
+            4
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "L5",
+          "values": [
+            5,
+            1,
+            2,
+            3,
+            4,
+            9
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "LL",
+          "values": [
+            6,
+            1,
+            7,
+            8,
+            2,
+            3,
+            4
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "N2",
+          "values": [
+            4,
+            10,
+            15,
+            20,
+            30
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "NL",
+          "values": [
+            5,
+            10,
+            20,
+            30,
+            40,
+            50
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "V",
+          "values": [
+            1,
+            5
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        }
+      ],
+      "words": {
+        "W2": [
+          "A",
+          "ZZ",
+          "B",
+          "C"
+        ],
+        "MEME": [
+          "VRAI"
+        ]
+      }
+    },
+    {
+      "id": "neg_enle_zero",
+      "path": "neg_enle_zero.dgibi",
+      "sha256": "d8e907e4c2578f0b1798cb0640f210f15d65bf3fc3659bbef7bc79de2055eb35",
+      "items": [
+        "operators_fields.ENLE"
+      ],
+      "justification": "Ranks start at 1.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "ENLE",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_enle_negatif",
+      "path": "neg_enle_negatif.dgibi",
+      "sha256": "023fd68b817ac8877e467120b2c2c8a04c49e496812f5bb59c53fccf6def5a84",
+      "items": [
+        "operators_fields.ENLE"
+      ],
+      "justification": "Negative rank.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "ENLE",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_enle_apres",
+      "path": "neg_enle_apres.dgibi",
+      "sha256": "ed78b946d4b27b7c9bafe63db5bbfc69cfd7bcf056ba1e8645fdcda9bd417800",
+      "items": [
+        "operators_fields.ENLE"
+      ],
+      "justification": "One past the end.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "ENLE",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_enle_apres_valeur",
+      "path": "neg_enle_apres_valeur.dgibi",
+      "sha256": "9e2c43ff7ac7d4f640145d00e6c849bb2697d493231d6dfb37356f3b8e1f6900",
+      "items": [
+        "operators_fields.ENLE"
+      ],
+      "justification": "This used to append 9 instead of refusing rank 5.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "ENLE",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_enle_rangs",
+      "path": "neg_enle_rangs.dgibi",
+      "sha256": "e33e5ace95b869999b27cb8137b2464cf09b2c3599b7d546940a44aa8978de4d",
+      "items": [
+        "operators_fields.ENLE"
+      ],
+      "justification": "One rank of two does not exist.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "ENLE",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_enle_reel",
+      "path": "neg_enle_reel.dgibi",
+      "sha256": "6d13b9c2ce8060f91ff78e962b54990d1cedffb35eef6212933cb8cbdc31b75b",
+      "items": [
+        "operators_fields.ENLE"
+      ],
+      "justification": "A rank is an ENTIER.",
+      "unit": "1",
+      "expected_error": {
+        "category": "OPERANDE",
+        "operator": "ENLE",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_inse_zero",
+      "path": "neg_inse_zero.dgibi",
+      "sha256": "6073be94736b30a3a5be9b043d794bd2318c58471b01133f6363d458460e41dd",
+      "items": [
+        "operators_fields.INSE"
+      ],
+      "justification": "Ranks start at 1.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "INSE",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_inse_apres",
+      "path": "neg_inse_apres.dgibi",
+      "sha256": "8fa605b40b3211cfb5dae6bead8c1a2a3ba573f03cbdf83dc49b8dd8947fe1a1",
+      "items": [
+        "operators_fields.INSE"
+      ],
+      "justification": "Two past the end.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "INSE",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_inse_sans_valeur",
+      "path": "neg_inse_sans_valeur.dgibi",
+      "sha256": "bf56a009bd10b1da7cb3e6309293e2777f3ee4e06f516be44af74c7061a646b8",
+      "items": [
+        "operators_fields.INSE"
+      ],
+      "justification": "Nothing to insert.",
+      "unit": "1",
+      "expected_error": {
+        "category": "OPERANDE",
+        "operator": "INSE",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_inse_reel",
+      "path": "neg_inse_reel.dgibi",
+      "sha256": "738bf653a3f164566128c800336874d4c994e456249291341c1ad16723146d56",
+      "items": [
+        "operators_fields.INSE"
+      ],
+      "justification": "A FLOTTANT does not enter a LISTENTI.",
+      "unit": "1",
+      "expected_error": {
+        "category": "OPERANDE",
+        "operator": "INSE",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_inse_mot",
+      "path": "neg_inse_mot.dgibi",
+      "sha256": "1b59f4264deec67af2b88d61fbcf15c0ed5b5c20b0b72baf4a15472518f609a7",
+      "items": [
+        "operators_fields.INSE"
+      ],
+      "justification": "Nor a MOT a LISTREEL.",
+      "unit": "1",
+      "expected_error": {
+        "category": "OPERANDE",
+        "operator": "INSE",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_inse_champ",
+      "path": "neg_inse_champ.dgibi",
+      "sha256": "49d2e124c18d91366d6bffa7d04f91b6f97c3424d41f216b09f23746f5bae3c2",
+      "items": [
+        "operators_fields.INSE"
+      ],
+      "justification": "Only lists have ranks.",
+      "unit": "1",
+      "expected_error": {
+        "category": "OPERANDE",
+        "operator": "INSE",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "surf_concave",
+      "path": "surf_concave.dgibi",
+      "sha256": "bd84b9d372301e7326784706c2b36270e43903b8a1140d36478f6fa4ae7d57f1",
+      "items": [
+        "meshing.SURF"
+      ],
+      "justification": "An L of area 4 with centre of gravity (1.25, 0.75), both ways round. A disc cut into triangles has 2 N - E - B = 2.",
+      "unit": "m2",
+      "checks": [
+        {
+          "label": "AIRE",
+          "values": [
+            4
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "BORD",
+          "values": [
+            24
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "EULER",
+          "values": [
+            2
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "CENTRE",
+          "values": [
+            1.25,
+            0.75
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "INVE",
+          "values": [
+            4
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "surf_half_disc_tri3",
+      "path": "surf_half_disc_tri3.dgibi",
+      "sha256": "48f30c079f79f1d6f05107ad4db129e284071e98e274655d561f8d60cff5ebdd",
+      "items": [
+        "meshing.SURF"
+      ],
+      "justification": "Half a polygon of 40 sides, 20 sin(9 deg) / 2.",
+      "unit": "m2",
+      "checks": [
+        {
+          "label": "AIRE",
+          "values": [
+            1.5643446504023086
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "BORD",
+          "values": [
+            30
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "surf_half_disc_tri6",
+      "path": "surf_half_disc_tri6.dgibi",
+      "sha256": "6c4bc905e896595c94f8db689b882b48a07055153859fe76c9bb8acbb850753e",
+      "items": [
+        "meshing.SURF"
+      ],
+      "justification": "Three-node arcs keep their middles: 20 parabolic segments of area 2/3 chord x sagitta are added.",
+      "unit": "m2",
+      "checks": [
+        {
+          "label": "AIRE",
+          "values": [
+            1.5707943359417622
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "BORD",
+          "values": [
+            30
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "neg_surf_ouvert",
+      "path": "neg_surf_ouvert.dgibi",
+      "sha256": "0ab6b682318637dadfd677c94a611341bc08b6fd1c093601fa49de29af1cff40",
+      "items": [
+        "meshing.SURF"
+      ],
+      "justification": "Open contour.",
+      "unit": "1",
+      "expected_error": {
+        "category": "MAILLAGE",
+        "operator": "SURF",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_surf_croise",
+      "path": "neg_surf_croise.dgibi",
+      "sha256": "28c46297ceb4082f26ae1936f01c488a24c8957bbb4b000378c18d2bab83f451",
+      "items": [
+        "meshing.SURF"
+      ],
+      "justification": "A crossed contour that used to give overlapping triangles.",
+      "unit": "1",
+      "expected_error": {
+        "category": "MAILLAGE",
+        "operator": "SURF",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_surf_trou",
+      "path": "neg_surf_trou.dgibi",
+      "sha256": "2b04a13f2d58efcec4837cc6c577363df07cd1d8306e71f398b4d1346ea71402",
+      "items": [
+        "meshing.SURF"
+      ],
+      "justification": "Holes are not handled.",
+      "unit": "1",
+      "expected_error": {
+        "category": "MAILLAGE",
+        "operator": "SURF",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_surf_gauche",
+      "path": "neg_surf_gauche.dgibi",
+      "sha256": "028c309e43bc0a83ace616391d354e42481db2361aad14176938e644b5d2d444",
+      "items": [
+        "meshing.SURF"
+      ],
+      "justification": "Contour not flat.",
+      "unit": "1",
+      "expected_error": {
+        "category": "NON DISPONIBLE",
+        "operator": "SURF",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "surf_arc_both_sides",
+      "path": "surf_arc_both_sides.dgibi",
+      "sha256": "0b4542cd3b398f007c7074c36a06d12920c799d818729182d152794efc6c81fb",
+      "items": [
+        "meshing.SURF"
+      ],
+      "justification": "One arc of radius 1 cut in one element, seen from inside and from outside: half a square plus or minus a parabolic segment, 2/3 x sqrt(2) x (1 - 1/sqrt(2)).",
+      "unit": "m2",
+      "checks": [
+        {
+          "label": "DEDANS",
+          "values": [
+            0.7761423749153967
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "DEHORS",
+          "values": [
+            0.22385762508460327
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "neg_surf_arc_retourne",
+      "path": "neg_surf_arc_retourne.dgibi",
+      "sha256": "ff3249e97662fa634caeda2e339f937f2afa650c2e1eeaef3b6377d5006f695a",
+      "items": [
+        "meshing.SURF"
+      ],
+      "justification": "The middle of the arc, (0.707, 0.707), lies beyond D: the TRI6 would turn back.",
+      "unit": "1",
+      "expected_error": {
+        "category": "MAILLAGE",
+        "operator": "SURF",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_surf_arc_croise",
+      "path": "neg_surf_arc_croise.dgibi",
+      "sha256": "d9a10ffb8c2d7fdb9b4aeb5279c81fa51ddb9e00030527738cd4be3bbf1e76f8",
+      "items": [
+        "meshing.SURF"
+      ],
+      "justification": "The arc from C to D rises to 1.414, over the side at 1.3 that its chord does not reach.",
+      "unit": "1",
+      "expected_error": {
+        "category": "MAILLAGE",
+        "operator": "SURF",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "regl_ring_qua4",
+      "path": "regl_ring_qua4.dgibi",
+      "sha256": "1b5cb39b4601a5ca3ba997fec534df0d36af533f975d848f030e34c857203c3a",
+      "items": [
+        "meshing.REGL"
+      ],
+      "justification": "Between arcs of radii 1 and 3 cut in 6: polygons. 6 x 3 cells have 28 corners and 45 edges.",
+      "unit": "m2",
+      "checks": [
+        {
+          "label": "AIRE",
+          "values": [
+            6.211657082460498
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "NB",
+          "values": [
+            28,
+            18,
+            18
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "regl_ring_tri3",
+      "path": "regl_ring_tri3.dgibi",
+      "sha256": "3321d42af74faa847b739b5fefe0c612c2dbdb8820b78b413b9db2664ab3b5e9",
+      "items": [
+        "meshing.REGL"
+      ],
+      "justification": "Between arcs of radii 1 and 3 cut in 6: polygons. 6 x 3 cells have 28 corners and 45 edges.",
+      "unit": "m2",
+      "checks": [
+        {
+          "label": "AIRE",
+          "values": [
+            6.211657082460498
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "NB",
+          "values": [
+            28,
+            36,
+            18
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "regl_ring_qua8",
+      "path": "regl_ring_qua8.dgibi",
+      "sha256": "7d8d3db5d53c11ce9696725cd549d933f9b0c71faabc16227d6452e6f19e420c",
+      "items": [
+        "meshing.REGL"
+      ],
+      "justification": "Between arcs of radii 1 and 3 cut in 6: polygons plus parabolic segments. 6 x 3 cells have 28 corners and 45 edges.",
+      "unit": "m2",
+      "checks": [
+        {
+          "label": "AIRE",
+          "values": [
+            6.283123941263136
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "NB",
+          "values": [
+            73,
+            18,
+            18
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "regl_ring_tri6",
+      "path": "regl_ring_tri6.dgibi",
+      "sha256": "b58acf2284c17a9c9e6ccb60c628f715bfb8cc7abf48c8f932a94ca609bdaa8d",
+      "items": [
+        "meshing.REGL"
+      ],
+      "justification": "Between arcs of radii 1 and 3 cut in 6: polygons plus parabolic segments. 6 x 3 cells have 28 corners and 45 edges.",
+      "unit": "m2",
+      "checks": [
+        {
+          "label": "AIRE",
+          "values": [
+            6.283123941263136
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "NB",
+          "values": [
+            91,
+            36,
+            18
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "regl_graded",
+      "path": "regl_graded.dgibi",
+      "sha256": "38e176c7a6505cee7da02146efa9951dfa29316580c6df9a80dcf87eaa3d9085",
+      "items": [
+        "meshing.REGL"
+      ],
+      "justification": "Trapezium of area 3 (4 + 1) / 2 in two graded layers. With a density of 1, a height of 3 gives 3 layers.",
+      "unit": "m2",
+      "checks": [
+        {
+          "label": "AIRE",
+          "values": [
+            7.5
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "NB",
+          "values": [
+            9,
+            4,
+            8
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "DENS",
+          "values": [
+            6
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "neg_regl_nombres",
+      "path": "neg_regl_nombres.dgibi",
+      "sha256": "cd5c94f4603e88eeb1e8a3e0f49403bf5878e36228ad83d60d48e690017ac443",
+      "items": [
+        "meshing.REGL"
+      ],
+      "justification": "Lines of 4 and 5 elements.",
+      "unit": "1",
+      "expected_error": {
+        "category": "MAILLAGE",
+        "operator": "REGL",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_regl_opposees",
+      "path": "neg_regl_opposees.dgibi",
+      "sha256": "1537534e6f6ee3f4b5c62e275e9cff98aca112a83f2079742f1eda0c31128f86",
+      "items": [
+        "meshing.REGL"
+      ],
+      "justification": "Opposite lines used to give crossed elements.",
+      "unit": "1",
+      "expected_error": {
+        "category": "MAILLAGE",
+        "operator": "REGL",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_regl_zero",
+      "path": "neg_regl_zero.dgibi",
+      "sha256": "b86439e0fa0798d8face71d64cdcab59a535b6fb45c7e24a09918f3e981d5ffd",
+      "items": [
+        "meshing.REGL"
+      ],
+      "justification": "No layer.",
+      "unit": "1",
+      "expected_error": {
+        "category": "MAILLAGE",
+        "operator": "REGL",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_regl_densite",
+      "path": "neg_regl_densite.dgibi",
+      "sha256": "cd62a6979a464d6920b3af96b39c1afaaa9e67f97161061babb227e25105ef72",
+      "items": [
+        "meshing.REGL"
+      ],
+      "justification": "Neither a count nor a density.",
+      "unit": "1",
+      "expected_error": {
+        "category": "MAILLAGE",
+        "operator": "REGL",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_regl_reel",
+      "path": "neg_regl_reel.dgibi",
+      "sha256": "e57abdd92a3e291f707b75d8208286d591c94befb44f662af4d808a46e96e47e",
+      "items": [
+        "meshing.REGL"
+      ],
+      "justification": "A count is an ENTIER.",
+      "unit": "1",
+      "expected_error": {
+        "category": "OPERANDE",
+        "operator": "REGL",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_regl_croisees_qua4",
+      "path": "neg_regl_croisees_qua4.dgibi",
+      "sha256": "aa7b358aa6ccde07e71a4d3c9202c0fec33987ba75a5d51c9ffcf166fb54c31c",
+      "items": [
+        "meshing.REGL"
+      ],
+      "justification": "The lines cross at x = 20/11: one folded element, whose area 0.9 looks sound.",
+      "unit": "1",
+      "expected_error": {
+        "category": "MAILLAGE",
+        "operator": "REGL",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_regl_effleure_qua4",
+      "path": "neg_regl_effleure_qua4.dgibi",
+      "sha256": "c96276f8c74c5282cb27c3483f197f838b0540de25c753af1f84872c1d669554",
+      "items": [
+        "meshing.REGL"
+      ],
+      "justification": "D is 1 below B: the Jacobian there is -1/1E10 of that at A, negative however small.",
+      "unit": "1",
+      "expected_error": {
+        "category": "MAILLAGE",
+        "operator": "REGL",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_regl_croisees_qua8",
+      "path": "neg_regl_croisees_qua8.dgibi",
+      "sha256": "8d3cc7ecfa3b6cea202e182ba8592dbb41ca893fca04b1fe8a293e3b268a1431",
+      "items": [
+        "meshing.REGL"
+      ],
+      "justification": "The lines cross at x = 20/11: one folded element, whose area 0.9 looks sound.",
+      "unit": "1",
+      "expected_error": {
+        "category": "MAILLAGE",
+        "operator": "REGL",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_regl_effleure_qua8",
+      "path": "neg_regl_effleure_qua8.dgibi",
+      "sha256": "a074e45ba810b7d116b90919ebaf0f88e303f00a3ee4da3cdfeb9fa619a8ee3e",
+      "items": [
+        "meshing.REGL"
+      ],
+      "justification": "D is 1 below B: the Jacobian there is -1/1E10 of that at A, negative however small.",
+      "unit": "1",
+      "expected_error": {
+        "category": "MAILLAGE",
+        "operator": "REGL",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "cout_lines",
+      "path": "cout_lines.dgibi",
+      "sha256": "b86ab284914d76080fa30f8198fa02c26e92340b56c02c16b1dfccc58ff8ac49",
+      "items": [
+        "meshing.COUT"
+      ],
+      "justification": "Rectangle of area 2. One layer has 4 + 7 triangles; rows of 4, 5, 6, 7 segments have 26 nodes and 9 + 11 + 13 triangles. Lines that share A give a triangle of area 1 without the 3 flat elements nor the 3 copies of A.",
+      "unit": "m2",
+      "checks": [
+        {
+          "label": "UNE",
+          "values": [
+            2
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "NB",
+          "values": [
+            13,
+            11,
+            13
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "TROIS",
+          "values": [
+            2
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "NT",
+          "values": [
+            26,
+            33
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "COIN",
+          "values": [
+            1
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "NC",
+          "values": [
+            23,
+            30
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "cout_arcs",
+      "path": "cout_arcs.dgibi",
+      "sha256": "eda83cd2bdf38109ff746316ee21ce01140c2ee1207c8ac0f49f4245d665ebfb",
+      "items": [
+        "meshing.COUT"
+      ],
+      "justification": "Between arcs of radii 1 and 3 cut in 4 and 7: difference of the two polygonal sectors.",
+      "unit": "m2",
+      "checks": [
+        {
+          "label": "AIRE",
+          "values": [
+            6.244042554893724
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "BORD",
+          "values": [
+            19
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "neg_cout_opposees",
+      "path": "neg_cout_opposees.dgibi",
+      "sha256": "d963e0d8767bdb75576ff8af0f621fa2f4b6c9ea67f82f20b24aa033e2ee4bed",
+      "items": [
+        "meshing.COUT"
+      ],
+      "justification": "Opposite lines used to give an area of 1.11 for 2.",
+      "unit": "1",
+      "expected_error": {
+        "category": "MAILLAGE",
+        "operator": "COUT",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_cout_confondues",
+      "path": "neg_cout_confondues.dgibi",
+      "sha256": "e96f8c15f446c82eeea843dae63452600b5f7e2205de6e72d50e9e76b34e355f",
+      "items": [
+        "meshing.COUT"
+      ],
+      "justification": "No area between the lines.",
+      "unit": "1",
+      "expected_error": {
+        "category": "MAILLAGE",
+        "operator": "COUT",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_cout_zero",
+      "path": "neg_cout_zero.dgibi",
+      "sha256": "b8f14f428e5da902583825729e258a68d4f8f05fa5089e5b9a2d94df68792170",
+      "items": [
+        "meshing.COUT"
+      ],
+      "justification": "No layer.",
+      "unit": "1",
+      "expected_error": {
+        "category": "MAILLAGE",
+        "operator": "COUT",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_cout_point",
+      "path": "neg_cout_point.dgibi",
+      "sha256": "96bbd73204dca31a2dcb75624fc6ca91119a8be439594b147f193488fba3276a",
+      "items": [
+        "meshing.COUT"
+      ],
+      "justification": "A POINT is not a line.",
+      "unit": "1",
+      "expected_error": {
+        "category": "OPERANDE",
+        "operator": "COUT",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_cout_croisees",
+      "path": "neg_cout_croisees.dgibi",
+      "sha256": "dd218a1d28a3b747ab2d006d7be1b02e125c4a4c53afcc711e8ab36bfd0243f5",
+      "items": [
+        "meshing.COUT"
+      ],
+      "justification": "The lines cross at x = 20/11.",
+      "unit": "1",
+      "expected_error": {
+        "category": "MAILLAGE",
+        "operator": "COUT",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "coul_mesh_and_field",
+      "path": "coul_mesh_and_field.dgibi",
+      "sha256": "f4171a17610ad09c68c2ca6bc74c32be675be25ae5fbdf81c6a176bcc4ec8225",
+      "items": [
+        "meshing.COUL"
+      ],
+      "justification": "The copy takes the colour, the source keeps its own; same nodes, elements and values. Without a name, the colour of OPTI.",
+      "unit": "m3",
+      "checks": [
+        {
+          "label": "NB",
+          "values": [
+            15,
+            8,
+            15
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        },
+        {
+          "label": "INTE",
+          "values": [
+            2,
+            2,
+            0
+          ],
+          "rtol": 1e-12,
+          "atol": 0.0
+        }
+      ],
+      "words": {
+        "COUL": [
+          "ROUG",
+          "DEFA",
+          "BLEU",
+          "DEFA"
+        ],
+        "COURANTE": [
+          "VERT"
+        ]
+      }
+    },
+    {
+      "id": "neg_coul_inconnue",
+      "path": "neg_coul_inconnue.dgibi",
+      "sha256": "f83a78fb72776bb28f584b0f990e2d33d011c884fc55438cc6706e685a21ab77",
+      "items": [
+        "meshing.COUL"
+      ],
+      "justification": "Unknown colour.",
+      "unit": "1",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "COUL",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_coul_chpoint",
+      "path": "neg_coul_chpoint.dgibi",
+      "sha256": "04306e3d070cdf5e5ad7ba4db4c0068f184bc9a9ff99fac55ad91188d8a0b83d",
+      "items": [
+        "meshing.COUL"
+      ],
+      "justification": "A CHPOINT has no colour here: refused, not ignored.",
+      "unit": "1",
+      "expected_error": {
+        "category": "NON DISPONIBLE",
+        "operator": "COUL",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_coul_nombre",
+      "path": "neg_coul_nombre.dgibi",
+      "sha256": "b890f26a4ee5b9a91763b7eda2e69a54e28c34b1034e5984cc681a367fe5a41a",
+      "items": [
+        "meshing.COUL"
+      ],
+      "justification": "A number has no colour.",
+      "unit": "1",
+      "expected_error": {
+        "category": "OPERANDE",
+        "operator": "COUL",
+        "forbidden_label": "APRES"
+      }
+    }
+  ]
+}

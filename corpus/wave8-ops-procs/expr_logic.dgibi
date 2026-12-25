@@ -1,0 +1,10 @@
+OPTI ECHO 0 ;
+V = VRAI ; F = FAUX ;
+MESS 'ET' (V ET V) (V ET F) (F ET V) (F ET F) ;
+MESS 'OU' (V OU V) (V OU F) (F OU V) (F OU F) ;
+MESS 'NON' (NON V) (NON F) (NON (V OU F)) (NON (V ET F)) ;
+MESS 'ORDRE' (1 < 2) (2 < 2) (2 <EG 2) (2 >EG 3) (3 > 2) (1.5 < 2) (2 > 1.5) ;
+MESS 'EGAL' (1 EGA 1) (1 NEG 1) (V EGA V) ('AB' EGA 'AB  ') ('AB' NEG 'AC') (1. EGA 1.05 0.1) (1. EGA 1.05 0.01) ;
+DEUX = (1 < 2) ET (3 > 2) OU F ;
+MESS 'SUITE' DEUX ;
+FIN ;

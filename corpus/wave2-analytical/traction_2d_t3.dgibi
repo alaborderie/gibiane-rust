@@ -1,0 +1,65 @@
+* Plane stress uniaxial traction, TRI3 patch test.
+* Original case of the gibiane-rust project. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 2 'ELEM' 'TRI3' ;
+'OPTI' 'MODE' 'PLAN' 'CONT' ;
+LL = 2.0 ;
+HH = 0.5 ;
+EE = 210.E9 ;
+XNU = 0.3 ;
+FF = 10000.0 ;
+P1 = 0. 0. ;
+P2 = LL 0. ;
+P3 = LL HH ;
+P4 = 0. HH ;
+LBO = 'DROI' 4 P1 P2 ;
+LRI = 'DROI' 2 P2 P3 ;
+LTO = 'DROI' 4 P3 P4 ;
+LLE = 'DROI' 2 P4 P1 ;
+SUR = 'DALL' LBO LRI LTO LLE ;
+MO1 = 'MODE' SUR 'MECANIQUE' 'ELASTIQUE' 'ISOTROPE' ;
+MA1 = 'MATE' MO1 'YOUN' EE 'NU' XNU ;
+RI1 = 'RIGI' MO1 MA1 ;
+CLX = 'BLOQ' 'UX' LLE ;
+CLY = 'BLOQ' 'UY' P1 ;
+* Consistent nodal loads of a uniform traction on 2 edge segments.
+YM = HH '/' 2. ;
+PCR = LL YM ;
+PMR = 'POIN' LRI 'PROC' PCR ;
+PCL = 0. YM ;
+PML = 'POIN' LLE 'PROC' PCL ;
+F4 = FF '/' 4. ;
+F2 = FF '/' 2. ;
+FA = 'FORC' 'FX' F4 P2 ;
+FB = 'FORC' 'FX' F2 PMR ;
+FC = 'FORC' 'FX' F4 P3 ;
+U1 = 'RESO' (RI1 'ET' CLX 'ET' CLY) (FA 'ET' FB 'ET' FC) ;
+UTIP = 'EXTR' U1 'UX' P2 ;
+VTOP = 'EXTR' U1 'UY' P3 ;
+RE1 = 'REAC' CLX U1 ;
+R1 = 'EXTR' RE1 'FX' P1 ;
+R2 = 'EXTR' RE1 'FX' PML ;
+R3 = 'EXTR' RE1 'FX' P4 ;
+RX = (R1 '+' R2) '+' R3 ;
+SIG = 'SIGM' MO1 MA1 U1 ;
+SXX = 'EXCO' SIG 'SMXX' ;
+SMIN = 'MINI' SXX ;
+SMAX = 'MAXI' SXX ;
+SYY = 'MAXI' ('EXCO' SIG 'SMYY') 'ABS' ;
+SXY = 'MAXI' ('EXCO' SIG 'SMXY') 'ABS' ;
+'MESS' 'GBM u_tip ='
+  ('CHAI' 'FORMAT' '(E23.15)' UTIP) ;
+'MESS' 'GBM v_top ='
+  ('CHAI' 'FORMAT' '(E23.15)' VTOP) ;
+'MESS' 'GBM r_x ='
+  ('CHAI' 'FORMAT' '(E23.15)' RX) ;
+'MESS' 'GBM sxx_min ='
+  ('CHAI' 'FORMAT' '(E23.15)' SMIN) ;
+'MESS' 'GBM sxx_max ='
+  ('CHAI' 'FORMAT' '(E23.15)' SMAX) ;
+'MESS' 'GBM syy_amax ='
+  ('CHAI' 'FORMAT' '(E23.15)' SYY) ;
+'MESS' 'GBM sxy_amax ='
+  ('CHAI' 'FORMAT' '(E23.15)' SXY) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

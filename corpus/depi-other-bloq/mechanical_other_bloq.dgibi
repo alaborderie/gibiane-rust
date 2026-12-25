@@ -1,0 +1,26 @@
+* gibiane-rust original case mechanical_other_bloq. SI units.
+* Unit bar held at P1, P2 moved by 1.E-3: UX = 1.E-3 at P2.
+* DEPI names another BLOQ of the same unknown, held nowhere. RESO then gets
+* the same conditions and the same DEPI.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 2 'ELEM' 'SEG2' ;
+P1 = 0. 0. ;
+P2 = 1. 0. ;
+LIG = 'DROI' 1 P1 P2 ;
+MOM = 'MODE' LIG 'MECANIQUE' 'ELASTIQUE' 'BARR' ;
+MAM = 'MATE' MOM 'YOUN' 1000. 'SECT' 1. ;
+HELD = 'BLOQ' 'UX' P2 ;
+OTHER = 'BLOQ' 'UX' P2 ;
+CLA = ('BLOQ' 'UX' P1) 'ET' ('BLOQ' 'UY' LIG) 'ET' HELD ;
+TAB = 'TABL' ;
+TAB . 'MODELE' = MOM ;
+TAB . 'CARACTERISTIQUES' = MAM ;
+TAB . 'BLOCAGES_MECANIQUES' = CLA ;
+TAB . 'CHARGEMENT' = 'CHAR' 'DIMP' ('DEPI' OTHER 1.E-3) ('EVOL' 'MANU' ('PROG' 0. 1.) ('PROG' 0. 1.)) ;
+TAB . 'TEMPS_CALCULES' = 'PROG' 1. ;
+PASAPAS TAB ;
+'MESS' 'GBM u_pasapas =' ('CHAI' 'FORMAT' '(E23.15)' ('EXTR' (TAB . 'DEPLACEMENTS' . 1) 'UX' P2)) ;
+UR = 'RESO' (('RIGI' MOM MAM) 'ET' CLA) ('DEPI' OTHER 1.E-3) ;
+'MESS' 'GBM u_reso =' ('CHAI' 'FORMAT' '(E23.15)' ('EXTR' UR 'UX' P2)) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

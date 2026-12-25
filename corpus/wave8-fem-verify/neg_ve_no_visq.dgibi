@@ -1,0 +1,10 @@
+* wave8 neg_ve_no_visq: original, clean-room.
+OPTI ECHO 0 ;
+OPTI DIME 2 ELEM SEG2 ;
+A = 0. 0. ; B = 1. 0. ; L = DROI 1 A B ;
+MO = MODE L MECANIQUE ELASTIQUE BARR ;
+MA = MATE MO YOUN 1000.0 SECT 1. RHO 1.E-9 ;
+C = AMOR MO (MATE MO VISQ 500.0 SECT 1.) ;
+CL = (BLOQ DEPL A) ET (BLOQ UY B) ;
+C2 = AMOR MO (MATE MO SECT 1. YOUN 1.) ;
+FIN ;

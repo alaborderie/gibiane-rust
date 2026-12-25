@@ -1,0 +1,7 @@
+* gibiane-rust original case neg_pc_convection. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 1 'ELEM' 'SEG2' ;
+P1 = 'POIN' 0. ;
+MOD = 'MODE' ('MANU' 'POI1' P1) 'THERMIQUE' 'PHASE' 'CONVECTION' ;
+'MESS' 'GBM_END' ;
+'FIN' ;

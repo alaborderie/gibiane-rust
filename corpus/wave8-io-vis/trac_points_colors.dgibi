@@ -1,0 +1,6 @@
+OPTI ECHO 0 DIME 2 ; A = 0. 0. ; B = 2. 0. ; C = 2. 1. ;
+OPTI TRAC 'p.svg' ; TRAC (MANU POI1 A B C) ;
+OPTI TRAC 'p.ps' ; TRAC (MANU POI1 A B C) ;
+OPTI TRAC 'p.png' ; TRAC (MANU POI1 A B C) ;
+OPTI TRAC 'k.svg' ; TRAC (((MANU SEG2 A B) COUL ROUG) ET ((MANU SEG2 B C) COUL BLEU)) ;
+FIN ;

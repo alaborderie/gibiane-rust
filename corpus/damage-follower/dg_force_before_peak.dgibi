@@ -1,0 +1,25 @@
+* gibiane-rust original case dg_force_before_peak. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 3 'ELEM' 'SEG2' ;
+P1 = 0. 0. 0. ;
+P2 = 2. 0. 0. ;
+LIG = 'DROI' 3 P1 P2 ;
+MO = 'MODE' LIG 'MECANIQUE' 'ELASTIQUE' 'ENDOMMAGEMENT' 'MAZARS' 'BARR' ;
+MA = 'MATE' MO 'YOUN' 30000000000.0 'NU' 0.2 'KTR0' 0.0001 'ATRA' 0.9 'BTRA' 5000.0 'ACOM' 1.2 'BCOM' 2000.0 'SECT' 0.01 ;
+CL1 = 'BLOQ' 'UX' P1 ;
+CL2 = 'BLOQ' 'UX' P2 ;
+CYZ = ('BLOQ' 'UY' LIG) 'ET' ('BLOQ' 'UZ' LIG) ;
+TAB = 'TABL' ;
+TAB . 'MODELE' = MO ;
+TAB . 'CARACTERISTIQUES' = MA ;
+TAB . 'BLOCAGES_MECANIQUES' = CL1 'ET' CYZ ;
+TAB . 'TEMPS_CALCULES' = ('PROG' 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0) ;
+TAB . 'PRECISION' = 1.E-10 ;
+TAB . 'CHARGEMENT' = 'CHAR' 'MECA' ('FORC' 'FX' 33965.02284325809 P2) ('EVOL' 'MANU' ('PROG' 0. 1.) ('PROG' 0. 1.)) ;
+PASAPAS TAB ;
+V_u = 'EXTR' (TAB . 'DEPLACEMENTS' . 10) 'UX' P2 ;
+'MESS' 'GBM u =' ('CHAI' 'FORMAT' '(E23.15)' V_u) ;
+V_d = 'MAXI' ('EXCO' (TAB . 'VARIABLES_INTERNES' . 10) 'D') ;
+'MESS' 'GBM d =' ('CHAI' 'FORMAT' '(E23.15)' V_d) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

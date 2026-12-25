@@ -1,0 +1,6 @@
+OPTI ECHO 0 ;
+OPTI DIME 2 ELEM QUA4 ; O = 0. 0. ; A = 1. 0. ; B = 0. 1. ; C = 3. 0. ; D = 0. 3. ; S = REGL 3 (CERC 6 A O B) (CERC 6 C O D) ;
+AIRE = INTG ('MODE' S 'THERMIQUE') ('MANU' 'CHPO' S 1 'T' 1.) ;
+MESS 'AIRE' (CHAI 'FORMAT' '(E25.16)' AIRE) ;
+MESS 'NB' (NBNO S) (NBEL S) (NBEL (CONT S)) ;
+FIN ;

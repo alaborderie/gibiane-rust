@@ -1,0 +1,715 @@
+{
+  "schema_version": 1,
+  "corpus_version": "wave2-analytical",
+  "comparison_rule": "|a-b| <= atol + rtol*max(|a|,|b|)",
+  "tolerance_rationale": "Cases are exact for their elements (uniform strain, linear temperature, Hermite beam with tip loads, pure arithmetic), so rtol=1e-6 covers solver round-off; atol only governs near-zero values. bar_modal_1d states its own discretization tolerance.",
+  "output_format": "GBM <metric> = <E23.15 real>; GBM_END when done",
+  "runner": "python3 harness/compare.py --manifest corpus/wave2-analytical/manifest.json",
+  "execution_status": "No case has been executed by Cast3M or gibiane yet.",
+  "cases": [
+    {
+      "id": "traction_2d_q4",
+      "kind": "plane_stress",
+      "path": "traction_2d_q4.dgibi",
+      "sha256": "cb241bde55254b3ad863f923abd776352adf60a46b91d92b5b47b1ec56bb7cac",
+      "parameters": {
+        "L": {
+          "value": 2.0,
+          "unit": "m"
+        },
+        "H": {
+          "value": 0.5,
+          "unit": "m"
+        },
+        "E": {
+          "value": 210000000000.0,
+          "unit": "Pa"
+        },
+        "NU": {
+          "value": 0.3,
+          "unit": "1"
+        },
+        "F": {
+          "value": 10000.0,
+          "unit": "N"
+        }
+      },
+      "references": {
+        "u_tip": {
+          "value": 1.9047619047619048e-07,
+          "unit": "m",
+          "formula": "sxx*L/E",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "v_top": {
+          "value": -1.4285714285714286e-08,
+          "unit": "m",
+          "formula": "-NU*sxx*H/E",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "r_x": {
+          "value": -10000.0,
+          "unit": "N",
+          "formula": "-F",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "sxx_min": {
+          "value": 20000.0,
+          "unit": "Pa",
+          "formula": "F/(H*1)",
+          "rtol": 1e-06,
+          "atol": 0.0001
+        },
+        "sxx_max": {
+          "value": 20000.0,
+          "unit": "Pa",
+          "formula": "F/(H*1)",
+          "rtol": 1e-06,
+          "atol": 0.0001
+        },
+        "syy_amax": {
+          "value": 0.0,
+          "unit": "Pa",
+          "formula": "0",
+          "rtol": 1e-06,
+          "atol": 0.0001
+        },
+        "sxy_amax": {
+          "value": 0.0,
+          "unit": "Pa",
+          "formula": "0",
+          "rtol": 1e-06,
+          "atol": 0.0001
+        }
+      },
+      "expected_markers": [
+        "GBM u_tip =",
+        "GBM v_top =",
+        "GBM r_x =",
+        "GBM sxx_min =",
+        "GBM sxx_max =",
+        "GBM syy_amax =",
+        "GBM sxy_amax =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "traction_2d_t3",
+      "kind": "plane_stress",
+      "path": "traction_2d_t3.dgibi",
+      "sha256": "437357ad3ab6fe1952faeef95dcfc99f933610346ec275c7f952cfc3b0ae9e90",
+      "parameters": {
+        "L": {
+          "value": 2.0,
+          "unit": "m"
+        },
+        "H": {
+          "value": 0.5,
+          "unit": "m"
+        },
+        "E": {
+          "value": 210000000000.0,
+          "unit": "Pa"
+        },
+        "NU": {
+          "value": 0.3,
+          "unit": "1"
+        },
+        "F": {
+          "value": 10000.0,
+          "unit": "N"
+        }
+      },
+      "references": {
+        "u_tip": {
+          "value": 1.9047619047619048e-07,
+          "unit": "m",
+          "formula": "sxx*L/E",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "v_top": {
+          "value": -1.4285714285714286e-08,
+          "unit": "m",
+          "formula": "-NU*sxx*H/E",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "r_x": {
+          "value": -10000.0,
+          "unit": "N",
+          "formula": "-F",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "sxx_min": {
+          "value": 20000.0,
+          "unit": "Pa",
+          "formula": "F/(H*1)",
+          "rtol": 1e-06,
+          "atol": 0.0001
+        },
+        "sxx_max": {
+          "value": 20000.0,
+          "unit": "Pa",
+          "formula": "F/(H*1)",
+          "rtol": 1e-06,
+          "atol": 0.0001
+        },
+        "syy_amax": {
+          "value": 0.0,
+          "unit": "Pa",
+          "formula": "0",
+          "rtol": 1e-06,
+          "atol": 0.0001
+        },
+        "sxy_amax": {
+          "value": 0.0,
+          "unit": "Pa",
+          "formula": "0",
+          "rtol": 1e-06,
+          "atol": 0.0001
+        }
+      },
+      "expected_markers": [
+        "GBM u_tip =",
+        "GBM v_top =",
+        "GBM r_x =",
+        "GBM sxx_min =",
+        "GBM sxx_max =",
+        "GBM syy_amax =",
+        "GBM sxy_amax =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "plane_strain_2d_q4",
+      "kind": "plane_strain",
+      "path": "plane_strain_2d_q4.dgibi",
+      "sha256": "ae6108ac68674334c8fd3a74cac1a8b9b52fc2ef144b0dc10c9d07097137422a",
+      "parameters": {
+        "L": {
+          "value": 2.0,
+          "unit": "m"
+        },
+        "H": {
+          "value": 0.5,
+          "unit": "m"
+        },
+        "E": {
+          "value": 210000000000.0,
+          "unit": "Pa"
+        },
+        "NU": {
+          "value": 0.3,
+          "unit": "1"
+        },
+        "F": {
+          "value": 10000.0,
+          "unit": "N"
+        }
+      },
+      "references": {
+        "u_tip": {
+          "value": 1.7333333333333332e-07,
+          "unit": "m",
+          "formula": "sxx*L*(1-NU^2)/E",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "v_top": {
+          "value": -1.8571428571428572e-08,
+          "unit": "m",
+          "formula": "-NU*(1+NU)*sxx*H/E",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "r_x": {
+          "value": -10000.0,
+          "unit": "N",
+          "formula": "-F",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "sxx_min": {
+          "value": 20000.0,
+          "unit": "Pa",
+          "formula": "F/(H*1)",
+          "rtol": 1e-06,
+          "atol": 0.0001
+        },
+        "sxx_max": {
+          "value": 20000.0,
+          "unit": "Pa",
+          "formula": "F/(H*1)",
+          "rtol": 1e-06,
+          "atol": 0.0001
+        },
+        "syy_amax": {
+          "value": 0.0,
+          "unit": "Pa",
+          "formula": "0",
+          "rtol": 1e-06,
+          "atol": 0.0001
+        },
+        "sxy_amax": {
+          "value": 0.0,
+          "unit": "Pa",
+          "formula": "0",
+          "rtol": 1e-06,
+          "atol": 0.0001
+        },
+        "szz_min": {
+          "value": 6000.0,
+          "unit": "Pa",
+          "formula": "NU*sxx",
+          "rtol": 1e-06,
+          "atol": 0.0001
+        },
+        "szz_max": {
+          "value": 6000.0,
+          "unit": "Pa",
+          "formula": "NU*sxx",
+          "rtol": 1e-06,
+          "atol": 0.0001
+        }
+      },
+      "expected_markers": [
+        "GBM u_tip =",
+        "GBM v_top =",
+        "GBM r_x =",
+        "GBM sxx_min =",
+        "GBM sxx_max =",
+        "GBM syy_amax =",
+        "GBM sxy_amax =",
+        "GBM szz_min =",
+        "GBM szz_max =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "thermal_2d_q4",
+      "kind": "thermal",
+      "path": "thermal_2d_q4.dgibi",
+      "sha256": "b76d9628dea772a258b94ee98ab8e951849bd252075a3e6535ce8f83d64ef46f",
+      "parameters": {
+        "L": {
+          "value": 1.0,
+          "unit": "m"
+        },
+        "k": {
+          "value": 15.0,
+          "unit": "W/(m*K)"
+        },
+        "T0": {
+          "value": 300.0,
+          "unit": "K"
+        },
+        "T1": {
+          "value": 400.0,
+          "unit": "K"
+        },
+        "N": {
+          "value": 4,
+          "unit": "elements"
+        }
+      },
+      "references": {
+        "t_0": {
+          "value": 300.0,
+          "unit": "K",
+          "formula": "T0",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        "t_l": {
+          "value": 400.0,
+          "unit": "K",
+          "formula": "T1",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        "t_mid": {
+          "value": 350.0,
+          "unit": "K",
+          "formula": "(T0+T1)/2",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        "qx_min": {
+          "value": -1500.0,
+          "unit": "W/m^2",
+          "formula": "-k*(T1-T0)/L",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "qx_max": {
+          "value": -1500.0,
+          "unit": "W/m^2",
+          "formula": "-k*(T1-T0)/L",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "q_mag": {
+          "value": 1500.0,
+          "unit": "W/m^2",
+          "formula": "k*|T1-T0|/L",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM t_0 =",
+        "GBM t_l =",
+        "GBM t_mid =",
+        "GBM qx_min =",
+        "GBM qx_max =",
+        "GBM q_mag =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "thermo_mech_1d",
+      "kind": "thermo_bar",
+      "path": "thermo_mech_1d.dgibi",
+      "sha256": "7c0338450e073a7b14d7bf3730279a5ce20357b3b25213d624793d4b8cdd128d",
+      "parameters": {
+        "L": {
+          "value": 2.0,
+          "unit": "m"
+        },
+        "A": {
+          "value": 0.01,
+          "unit": "m^2"
+        },
+        "E": {
+          "value": 210000000000.0,
+          "unit": "Pa"
+        },
+        "ALPH": {
+          "value": 1.2e-05,
+          "unit": "1/K"
+        },
+        "DT": {
+          "value": 100.0,
+          "unit": "K"
+        }
+      },
+      "references": {
+        "u_free": {
+          "value": 0.0024000000000000002,
+          "unit": "m",
+          "formula": "ALPH*DT*L",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "s_free": {
+          "value": 0.0,
+          "unit": "Pa",
+          "formula": "0",
+          "rtol": 1e-06,
+          "atol": 0.01
+        },
+        "sclp_min": {
+          "value": -252000000.0,
+          "unit": "Pa",
+          "formula": "-E*ALPH*DT",
+          "rtol": 1e-06,
+          "atol": 0.01
+        },
+        "sclp_max": {
+          "value": -252000000.0,
+          "unit": "Pa",
+          "formula": "-E*ALPH*DT",
+          "rtol": 1e-06,
+          "atol": 0.01
+        }
+      },
+      "expected_markers": [
+        "GBM u_free =",
+        "GBM s_free =",
+        "GBM sclp_min =",
+        "GBM sclp_max =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "bar_modal_1d",
+      "kind": "bar_modal",
+      "path": "bar_modal_1d.dgibi",
+      "sha256": "60265c40094bba7cd18d8c9d8b06fbb45a9aa927704bccf0efb9fce707552b63",
+      "parameters": {
+        "L": {
+          "value": 2.0,
+          "unit": "m"
+        },
+        "A": {
+          "value": 0.01,
+          "unit": "m^2"
+        },
+        "E": {
+          "value": 210000000000.0,
+          "unit": "Pa"
+        },
+        "RHO": {
+          "value": 7800.0,
+          "unit": "kg/m^3"
+        },
+        "N": {
+          "value": 20,
+          "unit": "elements"
+        }
+      },
+      "references": {
+        "f1": {
+          "value": 648.5931520784635,
+          "unit": "Hz",
+          "formula": "1/(4L)*sqrt(E/RHO)",
+          "rtol": 0.001,
+          "atol": 1e-09
+        },
+        "f2": {
+          "value": 1945.7794562353906,
+          "unit": "Hz",
+          "formula": "3/(4L)*sqrt(E/RHO)",
+          "rtol": 0.005,
+          "atol": 1e-09
+        }
+      },
+      "expected_markers": [
+        "GBM f1 =",
+        "GBM f2 =",
+        "GBM_END"
+      ],
+      "tolerance_rationale": "Discretization, not round-off: N=20 linear bars give |f_h/f-1| ~ (k*h)^2/24 with k*h=(2n-1)*pi/(2N), i.e. 2.6e-4 (f1) and 2.3e-3 (f2), + for consistent and - for lumped mass. rtol leaves at least 2x margin."
+    },
+    {
+      "id": "beam_3d_cantilever",
+      "kind": "beam3d",
+      "path": "beam_3d_cantilever.dgibi",
+      "sha256": "ca7a723ecbf75b862499ec5069027a05019357e8a0a678d81aee6b6f8e71bb13",
+      "parameters": {
+        "L": {
+          "value": 2.0,
+          "unit": "m"
+        },
+        "E": {
+          "value": 210000000000.0,
+          "unit": "Pa"
+        },
+        "NU": {
+          "value": 0.3,
+          "unit": "1"
+        },
+        "INRY": {
+          "value": 4e-06,
+          "unit": "m^4"
+        },
+        "INRZ": {
+          "value": 8e-06,
+          "unit": "m^4"
+        },
+        "J": {
+          "value": 1.6e-05,
+          "unit": "m^4"
+        },
+        "F": {
+          "value": 1000.0,
+          "unit": "N"
+        },
+        "T": {
+          "value": 500.0,
+          "unit": "N*m"
+        }
+      },
+      "references": {
+        "w_tip": {
+          "value": 0.0015873015873015873,
+          "unit": "m",
+          "formula": "F*L^3/(3*E*INRZ)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "thy_tip": {
+          "value": -0.0011904761904761906,
+          "unit": "rad",
+          "formula": "-F*L^2/(2*E*INRZ)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "thx_tip": {
+          "value": 0.0007738095238095238,
+          "unit": "rad",
+          "formula": "T*L/(G*J), G=E/(2(1+NU))",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "r_z": {
+          "value": -1000.0,
+          "unit": "N",
+          "formula": "-F",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "my_root": {
+          "value": 2000.0,
+          "unit": "N*m",
+          "formula": "F*L",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "mx_root": {
+          "value": -500.0,
+          "unit": "N*m",
+          "formula": "-T",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM w_tip =",
+        "GBM thy_tip =",
+        "GBM thx_tip =",
+        "GBM r_z =",
+        "GBM my_root =",
+        "GBM mx_root =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "language_control_flow",
+      "kind": "language",
+      "path": "language_control_flow.dgibi",
+      "sha256": "01229b452def563d0b53a5b78eccda15847a85613616f9d2be28d5571060e812",
+      "parameters": {},
+      "references": {
+        "acc": {
+          "value": 21.0,
+          "unit": "1",
+          "formula": "1+2+...+6",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "br_then": {
+          "value": 1.0,
+          "unit": "1",
+          "formula": "SI branch",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "br_else": {
+          "value": 2.0,
+          "unit": "1",
+          "formula": "SINON branch",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "proc": {
+          "value": 25.0,
+          "unit": "1",
+          "formula": "3^2+4^2",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "prog_sum": {
+          "value": 12.0,
+          "unit": "1",
+          "formula": "1.5+2.5+3.5+4.5",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "lect_prd": {
+          "value": 210.0,
+          "unit": "1",
+          "formula": "2*3*5*7",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "mots_dim": {
+          "value": 3.0,
+          "unit": "1",
+          "formula": "length of MOTS",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "tabl_sum": {
+          "value": 42.0,
+          "unit": "1",
+          "formula": "10+32",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "int_div": {
+          "value": 3.0,
+          "unit": "1",
+          "formula": "integer 7/2",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "power": {
+          "value": 1024.0,
+          "unit": "1",
+          "formula": "2^10",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "abs": {
+          "value": 2.5,
+          "unit": "1",
+          "formula": "|-2.5|",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "sin30": {
+          "value": 0.5,
+          "unit": "1",
+          "formula": "sin(30 deg)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "cos60": {
+          "value": 0.5,
+          "unit": "1",
+          "formula": "cos(60 deg)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "exp1": {
+          "value": 2.718281828459045,
+          "unit": "1",
+          "formula": "e^1",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "log10": {
+          "value": 2.302585092994046,
+          "unit": "1",
+          "formula": "ln(10)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        }
+      },
+      "expected_markers": [
+        "GBM acc =",
+        "GBM br_then =",
+        "GBM br_else =",
+        "GBM proc =",
+        "GBM prog_sum =",
+        "GBM lect_prd =",
+        "GBM mots_dim =",
+        "GBM tabl_sum =",
+        "GBM int_div =",
+        "GBM power =",
+        "GBM abs =",
+        "GBM sin30 =",
+        "GBM cos60 =",
+        "GBM exp1 =",
+        "GBM log10 =",
+        "GBM_END"
+      ]
+    }
+  ]
+}

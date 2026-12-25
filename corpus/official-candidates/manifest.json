@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "fetch_date": "2026-12-24",
+  "client": "curl, default headers, no authentication",
+  "policy": "403 responses are recorded and not bypassed; no other page of the site was fetched afterwards.",
+  "candidates": [
+    {
+      "id": "poutre1",
+      "url": "https://www-cast3m.cea.fr/index.php?exemple=poutre1&page=exemples",
+      "http_status": 403,
+      "retrieved": false,
+      "sha256": null,
+      "path": null,
+      "license": "unknown (content not retrieved)",
+      "status": "unavailable_http_403"
+    },
+    {
+      "id": "traction",
+      "url": "https://www-cast3m.cea.fr/index.php?exemple=traction&page=exemples",
+      "http_status": 403,
+      "retrieved": false,
+      "sha256": null,
+      "path": null,
+      "license": "unknown (content not retrieved)",
+      "status": "unavailable_http_403"
+    },
+    {
+      "id": "waam1",
+      "url": "https://www-cast3m.cea.fr/index.php?exemple=waam1&page=exemples",
+      "http_status": 403,
+      "retrieved": false,
+      "sha256": null,
+      "path": null,
+      "license": "unknown (content not retrieved)",
+      "status": "unavailable_http_403"
+    }
+  ],
+  "other_probes": [
+    {
+      "url": "https://www-cast3m.cea.fr/robots.txt",
+      "http_status": 403
+    }
+  ]
+}

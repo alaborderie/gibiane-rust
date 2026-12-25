@@ -1,0 +1,10 @@
+* A blocking may only go through IMPE with the stiffness.
+* Original case of the gibiane-rust project. SI units: kg, N/m, N.s/m, N, m.
+* Cast3M syntax and conventions: see docs/harmonic-response.md.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 2 'ELEM' 'SEG2' ;
+P1 = 0. 0. ;
+MS = ('MASS' 'UX' 1. P1) 'ET' ('BLOQ' 'UY' P1) ;
+MI = 'IMPE' MS 10. 'MASSE' ;
+'MESS' 'GBM_END' ;
+'FIN' ;

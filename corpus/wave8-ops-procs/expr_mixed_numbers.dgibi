@@ -1,0 +1,7 @@
+OPTI ECHO 0 ;
+MESS 'ENT' (7 / 2) (-7 / 2) (7 / -2) (1 / 3 * 3) ;
+MESS 'REEL' (CHAI 'FORMAT' '(E25.16)' (7. / 2) (7 / 2.) (1 + 0.5) (2 ** 0.5) (2. ** -2) (1.E-3 * 1000)) ;
+MESS 'TYPE' (TYPE (1 + 1)) (TYPE (1 + 1.)) (TYPE (7 / 2)) ;
+L = (LECT 1 2 3) ** 2 ; M = 2 ** (LECT 0 1 10) ;
+MESS 'LIST' (EXTR L 1) (EXTR L 2) (EXTR L 3) (EXTR M 1) (EXTR M 2) (EXTR M 3) ;
+FIN ;

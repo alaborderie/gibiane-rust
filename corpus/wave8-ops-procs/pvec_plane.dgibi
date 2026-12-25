@@ -1,0 +1,5 @@
+OPTI ECHO 0 ;
+OPTI DIME 2 ELEM QUA4 ; A = 3. 1. ; B = 2. 5. ; S = (DROI 1 (0. 0.) (1. 0.)) TRAN 1 (0. 1.) ; P = S POIN 'PROC' (0. 0.) ;
+F = 'MANU' 'CHPO' S 2 'UX' 3. 'UY' 1. ; G = 'MANU' 'CHPO' P 2 'UX' 2. 'UY' 5. ;
+MESS 'PLAN' (CHAI 'FORMAT' '(E25.16)' (PVEC A B) (PVEC B A) (EXTR (PVEC F G) 'SCAL' P) (EXTR (PVEC G F) 'SCAL' P)) ;
+FIN ;

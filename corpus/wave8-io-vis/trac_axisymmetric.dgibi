@@ -1,0 +1,6 @@
+OPTI ECHO 0 DIME 2 ELEM QUA4 ; OPTI MODE AXIS ;
+P0 = 1. 0. ; P1 = 3. 0. ; P2 = 3. 1. ; P3 = 1. 1. ; S = MANU QUA4 P0 P1 P2 P3 ;
+U = (NOMC 'UR' ((COOR 2 S) * 0.5)) ET (NOMC 'UZ' ((COOR 2 S) * 0.)) ;
+OPTI TRAC 'x.svg' ; TRAC ((DEFO S U 0. BLEU) ET (DEFO S U 1. ROUG)) ;
+OPTI TRAC 'xv.svg' ; TRAC (VECT U 1.) ;
+FIN ;

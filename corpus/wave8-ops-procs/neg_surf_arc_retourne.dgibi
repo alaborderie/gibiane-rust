@@ -1,0 +1,5 @@
+OPTI ECHO 0 ;
+OPTI DIME 2 ELEM TRI6 ; O = 0. 0. ; A = 1. 0. ; B = 0. 1. ; D = 0.6 0.6 ; E = 1. 1. ;
+S = SURF (CERC 1 A O B) (DROI 1 B D) (DROI 1 D A) ;
+MESS 'APRES' 1 ;
+FIN ;

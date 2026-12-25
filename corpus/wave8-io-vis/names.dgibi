@@ -1,0 +1,7 @@
+OPTI ECHO 0 DIME 2 ELEM QUA4 ; P0 = 0. 0. ; P1 = 2. 0. ; P2 = 2. 1. ; P3 = 0. 1. ;
+S = MANU QUA4 P0 P1 P2 P3 ;
+F = MANU CHPO S 'T' 1. ; G = MANU CHPO S 'T' 2. ;
+OPTI SORT 'dup' ; SORT VTK S F 'A' G 'A' ; SORT AVS S F 'A' G 'A' ; SORT GIBI S F 'A' G 'A' ;
+OPTI SORT 'blank' ; SORT VTK S F '' G 'x,y z' ; SORT AVS S F '' G 'x,y z' ;
+U = MANU CHPO S 'UX' 1. 'UY' 0. ; OPTI SORT 'vec' ; SORT VTK S U ' ' U ' ' ;
+FIN ;

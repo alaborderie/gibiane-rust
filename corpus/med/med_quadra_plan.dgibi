@@ -1,0 +1,13 @@
+* QUA8, TRI6 et SEG3 : noeuds milieux.
+OPTI DIME 2 ;
+A = 0. 0. ; B = 1. 0. ; C = 1. 1. ; D = 0. 1. ; E = 2. 0. ; F = 2. 1. ; G = 3. 0. ;
+SQ = (MANU 'QUA4' A B C D) ET (MANU 'QUA4' B E F C) ;
+ST = MANU 'TRI3' E G F ;
+L = MANU 'SEG2' A B ;
+V = CHAN 'QUAD' (SQ ET ST ET L) ;
+F = (COOR V 1) + (10. * (COOR V 2)) ;
+MO = MODE (ELEM V 'QUA8') 'MECANIQUE' 'ELASTIQUE' ;
+F1 = CHAN 'CHAM' F MO 'NOEUD' ;
+OPTI SORT 'med_quadra_plan.med' ;
+SORT 'MED' V F 'F' F1 'F_NOEUDS' ;
+FIN ;

@@ -1,0 +1,6 @@
+OPTI ECHO 0 ;
+OPTI DIME 2 ELEM SEG2 ; A = 0. 0. ; B = 10. 0. ; L = DROI 1 A B ;
+F = ('MANU' 'CHPO' A 2 'UX' 3. 'UY' 4.) ET ('MANU' 'CHPO' B 2 'UX' -4. 'UY' 3.) ;
+V = VECT F (MOTS 'QX' 'QY') ;
+MESS 'APRES' 1 ;
+FIN ;

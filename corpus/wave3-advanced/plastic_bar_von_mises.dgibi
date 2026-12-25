@@ -1,0 +1,55 @@
+* Plane stress von Mises bar, linear isotropic hardening.
+* Original case of the gibiane-rust project. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 2 'ELEM' 'QUA4' ;
+'OPTI' 'MODE' 'PLAN' 'CONT' ;
+LL = 1.0 ;
+HH = 0.1 ;
+EE = 210.E9 ;
+SY = 250.E6 ;
+HM = 10.E9 ;
+SS = 300.E6 ;
+P1 = 0. 0. ;
+P2 = LL 0. ;
+P3 = LL HH ;
+P4 = 0. HH ;
+LBO = 'DROI' 4 P1 P2 ;
+LRI = 'DROI' 1 P2 P3 ;
+LTO = 'DROI' 4 P3 P4 ;
+LLE = 'DROI' 1 P4 P1 ;
+SUR = 'DALL' LBO LRI LTO LLE ;
+MO1 = 'MODE' SUR 'MECANIQUE' 'ELASTIQUE' 'PLASTIQUE' 'ISOTROPE' ;
+* Traction curve, total strain: slope E, then E*H/(E+H).
+EY = SY '/' EE ;
+SM = 450.E6 ;
+EM = (SM '/' EE) '+' ((SM '-' SY) '/' HM) ;
+TRC = 'EVOL' 'MANU' 'EPSI' ('PROG' 0. EY EM)
+  'SIGM' ('PROG' 0. SY SM) ;
+MA1 = 'MATE' MO1 'YOUN' EE 'NU' 0.3 'TRAC' TRC ;
+CL1 = 'BLOQ' 'UX' LLE ;
+CL2 = 'BLOQ' 'UY' P1 ;
+FN = (SS '*' HH) '/' 2. ;
+FMX = ('FORC' 'FX' FN P2) 'ET' ('FORC' 'FX' FN P3) ;
+EV = 'EVOL' 'MANU' 'T' ('PROG' 0. 1.) 'F' ('PROG' 0. 1.) ;
+CHG = 'CHAR' 'MECA' FMX EV ;
+TAB = 'TABL' ;
+TAB . 'MODELE' = MO1 ;
+TAB . 'CARACTERISTIQUES' = MA1 ;
+TAB . 'BLOCAGES_MECANIQUES' = CL1 'ET' CL2 ;
+TAB . 'CHARGEMENT' = CHG ;
+TAB . 'TEMPS_CALCULES' = 'PROG' 0. 'PAS' 0.05 1. ;
+PASAPAS TAB ;
+NF = ('DIME' (TAB . 'TEMPS')) '-' 1 ;
+UF = TAB . 'DEPLACEMENTS' . NF ;
+UTIP = 'EXTR' UF 'UX' P2 ;
+EPI = TAB . 'DEFORMATIONS_INELASTIQUES' . NF ;
+EPP = 'MAXI' ('EXCO' EPI 'EPXX') ;
+EPT = UTIP '/' LL ;
+'MESS' 'GBM u_tip ='
+  ('CHAI' 'FORMAT' '(E23.15)' UTIP) ;
+'MESS' 'GBM eps_p ='
+  ('CHAI' 'FORMAT' '(E23.15)' EPP) ;
+'MESS' 'GBM eps_tot ='
+  ('CHAI' 'FORMAT' '(E23.15)' EPT) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

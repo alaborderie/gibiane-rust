@@ -1,0 +1,4 @@
+OPTI ECHO 0 DIME 3 ;
+A = 0. 0. 0. ; B = 1. 0. 0. ; C = 0. 1. 0. ; D = 0. 0. 1. ;
+OPTI TRAC 'e.svg' ; TRAC (MANU TET4 A B C D) ;
+FIN ;

@@ -1,0 +1,7 @@
+OPTI ECHO 0 ;
+OPTI DIME 2 ELEM SEG2 ; A = 0. 0. ; B = 10. 0. ; L = DROI 1 A B ;
+F = ('MANU' 'CHPO' A 2 'UX' 3. 'UY' 4.) ET ('MANU' 'CHPO' B 2 'UX' -4. 'UY' 3.) ;
+V = VECT F 0.5 (MOTS 'UX' 'UY') 'ROUG' ; W = (VECT F 'VERT') ET V ;
+MESS 'TYPE' (TYPE V) (TYPE W) ;
+OPTI TRAC 'SVG' 'FTRA' 'v.svg' ; TRAC (V ET (COUL V 'BLEU')) L ;
+FIN ;

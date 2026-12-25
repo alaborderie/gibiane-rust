@@ -1,0 +1,24 @@
+* gibiane-rust original case t_composed. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 2 'ELEM' 'SEG2' ;
+P1 = 0. 0. ;
+PM = 0.5 0. ;
+P2 = 1. 0. ;
+LIG = ('DROI' 1 P1 PM) 'ET' ('DROI' 1 PM P2) ;
+MOT = 'MODE' LIG 'THERMIQUE' 'ISOTROPE' 'BARR' ;
+MAT = 'MATE' MOT 'K' 1. 'SECT' 1. ;
+HELD = 'BLOQ' 'T' P1 ;
+OTHER = 'BLOQ' 'T' P1 ;
+FAR = 'BLOQ' 'T' P2 ;
+TAB = 'TABL' ;
+TAB . 'MODELE' = MOT ;
+TAB . 'CARACTERISTIQUES' = MAT ;
+TAB . 'BLOCAGES_THERMIQUES' = HELD 'ET' FAR ;
+TAB . 'CHARGEMENT' = ('CHAR' 'TIMP' (('DEPI' HELD 100.) 'ET' ('DEPI' FAR 20.)) ('EVOL' 'MANU' ('PROG' 0.000000E+00 1.000000E+00) ('PROG' 1.000000E+00 1.000000E+00))) ;
+TAB . 'TEMPS_CALCULES' = ('PROG' 1.000000E+00) ;
+PASAPAS TAB ;
+'MESS' 'GBM t1 =' ('CHAI' 'FORMAT' '(E23.15)' ('EXTR' (TAB . 'TEMPERATURES' . 1) 'T' P1)) ;
+'MESS' 'GBM t2 =' ('CHAI' 'FORMAT' '(E23.15)' ('EXTR' (TAB . 'TEMPERATURES' . 1) 'T' P2)) ;
+'MESS' 'GBM tm =' ('CHAI' 'FORMAT' '(E23.15)' ('EXTR' (TAB . 'TEMPERATURES' . 1) 'T' PM)) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

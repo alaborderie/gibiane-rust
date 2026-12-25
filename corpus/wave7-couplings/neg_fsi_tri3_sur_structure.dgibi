@@ -1,0 +1,18 @@
+OPTI ECHO 0 ;
+OPTI DIME 3 ELEM CUB8 ;
+A = 0. 0. 0. ; B = 1. 0. 0. ; C = 1. 1. 0. ; D = 0. 1. 0. ;
+E = 0. 0. 1. ; G = 1. 0. 1. ; H = 1. 1. 1. ; J = 0. 1. 1. ;
+V = ('MANU' 'PRI6' A B C E G H) ET ('MANU' 'PRI6' A C D E H J) ;
+PART = 'MANU' 'TRI3' E G H ; LID = PART ET ('MANU' 'TRI3' E H J) ;
+TOP = E 'PLUS' (0. 0. 1.) ; TG = G 'PLUS' (0. 0. 1.) ; TH = H 'PLUS' (0. 0. 1.) ; TJ = J 'PLUS' (0. 0. 1.) ;
+W = 'MANU' 'CUB8' E G H J TOP TG TH TJ ; MS = 'MODE' W 'MECANIQUE' 'ELASTIQUE' ;
+MF = 'MODE' V 'LIQUIDE' ; MR = 'MODE' LID 'LIQUIDE' 'RACCORD' ; MT = MF ET MR ET MS ;
+CT = ('MATE' (MF ET MR) RHO 1000.0 CSON 1500.0) ET ('MATE' MS YOUN 70000000000.0 NU 0.3 RHO 2700.0) ;
+K = 'RIGI' MT CT ; M = 'MASS' MT CT ;
+BZ = 'BLOQ' 'UZ' LID ; BH = ('BLOQ' 'UX' LID) ET ('BLOQ' 'UY' LID) ;
+BP = 'BLOQ' 'P' J ; BQ = 'BLOQ' 'P' PART ;
+KK = K ET BZ ET BH ET ('BLOQ' 'PI' A) ET BP ET BQ ;
+U = 'RESO' (('IMPE' KK 'RAID') ET ('IMPE' M 300. 'MASS')) ('DEPI' BP 24000.0) ;
+MESS 'REPO' (CHAI FORMAT '(E25.16)' (EXTR U 'P' J) (EXTR U 'P' E) (MAXI ('EXCO' ('RESU' ('REAC' BZ U)) 'FZ'))) ;
+MESS 'INTERDIT' 1 ;
+FIN ;

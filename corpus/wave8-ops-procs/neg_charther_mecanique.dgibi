@@ -1,0 +1,5 @@
+OPTI ECHO 0 ;
+OPTI DIME 1 ; P = POIN 0. ; Q = 'MANU' 'CHPO' P 1 'Q' 1. ; T = PROG 0. 1. ; E = EVOL 'MANU' T T ;
+C = CHARTHER ('MANU' 'CHPO' P 1 'FX' 1.) E ;
+MESS 'APRES' 1 ;
+FIN ;

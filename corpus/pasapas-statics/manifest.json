@@ -1,0 +1,3621 @@
+{
+ "schema_version": 1,
+ "corpus_version": "pasapas-statics-1",
+ "comparison_rule": "|a-b| <= atol + rtol*max(|a|,|b|)",
+ "tolerance_rationale": "Those of corpus/thermo-mechanical, fixed before the first run.",
+ "output_format": "GBM <metric> = <E23.15 real>; GBM_END when done",
+ "cases": [
+  {
+   "id": "r0_free_cold",
+   "path": "r0_free_cold.dgibi",
+   "sha256": "624410a25002455bbaa54777754f450d0ac5e3146d172de5b44527c7a9871c75",
+   "kind": "pasapas_statics",
+   "parameters": {
+    "case": {
+     "value": "r0_free_cold"
+    }
+   },
+   "references": {
+    "nmin0": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "E A ALPH (T0-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax0": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "E A ALPH (T0-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r0": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "E A ALPH (T0-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u0": {
+     "value": -0.00036,
+     "unit": "m",
+     "formula": "ALPH (T0-TREF) L",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "nmin1": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "E A ALPH (T0-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax1": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "E A ALPH (T0-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r1": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "E A ALPH (T0-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u1": {
+     "value": -0.00036,
+     "unit": "m",
+     "formula": "ALPH (T0-TREF) L",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    }
+   },
+   "expected_markers": [
+    "GBM nmin0 =",
+    "GBM nmax0 =",
+    "GBM r0 =",
+    "GBM u0 =",
+    "GBM nmin1 =",
+    "GBM nmax1 =",
+    "GBM r1 =",
+    "GBM u1 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "r0_free_hot",
+   "path": "r0_free_hot.dgibi",
+   "sha256": "18c79c60f7faef806b80afe8760d7d323afd024f1ec311c18da5a6d799ff39ed",
+   "kind": "pasapas_statics",
+   "parameters": {
+    "case": {
+     "value": "r0_free_hot"
+    }
+   },
+   "references": {
+    "nmin0": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "E A ALPH (T0-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax0": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "E A ALPH (T0-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r0": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "E A ALPH (T0-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u0": {
+     "value": 0.00048,
+     "unit": "m",
+     "formula": "ALPH (T0-TREF) L",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "nmin1": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "E A ALPH (T0-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax1": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "E A ALPH (T0-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r1": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "E A ALPH (T0-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u1": {
+     "value": 0.00048,
+     "unit": "m",
+     "formula": "ALPH (T0-TREF) L",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    }
+   },
+   "expected_markers": [
+    "GBM nmin0 =",
+    "GBM nmax0 =",
+    "GBM r0 =",
+    "GBM u0 =",
+    "GBM nmin1 =",
+    "GBM nmax1 =",
+    "GBM r1 =",
+    "GBM u1 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "r0_clamped_cold",
+   "path": "r0_clamped_cold.dgibi",
+   "sha256": "c587ed6b38ca1c2499a1a27181b7150c34b43121916658c9cfb78e5577acbc4a",
+   "kind": "pasapas_statics",
+   "parameters": {
+    "case": {
+     "value": "r0_clamped_cold"
+    }
+   },
+   "references": {
+    "nmin0": {
+     "value": 720000.0,
+     "unit": "N",
+     "formula": "E A ALPH (T0-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax0": {
+     "value": 720000.0,
+     "unit": "N",
+     "formula": "E A ALPH (T0-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r0": {
+     "value": -720000.0,
+     "unit": "N",
+     "formula": "E A ALPH (T0-TREF), at P1",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u0": {
+     "value": 0.0,
+     "unit": "m",
+     "formula": "ALPH (T0-TREF) L",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "nmin1": {
+     "value": 720000.0,
+     "unit": "N",
+     "formula": "E A ALPH (T0-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax1": {
+     "value": 720000.0,
+     "unit": "N",
+     "formula": "E A ALPH (T0-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r1": {
+     "value": -720000.0,
+     "unit": "N",
+     "formula": "E A ALPH (T0-TREF), at P1",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u1": {
+     "value": 0.0,
+     "unit": "m",
+     "formula": "ALPH (T0-TREF) L",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    }
+   },
+   "expected_markers": [
+    "GBM nmin0 =",
+    "GBM nmax0 =",
+    "GBM r0 =",
+    "GBM u0 =",
+    "GBM nmin1 =",
+    "GBM nmax1 =",
+    "GBM r1 =",
+    "GBM u1 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "r0_clamped_hot",
+   "path": "r0_clamped_hot.dgibi",
+   "sha256": "46bf569366429ba981662db33b3685947a00466bcb0725c19f42d16b7a013f6b",
+   "kind": "pasapas_statics",
+   "parameters": {
+    "case": {
+     "value": "r0_clamped_hot"
+    }
+   },
+   "references": {
+    "nmin0": {
+     "value": -960000.0,
+     "unit": "N",
+     "formula": "E A ALPH (T0-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax0": {
+     "value": -960000.0,
+     "unit": "N",
+     "formula": "E A ALPH (T0-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r0": {
+     "value": 960000.0,
+     "unit": "N",
+     "formula": "E A ALPH (T0-TREF), at P1",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u0": {
+     "value": 0.0,
+     "unit": "m",
+     "formula": "ALPH (T0-TREF) L",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "nmin1": {
+     "value": -960000.0,
+     "unit": "N",
+     "formula": "E A ALPH (T0-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax1": {
+     "value": -960000.0,
+     "unit": "N",
+     "formula": "E A ALPH (T0-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r1": {
+     "value": 960000.0,
+     "unit": "N",
+     "formula": "E A ALPH (T0-TREF), at P1",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u1": {
+     "value": 0.0,
+     "unit": "m",
+     "formula": "ALPH (T0-TREF) L",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    }
+   },
+   "expected_markers": [
+    "GBM nmin0 =",
+    "GBM nmax0 =",
+    "GBM r0 =",
+    "GBM u0 =",
+    "GBM nmin1 =",
+    "GBM nmax1 =",
+    "GBM r1 =",
+    "GBM u1 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "r0_force",
+   "path": "r0_force.dgibi",
+   "sha256": "da26942aad805ea44be4267ac7e3a71abc975ca8deb29640d6d565d704e8975d",
+   "kind": "pasapas_statics",
+   "parameters": {
+    "case": {
+     "value": "r0_force"
+    }
+   },
+   "references": {
+    "nmin0": {
+     "value": 200000.0,
+     "unit": "N",
+     "formula": "applied force",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax0": {
+     "value": 200000.0,
+     "unit": "N",
+     "formula": "applied force",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r0": {
+     "value": -200000.0,
+     "unit": "N",
+     "formula": "applied force",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u0": {
+     "value": 0.0001,
+     "unit": "m",
+     "formula": "F L / (E A)",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "nmin1": {
+     "value": 200000.0,
+     "unit": "N",
+     "formula": "applied force",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax1": {
+     "value": 200000.0,
+     "unit": "N",
+     "formula": "applied force",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r1": {
+     "value": -200000.0,
+     "unit": "N",
+     "formula": "applied force",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u1": {
+     "value": 0.0001,
+     "unit": "m",
+     "formula": "F L / (E A)",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    }
+   },
+   "expected_markers": [
+    "GBM nmin0 =",
+    "GBM nmax0 =",
+    "GBM r0 =",
+    "GBM u0 =",
+    "GBM nmin1 =",
+    "GBM nmax1 =",
+    "GBM r1 =",
+    "GBM u1 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "r0_given",
+   "path": "r0_given.dgibi",
+   "sha256": "a7299504176600a24eb485bf19eb046509953def9728c19a12d264a645d0c61e",
+   "kind": "pasapas_statics",
+   "parameters": {
+    "case": {
+     "value": "r0_given"
+    }
+   },
+   "references": {
+    "u0": {
+     "value": 0.0001,
+     "unit": "m",
+     "formula": "given",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "u1": {
+     "value": 0.00012,
+     "unit": "m",
+     "formula": "ALPH (T-TREF) L",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    }
+   },
+   "expected_markers": [
+    "GBM u0 =",
+    "GBM u1 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "r0_dynamic",
+   "path": "r0_dynamic.dgibi",
+   "sha256": "30baf0b3c287fa251e5129a7c6d8cd994131a8586e347eca261fa667f763d315",
+   "kind": "pasapas_statics",
+   "parameters": {
+    "case": {
+     "value": "r0_dynamic"
+    }
+   },
+   "references": {
+    "u0": {
+     "value": 0.0,
+     "unit": "m",
+     "formula": "at rest",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "a0": {
+     "value": -27692.30769230769,
+     "unit": "m/s2",
+     "formula": "-E A ALPH dT / (RHO A L / 3)",
+     "rtol": 1e-08,
+     "atol": 0.0002769230769230769
+    }
+   },
+   "expected_markers": [
+    "GBM u0 =",
+    "GBM a0 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "pl_uniform_n02",
+   "path": "pl_uniform_n02.dgibi",
+   "sha256": "78b5f57bef23c207ef085d28710fe0272e2acfa4390fb10faf9839c5d9f14005",
+   "kind": "pasapas_statics",
+   "parameters": {
+    "case": {
+     "value": "pl_uniform_n02"
+    }
+   },
+   "references": {
+    "nmin1": {
+     "value": -1200000.0000000002,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax1": {
+     "value": -1200000.0000000002,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r1": {
+     "value": -1200000.0000000002,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin2": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax2": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r2": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin3": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax3": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r3": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin4": {
+     "value": 900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax4": {
+     "value": 900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r4": {
+     "value": 900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin5": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax5": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r5": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin6": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax6": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r6": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin7": {
+     "value": -900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax7": {
+     "value": -900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r7": {
+     "value": -900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin8": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax8": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r8": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin9": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax9": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r9": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    }
+   },
+   "expected_markers": [
+    "GBM nmin1 =",
+    "GBM nmax1 =",
+    "GBM r1 =",
+    "GBM nmin2 =",
+    "GBM nmax2 =",
+    "GBM r2 =",
+    "GBM nmin3 =",
+    "GBM nmax3 =",
+    "GBM r3 =",
+    "GBM nmin4 =",
+    "GBM nmax4 =",
+    "GBM r4 =",
+    "GBM nmin5 =",
+    "GBM nmax5 =",
+    "GBM r5 =",
+    "GBM nmin6 =",
+    "GBM nmax6 =",
+    "GBM r6 =",
+    "GBM nmin7 =",
+    "GBM nmax7 =",
+    "GBM r7 =",
+    "GBM nmin8 =",
+    "GBM nmax8 =",
+    "GBM r8 =",
+    "GBM nmin9 =",
+    "GBM nmax9 =",
+    "GBM r9 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "pl_uniform_n03",
+   "path": "pl_uniform_n03.dgibi",
+   "sha256": "3b12c89656a434b72b97b4e1cbc9a14175637323deecade8ecca9fd6aebfe132",
+   "kind": "pasapas_statics",
+   "parameters": {
+    "case": {
+     "value": "pl_uniform_n03"
+    }
+   },
+   "references": {
+    "nmin1": {
+     "value": -1200000.0000000002,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax1": {
+     "value": -1200000.0000000002,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r1": {
+     "value": -1200000.0000000002,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin2": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax2": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r2": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin3": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax3": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r3": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin4": {
+     "value": 900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax4": {
+     "value": 900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r4": {
+     "value": 900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin5": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax5": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r5": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin6": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax6": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r6": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin7": {
+     "value": -900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax7": {
+     "value": -900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r7": {
+     "value": -900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin8": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax8": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r8": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin9": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax9": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r9": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    }
+   },
+   "expected_markers": [
+    "GBM nmin1 =",
+    "GBM nmax1 =",
+    "GBM r1 =",
+    "GBM nmin2 =",
+    "GBM nmax2 =",
+    "GBM r2 =",
+    "GBM nmin3 =",
+    "GBM nmax3 =",
+    "GBM r3 =",
+    "GBM nmin4 =",
+    "GBM nmax4 =",
+    "GBM r4 =",
+    "GBM nmin5 =",
+    "GBM nmax5 =",
+    "GBM r5 =",
+    "GBM nmin6 =",
+    "GBM nmax6 =",
+    "GBM r6 =",
+    "GBM nmin7 =",
+    "GBM nmax7 =",
+    "GBM r7 =",
+    "GBM nmin8 =",
+    "GBM nmax8 =",
+    "GBM r8 =",
+    "GBM nmin9 =",
+    "GBM nmax9 =",
+    "GBM r9 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "pl_uniform_n08",
+   "path": "pl_uniform_n08.dgibi",
+   "sha256": "877707ba7037b3c5bb8cd2ccf3a59d170b940fcbadd443518d3afd07e2ad773c",
+   "kind": "pasapas_statics",
+   "parameters": {
+    "case": {
+     "value": "pl_uniform_n08"
+    }
+   },
+   "references": {
+    "nmin1": {
+     "value": -1200000.0000000002,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax1": {
+     "value": -1200000.0000000002,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r1": {
+     "value": -1200000.0000000002,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin2": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax2": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r2": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin3": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax3": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r3": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin4": {
+     "value": 900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax4": {
+     "value": 900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r4": {
+     "value": 900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin5": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax5": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r5": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin6": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax6": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r6": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin7": {
+     "value": -900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax7": {
+     "value": -900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r7": {
+     "value": -900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin8": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax8": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r8": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin9": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax9": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r9": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    }
+   },
+   "expected_markers": [
+    "GBM nmin1 =",
+    "GBM nmax1 =",
+    "GBM r1 =",
+    "GBM nmin2 =",
+    "GBM nmax2 =",
+    "GBM r2 =",
+    "GBM nmin3 =",
+    "GBM nmax3 =",
+    "GBM r3 =",
+    "GBM nmin4 =",
+    "GBM nmax4 =",
+    "GBM r4 =",
+    "GBM nmin5 =",
+    "GBM nmax5 =",
+    "GBM r5 =",
+    "GBM nmin6 =",
+    "GBM nmax6 =",
+    "GBM r6 =",
+    "GBM nmin7 =",
+    "GBM nmax7 =",
+    "GBM r7 =",
+    "GBM nmin8 =",
+    "GBM nmax8 =",
+    "GBM r8 =",
+    "GBM nmin9 =",
+    "GBM nmax9 =",
+    "GBM r9 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "pl_uniform_n40",
+   "path": "pl_uniform_n40.dgibi",
+   "sha256": "40e3083c3c9fe958414d45bf18ef6953a9a31ccd31b0819ec5f20203bb2485b6",
+   "kind": "pasapas_statics",
+   "parameters": {
+    "case": {
+     "value": "pl_uniform_n40"
+    }
+   },
+   "references": {
+    "nmin1": {
+     "value": -1200000.0000000002,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax1": {
+     "value": -1200000.0000000002,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r1": {
+     "value": -1200000.0000000002,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin2": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax2": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r2": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin3": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax3": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r3": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin4": {
+     "value": 900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax4": {
+     "value": 900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r4": {
+     "value": 900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin5": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax5": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r5": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin6": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax6": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r6": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin7": {
+     "value": -900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax7": {
+     "value": -900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r7": {
+     "value": -900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin8": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax8": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r8": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin9": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax9": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r9": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    }
+   },
+   "expected_markers": [
+    "GBM nmin1 =",
+    "GBM nmax1 =",
+    "GBM r1 =",
+    "GBM nmin2 =",
+    "GBM nmax2 =",
+    "GBM r2 =",
+    "GBM nmin3 =",
+    "GBM nmax3 =",
+    "GBM r3 =",
+    "GBM nmin4 =",
+    "GBM nmax4 =",
+    "GBM r4 =",
+    "GBM nmin5 =",
+    "GBM nmax5 =",
+    "GBM r5 =",
+    "GBM nmin6 =",
+    "GBM nmax6 =",
+    "GBM r6 =",
+    "GBM nmin7 =",
+    "GBM nmax7 =",
+    "GBM r7 =",
+    "GBM nmin8 =",
+    "GBM nmax8 =",
+    "GBM r8 =",
+    "GBM nmin9 =",
+    "GBM nmax9 =",
+    "GBM r9 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "pl_gradient_n08",
+   "path": "pl_gradient_n08.dgibi",
+   "sha256": "64c6de658126767566447cf5e3c7eddd8fbffa9d7b62dfab818f1d9ef231f2c5",
+   "kind": "pasapas_statics",
+   "parameters": {
+    "case": {
+     "value": "pl_gradient_n08"
+    }
+   },
+   "references": {
+    "nmin1": {
+     "value": -1200000.0000000002,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax1": {
+     "value": -1200000.0000000002,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r1": {
+     "value": -1200000.0000000002,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin2": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax2": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r2": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin3": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax3": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r3": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin4": {
+     "value": 900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax4": {
+     "value": 900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r4": {
+     "value": 900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin5": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax5": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r5": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin6": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax6": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r6": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin7": {
+     "value": -900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax7": {
+     "value": -900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r7": {
+     "value": -900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin8": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax8": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r8": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin9": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax9": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r9": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    }
+   },
+   "expected_markers": [
+    "GBM nmin1 =",
+    "GBM nmax1 =",
+    "GBM r1 =",
+    "GBM nmin2 =",
+    "GBM nmax2 =",
+    "GBM r2 =",
+    "GBM nmin3 =",
+    "GBM nmax3 =",
+    "GBM r3 =",
+    "GBM nmin4 =",
+    "GBM nmax4 =",
+    "GBM r4 =",
+    "GBM nmin5 =",
+    "GBM nmax5 =",
+    "GBM r5 =",
+    "GBM nmin6 =",
+    "GBM nmax6 =",
+    "GBM r6 =",
+    "GBM nmin7 =",
+    "GBM nmax7 =",
+    "GBM r7 =",
+    "GBM nmin8 =",
+    "GBM nmax8 =",
+    "GBM r8 =",
+    "GBM nmin9 =",
+    "GBM nmax9 =",
+    "GBM r9 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "pl_spot_n08",
+   "path": "pl_spot_n08.dgibi",
+   "sha256": "69214866b0b164cd99c3ba6a15443f0533ef785cf2324c35677054c02afca456",
+   "kind": "pasapas_statics",
+   "parameters": {
+    "case": {
+     "value": "pl_spot_n08"
+    }
+   },
+   "references": {
+    "nmin1": {
+     "value": -1200000.0000000002,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax1": {
+     "value": -1200000.0000000002,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r1": {
+     "value": -1200000.0000000002,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin2": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax2": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r2": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin3": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax3": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r3": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin4": {
+     "value": 900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax4": {
+     "value": 900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r4": {
+     "value": 900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin5": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax5": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r5": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin6": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax6": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r6": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin7": {
+     "value": -900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax7": {
+     "value": -900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r7": {
+     "value": -900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin8": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax8": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r8": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin9": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax9": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r9": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    }
+   },
+   "expected_markers": [
+    "GBM nmin1 =",
+    "GBM nmax1 =",
+    "GBM r1 =",
+    "GBM nmin2 =",
+    "GBM nmax2 =",
+    "GBM r2 =",
+    "GBM nmin3 =",
+    "GBM nmax3 =",
+    "GBM r3 =",
+    "GBM nmin4 =",
+    "GBM nmax4 =",
+    "GBM r4 =",
+    "GBM nmin5 =",
+    "GBM nmax5 =",
+    "GBM r5 =",
+    "GBM nmin6 =",
+    "GBM nmax6 =",
+    "GBM r6 =",
+    "GBM nmin7 =",
+    "GBM nmax7 =",
+    "GBM r7 =",
+    "GBM nmin8 =",
+    "GBM nmax8 =",
+    "GBM r8 =",
+    "GBM nmin9 =",
+    "GBM nmax9 =",
+    "GBM r9 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "pl_gradient_n40",
+   "path": "pl_gradient_n40.dgibi",
+   "sha256": "969462955f1e26ebc6c0d5e2c4a8c34f906904876549bcee9e37725b9dfd16cc",
+   "kind": "pasapas_statics",
+   "parameters": {
+    "case": {
+     "value": "pl_gradient_n40"
+    }
+   },
+   "references": {
+    "nmin1": {
+     "value": -1200000.0000000002,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax1": {
+     "value": -1200000.0000000002,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r1": {
+     "value": -1200000.0000000002,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin2": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax2": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r2": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin3": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax3": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r3": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin4": {
+     "value": 900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax4": {
+     "value": 900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r4": {
+     "value": 900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin5": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax5": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r5": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin6": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax6": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r6": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin7": {
+     "value": -900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax7": {
+     "value": -900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r7": {
+     "value": -900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin8": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax8": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r8": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin9": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax9": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r9": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    }
+   },
+   "expected_markers": [
+    "GBM nmin1 =",
+    "GBM nmax1 =",
+    "GBM r1 =",
+    "GBM nmin2 =",
+    "GBM nmax2 =",
+    "GBM r2 =",
+    "GBM nmin3 =",
+    "GBM nmax3 =",
+    "GBM r3 =",
+    "GBM nmin4 =",
+    "GBM nmax4 =",
+    "GBM r4 =",
+    "GBM nmin5 =",
+    "GBM nmax5 =",
+    "GBM r5 =",
+    "GBM nmin6 =",
+    "GBM nmax6 =",
+    "GBM r6 =",
+    "GBM nmin7 =",
+    "GBM nmax7 =",
+    "GBM r7 =",
+    "GBM nmin8 =",
+    "GBM nmax8 =",
+    "GBM r8 =",
+    "GBM nmin9 =",
+    "GBM nmax9 =",
+    "GBM r9 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "pl_spot_n40",
+   "path": "pl_spot_n40.dgibi",
+   "sha256": "ca85549b4a89246be7cce14dbd4f0e74f6dd38254a7678c6608414887f1e1e69",
+   "kind": "pasapas_statics",
+   "parameters": {
+    "case": {
+     "value": "pl_spot_n40"
+    }
+   },
+   "references": {
+    "nmin1": {
+     "value": -1200000.0000000002,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax1": {
+     "value": -1200000.0000000002,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r1": {
+     "value": -1200000.0000000002,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin2": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax2": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r2": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin3": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax3": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r3": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin4": {
+     "value": 900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax4": {
+     "value": 900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r4": {
+     "value": 900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin5": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax5": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r5": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin6": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax6": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r6": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin7": {
+     "value": -900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax7": {
+     "value": -900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r7": {
+     "value": -900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin8": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax8": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r8": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin9": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax9": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r9": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    }
+   },
+   "expected_markers": [
+    "GBM nmin1 =",
+    "GBM nmax1 =",
+    "GBM r1 =",
+    "GBM nmin2 =",
+    "GBM nmax2 =",
+    "GBM r2 =",
+    "GBM nmin3 =",
+    "GBM nmax3 =",
+    "GBM r3 =",
+    "GBM nmin4 =",
+    "GBM nmax4 =",
+    "GBM r4 =",
+    "GBM nmin5 =",
+    "GBM nmax5 =",
+    "GBM r5 =",
+    "GBM nmin6 =",
+    "GBM nmax6 =",
+    "GBM r6 =",
+    "GBM nmin7 =",
+    "GBM nmax7 =",
+    "GBM r7 =",
+    "GBM nmin8 =",
+    "GBM nmax8 =",
+    "GBM r8 =",
+    "GBM nmin9 =",
+    "GBM nmax9 =",
+    "GBM r9 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "pl_spot_n08_sub4",
+   "path": "pl_spot_n08_sub4.dgibi",
+   "sha256": "7968be4a937f608cfeb739046efaad356ea6ff937d8a4e7caae01c0d8aeaebcd",
+   "kind": "pasapas_statics",
+   "parameters": {
+    "case": {
+     "value": "pl_spot_n08_sub4"
+    }
+   },
+   "references": {
+    "nmin4": {
+     "value": -1200000.0000000002,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax4": {
+     "value": -1200000.0000000002,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r4": {
+     "value": -1200000.0000000002,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin8": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax8": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r8": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin12": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax12": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r12": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin16": {
+     "value": 899999.9999999998,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax16": {
+     "value": 899999.9999999998,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r16": {
+     "value": 899999.9999999998,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin20": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax20": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r20": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin24": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax24": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r24": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin28": {
+     "value": -900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax28": {
+     "value": -900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r28": {
+     "value": -900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin32": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax32": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r32": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin36": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax36": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r36": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    }
+   },
+   "expected_markers": [
+    "GBM nmin4 =",
+    "GBM nmax4 =",
+    "GBM r4 =",
+    "GBM nmin8 =",
+    "GBM nmax8 =",
+    "GBM r8 =",
+    "GBM nmin12 =",
+    "GBM nmax12 =",
+    "GBM r12 =",
+    "GBM nmin16 =",
+    "GBM nmax16 =",
+    "GBM r16 =",
+    "GBM nmin20 =",
+    "GBM nmax20 =",
+    "GBM r20 =",
+    "GBM nmin24 =",
+    "GBM nmax24 =",
+    "GBM r24 =",
+    "GBM nmin28 =",
+    "GBM nmax28 =",
+    "GBM r28 =",
+    "GBM nmin32 =",
+    "GBM nmax32 =",
+    "GBM r32 =",
+    "GBM nmin36 =",
+    "GBM nmax36 =",
+    "GBM r36 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "pl_stretched_n04",
+   "path": "pl_stretched_n04.dgibi",
+   "sha256": "a387aa2834995ab97fe2ec28bdd2f004a83e46e46161e8d4a7a764c9e5a3b9e6",
+   "kind": "pasapas_statics",
+   "parameters": {
+    "case": {
+     "value": "pl_stretched_n04"
+    }
+   },
+   "references": {
+    "nmin1": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax1": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r1": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin2": {
+     "value": 500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax2": {
+     "value": 500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r2": {
+     "value": 500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmin3": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax3": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r3": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    }
+   },
+   "expected_markers": [
+    "GBM nmin1 =",
+    "GBM nmax1 =",
+    "GBM r1 =",
+    "GBM nmin2 =",
+    "GBM nmax2 =",
+    "GBM r2 =",
+    "GBM nmin3 =",
+    "GBM nmax3 =",
+    "GBM r3 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "pl_pushed_n04",
+   "path": "pl_pushed_n04.dgibi",
+   "sha256": "24c5d119a01b2107b5bde72ce347a8daa4313c1831ca34b656b98298aef7bbbd",
+   "kind": "pasapas_statics",
+   "parameters": {
+    "case": {
+     "value": "pl_pushed_n04"
+    }
+   },
+   "references": {
+    "nmin2": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax2": {
+     "value": -299999.99999999994,
+     "unit": "N",
+     "formula": "balance of the middle node",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r2": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    }
+   },
+   "expected_markers": [
+    "GBM nmin2 =",
+    "GBM nmax2 =",
+    "GBM r2 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "depi_mixed_n01",
+   "path": "depi_mixed_n01.dgibi",
+   "sha256": "16f111cb7c0ed9ab3c573ba8b6296786a725c3fcd035c1c2c19fa4f737b8da0c",
+   "kind": "pasapas_statics",
+   "parameters": {
+    "case": {
+     "value": "depi_mixed_n01"
+    }
+   },
+   "references": {
+    "nmin0": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax0": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r0": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u0": {
+     "value": 0.0,
+     "unit": "m",
+     "formula": "imposed",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "nmin1": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax1": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r1": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u1": {
+     "value": 0.0,
+     "unit": "m",
+     "formula": "imposed",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "nmin2": {
+     "value": -700000.0000000006,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax2": {
+     "value": -700000.0000000006,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r2": {
+     "value": -700000.0000000006,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u2": {
+     "value": 0.001,
+     "unit": "m",
+     "formula": "imposed",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    }
+   },
+   "expected_markers": [
+    "GBM nmin0 =",
+    "GBM nmax0 =",
+    "GBM r0 =",
+    "GBM u0 =",
+    "GBM nmin1 =",
+    "GBM nmax1 =",
+    "GBM r1 =",
+    "GBM u1 =",
+    "GBM nmin2 =",
+    "GBM nmax2 =",
+    "GBM r2 =",
+    "GBM u2 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "depi_mixed_n02",
+   "path": "depi_mixed_n02.dgibi",
+   "sha256": "902812d8395c98456772dcf254643a7285575373d452c831636996ebe9a89076",
+   "kind": "pasapas_statics",
+   "parameters": {
+    "case": {
+     "value": "depi_mixed_n02"
+    }
+   },
+   "references": {
+    "nmin0": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax0": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r0": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u0": {
+     "value": 0.0,
+     "unit": "m",
+     "formula": "imposed",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "nmin1": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax1": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r1": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u1": {
+     "value": 0.0,
+     "unit": "m",
+     "formula": "imposed",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "nmin2": {
+     "value": -700000.0000000006,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax2": {
+     "value": -700000.0000000006,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r2": {
+     "value": -700000.0000000006,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u2": {
+     "value": 0.001,
+     "unit": "m",
+     "formula": "imposed",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    }
+   },
+   "expected_markers": [
+    "GBM nmin0 =",
+    "GBM nmax0 =",
+    "GBM r0 =",
+    "GBM u0 =",
+    "GBM nmin1 =",
+    "GBM nmax1 =",
+    "GBM r1 =",
+    "GBM u1 =",
+    "GBM nmin2 =",
+    "GBM nmax2 =",
+    "GBM r2 =",
+    "GBM u2 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "depi_mixed_n04",
+   "path": "depi_mixed_n04.dgibi",
+   "sha256": "867c86fc7eea71a558d3739af482b6f26bd2d18d7afcc37a80c946bfaf242d12",
+   "kind": "pasapas_statics",
+   "parameters": {
+    "case": {
+     "value": "depi_mixed_n04"
+    }
+   },
+   "references": {
+    "nmin0": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax0": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r0": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u0": {
+     "value": 0.0,
+     "unit": "m",
+     "formula": "imposed",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "nmin1": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax1": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r1": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u1": {
+     "value": 0.0,
+     "unit": "m",
+     "formula": "imposed",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "nmin2": {
+     "value": -700000.0000000006,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax2": {
+     "value": -700000.0000000006,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r2": {
+     "value": -700000.0000000006,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u2": {
+     "value": 0.001,
+     "unit": "m",
+     "formula": "imposed",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    }
+   },
+   "expected_markers": [
+    "GBM nmin0 =",
+    "GBM nmax0 =",
+    "GBM r0 =",
+    "GBM u0 =",
+    "GBM nmin1 =",
+    "GBM nmax1 =",
+    "GBM r1 =",
+    "GBM u1 =",
+    "GBM nmin2 =",
+    "GBM nmax2 =",
+    "GBM r2 =",
+    "GBM u2 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "depi_first_step_n02",
+   "path": "depi_first_step_n02.dgibi",
+   "sha256": "313797d4424ed20e92bcf789e097d4bff20b343fc64a75dada037b702da9e4bf",
+   "kind": "pasapas_statics",
+   "parameters": {
+    "case": {
+     "value": "depi_first_step_n02"
+    }
+   },
+   "references": {
+    "nmin0": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax0": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r0": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u0": {
+     "value": 0.0,
+     "unit": "m",
+     "formula": "imposed",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "nmin1": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax1": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r1": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u1": {
+     "value": -0.0005,
+     "unit": "m",
+     "formula": "imposed",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "nmin2": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax2": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r2": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u2": {
+     "value": -0.001,
+     "unit": "m",
+     "formula": "imposed",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "nmin3": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax3": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r3": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u3": {
+     "value": 0.001,
+     "unit": "m",
+     "formula": "imposed",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    }
+   },
+   "expected_markers": [
+    "GBM nmin0 =",
+    "GBM nmax0 =",
+    "GBM r0 =",
+    "GBM u0 =",
+    "GBM nmin1 =",
+    "GBM nmax1 =",
+    "GBM r1 =",
+    "GBM u1 =",
+    "GBM nmin2 =",
+    "GBM nmax2 =",
+    "GBM r2 =",
+    "GBM u2 =",
+    "GBM nmin3 =",
+    "GBM nmax3 =",
+    "GBM r3 =",
+    "GBM u3 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "depi_cycle_n04",
+   "path": "depi_cycle_n04.dgibi",
+   "sha256": "a41292f566d31d80eb29efb8c852d94f1465d6d8830b83015c88114facf000c5",
+   "kind": "pasapas_statics",
+   "parameters": {
+    "case": {
+     "value": "depi_cycle_n04"
+    }
+   },
+   "references": {
+    "nmin0": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax0": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r0": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u0": {
+     "value": 0.0,
+     "unit": "m",
+     "formula": "imposed",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "nmin1": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax1": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r1": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u1": {
+     "value": 0.002,
+     "unit": "m",
+     "formula": "imposed",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "nmin2": {
+     "value": 500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax2": {
+     "value": 500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r2": {
+     "value": 500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u2": {
+     "value": 0.0015,
+     "unit": "m",
+     "formula": "imposed",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "nmin3": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax3": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r3": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u3": {
+     "value": 0.0025,
+     "unit": "m",
+     "formula": "imposed",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "nmin4": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax4": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r4": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u4": {
+     "value": -0.002,
+     "unit": "m",
+     "formula": "imposed",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "nmin5": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax5": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r5": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u5": {
+     "value": 0.0,
+     "unit": "m",
+     "formula": "imposed",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    }
+   },
+   "expected_markers": [
+    "GBM nmin0 =",
+    "GBM nmax0 =",
+    "GBM r0 =",
+    "GBM u0 =",
+    "GBM nmin1 =",
+    "GBM nmax1 =",
+    "GBM r1 =",
+    "GBM u1 =",
+    "GBM nmin2 =",
+    "GBM nmax2 =",
+    "GBM r2 =",
+    "GBM u2 =",
+    "GBM nmin3 =",
+    "GBM nmax3 =",
+    "GBM r3 =",
+    "GBM u3 =",
+    "GBM nmin4 =",
+    "GBM nmax4 =",
+    "GBM r4 =",
+    "GBM u4 =",
+    "GBM nmin5 =",
+    "GBM nmax5 =",
+    "GBM r5 =",
+    "GBM u5 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "depi_at_yield_n04",
+   "path": "depi_at_yield_n04.dgibi",
+   "sha256": "508d8715930ad25ce6fa4e3e755f6f0deec9ac7058a0dc3eeccfd5b40ed11750",
+   "kind": "pasapas_statics",
+   "parameters": {
+    "case": {
+     "value": "depi_at_yield_n04"
+    }
+   },
+   "references": {
+    "nmin0": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax0": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r0": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u0": {
+     "value": 0.0,
+     "unit": "m",
+     "formula": "imposed",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "nmin1": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax1": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r1": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u1": {
+     "value": 0.00075,
+     "unit": "m",
+     "formula": "imposed",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "nmin2": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax2": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r2": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u2": {
+     "value": 0.00075,
+     "unit": "m",
+     "formula": "imposed",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    }
+   },
+   "expected_markers": [
+    "GBM nmin0 =",
+    "GBM nmax0 =",
+    "GBM r0 =",
+    "GBM u0 =",
+    "GBM nmin1 =",
+    "GBM nmax1 =",
+    "GBM r1 =",
+    "GBM u1 =",
+    "GBM nmin2 =",
+    "GBM nmax2 =",
+    "GBM r2 =",
+    "GBM u2 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "depi_middle_limit_n04",
+   "path": "depi_middle_limit_n04.dgibi",
+   "sha256": "2ba1e921d7e5dbc4b8a3de7338fe0f0ecc301707164a8a9b69fb11b4063a6d40",
+   "kind": "pasapas_statics",
+   "parameters": {
+    "case": {
+     "value": "depi_middle_limit_n04"
+    }
+   },
+   "references": {
+    "u2": {
+     "value": 0.001,
+     "unit": "m",
+     "formula": "imposed",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "nmin2": {
+     "value": 1299999.9999999995,
+     "unit": "N",
+     "formula": "1D return mapping, left half",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "nmax2": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "applied force",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r2": {
+     "value": -1299999.9999999995,
+     "unit": "N",
+     "formula": "at P1",
+     "rtol": 1e-08,
+     "atol": 0.024
+    }
+   },
+   "expected_markers": [
+    "GBM u2 =",
+    "GBM nmin2 =",
+    "GBM nmax2 =",
+    "GBM r2 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "neg_pulled_n02",
+   "path": "neg_pulled_n02.dgibi",
+   "sha256": "497658c29f5c145327a41dead41f7cd0559b5f1155920a9312214e82e1224fca",
+   "expected_error": true,
+   "error_category": "no_equilibrium",
+   "engine_diagnostic": {
+    "contains": [
+     "VALEUR",
+     "pas de convergence"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_pulled_n08",
+   "path": "neg_pulled_n08.dgibi",
+   "sha256": "3ffe895b38aa7139feaacafbdd5512c1e58d8de297f3d078905a45e6faaefccd",
+   "expected_error": true,
+   "error_category": "no_equilibrium",
+   "engine_diagnostic": {
+    "contains": [
+     "VALEUR",
+     "pas de convergence"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_pushed_n04",
+   "path": "neg_pushed_n04.dgibi",
+   "sha256": "c5cf5e642763821402e25ca03378ffc9feb62f4f295d0dd231cc74ce33b6bf66",
+   "expected_error": true,
+   "error_category": "no_equilibrium",
+   "engine_diagnostic": {
+    "contains": [
+     "VALEUR",
+     "pas de convergence"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_depi_over_limit_n04",
+   "path": "neg_depi_over_limit_n04.dgibi",
+   "sha256": "72024b055d31d180f702587a511bf2cd33b142d1dce5eb44970bf9d4998f8d54",
+   "expected_error": true,
+   "error_category": "no_equilibrium",
+   "engine_diagnostic": {
+    "contains": [
+     "VALEUR",
+     "pas de convergence"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_r0_collapse",
+   "path": "neg_r0_collapse.dgibi",
+   "sha256": "d736667cb317136d85cddfc602dc2ce51ba039715d0ee358cf554fe71f3b8713",
+   "expected_error": true,
+   "error_category": "no_equilibrium",
+   "engine_diagnostic": {
+    "contains": [
+     "VALEUR",
+     "premier instant"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_r0_mechanism",
+   "path": "neg_r0_mechanism.dgibi",
+   "sha256": "6ece96c890cf46d684e1c243b07c496943f941f421244a4775f289e8eb6e8513",
+   "expected_error": true,
+   "error_category": "no_equilibrium",
+   "engine_diagnostic": {
+    "contains": [
+     "MATRICE SINGULIERE",
+     "premier instant"
+    ],
+    "demonstrates_category": true
+   }
+  }
+ ]
+}

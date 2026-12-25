@@ -1,0 +1,10 @@
+* wave8 neg_ksig_no_stress: original, clean-room.
+OPTI ECHO 0 ;
+OPTI DIME 2 ELEM SEG2 MODE PLAN CONT ;
+A = 0. 0. ; B = 1.0 0. ; L = DROI 2 A B ;
+MO = MODE L MECANIQUE ELASTIQUE COQ2 ;
+MA = MATE MO YOUN 200000000000.0 NU 0.3 EPAI 0.02 ;
+K = RIGI MO MA ;
+U = RESO (K ET (BLOQ UX UY RZ A)) (FORC FX -1. B) ;
+KS = KSIG MO (EPSI MO U) MA ;
+FIN ;

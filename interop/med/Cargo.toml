@@ -1,0 +1,26 @@
+# A workspace of its own: Cargo wants every locked package at hand, even an
+# unused optional one, so an HDF5 dependency in the main workspace would break
+# its offline build.
+[workspace]
+
+[package]
+name = "gibiane-med"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[dependencies]
+gibiane-core = { path = "../../crates/gibiane-core" }
+gibiane-interp = { path = "../../crates/gibiane-interp" }
+gibiane-cli = { path = "../../crates/gibiane-cli" }
+hdf5 = { package = "hdf5-metno", version = "=0.15.5" }
+
+[profile.dev]
+debug = "line-tables-only"
+opt-level = 1
+
+[profile.release]
+strip = true

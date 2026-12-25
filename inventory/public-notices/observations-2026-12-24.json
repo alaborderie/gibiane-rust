@@ -1,0 +1,198 @@
+{
+ "schema_version": 1,
+ "observed_on": "2026-12-24",
+ "channel": "search-engine result links (Claude WebSearch tool, US); no result page was opened",
+ "direct_requests": [
+  {
+   "url": "https://www-cast3m.cea.fr/robots.txt",
+   "method": "GET",
+   "client": "curl, default headers",
+   "http_status": 403,
+   "body_sha256": "5b13fb5957b84ef7bb9d0b6cd509c947ff6a37d67efdac2b896ddd3b908aad10",
+   "observed_at": "2026-12-24T21:08:21Z"
+  }
+ ],
+ "queries": [
+  {
+   "id": "q01",
+   "mode": "standard",
+   "restricted_to": null,
+   "query": "Cast3M notices opérateurs procédures index Gibiane liste des notices",
+   "links": [
+    "https://www-cast3m.cea.fr/data/notice/noti.notice"
+   ]
+  },
+  {
+   "id": "q02",
+   "mode": "extended",
+   "restricted_to": null,
+   "query": "Cast3M documentation \"notices\" operators and procedures index www-cast3m.cea.fr page=notices",
+   "links": [
+    "https://www-cast3m.cea.fr/index.php?page=notices_classees",
+    "https://www-cast3m.cea.fr/index.php?notice=INTK&page=notices",
+    "https://www-cast3m.cea.fr/index.php?page=notices&notice=LIRE",
+    "http://www-cast3m.cea.fr/index.php?page=notices&notice=inde",
+    "https://www-cast3m.cea.fr/index.php?page=notices&notice=aide"
+   ]
+  },
+  {
+   "id": "q03",
+   "mode": "standard",
+   "restricted_to": "www-cast3m.cea.fr",
+   "query": "Cast3M notice RESO RIGI BLOQ DEPI operator manual page",
+   "links": [
+    "https://www-cast3m.cea.fr/index.php?notice=BLOQ&page=notices",
+    "https://www-cast3m.cea.fr/index.php?page=notices&notice=depi",
+    "https://www-cast3m.cea.fr/index.php?notice=BLOQ&page=notices_classees",
+    "https://www-cast3m.cea.fr/index.php?page=notices_classees&notice=reso",
+    "https://www-cast3m.cea.fr/index.php?page=notices&notice=reso",
+    "https://www-cast3m.cea.fr/index.php?notice=pjba&page=notices_classees"
+   ]
+  },
+  {
+   "id": "q04",
+   "mode": "standard",
+   "restricted_to": "www-cast3m.cea.fr",
+   "query": "Cast3M notice PASAPAS procédure index.php?page=notices&notice=PASAPAS",
+   "links": [
+    "https://www-cast3m.cea.fr/index.php?notice=UNPAS&page=notices",
+    "https://www-cast3m.cea.fr/index.php?notice=char&page=notices",
+    "https://www-cast3m.cea.fr/index.php?notice=unpas&page=notices_classees",
+    "https://www-cast3m.cea.fr/index.php?notice=PHASAGE&page=notices",
+    "https://www-cast3m.cea.fr/index.php?page=notices&notice=PAS_MODL",
+    "https://www-cast3m.cea.fr/index.php?notice=pas_epth&page=notices_classees",
+    "https://www-cast3m.cea.fr/index.php?notice=PECHE&page=notices",
+    "https://www-cast3m.cea.fr/index.php?page=notices_classees&notice=phasage",
+    "https://www-cast3m.cea.fr/index.php?notice=DUPONT2&page=notices"
+   ]
+  },
+  {
+   "id": "q05",
+   "mode": "standard",
+   "restricted_to": "www-cast3m.cea.fr",
+   "query": "Cast3M notice maillage DROIT CERCLE DALLER SURFACE VOLUME TRANSLATION",
+   "links": [
+    "https://www-cast3m.cea.fr/index.php?notice=volu&page=notices",
+    "https://www-cast3m.cea.fr/index.php?notice=volu&page=notices_classees",
+    "https://www-cast3m.cea.fr/index.php?notice=pave&page=notices",
+    "https://www-cast3m.cea.fr/index.php?page=notices&notice=gene",
+    "https://www-cast3m.cea.fr/index.php?notice=tran&page=notices_classees",
+    "http://www-cast3m.cea.fr/index.php?notice=pave&page=notices_classees"
+   ]
+  },
+  {
+   "id": "q06",
+   "mode": "standard",
+   "restricted_to": null,
+   "query": "\"Liste des opérateurs et procédures de Cast3M\" Charras",
+   "links": []
+  },
+  {
+   "id": "q07",
+   "mode": "standard",
+   "restricted_to": "www-cast3m.cea.fr",
+   "query": "Cast3M notice LIRE SORT SAUV REST EXCE ACQU entrée sortie",
+   "links": [
+    "https://www-cast3m.cea.fr/index.php?page=notices&notice=SORT",
+    "https://www-cast3m.cea.fr/index.php?page=notices_classees&notice=sort",
+    "https://www-cast3m.cea.fr/index.php?page=notices_classees",
+    "https://www-cast3m.cea.fr/index.php?page=notices_classees&notice=sauv",
+    "https://www-cast3m.cea.fr/index.php?page=notices&notice=acqu"
+   ]
+  },
+  {
+   "id": "q08",
+   "mode": "standard",
+   "restricted_to": "www-cast3m.cea.fr",
+   "query": "Cast3M notice TRAC DESS DEFO VECT visualisation",
+   "links": [
+    "https://www-cast3m.cea.fr/index.php?page=notices&notice=trac",
+    "https://www-cast3m.cea.fr/index.php?notice=TRAC&page=notices",
+    "https://www-cast3m.cea.fr/index.php?page=notices&notice=DEFO",
+    "https://www-cast3m.cea.fr/index.php?notice=defo&page=notices",
+    "https://www-cast3m.cea.fr/index.php?page=procedures&procedure=postvibr",
+    "https://www-cast3m.cea.fr/index.php?page=notices&notice=EXPLORER",
+    "https://www-cast3m.cea.fr/index.php?page=notices_classees&notice=TRAC"
+   ]
+  },
+  {
+   "id": "q09",
+   "mode": "standard",
+   "restricted_to": "www-cast3m.cea.fr",
+   "query": "Cast3M notice MODE MATE SIGM EPSI BSIG modèle matériau",
+   "links": [
+    "https://www-cast3m.cea.fr/index.php?page=notices_classees&notice=mate",
+    "https://www-cast3m.cea.fr/index.php?page=notices&notice=mate",
+    "https://www-cast3m.cea.fr/index.php?page=notices&notice=MODE",
+    "https://www-cast3m.cea.fr/index.php?amp=&notice=PASAPAS&page=notices",
+    "https://www-cast3m.cea.fr/index.php?page=notices&notice=MECA"
+   ]
+  },
+  {
+   "id": "q10",
+   "mode": "standard",
+   "restricted_to": "www-cast3m.cea.fr",
+   "query": "Cast3M notice COND CAPA CONV RAYO FLUX SOUR thermique",
+   "links": [
+    "https://www-cast3m.cea.fr/index.php?notice=conv&page=notices",
+    "https://www-cast3m.cea.fr/index.php?page=notices&notice=cond",
+    "https://www-cast3m.cea.fr/index.php?page=notices&notice=SOUR",
+    "https://www-cast3m.cea.fr/index.php?amp=&notice=PASAPAS&page=notices",
+    "https://www-cast3m.cea.fr/index.php?page=procedures&procedure=transnon",
+    "http://www-cast3m.cea.fr/index.php?page=notices_classees&notice=conv"
+   ]
+  },
+  {
+   "id": "q11",
+   "mode": "standard",
+   "restricted_to": "www-cast3m.cea.fr",
+   "query": "Cast3M notice VIBR DYNE MASS AMOR modes propres",
+   "links": [
+    "https://www-cast3m.cea.fr/index.php?page=notices&notice=VIBR",
+    "https://www-cast3m.cea.fr/index.php?notice=vibr&page=notices_classees",
+    "https://www-cast3m.cea.fr/index.php?notice=VIBC&page=notices",
+    "https://www-cast3m.cea.fr/index.php?notice=campbell&page=notices_classees",
+    "https://www-cast3m.cea.fr/index.php?notice=campbell&page=notices"
+   ]
+  },
+  {
+   "id": "q12",
+   "mode": "standard",
+   "restricted_to": "www-cast3m.cea.fr",
+   "query": "Cast3M notice SI SINON REPETER DEBPROC FINPROC MESS LISTE langage Gibiane",
+   "links": [
+    "https://www-cast3m.cea.fr/index.php?page=procedures&procedure=matoutil",
+    "https://www-cast3m.cea.fr/index.php?page=procedures&procedure=ajuste"
+   ]
+  },
+  {
+   "id": "q13",
+   "mode": "standard",
+   "restricted_to": "www-cast3m.cea.fr",
+   "query": "Cast3M notice PROG EVOL TABLE EXTR EXCO REDU CHAN champ opérateur",
+   "links": [
+    "https://www-cast3m.cea.fr/index.php?page=notices_classees&notice=exco",
+    "https://www-cast3m.cea.fr/index.php?page=notices&notice=EXCO",
+    "https://www-cast3m.cea.fr/index.php?page=notices&notice=prog",
+    "https://www-cast3m.cea.fr/index.php?notice=chan&page=notices",
+    "http://www-cast3m.cea.fr/index.php?page=notices_classees&notice=chan",
+    "https://www-cast3m.cea.fr/index.php?page=notices&notice=dess"
+   ]
+  },
+  {
+   "id": "q14",
+   "mode": "standard",
+   "restricted_to": "www-cast3m.cea.fr",
+   "query": "Cast3M procédure CHARTHER G_THETA EXCEL1 DECONV PRECONT DYNAMIC notice",
+   "links": [
+    "https://www-cast3m.cea.fr/index.php?page=notices&notice=G_THETA",
+    "https://www-cast3m.cea.fr/index.php?page=notices&notice=G_THETA1",
+    "https://www-cast3m.cea.fr/index.php?notice=DECONV&page=notices",
+    "https://www-cast3m.cea.fr/index.php?notice=charther&page=notices",
+    "https://www-cast3m.cea.fr/index.php?page=notices&notice=DYNAMIC",
+    "https://www-cast3m.cea.fr/index.php?amp=&notice=PASAPAS&page=notices",
+    "https://www-cast3m.cea.fr/index.php?page=notices&notice=CH_THETA"
+   ]
+  }
+ ]
+}

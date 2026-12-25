@@ -1,0 +1,9 @@
+OPTI ECHO 0 ;
+E = EVOL MANU 'X' (PROG 0. 1. 4.) 'Y' (PROG 0. 2. 1.) ;
+OPTI TRAC 'g.svg' ; DESS E ;
+OPTI TRAC 'g.ps' ; DESS E ;
+OPTI TRAC 'g.png' ; DESS E ;
+OPTI TRAC 'h.svg' ; DESS (EVOL MANU (PROG 0. 1.) (PROG 2.E20 2.E20)) ;
+OPTI TRAC 'o.svg' ; DESS (EVOL MANU (PROG (-1.E308) 1.E308) (PROG 0. 1.)) ;
+OPTI TRAC 'one.svg' ; DESS (EVOL MANU (PROG 3.) (PROG 5.)) ;
+FIN ;

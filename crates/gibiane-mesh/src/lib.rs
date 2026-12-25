@@ -1,0 +1,26 @@
+//! Mesh construction, selection and transformation.
+
+mod build;
+mod generate;
+mod measure;
+mod select;
+mod topology;
+mod transform;
+
+pub use build::{Grading, Style, arc, close_or_extend, line, ruled, surface, translate_line};
+pub use generate::{Path, revolve_line, rotation, sweep_surface, swept_elements, transition, triangulate};
+pub use measure::{Target, centroid, projection, simplices};
+pub use select::{
+    Surface, boundary, closest, containing, element, elements_of_color, elements_of_kind, end_points,
+    lying_on, on_surface, polyline, segment_between, select_elements,
+};
+pub use topology::{area_vector, difference, envelope, intersection, orient, signed_volume};
+pub use transform::{
+    change_kind, eliminate, mapped, points_of, reverse, to_lines, to_points, transformed, unite, with_color,
+};
+
+use gibiane_core::{Error, ErrorKind};
+
+pub(crate) fn mesh_error(message: impl Into<String>) -> Error {
+    Error::new(ErrorKind::Mesh, message)
+}

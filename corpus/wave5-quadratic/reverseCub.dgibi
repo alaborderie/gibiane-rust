@@ -1,0 +1,14 @@
+OPTI DIME 3 ECHO 0 ;
+A = 0. 0. 0. ; B = 1. 0. 0. ; C = 1. 1. 0. ; D = 0. 1. 0. ;
+E = 0. 0. 1. ; F = 1. 0. 1. ; G = 1. 1. 1. ; H = 0. 1. 1. ;
+I = 0. 0. 2. ; J = 1. 0. 2. ; L = 1. 1. 2. ; P = 0. 1. 2. ;
+V1 = MANU CUB8 A B C D E F G H ; V2 = MANU CUB8 E F G H I J L P ;
+Q1 = CHAN QUAD V1 ; V = CHAN QUAD (Q1 ET V2) ; W = CHAN QUAD (V1 ET V2) ;
+MESS 'MIXTE' (NBNO V) (NBEL (ENVE V)) 'TEMOIN' (NBNO W) (NBEL (ENVE W)) ;
+MO = MODE V THERMIQUE ; MA = MATE MO 'K' 1. ;
+F0 = POIN V PLAN A B C 1.E-6 ; F1 = POIN V PLAN I J L 1.E-6 ;
+CL0 = BLOQ 'T' F0 ; CL1 = BLOQ 'T' F1 ;
+TT = RESO ((COND MO MA) ET CL0 ET CL1) ((DEPI CL0 0.) ET (DEPI CL1 2.)) ;
+ER = MAXI ((EXCO TT T) - (COOR 3 V)) ABS ;
+MESS 'ERREUR' ER 'FLUX' (MAXI (EXCO (RESU (REAC CL1 TT)) Q)) ;
+FIN ;

@@ -1,0 +1,10 @@
+OPTI DIME 3 ECHO 0 ;
+A = 0. 0. 0. ; B = 1. 0. 0. ; C = 0. 1. 0. ; D = 0. 0. 1. ; E = 0. 0. (-1.) ;
+V1 = MANU TET4 A B C D ; V2 = MANU TET4 A C B E ;
+M = 0.5 0. 0.05 ; N = 0.5 0.5 0. ; O = 0. 0.5 0. ;
+U = 0. 0. 0.5 ; R = 0.5 0. 0.5 ; S = 0. 0.5 0.5 ;
+Q1 = MANU TE10 A M B N C O U R S D ;
+Q2 = CHAN QUAD V2 ;
+V = CHAN QUAD (Q1 ET Q2) ;
+MESS 'RESULT' (NBNO V) (NBEL (ENVE V)) ;
+FIN ;

@@ -1,0 +1,18 @@
+OPTI ECHO 0 DIME 1 ;
+P1 = POIN 0.0 ;
+M0 = MANU POI1 P1 ;
+P2 = POIN 3.0 ;
+P3 = POIN 4.0 ;
+M1 = MANU SEG2 P2 P3 ;
+P4 = POIN 6.0 ;
+P5 = POIN 6.5 ;
+P6 = POIN 7.0 ;
+M2 = MANU SEG3 P4 P5 P6 ;
+S = M0 ET M1 ET M2 ;
+T = NOMC 'T' ((COOR 1 S) + 1.) ;
+U = (NOMC 'UX' ((COOR 1 S) * 0.5)) ;
+OPTI SORT 'kinds_1d' ;
+SORT 'VTK' S T 'temp' U 'depl' ;
+SORT 'AVS' S T 'temp' U 'depl' ;
+SORT 'GIBI' S T 'temp' U 'depl' ;
+FIN ;

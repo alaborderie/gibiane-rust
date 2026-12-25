@@ -1,0 +1,1052 @@
+{
+  "schema_version": 1,
+  "corpus_version": "wave7-couplings-2",
+  "comparison_rule": "|got - value| <= rtol |value| + atol",
+  "disclosure": "References are closed forms or exact discrete dispersion relations. No Cast3M run validates the syntax or any value.",
+  "cases": [
+    {
+      "id": "fsi_column_closed",
+      "path": "fsi_column_closed.dgibi",
+      "sha256": "6cd65cbcbf70c741b63805900a6da175e9bf5afd8f3e71fb0e891d067eb637aa",
+      "justification": "f_n = n c / 2L. Three-node elements: relative error (kh)^4/1440, below 1e-6 here.",
+      "checks": [
+        {
+          "label": "FREQ",
+          "values": [
+            375.0,
+            750.0,
+            1125.0,
+            1500.0
+          ],
+          "rtol": 1e-06,
+          "atol": 0.0
+        },
+        {
+          "label": "RANG",
+          "values": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "rtol": 0.0,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "fsi_column_open_open",
+      "path": "fsi_column_open_open.dgibi",
+      "sha256": "1f7346631104ff0e5776c9c927063c8a6fc111d4ffe02a9d813fe78b8b0cdf27",
+      "justification": "f_n = n c / 2L. Three-node elements: relative error (kh)^4/1440, below 1e-6 here.",
+      "checks": [
+        {
+          "label": "FREQ",
+          "values": [
+            375.0,
+            750.0,
+            1125.0,
+            1500.0
+          ],
+          "rtol": 1e-06,
+          "atol": 0.0
+        },
+        {
+          "label": "RANG",
+          "values": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "rtol": 0.0,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "fsi_column_open_closed",
+      "path": "fsi_column_open_closed.dgibi",
+      "sha256": "dc5e2f557819d78931f2d9f50985cf87190a1b6cb4e360868c5b88c76f893295",
+      "justification": "f_n = (2n-1) c / 4L. Three-node elements: relative error (kh)^4/1440, below 1e-6 here.",
+      "checks": [
+        {
+          "label": "FREQ",
+          "values": [
+            187.5,
+            562.5,
+            937.5,
+            1312.5
+          ],
+          "rtol": 1e-06,
+          "atol": 0.0
+        },
+        {
+          "label": "RANG",
+          "values": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "rtol": 0.0,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "fsi_column_lse2",
+      "path": "fsi_column_lse2.dgibi",
+      "sha256": "1b774f5d0fb4a14688d576924f7d5e634ef14d4f36d9f82afc207c59e6673697",
+      "justification": "Discrete spectrum of two-node elements, w = (c/h) sqrt(6 (1 - cos kh) / (2 + cos kh)).",
+      "checks": [
+        {
+          "label": "FREQ",
+          "values": [
+            375.38564941268146,
+            753.0879379541974,
+            1135.4361868339026,
+            1524.7800267923446
+          ],
+          "rtol": 1e-09,
+          "atol": 0.0
+        },
+        {
+          "label": "RANG",
+          "values": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "rtol": 0.0,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "fsi_cavity_lqu4",
+      "path": "fsi_cavity_lqu4.dgibi",
+      "sha256": "7108441ca379fa5dee69556f851505df7f839b7eca1b1aab08e9771be2a22d07",
+      "justification": "Closed rectangle: on a regular grid the squares of the two discrete 1D spectra add up. RORF and CREF only change the unit of PI.",
+      "checks": [
+        {
+          "label": "FREQ",
+          "values": [
+            376.0718183525863,
+            579.8563797420888,
+            691.1319944023878,
+            758.5941283974253
+          ],
+          "rtol": 1e-09,
+          "atol": 0.0
+        },
+        {
+          "label": "RANG",
+          "values": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "rtol": 0.0,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "fsi_free_surface",
+      "path": "fsi_free_surface.dgibi",
+      "sha256": "27223dbeef54c0053ce187af54d01bd07d161502b18c242222f1ddc9956d5119",
+      "justification": "Tank with a free surface: P and PI are zero there. Discrete closed-open spectrum over the depth.",
+      "checks": [
+        {
+          "label": "FREQ",
+          "values": [
+            288.8278032507097,
+            474.18510361424404,
+            811.7182710581794,
+            875.300917381645
+          ],
+          "rtol": 1e-09,
+          "atol": 0.0
+        },
+        {
+          "label": "RANG",
+          "values": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "rtol": 0.0,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "fsi_piston_open",
+      "path": "fsi_piston_open.dgibi",
+      "sha256": "0945f22f80c72f8f68fdd7570a22ba4490578286537d056a0d78d3bb7e6d53f2",
+      "justification": "Sprung piston on a column open at its end: k - w^2 m = rho c A w tan(w L / c).",
+      "checks": [
+        {
+          "label": "FREQ",
+          "values": [
+            31.530651450648868,
+            309.3126166203892,
+            639.7457344974879
+          ],
+          "rtol": 1e-06,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "fsi_piston_closed",
+      "path": "fsi_piston_closed.dgibi",
+      "sha256": "e84787529bc7fca8bacffbc458820bfd0748cb8d2c59887cd7b581c2d154bad4",
+      "justification": "Sprung piston on a closed column: k - w^2 m = - rho c A w cot(w L / c).",
+      "checks": [
+        {
+          "label": "FREQ",
+          "values": [
+            156.99893767704273,
+            470.9486866801002,
+            813.7393295745268
+          ],
+          "rtol": 1e-06,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "fsi_piston_added_mass",
+      "path": "fsi_piston_added_mass.dgibi",
+      "sha256": "9b6df52e50d925390b4113f5143e164396a35639eda7c82af5c31b2c0b3edeb4",
+      "justification": "Nearly incompressible fluid: w = sqrt(k / (m + rho A L)); compressibility changes it by less than (w L / c)^2 = 2e-9.",
+      "checks": [
+        {
+          "label": "FREQ",
+          "values": [
+            31.830988618379067
+          ],
+          "rtol": 1e-07,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "fsi_piston_static",
+      "path": "fsi_piston_static.dgibi",
+      "sha256": "27b15e19e1a13085c2962ecf81bf7bf13f9cf60be75477b5e5f5c38be52c3839",
+      "justification": "Fluid pushed by a piston in a closed volume: a spring rho c^2 A / L beside k, and the uniform pressure - rho c^2 dV / V (positive X compresses).",
+      "checks": [
+        {
+          "label": "REPO",
+          "values": [
+            8.163265306122449e-07,
+            918.3673469387755,
+            918.3673469387755
+          ],
+          "rtol": 1e-10,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "fsi_piston_harmonic",
+      "path": "fsi_piston_harmonic.dgibi",
+      "sha256": "e8c948f98e5fbf76cafbc725fa342747d513843fc08dea07c6176167d81fb92c",
+      "justification": "Forced piston on a closed column: u = F / (k - w^2 m + rho c A w cot(w L / c)), p = rho c w u cos(w (L - x) / c) / sin(w L / c).",
+      "checks": [
+        {
+          "label": "REPO",
+          "values": [
+            8.933755487326154e-07,
+            950.8643448197063,
+            1032.357629962482
+          ],
+          "rtol": 1e-06,
+          "atol": 0.0
+        },
+        {
+          "label": "IMAG",
+          "values": [
+            0.0,
+            0.0
+          ],
+          "rtol": 1e-10,
+          "atol": 1e-12
+        }
+      ]
+    },
+    {
+      "id": "fsi_bar_cavity",
+      "path": "fsi_bar_cavity.dgibi",
+      "sha256": "b8de6afc4036b18bddad26f5aa6864c9387c38119767de40f0031398b7c550b2",
+      "justification": "Elastic bar held at its far end against a closed column: rs cs w cot(w Ls / cs) = - rho c w cot(w L / c).",
+      "checks": [
+        {
+          "label": "FREQ",
+          "values": [
+            370.02192712612197,
+            738.4058637904445,
+            1100.5899250976074
+          ],
+          "rtol": 1e-06,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "fsi_pressure_bar",
+      "path": "fsi_pressure_bar.dgibi",
+      "sha256": "3fe81900f3954102eb8ceb9b0078e364bea2feb9a7196c2c42dff9a5b1f79a41",
+      "justification": "Pressure p0 given at the inlet: uniform fluid, u = p0 L / E, reaction - p0 A.",
+      "checks": [
+        {
+          "label": "REPO",
+          "values": [
+            2.857142857142857e-05,
+            2500000.0,
+            -50000.0
+          ],
+          "rtol": 1e-10,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "fsi_pressure_wall_qua4",
+      "path": "fsi_pressure_wall_qua4.dgibi",
+      "sha256": "8cfb59a7140cbc91dbe1b5cd650616e9212131a77133a92555e40410197cc4e2",
+      "justification": "Plane wall held laterally: u = p0 e / Mo with Mo = E(1-nu)/((1+nu)(1-2nu)); reaction - p0 times the area of the interface.",
+      "checks": [
+        {
+          "label": "REPO",
+          "values": [
+            1.0612244897959184e-05,
+            1.0612244897959184e-05,
+            2500000.0,
+            -1250000.0
+          ],
+          "rtol": 1e-10,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "fsi_pressure_wall_tri6",
+      "path": "fsi_pressure_wall_tri6.dgibi",
+      "sha256": "f60d1abcde3571c067a985f992a734d5b25e5ba3ecb1d0e261027b1fee86d79c",
+      "justification": "Plane wall held laterally: u = p0 e / Mo with Mo = E(1-nu)/((1+nu)(1-2nu)); reaction - p0 times the area of the interface.",
+      "checks": [
+        {
+          "label": "REPO",
+          "values": [
+            1.0612244897959184e-05,
+            1.0612244897959184e-05,
+            2500000.0,
+            -1250000.0
+          ],
+          "rtol": 1e-10,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "fsi_pressure_wall_qua8",
+      "path": "fsi_pressure_wall_qua8.dgibi",
+      "sha256": "6e401f7ace41b71cd4eac338ec9101c05ee0ea8bb94e428a65ca0d4f71edb4dd",
+      "justification": "Plane wall held laterally: u = p0 e / Mo with Mo = E(1-nu)/((1+nu)(1-2nu)); reaction - p0 times the area of the interface.",
+      "checks": [
+        {
+          "label": "REPO",
+          "values": [
+            1.0612244897959184e-05,
+            1.0612244897959184e-05,
+            2500000.0,
+            -1250000.0
+          ],
+          "rtol": 1e-10,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "fsi_lid_qua4",
+      "path": "fsi_lid_qua4.dgibi",
+      "sha256": "8d9d43434c34958e6f5ff5c063e28067547eedb626e3f9e14483841de15fde33",
+      "justification": "Uneven pressure on a whole face: the thrust is the integral of the shape function of J, a quarter of a square or a third of half of it.",
+      "checks": [
+        {
+          "label": "REPO",
+          "values": [
+            24000.0,
+            0.0,
+            -6000.0
+          ],
+          "rtol": 1e-10,
+          "atol": 1e-06
+        }
+      ]
+    },
+    {
+      "id": "fsi_lid_tri3",
+      "path": "fsi_lid_tri3.dgibi",
+      "sha256": "dce7b108170747f2670bc5503cdade0b363ab269746b8230329bf0f4a01c9d95",
+      "justification": "Uneven pressure on a whole face: the thrust is the integral of the shape function of J, a quarter of a square or a third of half of it.",
+      "checks": [
+        {
+          "label": "REPO",
+          "values": [
+            24000.0,
+            0.0,
+            -4000.0
+          ],
+          "rtol": 1e-10,
+          "atol": 1e-06
+        }
+      ]
+    },
+    {
+      "id": "neg_fsi_rho",
+      "path": "neg_fsi_rho.dgibi",
+      "sha256": "9102fa638efa19c01846fbc3545cd3dff39b5901f5b44643db8beff870cb018b",
+      "justification": "A density must be positive.",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "RIGI",
+        "forbidden_label": "INTERDIT"
+      }
+    },
+    {
+      "id": "neg_fsi_cson",
+      "path": "neg_fsi_cson.dgibi",
+      "sha256": "ee965763a50aeb4614fea80f7c93181f292f835e384bf989436c92b69f23701b",
+      "justification": "A sound speed must be positive.",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "RIGI",
+        "forbidden_label": "INTERDIT"
+      }
+    },
+    {
+      "id": "neg_fsi_orientation",
+      "path": "neg_fsi_orientation.dgibi",
+      "sha256": "ceec38c094303e4ca96a3c104c65bbc984f1514bf9a8bca1f30e6aa9f9fbee6e",
+      "justification": "The normal of the interface points into the fluid.",
+      "expected_error": {
+        "category": "MODELE",
+        "operator": "RIGI",
+        "forbidden_label": "INTERDIT"
+      }
+    },
+    {
+      "id": "neg_fsi_support",
+      "path": "neg_fsi_support.dgibi",
+      "sha256": "ab3b47c3c15844a1cafc6645b2e471418e0bcc0ae0e7ad5260fb44e4e2a2fce2",
+      "justification": "The interface does not border the fluid.",
+      "expected_error": {
+        "category": "MODELE",
+        "operator": "RIGI",
+        "forbidden_label": "INTERDIT"
+      }
+    },
+    {
+      "id": "neg_fsi_tri3_sur_cub8",
+      "path": "neg_fsi_tri3_sur_cub8.dgibi",
+      "sha256": "2a4f5457bb16b2381ef39d74d42a121355657844c897c42f7e79eb019985b73f",
+      "justification": "Two triangles are not the face of a hexahedron: the pressures of both sides differ.",
+      "expected_error": {
+        "category": "MODELE",
+        "operator": "RIGI",
+        "forbidden_label": "INTERDIT"
+      }
+    },
+    {
+      "id": "neg_fsi_tri3_sur_structure",
+      "path": "neg_fsi_tri3_sur_structure.dgibi",
+      "sha256": "97f5fb420a4391d45cf7d6f050de673629686f7c334430f544c1d5b5e773eb83",
+      "justification": "The triangles are faces of the fluid, not of the hexahedron of the structure.",
+      "expected_error": {
+        "category": "MODELE",
+        "operator": "RIGI",
+        "forbidden_label": "INTERDIT"
+      }
+    },
+    {
+      "id": "neg_fsi_sans_liquide",
+      "path": "neg_fsi_sans_liquide.dgibi",
+      "sha256": "2685ce9df347f84feca0ce6f068900e50b81c426d1ae2d743294d88b482bd06b",
+      "justification": "An interface alone does not know its fluid.",
+      "expected_error": {
+        "category": "MODELE",
+        "operator": "RIGI",
+        "forbidden_label": "INTERDIT"
+      }
+    },
+    {
+      "id": "neg_fsi_sans_niveau",
+      "path": "neg_fsi_sans_niveau.dgibi",
+      "sha256": "965a495a201c2fd35a6bd2597016d488a18d6a8aed9103a0c115b87af0dd5d3e",
+      "justification": "PI is defined up to a constant: the pencil is singular until it is fixed.",
+      "expected_error": {
+        "category": "MATRICE SINGULIERE",
+        "operator": "VIBR",
+        "forbidden_label": "INTERDIT"
+      }
+    },
+    {
+      "id": "neg_fsi_deux_niveaux",
+      "path": "neg_fsi_deux_niveaux.dgibi",
+      "sha256": "4fa31b7dfa2ab97eaffd570df49f0eeb6bd53c50eeb17beae17d3ccb96a78db9",
+      "justification": "Two levels of PI in one volume would break p = w^2 PI + constant.",
+      "expected_error": {
+        "category": "MODELE",
+        "operator": "VIBR",
+        "forbidden_label": "INTERDIT"
+      }
+    },
+    {
+      "id": "neg_fsi_pressions_inegales",
+      "path": "neg_fsi_pressions_inegales.dgibi",
+      "sha256": "8b8871bd22748527ad526ba43db99649a4efc4038b4d2e7b8ac5826db3550591",
+      "justification": "Two pressures at rest in one volume: the fluid would flow.",
+      "expected_error": {
+        "category": "MODELE",
+        "operator": "RESO",
+        "forbidden_label": "INTERDIT"
+      }
+    },
+    {
+      "id": "neg_fsi_mur_libre",
+      "path": "neg_fsi_mur_libre.dgibi",
+      "sha256": "e32af4aa4c85ceba1494365d0f8f2bfee0aade8519b16a899f69b4e09cfe9e47",
+      "justification": "The wall may slide along the interface: nothing holds it.",
+      "expected_error": {
+        "category": "MATRICE SINGULIERE",
+        "operator": "RESO",
+        "forbidden_label": "INTERDIT"
+      }
+    },
+    {
+      "id": "por_undrained_seg2",
+      "path": "por_undrained_seg2.dgibi",
+      "sha256": "7d8d79d59683ce7be3ed244c5fd79a264c070fafbd4940ed96264c71f47295ae",
+      "justification": "Skempton response of an oedometer: p0 = alpha M / (Mo + alpha^2 M) s0, strain s0 / (Mo + alpha^2 M); the total stress stays - s0.",
+      "checks": [
+        {
+          "label": "REPO",
+          "values": [
+            0.0038095238095238095,
+            85714.28571428571,
+            85714.28571428571,
+            -100000.0
+          ],
+          "rtol": 1e-10,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "por_undrained_seg3",
+      "path": "por_undrained_seg3.dgibi",
+      "sha256": "d80288a4f434f9390669916eec20f62e599487be86f88dee172d163774fa47a8",
+      "justification": "Skempton response of an oedometer: p0 = alpha M / (Mo + alpha^2 M) s0, strain s0 / (Mo + alpha^2 M); the total stress stays - s0.",
+      "checks": [
+        {
+          "label": "REPO",
+          "values": [
+            0.0038095238095238095,
+            85714.28571428571,
+            85714.28571428571,
+            -100000.0
+          ],
+          "rtol": 1e-10,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "por_undrained_block",
+      "path": "por_undrained_block.dgibi",
+      "sha256": "3e1a376dc16939b66d2a018474354de259619c57b40df00e16ecf959e346521e",
+      "justification": "The same oedometer in 3D, one metre high.",
+      "checks": [
+        {
+          "label": "REPO",
+          "values": [
+            -0.0019047619047619048,
+            85714.28571428571,
+            85714.28571428571
+          ],
+          "rtol": 1e-10,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "por_drained_reso",
+      "path": "por_drained_reso.dgibi",
+      "sha256": "92049e15c05a356db55cd565349313c44feed77637a446f777d4137a93ed98aa",
+      "justification": "Pressure held at zero: the drained skeleton, settlement s0 H / Mo.",
+      "checks": [
+        {
+          "label": "REPO",
+          "values": [
+            0.016666666666666666,
+            0.0
+          ],
+          "rtol": 1e-10,
+          "atol": 1e-09
+        }
+      ]
+    },
+    {
+      "id": "por_steady_flow",
+      "path": "por_steady_flow.dgibi",
+      "sha256": "1b620e740ad739c96a20d14582cc533ab6e69dd8780a976909fc749be7bbcaa6",
+      "justification": "Darcy: linear pressure and the flow k/mu dp / H that enters at B and leaves at A.",
+      "checks": [
+        {
+          "label": "REPO",
+          "values": [
+            15000.0,
+            1.5e-05,
+            -1.5e-05
+          ],
+          "rtol": 1e-10,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "por_terzaghi_euler_coarse",
+      "path": "por_terzaghi_euler_coarse.dgibi",
+      "sha256": "cd24f4d9d1b5a8d4cf82744833dea3b8b426bf2575f29941455a543d429078e3",
+      "justification": "Terzaghi series at Tv = 0.05, 0.2, 0.5 and 1, at mid-height, base and top. 10 elements, dTv = 0.01, implicit Euler.",
+      "checks": [
+        {
+          "label": "INIT",
+          "values": [
+            85714.28571428571,
+            0.0038095238095238095
+          ],
+          "rtol": 1e-10,
+          "atol": 0.0
+        },
+        {
+          "label": "TV1",
+          "values": [
+            75955.85147634758,
+            85445.93104148527,
+            0.0070535513375235125
+          ],
+          "rtol": 0.06,
+          "atol": 0.0
+        },
+        {
+          "label": "TV2",
+          "values": [
+            47415.076444293045,
+            66198.13773073634,
+            0.010290652926413717
+          ],
+          "rtol": 0.06,
+          "atol": 0.0
+        },
+        {
+          "label": "TV3",
+          "values": [
+            22473.280763566527,
+            31780.922554244906,
+            0.01363174234765901
+          ],
+          "rtol": 0.06,
+          "atol": 0.0
+        },
+        {
+          "label": "TV4",
+          "values": [
+            6544.3971835787315,
+            9255.17523806649,
+            0.015782862532623815
+          ],
+          "rtol": 0.06,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "por_terzaghi_euler_fine",
+      "path": "por_terzaghi_euler_fine.dgibi",
+      "sha256": "56e183baaf54a476e5a8f3cc32eee867c10c76ed180af943d4fb3ac1218caa37",
+      "justification": "Terzaghi series at Tv = 0.05, 0.2, 0.5 and 1, at mid-height, base and top. 20 elements, dTv = 0.00125, implicit Euler.",
+      "checks": [
+        {
+          "label": "INIT",
+          "values": [
+            85714.28571428571,
+            0.0038095238095238095
+          ],
+          "rtol": 1e-10,
+          "atol": 0.0
+        },
+        {
+          "label": "TV1",
+          "values": [
+            75955.85147634758,
+            85445.93104148527,
+            0.0070535513375235125
+          ],
+          "rtol": 0.01,
+          "atol": 0.0
+        },
+        {
+          "label": "TV2",
+          "values": [
+            47415.076444293045,
+            66198.13773073634,
+            0.010290652926413717
+          ],
+          "rtol": 0.01,
+          "atol": 0.0
+        },
+        {
+          "label": "TV3",
+          "values": [
+            22473.280763566527,
+            31780.922554244906,
+            0.01363174234765901
+          ],
+          "rtol": 0.01,
+          "atol": 0.0
+        },
+        {
+          "label": "TV4",
+          "values": [
+            6544.3971835787315,
+            9255.17523806649,
+            0.015782862532623815
+          ],
+          "rtol": 0.01,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "por_terzaghi_euler_finest",
+      "path": "por_terzaghi_euler_finest.dgibi",
+      "sha256": "4f90f99f1a46d834f2201982073f0d0b675d6256a538c70026d95880a14cdd2a",
+      "justification": "Terzaghi series at Tv = 0.05, 0.2, 0.5 and 1, at mid-height, base and top. 50 elements, dTv = 0.00025, implicit Euler.",
+      "checks": [
+        {
+          "label": "INIT",
+          "values": [
+            85714.28571428571,
+            0.0038095238095238095
+          ],
+          "rtol": 1e-10,
+          "atol": 0.0
+        },
+        {
+          "label": "TV1",
+          "values": [
+            75955.85147634758,
+            85445.93104148527,
+            0.0070535513375235125
+          ],
+          "rtol": 0.001,
+          "atol": 0.0
+        },
+        {
+          "label": "TV2",
+          "values": [
+            47415.076444293045,
+            66198.13773073634,
+            0.010290652926413717
+          ],
+          "rtol": 0.001,
+          "atol": 0.0
+        },
+        {
+          "label": "TV3",
+          "values": [
+            22473.280763566527,
+            31780.922554244906,
+            0.01363174234765901
+          ],
+          "rtol": 0.001,
+          "atol": 0.0
+        },
+        {
+          "label": "TV4",
+          "values": [
+            6544.3971835787315,
+            9255.17523806649,
+            0.015782862532623815
+          ],
+          "rtol": 0.001,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "por_terzaghi_midpoint_seg2",
+      "path": "por_terzaghi_midpoint_seg2.dgibi",
+      "sha256": "2bd0259811982338a5dd30e914b45d43fb89df6538d962c88843f5ace53d5bc2",
+      "justification": "Terzaghi series at Tv = 0.05, 0.2, 0.5 and 1, at mid-height, base and top. 50 elements, dTv = 0.001, theta = 1/2.",
+      "checks": [
+        {
+          "label": "INIT",
+          "values": [
+            85714.28571428571,
+            0.0038095238095238095
+          ],
+          "rtol": 1e-10,
+          "atol": 0.0
+        },
+        {
+          "label": "TV1",
+          "values": [
+            75955.85147634758,
+            85445.93104148527,
+            0.0070535513375235125
+          ],
+          "rtol": 0.003,
+          "atol": 0.0
+        },
+        {
+          "label": "TV2",
+          "values": [
+            47415.076444293045,
+            66198.13773073634,
+            0.010290652926413717
+          ],
+          "rtol": 0.003,
+          "atol": 0.0
+        },
+        {
+          "label": "TV3",
+          "values": [
+            22473.280763566527,
+            31780.922554244906,
+            0.01363174234765901
+          ],
+          "rtol": 0.003,
+          "atol": 0.0
+        },
+        {
+          "label": "TV4",
+          "values": [
+            6544.3971835787315,
+            9255.17523806649,
+            0.015782862532623815
+          ],
+          "rtol": 0.003,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "por_terzaghi_midpoint_seg3",
+      "path": "por_terzaghi_midpoint_seg3.dgibi",
+      "sha256": "c406b0eb229ba00fe9898cd03b194cad3eed0c96a77861e8de3089a780ad7d28",
+      "justification": "Terzaghi series at Tv = 0.05, 0.2, 0.5 and 1, at mid-height, base and top. 50 Taylor-Hood elements, dTv = 0.001, theta = 1/2.",
+      "checks": [
+        {
+          "label": "INIT",
+          "values": [
+            85714.28571428571,
+            0.0038095238095238095
+          ],
+          "rtol": 1e-10,
+          "atol": 0.0
+        },
+        {
+          "label": "TV1",
+          "values": [
+            75955.85147634758,
+            85445.93104148527,
+            0.0070535513375235125
+          ],
+          "rtol": 0.003,
+          "atol": 0.0
+        },
+        {
+          "label": "TV2",
+          "values": [
+            47415.076444293045,
+            66198.13773073634,
+            0.010290652926413717
+          ],
+          "rtol": 0.003,
+          "atol": 0.0
+        },
+        {
+          "label": "TV3",
+          "values": [
+            22473.280763566527,
+            31780.922554244906,
+            0.01363174234765901
+          ],
+          "rtol": 0.003,
+          "atol": 0.0
+        },
+        {
+          "label": "TV4",
+          "values": [
+            6544.3971835787315,
+            9255.17523806649,
+            0.015782862532623815
+          ],
+          "rtol": 0.003,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "por_pas_trop_court",
+      "path": "por_pas_trop_court.dgibi",
+      "sha256": "cf613e19d4f3639f17b7c9b551922ceabdc0576929c7a6cd943424d9e763bf39",
+      "justification": "First step of 10 elements, exact solution of the discrete equations. Far below h^2 / 6 cv = 0.583: overshoot by 2 - sqrt(3), 26.8 %.",
+      "checks": [
+        {
+          "label": "REPO",
+          "values": [
+            108680.67741721279,
+            85832.65848823002,
+            85713.95876621523
+          ],
+          "rtol": 1e-08,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "por_pas_minimal",
+      "path": "por_pas_minimal.dgibi",
+      "sha256": "557d9da11e1be37c4a8b0e93687bb5cfcfd48966f096c1dfdb9a13a6950b4bbb",
+      "justification": "First step of 10 elements, exact solution of the discrete equations. At h^2 / 6 cv the coupling of neighbours vanishes: no overshoot.",
+      "checks": [
+        {
+          "label": "REPO",
+          "values": [
+            85714.28571428571,
+            85714.28571428571,
+            85714.28571428571
+          ],
+          "rtol": 1e-08,
+          "atol": 0.0
+        }
+      ]
+    },
+    {
+      "id": "por_drained_limit",
+      "path": "por_drained_limit.dgibi",
+      "sha256": "ef540a906232f2cc4628946c95d002de552b584eb4d3bc35c523bb1bc2a471d5",
+      "justification": "Long after the load: no pressure left, settlement s0 H / Mo.",
+      "checks": [
+        {
+          "label": "REPO",
+          "values": [
+            0.016666666666666666,
+            0.0
+          ],
+          "rtol": 1e-10,
+          "atol": 1e-06
+        }
+      ]
+    },
+    {
+      "id": "neg_por_mob",
+      "path": "neg_por_mob.dgibi",
+      "sha256": "6830e4c7da5cad6546285c16c008ee3470ab60a80fcc99c2ea2f0555d98bb6b1",
+      "justification": "Biot modulus must be positive.",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "RIGI",
+        "forbidden_label": "INTERDIT"
+      }
+    },
+    {
+      "id": "neg_por_perm",
+      "path": "neg_por_perm.dgibi",
+      "sha256": "268751862860a524e50bc318c703f94e748bd33f956da79ed594ca2f47754611",
+      "justification": "A permeability cannot be negative.",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "COND",
+        "forbidden_label": "INTERDIT"
+      }
+    },
+    {
+      "id": "neg_por_visq",
+      "path": "neg_por_visq.dgibi",
+      "sha256": "ced87725c0d6ddec1f4c77c1bebea459d29e970806c38c7a9ff5756a37a5cb6a",
+      "justification": "A viscosity must be positive.",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "COND",
+        "forbidden_label": "INTERDIT"
+      }
+    },
+    {
+      "id": "neg_por_cob_negatif",
+      "path": "neg_por_cob_negatif.dgibi",
+      "sha256": "855c67eec2c9be54fd8cc906d00a17945fdb1c53a66a0203620e07db332a14d5",
+      "justification": "Biot coefficient below 0.",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "RIGI",
+        "forbidden_label": "INTERDIT"
+      }
+    },
+    {
+      "id": "neg_por_cob_grand",
+      "path": "neg_por_cob_grand.dgibi",
+      "sha256": "18517c897eaebe7935deb6f069ef47296ab8d5ce2e7e95bcb4d182d7109a9b42",
+      "justification": "Biot coefficient above 1.",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "RIGI",
+        "forbidden_label": "INTERDIT"
+      }
+    },
+    {
+      "id": "neg_por_ligne",
+      "path": "neg_por_ligne.dgibi",
+      "sha256": "eb7f738440cb26dd86a93f62b118fdb763cf5fdcfa0e782f95318e6748a7de78",
+      "justification": "A line does not fill a plane.",
+      "expected_error": {
+        "category": "NON DISPONIBLE",
+        "operator": "MODE",
+        "forbidden_label": "INTERDIT"
+      }
+    },
+    {
+      "id": "neg_por_plan_cont",
+      "path": "neg_por_plan_cont.dgibi",
+      "sha256": "d52189015bf2bcefa13d96a9a43c0370f17298af94f5d28d2b6898b2fd8836b5",
+      "justification": "Plane stress is not supported.",
+      "expected_error": {
+        "category": "NON DISPONIBLE",
+        "operator": "MODE",
+        "forbidden_label": "INTERDIT"
+      }
+    },
+    {
+      "id": "neg_por_plastique",
+      "path": "neg_por_plastique.dgibi",
+      "sha256": "d5edc86569c287916be8516212befe9d4a3bbddee0c59895f0586871578f4051",
+      "justification": "Only linear elasticity of the skeleton.",
+      "expected_error": {
+        "category": "NON DISPONIBLE",
+        "operator": "MODE",
+        "forbidden_label": "INTERDIT"
+      }
+    }
+  ]
+}

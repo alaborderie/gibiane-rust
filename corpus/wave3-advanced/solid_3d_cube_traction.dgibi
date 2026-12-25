@@ -1,0 +1,55 @@
+* One CUB8 cube in uniaxial traction along X (patch test).
+* Original case of the gibiane-rust project. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 3 'ELEM' 'CUB8' ;
+LL = 1.0 ;
+EE = 210.E9 ;
+XNU = 0.3 ;
+SS = 1.0E6 ;
+O = 0. 0. 0. ;
+PY = 0. LL 0. ;
+VX = LL 0. 0. ;
+VZ = 0. 0. LL ;
+LIG = 'DROI' 1 O PY ;
+FA0 = LIG 'TRAN' 1 VZ ;
+VOL = FA0 'VOLU' 1 'TRAN' VX ;
+C100 = LL 0. 0. ;
+C110 = LL LL 0. ;
+C101 = LL 0. LL ;
+C111 = LL LL LL ;
+C001 = 0. 0. LL ;
+N100 = 'POIN' VOL 'PROC' C100 ;
+N110 = 'POIN' VOL 'PROC' C110 ;
+N101 = 'POIN' VOL 'PROC' C101 ;
+N111 = 'POIN' VOL 'PROC' C111 ;
+N001 = 'POIN' VOL 'PROC' C001 ;
+MO1 = 'MODE' VOL 'MECANIQUE' 'ELASTIQUE' 'ISOTROPE' ;
+MA1 = 'MATE' MO1 'YOUN' EE 'NU' XNU ;
+RI1 = 'RIGI' MO1 MA1 ;
+* Symmetry planes x=0, y=0 and z=0.
+CLX = 'BLOQ' 'UX' FA0 ;
+CLY = 'BLOQ' 'UY' (O 'ET' N100 'ET' N001 'ET' N101) ;
+CLZ = 'BLOQ' 'UZ' (O 'ET' N100 'ET' PY 'ET' N110) ;
+* Consistent load of the uniform traction on the face x = L.
+FN = (SS '*' (LL '*' LL)) '/' 4. ;
+F1 = 'FORC' 'FX' FN N100 ;
+F2 = 'FORC' 'FX' FN N110 ;
+F3 = 'FORC' 'FX' FN N101 ;
+F4 = 'FORC' 'FX' FN N111 ;
+RT = RI1 'ET' CLX 'ET' CLY 'ET' CLZ ;
+U1 = 'RESO' RT (F1 'ET' F2 'ET' F3 'ET' F4) ;
+UXL = 'EXTR' U1 'UX' N111 ;
+UYL = 'EXTR' U1 'UY' N111 ;
+UZL = 'EXTR' U1 'UZ' N111 ;
+SIG = 'SIGM' MO1 MA1 U1 ;
+SXX = 'MAXI' ('EXCO' SIG 'SMXX') ;
+'MESS' 'GBM ux_l ='
+  ('CHAI' 'FORMAT' '(E23.15)' UXL) ;
+'MESS' 'GBM uy_l ='
+  ('CHAI' 'FORMAT' '(E23.15)' UYL) ;
+'MESS' 'GBM uz_l ='
+  ('CHAI' 'FORMAT' '(E23.15)' UZL) ;
+'MESS' 'GBM sxx ='
+  ('CHAI' 'FORMAT' '(E23.15)' SXX) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

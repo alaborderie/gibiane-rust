@@ -1,0 +1,14 @@
+[package]
+name = "gibiane-interp"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+gibiane-core.workspace = true
+gibiane-parser.workspace = true
+gibiane-mesh.workspace = true
+gibiane-fem.workspace = true

@@ -1,0 +1,25 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+
+[workspace.dependencies]
+gibiane-core = { path = "crates/gibiane-core" }
+gibiane-parser = { path = "crates/gibiane-parser" }
+gibiane-mesh = { path = "crates/gibiane-mesh" }
+gibiane-fem = { path = "crates/gibiane-fem" }
+gibiane-interp = { path = "crates/gibiane-interp" }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[profile.dev]
+debug = "line-tables-only"
+opt-level = 1
+
+[profile.release]
+strip = true

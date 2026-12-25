@@ -1,0 +1,789 @@
+use std::process::{Command, Output};
+
+fn gibiane(args: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_gibiane")).args(args).output().unwrap()
+}
+
+/// Writes a program to a file unique to the calling test.
+fn program(name: &str, source: &[u8]) -> String {
+    let path = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
+    std::fs::write(&path, source).unwrap();
+    path.to_str().unwrap().to_owned()
+}
+
+fn text(bytes: &[u8]) -> String {
+    String::from_utf8(bytes.to_vec()).unwrap()
+}
+
+#[test]
+fn successful_run_with_summary() {
+    let file = program("ok.dgibi", b"OPTI ECHO 0 ;\nX = 1.5 ; T = MOT 'a\"b' ;\nMESS 'X=' X ;\nFIN ;\n");
+    for args in [vec!["run", "--json-summary", &file], vec![&file, "--json-summary"]] {
+        let out = gibiane(&args);
+        assert!(out.status.success());
+        let stdout = text(&out.stdout);
+        let lines: Vec<&str> = stdout.lines().collect();
+        assert_eq!(lines[1], " X= 1.50000E+00");
+        let json = lines[2];
+        assert!(json.starts_with("{\"status\":\"ok\",\"error\":null,\"finished\":true"), "{json}");
+        assert!(json.contains("\"X\":1.5e0") && json.contains(r#""T":"a\"b""#), "{json}");
+    }
+}
+
+#[test]
+fn failure_is_printed_and_changes_the_exit_code() {
+    let file = program("bad.dgibi", b"OPTI ECHO 0 ;\nMESS 'debut' ;\nX = 1 + ZZ ;\nMESS 'jamais' ;\nFIN ;\n");
+    let out = gibiane(&[&file, "--json-summary"]);
+    assert_eq!(out.status.code(), Some(1));
+    let stdout = text(&out.stdout);
+    assert!(stdout.contains(" debut\n ***** ERREUR *****"), "{stdout}");
+    assert!(stdout.contains("(ligne 3)") && !stdout.contains("jamais"));
+    assert!(stdout.contains("\"status\":\"error\"") && stdout.contains("\"line\":3"));
+}
+
+#[test]
+fn latin1_sources_are_read() {
+    let file = program("latin1.dgibi", b"OPTI ECHO 0 ;\nMESS 'fl\xe8che' ;\nFIN ;\n");
+    let out = gibiane(&[&file]);
+    assert!(out.status.success());
+    assert!(text(&out.stdout).contains("flèche"));
+}
+
+#[test]
+fn usage_errors() {
+    assert_eq!(gibiane(&[]).status.code(), Some(2));
+    assert_eq!(gibiane(&["--nope"]).status.code(), Some(2));
+    assert_eq!(gibiane(&["/no/such/file.dgibi"]).status.code(), Some(2));
+    let version = gibiane(&["--version"]);
+    assert!(version.status.success() && text(&version.stdout).starts_with("gibiane 0."));
+}
+
+#[test]
+fn endless_loop_stops_at_the_step_limit() {
+    let file = program("endless.dgibi", b"OPTI ECHO 0 ;\nREPE B 0 ;\nFIN B ;\nFIN ;\n");
+    let command = |args: &[&str], variable: Option<&str>| {
+        let mut c = Command::new(env!("CARGO_BIN_EXE_gibiane"));
+        c.args(args).env_remove("GIBIANE_MAX_STEPS");
+        if let Some(v) = variable {
+            c.env("GIBIANE_MAX_STEPS", v);
+        }
+        c.output().unwrap()
+    };
+    for (args, variable, limit) in [
+        (vec![file.as_str()], None, "10000000"),
+        (vec![&file], Some("2000"), "2000"),
+        (vec!["--max-steps", "500", &file], Some("2000"), "500"),
+    ] {
+        let out = command(&args, variable);
+        assert_eq!(out.status.code(), Some(1));
+        let stdout = text(&out.stdout);
+        assert!(stdout.contains(" ***** ERREUR ***** VALEUR dans l'operateur REPETER (ligne 2)"), "{stdout}");
+        assert!(stdout.contains(&format!("limite de {limit} pas")), "{stdout}");
+    }
+    assert_eq!(command(&["--max-steps", "0", &file], None).status.code(), Some(2));
+    assert_eq!(command(&[&file, "--max-steps"], None).status.code(), Some(2));
+    assert_eq!(command(&[&file], Some("beaucoup")).status.code(), Some(2));
+}
+
+#[test]
+fn the_node_cap_holds_for_points_and_multipliers() {
+    let head = "OPTI ECHO 0 DIME 2 ELEM SEG2 ;\nA = 0 0 ; B = 1 0 ;\n";
+    // `DROI n` leaves n + 1 nodes: the cap is full, then one short of full.
+    for (name, body) in [
+        ("cap_point.dgibi", "L = DROI 4999999 A B ;\nP = 0 1 ;\n"),
+        ("cap_bloq.dgibi", "L = DROI 4999998 A B ;\nP = 0 1 ;\nR = BLOQ UX A ;\n"),
+    ] {
+        let file = program(name, format!("{head}{body}MESS 'jamais' ;\nFIN ;\n").as_bytes());
+        let out = gibiane(&[&file]);
+        let stdout = text(&out.stdout);
+        assert_eq!(out.status.code(), Some(1), "{stdout}");
+        assert!(stdout.contains("***** ERREUR") && stdout.contains("5000000 au plus"), "{stdout}");
+        assert!(!stdout.contains("jamais"), "{stdout}");
+    }
+}
+
+#[test]
+fn parse_only_checks_syntax_without_running() {
+    let ok = program(
+        "parse.dgibi",
+        b"MESS 'jamais' ;\nX = 1 / 0 ;\nSI (X > 0) ;\nSINON SI VRAI ;\nFINSI ;\nFIN ;\n",
+    );
+    let bad = program("parse_bad.dgibi", b"X = 1 ;\nSI VRAI ;\nX = 2 ;\n");
+    for args in [vec!["--parse-only", &ok], vec!["run", "--parse-only", &ok]] {
+        let out = gibiane(&args);
+        assert!(out.status.success() && out.stdout.is_empty(), "{}", text(&out.stdout));
+    }
+    let out = gibiane(&["--parse-only", &bad]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(text(&out.stdout).contains("***** ERREUR ***** SYNTAXE (ligne 2)"));
+}
+
+#[test]
+fn every_corpus_program_parses() {
+    let corpus = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../corpus");
+    let mut pending: Vec<_> = ["v1", "analytical-variants", "wave2-analytical", "third-party-candidates"]
+        .map(|d| corpus.join(d))
+        .to_vec();
+    let mut count = 0;
+    while let Some(path) = pending.pop() {
+        if path.is_dir() {
+            pending.extend(std::fs::read_dir(&path).unwrap().map(|e| e.unwrap().path()));
+        } else if path.extension().is_some_and(|e| e == "dgibi") {
+            let out = gibiane(&["--parse-only", path.to_str().unwrap()]);
+            assert!(out.status.success(), "{}: {}", path.display(), text(&out.stdout));
+            count += 1;
+        }
+    }
+    assert!(count >= 29, "only {count} programs found");
+    let negative = corpus.join("negative-cases/neg_syntax_missing_semi.dgibi");
+    let out = gibiane(&["--parse-only", negative.to_str().unwrap()]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(text(&out.stdout).contains("***** ERREUR ***** SYNTAXE (ligne 5)"));
+}
+
+/// A number of the `--json-summary` line.
+fn scalar(stdout: &str, name: &str) -> f64 {
+    let at = stdout.find(&format!("\"{name}\":")).unwrap_or_else(|| panic!("no {name} in {stdout}"));
+    let value = &stdout[at + name.len() + 3..];
+    value[..value.find([',', '}']).unwrap()].parse().unwrap()
+}
+
+fn succeeds(file: &str) -> String {
+    let out = gibiane(&[file, "--json-summary"]);
+    let stdout = text(&out.stdout);
+    assert!(out.status.success(), "{stdout}");
+    stdout
+}
+
+#[test]
+fn quadratic_solid_programs() {
+    let programs = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/programs");
+    let run = |name: &str| succeeds(programs.join(name).to_str().unwrap());
+    let near = |got: f64, expected: f64| assert!((got / expected - 1.0).abs() < 1e-9, "{got} {expected}");
+    let bending = run("cu20_flexion_pure.dgibi");
+    assert_eq!((scalar(&bending, "NNO"), scalar(&bending, "NEL")), (70.0, 6.0));
+    near(scalar(&bending, "SMAX"), 7e10 * 1e-3 * 0.25);
+    let slab = run("te10_source_volumique.dgibi");
+    assert_eq!((scalar(&slab, "NNO"), scalar(&slab, "NEL")), (135.0, 48.0));
+    near(scalar(&slab, "TMAX"), 20.0 + 500.0 * 16.0 / (8.0 * 15.0));
+    near(scalar(&slab, "TMIL"), 20.0 + 500.0 * 1.5 * 2.5 / 30.0);
+    near(scalar(&slab, "QTOT"), -500.0 * 0.4);
+}
+
+/// Mesh, model, material, matrix and stresses saved by one process and used by
+/// another; the exports keep every node or say so.
+#[test]
+fn quadratic_solids_survive_their_files() {
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"));
+    for (elem, nodes, cell, vtk) in [("CU20", 20, 25, "CELLS 1 21"), ("TE10", 27, 24, "CELLS 6 66")] {
+        let path = |ext: &str| dir.join(format!("solid_{elem}.{ext}")).to_str().unwrap().to_owned();
+        let (sauv, grid, ucd) = (path("sauv"), path("vtk"), path("avs"));
+        let first = format!(
+            "OPTI ECHO 0 DIME 3 ELEM {elem} ; OPTI SAUV '{sauv}' ;
+A = 0. 0. 0. ; B = 1. 0. 0. ; S = (DROI 1 A B) TRAN 1 (0. 1. 0.) ; V = S VOLU 1 TRAN (0. 0. 1.) ;
+MO = MODE V MECANIQUE ELASTIQUE ; MA = MATE MO YOUN 200. NU 0.3 ; K = RIGI MO MA ;
+F = MANU CHPO V 'T' 5. ; C = BLOQ DEPL S ; U = RESO (K ET C) (FORC FX 1. (V POIN PROC (1. 1. 1.))) ;
+SG = SIGM MO MA U ; UM = MAXI U ; SM = MAXI SG ;
+SAUV A B S V MO MA K C F SG ;
+OPTI SORT '{grid}' ; SORT VTK V F 'T' ; OPTI SORT '{ucd}' ; SORT AVS V F 'T' ;
+FIN ;
+"
+        );
+        let saved = succeeds(&program(&format!("save_{elem}.dgibi"), first.as_bytes()));
+        let second = format!(
+            "OPTI ECHO 0 DIME 3 ELEM {elem} ; OPTI REST '{sauv}' ; REST ;
+TY = EXTR (ELEM V TYPE) 1 ; N = NBNO V ; U = RESO (K ET C) (FORC FX 1. (V POIN PROC (1. 1. 1.))) ;
+UM = MAXI U ; SM = MAXI SG ; S2 = MAXI (SIGM MO MA U) ;
+FIN ;
+"
+        );
+        let restored = succeeds(&program(&format!("restore_{elem}.dgibi"), second.as_bytes()));
+        assert!(restored.contains(&format!("\"TY\":\"{elem}\"")), "{restored}");
+        assert_eq!(scalar(&restored, "N"), f64::from(nodes));
+        for name in ["UM", "SM"] {
+            assert_eq!(scalar(&restored, name), scalar(&saved, name), "{elem} {name}");
+        }
+        assert_eq!(scalar(&restored, "S2"), scalar(&saved, "SM"));
+        let grid = std::fs::read_to_string(&grid).unwrap();
+        assert!(
+            grid.contains(vtk)
+                && grid.contains(&format!("CELL_TYPES {}\n{cell}\n", vtk.split(' ').nth(1).unwrap())),
+            "{grid}"
+        );
+        // VTK lists the middle of edge 0-1 right after the corners.
+        let lines: Vec<&str> = grid.lines().collect();
+        let point = |i: usize| -> Vec<f64> { lines[5 + i].split(' ').map(|v| v.parse().unwrap()).collect() };
+        let first_cell = lines.iter().position(|l| l.starts_with("CELLS")).unwrap() + 1;
+        let ids: Vec<usize> = lines[first_cell].split(' ').skip(1).map(|v| v.parse().unwrap()).collect();
+        let edges: &[[usize; 3]] = if elem == "TE10" {
+            &[[0, 1, 4], [1, 2, 5], [2, 0, 6], [0, 3, 7], [1, 3, 8], [2, 3, 9]]
+        } else {
+            &[
+                [0, 1, 8],
+                [1, 2, 9],
+                [2, 3, 10],
+                [3, 0, 11],
+                [4, 5, 12],
+                [5, 6, 13],
+                [6, 7, 14],
+                [7, 4, 15],
+                [0, 4, 16],
+                [1, 5, 17],
+                [2, 6, 18],
+                [3, 7, 19],
+            ]
+        };
+        for &[a, b, m] in edges {
+            for k in 0..3 {
+                assert_eq!(point(ids[m])[k], 0.5 * (point(ids[a])[k] + point(ids[b])[k]), "{elem} {a} {b}");
+            }
+        }
+        let ucd = std::fs::read_to_string(&ucd).unwrap();
+        assert!(ucd.contains(if elem == "TE10" { "1 1 tet " } else { "1 1 hex " }), "{ucd}");
+    }
+}
+
+/// Damped oscillators whose matrices, products or dampings are at the limits of
+/// the numbers, run by the binary in every order of assembly. The response is
+/// `(g + i c) / (g2 + c2)`, with `g` and `c` in units of the load.
+#[test]
+fn harmonic_programs_at_the_limits_of_the_numbers() {
+    // Springs, masses, pulsation, dashpot, load.
+    type Case = (&'static [f64], &'static [f64], f64, f64, f64);
+    let cases: [Case; 8] = [
+        (&[2e-100], &[1e300], 1e-200, 0.0, 1e-100),
+        (&[2e100], &[1e-300], 1e200, 0.0, 1e100),
+        (&[5e-324], &[], 1.0, 5e-324, 5e-324),
+        (&[1e16, 1.0], &[1e16], 1.0, 1e-310, 1.0),
+        (&[1e16, 1.0], &[1e16], 1.0, 1.0, 1.0),
+        (&[1e12, 1.0], &[1e12], 1.0, 1.0, 1.0),
+        (&[1e308, 1e-305], &[1e308], 1.0, 1e-305, 1e-305),
+        (&[1e308, 5e-324], &[1e308], 1.0, 5e-324, 5e-324),
+    ];
+    for (n, (springs, masses, w, damping, load)) in cases.into_iter().enumerate() {
+        let mut parts: Vec<String> =
+            springs.iter().map(|k| format!("(IMPE (RIGI UX {k:?} P) RAIDEUR)")).collect();
+        parts.extend(masses.iter().map(|m| format!("(IMPE (MASS UX {m:?} P) {w:?} MASSE)")));
+        if damping > 0.0 {
+            parts.push(format!("(IMPE (AMOR 1. (RIGI UX {damping:?} P)) {w:?} AMORTISSEMENT)"));
+        }
+        // What is left once the large terms cancel, by hand for each case.
+        let gap = if springs.len() == 2 {
+            springs[1] / load
+        } else {
+            springs[0] / load - masses.first().map_or(0.0, |m| m * w / load * w)
+        };
+        let c = damping / load * w;
+        let want = [gap / (gap * gap + c * c), c / (gap * gap + c * c)];
+        for turn in 0..2 * parts.len() {
+            let mut order = parts.clone();
+            order.rotate_left(turn % parts.len());
+            if turn >= parts.len() {
+                order.reverse();
+            }
+            for solve in ["RESO", "KRES"] {
+                let source = format!(
+                    "OPTI ECHO 0 ; OPTI DIME 2 ELEM SEG2 ;\nP = 0. 0. ;\nU = {solve} ({}) (FORC FX {load:?} P) ;\n\
+                     UR = EXTR U UX P ; UI = EXTR U IUX P ;\nFIN ;\n",
+                    order.join(" ET\n ")
+                );
+                let file = program(&format!("harmonic_{n}_{turn}_{solve}.dgibi"), source.as_bytes());
+                let stdout = succeeds(&file);
+                let got = [scalar(&stdout, "UR"), scalar(&stdout, "UI")];
+                let close = got.iter().zip(want).all(|(a, b)| (a - b).abs() <= 1e-12);
+                assert!(close, "{got:?} instead of {want:?}\n{source}");
+            }
+        }
+    }
+}
+
+/// True resonances and results beyond the largest number are refused alike.
+#[test]
+fn harmonic_programs_without_a_solution() {
+    for (n, (matrix, why)) in [
+        ("(IMPE (RIGI UX 1.E-100 P) RAIDEUR) ET (IMPE (MASS UX 1.E300 P) 1.E-200 MASSE)", "SINGULIERE"),
+        ("(IMPE (RIGI UX 1.E100 P) RAIDEUR) ET (IMPE (MASS UX 1.E-300 P) 1.E200 MASSE)", "SINGULIERE"),
+        ("(IMPE (RIGI UX 1.E308 P) RAIDEUR) ET (IMPE (MASS UX 1.E308 P) 1. MASSE)", "SINGULIERE"),
+        ("(IMPE (RIGI UX 1. P) RAIDEUR) ET (IMPE (MASS UX 1. P) 1.E155 MASSE)", "plus grand reel"),
+        ("(IMPE (RIGI UX 1.E308 P) RAIDEUR) ET (IMPE (RIGI UX 1.E308 P) RAIDEUR)", "plus grand reel"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        for solve in ["RESO", "KRES"] {
+            let source = format!(
+                "OPTI ECHO 0 ; OPTI DIME 2 ELEM SEG2 ;\nP = 0. 0. ;\nU = {solve} ({matrix}) (FORC FX 1. P) ;\nFIN ;\n"
+            );
+            let out = gibiane(&[&program(&format!("refused_{n}_{solve}.dgibi"), source.as_bytes())]);
+            assert_eq!(out.status.code(), Some(1), "{source}");
+            assert!(text(&out.stdout).contains(why), "{}", text(&out.stdout));
+        }
+    }
+}
+
+/// Runs `body` with both solvers, on the matrix `K` as it is and through `IMPE`,
+/// where `SOLVE` stands for the solver and its matrix.
+fn each_static_solver(name: &str, body: &str, mut check: impl FnMut(&Output, &str)) {
+    for solve in ["RESO K", "RESO (IMPE K RAIDEUR)", "KRES K", "KRES (IMPE K RAIDEUR)"] {
+        let source = format!(
+            "OPTI ECHO 0 ; OPTI DIME 2 ELEM SEG2 ;\nP = 0. 0. ; Q = 1. 0. ; R = 2. 0. ;\n{}\nFIN ;\n",
+            body.replace("SOLVE", solve)
+        );
+        let file = format!("{name}_{}_{}.dgibi", &solve[..4], solve.contains("IMPE"));
+        check(&gibiane(&["--json-summary", &program(&file, source.as_bytes())]), &source);
+    }
+}
+
+/// A bar on two equal springs under two equal loads moves by load over spring,
+/// however large that quotient is and however small the load.
+#[test]
+fn small_loads_on_soft_supports() {
+    for gain in [10, 30, 40] {
+        let k = 2.0_f64.powi(-gain);
+        for load in [5e-324, 1e-310, 1e-300, 1.0, 1e290, 1e308] {
+            let body = format!(
+                "L = DROI 1 P Q ; MO = MODE L MECANIQUE ELASTIQUE BARR ;\n\
+                 MA = MATE MO YOUN 1. NU 0. RHO 0. SECT 1. ;\n\
+                 K = (RIGI MO MA) ET (BLOQ UY L) ET (RIGI UX {k:?} P) ET (RIGI UX {k:?} Q) ;\n\
+                 U = SOLVE ((FORC FX {load:?} P) ET (FORC FX {load:?} Q)) ;\n\
+                 A = EXTR U UX P ; B = EXTR U UX Q ;"
+            );
+            let want = load / k;
+            each_static_solver(&format!("soft_{gain}_{load:e}"), &body, |out, source| {
+                let stdout = text(&out.stdout);
+                if want.is_infinite() {
+                    assert_eq!(out.status.code(), Some(1), "{source}");
+                    return assert!(stdout.contains("la solution depasse le plus grand reel"), "{stdout}");
+                }
+                assert!(out.status.success(), "{stdout}\n{source}");
+                for name in ["A", "B"] {
+                    let got = scalar(&stdout, name);
+                    assert!((got / want - 1.0).abs() < 1e-9, "{got:e} instead of {want:e}\n{source}");
+                }
+            });
+        }
+    }
+}
+
+/// On both sides of a blocked point, or on separate springs, each load gives its
+/// own displacement, even with the other one at the other end of the numbers.
+#[test]
+fn loads_at_both_ends_of_the_numbers() {
+    let bars = "L = (DROI 3 P Q) ET (DROI 3 Q R) ; MO = MODE L MECANIQUE ELASTIQUE BARR ;\n\
+                MA = MATE MO YOUN 1. NU 0. RHO 0. SECT 1. ;\n\
+                K = (RIGI MO MA) ET (BLOQ UY L) ET (BLOQ UX Q) ;";
+    let springs = "K = (RIGI UX 1. P) ET (RIGI UX 1. R) ;";
+    for (name, matrix) in [("bars", bars), ("springs", springs)] {
+        for (large, small) in [(1e300, 1e-310), (1.7e308, 5e-324)] {
+            let body = format!(
+                "{matrix}\nU = SOLVE ((FORC FX {large:?} P) ET (FORC FX {small:?} R)) ;\n\
+                 A = EXTR U UX P ; B = EXTR U UX R ;"
+            );
+            each_static_solver(&format!("ends_{name}_{large:e}"), &body, |out, source| {
+                let stdout = text(&out.stdout);
+                assert!(out.status.success(), "{stdout}\n{source}");
+                assert!((scalar(&stdout, "A") / large - 1.0).abs() < 1e-12, "{stdout}");
+                assert!((scalar(&stdout, "B") - small).abs() <= 1e-12 * small, "{stdout}");
+            });
+        }
+    }
+}
+
+/// Two relations almost alike, `P - Q = v` and `P - (1 + e) Q = w`, on springs `k`:
+/// `Q` moves by `(v - w) / e`, and the multipliers are near `k (P + Q) / e`. Their
+/// sum is what the springs carry.
+#[test]
+fn reactions_of_close_relations_balance_the_springs() {
+    let overflow = Err("la solution depasse le plus grand reel");
+    for (n, (k, v, w, want)) in [
+        (1.0, 1e280, -1e280, Ok(2e290)),
+        (1.0, 1e287, -1e287, Ok(2e297)),
+        (1.0, 1.0, -1.0, Ok(2e10)),
+        (1.0, 1e-300, -1e-300, Ok(2e-290)),
+        (1e-20, 1e290, -1e290, Ok(2e300)),
+        (1e20, 1e260, -1e260, Ok(2e270)),
+        // Only the terms of the combined value are too large, or its load.
+        (1e-20, 1e300, 1e300, Ok(0.0)),
+        // Multipliers near 4e310: no field can hold them.
+        (1.0, 1e290, -1e290, overflow),
+        (1.0, 1e300, 1e300, overflow),
+        (1.0, 1e300, -1e300, overflow),
+        (1e-20, 1e300, -1e300, overflow),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let body = format!(
+            "C1 = RELA 1. UX P - 1. UX Q ; C2 = RELA 1. UX P - 1.0000000001 UX Q ;\n\
+             K = (RIGI UX {k:?} P) ET (RIGI UX {k:?} Q) ET C1 ET C2 ;\n\
+             U = SOLVE ((DEPI C1 {v:?}) ET (DEPI C2 ({w:?}))) ; T = REAC K U ;\n\
+             A = EXTR U UX P ; B = EXTR U UX Q ; FA = EXTR T FX P ; FB = EXTR T FX Q ;"
+        );
+        each_static_solver(&format!("relations_{n}"), &body, |out, source| {
+            let stdout = text(&out.stdout);
+            match want {
+                Ok(q) => {
+                    assert!(out.status.success(), "{stdout}\n{source}");
+                    let p = q + v;
+                    // The multipliers are some 1e10 times the reactions, which
+                    // keep the six digits this leaves.
+                    for (name, want, size) in
+                        [("A", p, p), ("B", q, p), ("FA", k * p, k * p), ("FB", k * q, k * p)]
+                    {
+                        let got = scalar(&stdout, name);
+                        assert!(
+                            (got - want).abs() <= 1e-5 * size.abs(),
+                            "{name} = {got:e}, not {want:e}\n{source}"
+                        );
+                    }
+                }
+                Err(why) => {
+                    assert_eq!(out.status.code(), Some(1), "{stdout}\n{source}");
+                    assert!(stdout.contains(why), "{stdout}");
+                }
+            }
+        });
+    }
+}
+
+/// `P` gathers the forces of `Q`, `R` and `S` times `factor`, whatever their sizes
+/// and their order.
+#[test]
+fn reactions_gather_forces_of_every_size() {
+    for (n, (factor, forces, want)) in [
+        (1.0, [1e300, -1e300, 1e-300], Some(-1e-300)),
+        (1.0, [1e300, -1e300, -5e-324], Some(5e-324)),
+        (1.0, [1e300, -1e300, 0.0], Some(0.0)),
+        (1.0, [1.5e308, -1.5e308, 5e-324], Some(-5e-324)),
+        // A partial sum is too large, or each product.
+        (1.0, [1.5e308, 1.5e308, -1.5e308], Some(-1.5e308)),
+        (1e10, [1e300, -1e300, 1e-300], Some(-1e-290)),
+        // The total is too large.
+        (1.0, [1e308, 1e308, -1e307], None),
+        (1.0, [1.7e308, 1.7e308, 1e-300], None),
+        (1e10, [1e300, 1e-300, 0.0], None),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        for (m, order) in
+            [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]].into_iter().enumerate()
+        {
+            let [q, r, s] = order.map(|i| forces[i]);
+            let body = format!(
+                "S = 3. 0. ; C1 = RELA {factor:?} UX P + 1. UX Q ; C2 = RELA {factor:?} UX P + 1. UX R ;\n\
+                 C3 = RELA {factor:?} UX P + 1. UX S ; CB = BLOQ UX P ;\n\
+                 K = (RIGI UX 1. P) ET (RIGI UX 1. Q) ET (RIGI UX 1. R) ET (RIGI UX 1. S)\n\
+                 ET C1 ET C2 ET C3 ET CB ;\n\
+                 U = SOLVE ((FORC FX ({q:?}) Q) ET (FORC FX ({r:?}) R) ET (FORC FX ({s:?}) S)) ;\n\
+                 T = REAC (C1 ET C2 ET C3) U ;\n\
+                 A = EXTR T FX P ; B = EXTR T FX Q ; C = EXTR T FX R ; D = EXTR T FX S ;"
+            );
+            each_static_solver(&format!("gathered_{n}_{m}"), &body, |out, source| {
+                let stdout = text(&out.stdout);
+                let Some(want) = want else {
+                    assert_eq!(out.status.code(), Some(1), "{stdout}\n{source}");
+                    return assert!(stdout.contains("depasse le plus grand reel"), "{stdout}");
+                };
+                assert!(out.status.success(), "{stdout}\n{source}");
+                for (name, want) in [("A", want), ("B", -q), ("C", -r), ("D", -s)] {
+                    let got = scalar(&stdout, name);
+                    assert!(
+                        (got - want).abs() <= 1e-12 * want.abs(),
+                        "{name} = {got:e}, not {want:e}\n{source}"
+                    );
+                }
+            });
+        }
+    }
+}
+
+/// `P`, blocked, is tied to five points whose forces add up to 1. The multiplier
+/// that blocks it gathers them whatever the order of the relations.
+#[test]
+fn blocked_point_gathers_forces_in_any_order() {
+    let mut orders = vec![vec![]];
+    for _ in 0..5 {
+        let longer =
+            |o: &Vec<u8>| (1..=5).filter(|c| !o.contains(c)).map(|c| [&o[..], &[c]].concat()).collect();
+        orders = orders.iter().flat_map(|o| -> Vec<Vec<u8>> { longer(o) }).collect();
+    }
+    assert_eq!(orders.len(), 120);
+    for order in orders {
+        let name: String = order.iter().map(u8::to_string).collect();
+        let relations = order.iter().map(|c| format!("C{c}")).collect::<Vec<_>>().join(" ET ");
+        let body = format!(
+            "S = 3. 0. ; V = 4. 0. ; W = 5. 0. ; CB = BLOQ UX P ;\n\
+             C1 = RELA 1. UX P + 1. UX Q ; C2 = RELA 1. UX P + 1. UX R ; C3 = RELA 1. UX P + 1. UX S ;\n\
+             C4 = RELA 1. UX P + 1. UX V ; C5 = RELA 1. UX P + 1. UX W ;\n\
+             CC = {relations} ;\n\
+             K = (RIGI UX 1. P) ET (RIGI UX 1. Q) ET (RIGI UX 1. R) ET (RIGI UX 1. S)\n\
+             ET (RIGI UX 1. V) ET (RIGI UX 1. W) ET CC ET CB ;\n\
+             U = SOLVE ((FORC FX 1.E100 Q) ET (FORC FX 1.E50 R) ET (FORC FX 1. S)\n\
+             ET (FORC FX (-1.E50) V) ET (FORC FX (-1.E100) W)) ;\n\
+             A = EXTR (REAC CC U) FX P ; B = EXTR (REAC CB U) FX P ;"
+        );
+        each_static_solver(&format!("order_{name}"), &body, |out, source| {
+            let stdout = text(&out.stdout);
+            assert!(out.status.success(), "{stdout}\n{source}");
+            for (name, want) in [("A", -1.0), ("B", 1.0)] {
+                assert!((scalar(&stdout, name) - want).abs() < 1e-12, "{stdout}\n{source}");
+            }
+        });
+    }
+}
+
+/// The same forces on springs of very different sizes, or with nothing to hold
+/// the points: the solution is right, or refused, but never not a number.
+#[test]
+fn cancelling_forces_on_extreme_or_missing_springs() {
+    let ties = "C1 = RELA 1. UX P + 1. UX Q ; C2 = RELA 1. UX P + 1. UX R ;\n\
+                C3 = RELA 1. UX P + 1. UX S ; CC = C1 ET C2 ET C3 ;";
+    let loads = "(FORC FX 1.E100 Q) ET (FORC FX (-1.E100) R) ET (FORC FX 1. S)";
+    for (n, k) in [[1e150, 1e-150, 1.0], [0.0, 1e-6, 1e12], [1e-150, 1.0, 1e150], [0.0, 1e-300, 1e300]]
+        .iter()
+        .enumerate()
+    {
+        let [p, q, r] = k;
+        let body = format!(
+            "S = 3. 0. ; CB = BLOQ UX P ; {ties}\n\
+             K = (RIGI UX {p:?} P) ET (RIGI UX {q:?} Q) ET (RIGI UX {r:?} R) ET CC ET CB ;\n\
+             U = SOLVE ({loads}) ;\n\
+             A = EXTR (REAC CC U) FX P ; B = EXTR (REAC CB U) FX P ;"
+        );
+        each_static_solver(&format!("springs_{n}"), &body, |out, source| {
+            let stdout = text(&out.stdout);
+            // Pivots this far apart may pass for a mechanism, but not for `RESO` in
+            // the first two cases.
+            if !out.status.success() && !(n < 2 && source.contains("RESO K ")) {
+                return assert!(stdout.contains("matrice singuliere"), "{stdout}\n{source}");
+            }
+            assert!(out.status.success(), "{stdout}\n{source}");
+            for (name, want) in [("A", -1.0), ("B", 1.0)] {
+                assert!((scalar(&stdout, name) - want).abs() < 1e-12, "{stdout}\n{source}");
+            }
+        });
+    }
+    let body = format!("S = 3. 0. ; {ties}\nK = (RIGI UX 0. P) ET CC ;\nU = SOLVE ({loads}) ;");
+    each_static_solver("springs_missing", &body, |out, source| {
+        let stdout = text(&out.stdout);
+        assert_eq!(out.status.code(), Some(1), "{stdout}\n{source}");
+        assert!(stdout.contains("matrice singuliere"), "{stdout}");
+    });
+}
+
+/// Every multiplier is a number, not the sum of the two that `REAC` is asked for.
+#[test]
+fn reactions_beyond_the_largest_number_are_refused() {
+    let body = "S = 3. 0. ; C1 = RELA 1. UX P + 1. UX Q ; C2 = RELA 1. UX P + 1. UX R ;\n\
+                C3 = RELA 1. UX P + 1. UX S ; CB = BLOQ UX P ;\n\
+                K = (RIGI UX 1. P) ET (RIGI UX 1. Q) ET (RIGI UX 1. R) ET (RIGI UX 1. S)\n\
+                ET C1 ET C2 ET C3 ET CB ;\n\
+                U = SOLVE ((FORC FX 1.E308 Q) ET (FORC FX 1.E308 R) ET (FORC FX (-1.E308) S)) ;\n\
+                T = REAC (C1 ET C2) U ;";
+    each_static_solver("gathered_too_large", body, |out, source| {
+        let stdout = text(&out.stdout);
+        assert_eq!(out.status.code(), Some(1), "{stdout}\n{source}");
+        assert!(stdout.contains("REAC : une reaction FX depasse le plus grand reel"), "{stdout}");
+    });
+}
+
+/// Values that contradict each other are refused even if the comparison overflows.
+#[test]
+fn contradictory_values_beyond_the_range() {
+    let body = "C1 = BLOQ UX P ; C2 = RELA 1.E10 UX P ; K = (RIGI UX 1. P) ET C1 ET C2 ;\n\
+                U = SOLVE ((DEPI C1 1.E300) ET (DEPI C2 5.)) ;";
+    each_static_solver("contradictory", body, |out, source| {
+        let stdout = text(&out.stdout);
+        assert_eq!(out.status.code(), Some(1), "{stdout}\n{source}");
+        assert!(stdout.contains("valeurs imposees contradictoires"), "{stdout}");
+    });
+}
+
+/// Runs `body` with `RESO` and returns the scalars it names.
+fn run_static<const N: usize>(name: &str, body: &str, names: [&str; N]) -> [f64; N] {
+    let source = format!(
+        "OPTI ECHO 0 ; OPTI DIME 2 ELEM SEG2 ;\nP = 0. 0. ; Q = 1. 0. ; R = 2. 0. ; S = 3. 0. ;\n{body}\nFIN ;\n"
+    );
+    let out = gibiane(&["--json-summary", &program(&format!("{name}.dgibi"), source.as_bytes())]);
+    let stdout = text(&out.stdout);
+    assert!(out.status.success(), "{stdout}\n{source}");
+    names.map(|name| scalar(&stdout, name))
+}
+
+/// Stops of `P` next to a part that moves by `far`, the whole at any scale: `P`
+/// stops at 1 or -1 and only pushes on its stops, whatever happens far away.
+#[test]
+fn stops_ignore_what_moves_far_away() {
+    let springs = "K0 = (RIGI UX 1. P) ET (RIGI UX 1. Q) ;";
+    // The relation between Q and S does not concern P either.
+    let relation = "K0 = (RIGI UX 1. P) ET (RIGI UX 1. Q) ET (RIGI UX 1. S) ET (RELA 1. UX Q - 1. UX S) ;";
+    // Two units long with a section of 2: a stiffness of 1 as well.
+    let bars = "L = (DROI 3 P R) ET (DROI 3 R Q) ; MO = MODE L MECANIQUE ELASTIQUE BARR ;\n\
+                MA = MATE MO YOUN 1. NU 0. RHO 0. SECT 2. ;\n\
+                K0 = (RIGI MO MA) ET (BLOQ UY L) ET (BLOQ UX R) ;";
+    for (n, matrix) in [springs, relation, bars].into_iter().enumerate() {
+        for far in [0.0, 1.0, 1e14, 1e200, -1e200] {
+            for scale in [1e-300, 1e-100, 1.0, 1e100] {
+                for (m, (load, moves, action)) in
+                    [(2.0, 1.0, -1.0), (0.5, 0.5, 0.0), (-0.5, -0.5, 0.0), (-3.0, -1.0, 2.0), (1.0, 1.0, 0.0)]
+                        .into_iter()
+                        .enumerate()
+                {
+                    let body = format!(
+                        "{matrix}\nCH = BLOQ MAXI UX P ; CB = BLOQ MINI UX P ; K = K0 ET CH ET CB ;\n\
+                         F = (FORC FX ({:?}) P) ET (FORC FX ({:?}) Q) ;\n\
+                         U = RESO K (F ET (DEPI CH {scale:?}) ET (DEPI CB (-{scale:?}))) ;\n\
+                         A = EXTR U UX P ; T = EXTR (REAC (CH ET CB) U) FX P ;",
+                        load * scale,
+                        far * scale
+                    );
+                    let [a, t] = run_static(&format!("far_{n}_{far:e}_{scale:e}_{m}"), &body, ["A", "T"]);
+                    let near = |got: f64, want: f64| (got / scale - want).abs() < 1e-11;
+                    assert!(near(a, moves) && near(t, action), "{a:e} {t:e}\n{body}");
+                }
+            }
+        }
+    }
+}
+
+/// Only its stops hold `P`: a wrong one that pulls is released even when its
+/// force is small next to a distant one.
+#[test]
+fn stops_that_pull_are_released() {
+    for far in [0.0, 1e200] {
+        for (load, moves) in [(2.0, 1.0), (-2.0, -1.0)] {
+            let body = format!(
+                "CH = BLOQ MAXI UX P ; CB = BLOQ MINI UX P ; K = (RIGI UX 1. Q) ET CH ET CB ;\n\
+                 F = (FORC FX ({load:?}) P) ET (FORC FX {far:?} Q) ;\n\
+                 U = RESO K (F ET (DEPI CH 1.) ET (DEPI CB (-1.))) ;\n\
+                 A = EXTR U UX P ; T = EXTR (REAC (CH ET CB) U) FX P ;"
+            );
+            let got = run_static(&format!("pull_{far:e}_{load}"), &body, ["A", "T"]);
+            assert_eq!(got, [moves, -load], "{body}");
+        }
+    }
+}
+
+/// A stiff and a soft bar held by stops alone are nearly singular without them.
+/// Their failure to converge must not hide behind a part that moves much more.
+#[test]
+fn a_part_held_by_its_stops_is_judged_alone() {
+    for far in [0.0, 1e60, 1e110, 1e200] {
+        let body = format!(
+            "M1 = MODE (DROI 1 P Q) MECANIQUE ELASTIQUE BARR ; M2 = MODE (DROI 1 Q R) MECANIQUE ELASTIQUE BARR ;\n\
+             K = (RIGI M1 (MATE M1 YOUN 74.91230578360981 NU 0. RHO 0. SECT 1.))\n\
+             ET (RIGI M2 (MATE M2 YOUN 5.453566846025433E-2 NU 0. RHO 0. SECT 1.))\n\
+             ET (BLOQ UY (P ET Q ET R)) ET (RIGI UX 1. S) ;\n\
+             CH = BLOQ MAXI UX P ; CB = BLOQ MINI UX P ; CR = BLOQ MINI UX R ;\n\
+             F = (FORC FX 2. P) ET (FORC FX 3. R) ET (FORC FX {far:?} S) ;\n\
+             U = RESO (K ET CH ET CB ET CR) (F ET (DEPI CH 0.5) ET (DEPI CB (-0.9)) ET (DEPI CR (-0.7))) ;\n\
+             A = EXTR U UX P ; B = EXTR U UX S ; T = EXTR (REAC (CH ET CB) U) FX P ;"
+        );
+        let [a, b, t] = run_static(&format!("alone_{far:e}"), &body, ["A", "B", "T"]);
+        assert!((a - 0.5).abs() < 1e-12 && b == far && (t + 5.0).abs() < 1e-10, "{a:e} {b:e} {t:e}\n{body}");
+    }
+}
+
+/// A spring so soft that it takes a displacement of 5e199 to push `P` onto its
+/// stop: `0.6 + 0.5` against 1.
+#[test]
+fn a_far_displacement_pushes_through_a_soft_spring() {
+    let body = "MO = MODE (DROI 1 P Q) MECANIQUE ELASTIQUE BARR ;\n\
+                K = (RIGI MO (MATE MO YOUN 1.E-200 NU 0. RHO 0. SECT 1.)) ET (BLOQ UY (P ET Q))\n\
+                ET (RIGI UX 1. P) ET (RIGI UX 1.E-200 Q) ;\n\
+                C = BLOQ MAXI UX P ; U = RESO (K ET C) ((FORC FX 0.6 P) ET (FORC FX 1. Q) ET (DEPI C 1.)) ;\n\
+                A = EXTR U UX P ; B = EXTR U UX Q ; T = EXTR (REAC C U) FX P ;";
+    let [a, b, t] = run_static("soft_push", body, ["A", "B", "T"]);
+    assert!(a == 1.0 && (b / 5e199 - 1.0).abs() < 1e-12 && (t + 0.1).abs() < 1e-12, "{a:e} {b:e} {t:e}");
+}
+
+/// `1.E-2147483648` made the interpreter panic, in debug and in release.
+#[test]
+fn extreme_exponents_are_numbers_or_errors() {
+    let mut zeros = vec!["1.E-1001".to_owned(), "FLOT '1.E-2147483648'".to_owned()];
+    zeros.push(format!("0.{}1", "0".repeat(100_000)));
+    for size in ["2147483647", "2147483648", "2147483649", "9223372036854775809", "99999999999999999999999"] {
+        zeros.extend(["1.E-", "10.E-", "0.1E-", "1.D-", "0.E", "0.E-"].map(|start| format!("{start}{size}")));
+        zeros.extend([
+            format!("1.E-{size} * 1.E300"),
+            format!("1.E-{size} ** 2."),
+            format!("ABS (-1.E-{size})"),
+        ]);
+        let file = program("large.dgibi", format!("MESS 1.E{size} ; FIN ;\n").as_bytes());
+        let out = gibiane(&[&file]);
+        assert_eq!(out.status.code(), Some(1));
+        assert!(text(&out.stdout).contains("flottant hors limites") && out.stderr.is_empty(), "{out:?}");
+    }
+    for zero in zeros {
+        let file =
+            program("small.dgibi", format!("OPTI ECHO 0 ;\nX = {zero} ; MESS X ;\nFIN ;\n").as_bytes());
+        let out = gibiane(&[&file]);
+        assert!(out.status.success() && out.stderr.is_empty(), "{zero:.60}: {out:?}");
+        assert!(text(&out.stdout).ends_with(" 0.00000E+00\n"), "{zero:.60}: {out:?}");
+    }
+}
+
+/// Masses `1e16 - 9999999999999997` and `1e16 - 9999999999999999` on a spring of
+/// 400 under a force of 400: one step of 0.25 gives `800 / (64 m + 400)`.
+#[test]
+fn masses_written_with_sixteen_digits() {
+    let programs =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../corpus/newmark-dyne/numbers/original");
+    for (name, m) in [("decimal-three.dgibi", 3.0), ("decimal-one.dgibi", 1.0)] {
+        let out = gibiane(&[programs.join(name).to_str().unwrap()]);
+        let stdout = text(&out.stdout);
+        assert!(out.status.success(), "{stdout}");
+        let line = stdout.lines().find_map(|l| l.trim().strip_prefix("GBM u1_1 =")).unwrap();
+        let (found, expected) = (line.trim().parse::<f64>().unwrap(), 800.0 / (64.0 * m + 400.0));
+        assert!((found - expected).abs() < 1e-14, "{found} au lieu de {expected}");
+    }
+    // `1.E14 ** 0.5` with written numbers leaves 1e-6 of `64 m + k`: `800 / 1e-6`.
+    for name in ["mixed-split.dgibi", "mixed-cross.dgibi"] {
+        let out = gibiane(&[programs.join(name).to_str().unwrap()]);
+        assert!(text(&out.stdout).contains(" U1 U2 U3 8.00000E+08"), "{}", text(&out.stdout));
+    }
+    // A root with a round-off leaves 1e-9, of which it decides.
+    let out = gibiane(&[programs.join("mixed-near.dgibi").to_str().unwrap()]);
+    assert!(text(&out.stdout).contains("la matrice d'un pas ne se distingue pas"), "{}", text(&out.stdout));
+}
+
+/// `VENV` on values that `cargo test` does not set.
+#[test]
+fn environment_variables_reach_the_program() {
+    let file = program("venv.dgibi", b"OPTI ECHO 0 ;\nX = VENV 'GIB_1' ; N = 3 ;\nFIN ;\n");
+    let run = |value: Option<&std::ffi::OsStr>| {
+        let mut c = Command::new(env!("CARGO_BIN_EXE_gibiane"));
+        c.args([&file, "--json-summary"]).env_remove("GIB_1");
+        if let Some(v) = value {
+            c.env("GIB_1", v);
+        }
+        c.output().unwrap()
+    };
+    for (value, expected) in
+        [(None, " "), (Some(""), ""), (Some("Un Mot"), "Un Mot"), (Some("/a/b=c"), "/a/b=c")]
+    {
+        let out = run(value.map(std::ffi::OsStr::new));
+        assert!(out.status.success());
+        assert!(text(&out.stdout).contains(&format!("\"X\":\"{expected}\"")), "{}", text(&out.stdout));
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::ffi::OsStrExt;
+        let out = run(Some(std::ffi::OsStr::from_bytes(b"\xff")));
+        assert_eq!(out.status.code(), Some(1));
+        assert!(text(&out.stdout).contains("UTF-8"));
+    }
+}
+
+/// `ERRE 0` closes many checks of test programs; the exit code tells them from
+/// the others.
+#[test]
+fn erre_zero_leaves_the_exit_code_at_zero() {
+    for (code, exit) in [("0", 0), ("5", 1)] {
+        let source = format!("OPTI ECHO 0 ;\nERRE {code} ;\nMESS 'suite' ;\nFIN ;\n");
+        let out = gibiane(&[&program(&format!("erre{code}.dgibi"), source.as_bytes())]);
+        assert_eq!(out.status.code(), Some(exit));
+        assert_eq!(text(&out.stdout).contains(" suite"), exit == 0);
+    }
+}

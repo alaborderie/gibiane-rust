@@ -1,0 +1,13 @@
+OPTI ECHO 0 ;
+OPTI DIME 2 ELEM QUA8  ; O = 0. 0. ; NU = 0.3 ;
+A = 8.726646259528601e-07 -0.04999999999238457 ; B = 1.7453292519057202e-05 -0.9999999998476913 ;
+S = (DROI 12 A B) 'ROTA' 48 359.998 O ;
+MO = 'MODE' S 'MECANIQUE' 'ELASTIQUE' ; MA = 'MATE' MO 'YOUN' 210000.0 'NU' NU ;
+X = COOR S 1 ; Y = COOR S 2 ; XL = Y * 1. ; YL = X * -1. ;
+R = ((XL * XL) + (YL * YL)) ** 0.5 ; TH = ATG YL XL ;
+MU = 210000.0 / 2. / (1. + NU) ; KAPPA = 3. - (4. * NU) ;
+AMP = ((R / (2. * PI)) ** 0.5) / (2. * MU) ; K1 = KAPPA - (COS TH) ;
+W = AMP * (COS (TH / 2.)) * K1 ; V = AMP * (SIN (TH / 2.)) * K1 ; UX = V * -1. ; UY = W ;
+U = ('NOMC' 'UX' UX) ET ('NOMC' 'UY' UY) ;
+MESS 'J' (CHAI 'FORMAT' '(E25.16)' (G_THETA MO MA U O 0.3 0.6 'DIRE' (0. 2.))) ;
+FIN ;

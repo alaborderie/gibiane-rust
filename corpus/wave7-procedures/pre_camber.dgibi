@@ -1,0 +1,10 @@
+* Constant eccentricity 0.2 below a simply supported beam: upward camber.
+OPTI ECHO 0 DIME 2 ELEM SEG2 ;
+A = 0. 0. ; B = 10. 0. ; L = DROI 20 A B ;
+C = 0. -0.2 ; D = 10. -0.2 ; CAB = DROI 20 C D ;
+R = PRECONT CAB 'TENS' 1000. 'ANCR' C 'AXE' L ;
+MO = MODE L MECANIQUE ELASTIQUE POUT ; MA = MATE MO YOUN 3.E7 NU 0.2 SECT 0.5 INRZ 0.01 ;
+K = (RIGI MO MA) ET (BLOQ UX UY A) ET (BLOQ UY B) ;
+U = RESO K R.FORCES ;
+M = POIN L PROC (5. 0.) ;
+MESS 'WM' (EXTR U UY M) ;

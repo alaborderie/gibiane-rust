@@ -1,0 +1,3619 @@
+{
+ "schema_version": 1,
+ "corpus_version": "thermo-mechanical-1",
+ "comparison_rule": "|a-b| <= atol + rtol*max(|a|,|b|)",
+ "tolerance_rationale": "Fixed before the first run; see generate.py.",
+ "output_format": "GBM <metric> = <E23.15 real>; GBM_END when done",
+ "cases": [
+  {
+   "id": "d_free_cont",
+   "path": "d_free_cont.dgibi",
+   "sha256": "1311fd865b4b798fb5ce15335a8e2ddd86e2ac9afabb58883000942d4890aca1",
+   "kind": "thermo_mechanical",
+   "parameters": {
+    "case": {
+     "value": "d_free_cont"
+    }
+   },
+   "references": {
+    "ux": {
+     "value": 0.0012000000000000001,
+     "unit": "m",
+     "formula": "ALPH DT L (times 1+NU in plane strain)",
+     "rtol": 1e-09,
+     "atol": 1.2000000000000001e-12
+    },
+    "uy": {
+     "value": 0.0012000000000000001,
+     "unit": "m",
+     "formula": "ALPH DT L (times 1+NU in plane strain)",
+     "rtol": 1e-09,
+     "atol": 1.2000000000000001e-12
+    },
+    "smxx_min": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "free expansion",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "smxx_max": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "free expansion",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "smyy_min": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "free expansion",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "smyy_max": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "free expansion",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "smxy_min": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "free expansion",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "smxy_max": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "free expansion",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    }
+   },
+   "expected_markers": [
+    "GBM ux =",
+    "GBM uy =",
+    "GBM smxx_min =",
+    "GBM smxx_max =",
+    "GBM smyy_min =",
+    "GBM smyy_max =",
+    "GBM smxy_min =",
+    "GBM smxy_max =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "d_free_defo",
+   "path": "d_free_defo.dgibi",
+   "sha256": "a7f4a4e8bb9a0b8ffe24fb783b0c6efc88f4e2c15016c0e8474439468c9c53fc",
+   "kind": "thermo_mechanical",
+   "parameters": {
+    "case": {
+     "value": "d_free_defo"
+    }
+   },
+   "references": {
+    "ux": {
+     "value": 0.00156,
+     "unit": "m",
+     "formula": "ALPH DT L (times 1+NU in plane strain)",
+     "rtol": 1e-09,
+     "atol": 1.2000000000000001e-12
+    },
+    "uy": {
+     "value": 0.00156,
+     "unit": "m",
+     "formula": "ALPH DT L (times 1+NU in plane strain)",
+     "rtol": 1e-09,
+     "atol": 1.2000000000000001e-12
+    },
+    "smxx_min": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "free expansion",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "smxx_max": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "free expansion",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "smyy_min": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "free expansion",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "smyy_max": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "free expansion",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "smxy_min": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "free expansion",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "smxy_max": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "free expansion",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "smzz_min": {
+     "value": -240000000.0,
+     "unit": "Pa",
+     "formula": "-E ALPH DT",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "smzz_max": {
+     "value": -240000000.0,
+     "unit": "Pa",
+     "formula": "-E ALPH DT",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    }
+   },
+   "expected_markers": [
+    "GBM ux =",
+    "GBM uy =",
+    "GBM smxx_min =",
+    "GBM smxx_max =",
+    "GBM smyy_min =",
+    "GBM smyy_max =",
+    "GBM smxy_min =",
+    "GBM smxy_max =",
+    "GBM smzz_min =",
+    "GBM smzz_max =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "d_clamped_cont_heat",
+   "path": "d_clamped_cont_heat.dgibi",
+   "sha256": "992be58b411df0793b9183b4d9ca4378db04b25f0a91a9e10bf4f47a23e329ad",
+   "kind": "thermo_mechanical",
+   "parameters": {
+    "case": {
+     "value": "d_clamped_cont_heat"
+    }
+   },
+   "references": {
+    "rx_right": {
+     "value": -342857142.85714287,
+     "unit": "N/m",
+     "formula": "stress times side",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "ry_top": {
+     "value": -342857142.85714287,
+     "unit": "N/m",
+     "formula": "stress times side",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "smxx_min": {
+     "value": -342857142.85714287,
+     "unit": "Pa",
+     "formula": "-E ALPH DT/(1-NU) or /(1-2NU)",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "smxx_max": {
+     "value": -342857142.85714287,
+     "unit": "Pa",
+     "formula": "-E ALPH DT/(1-NU) or /(1-2NU)",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "smyy_min": {
+     "value": -342857142.85714287,
+     "unit": "Pa",
+     "formula": "-E ALPH DT/(1-NU) or /(1-2NU)",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "smyy_max": {
+     "value": -342857142.85714287,
+     "unit": "Pa",
+     "formula": "-E ALPH DT/(1-NU) or /(1-2NU)",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    }
+   },
+   "expected_markers": [
+    "GBM rx_right =",
+    "GBM ry_top =",
+    "GBM smxx_min =",
+    "GBM smxx_max =",
+    "GBM smyy_min =",
+    "GBM smyy_max =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "d_clamped_cont_cool",
+   "path": "d_clamped_cont_cool.dgibi",
+   "sha256": "291ca28f90a6daf8ea01b31bb87cc4cd7773364470c824c70371578589a1829f",
+   "kind": "thermo_mechanical",
+   "parameters": {
+    "case": {
+     "value": "d_clamped_cont_cool"
+    }
+   },
+   "references": {
+    "rx_right": {
+     "value": 205714285.71428573,
+     "unit": "N/m",
+     "formula": "stress times side",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "ry_top": {
+     "value": 205714285.71428573,
+     "unit": "N/m",
+     "formula": "stress times side",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "smxx_min": {
+     "value": 205714285.71428573,
+     "unit": "Pa",
+     "formula": "-E ALPH DT/(1-NU) or /(1-2NU)",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "smxx_max": {
+     "value": 205714285.71428573,
+     "unit": "Pa",
+     "formula": "-E ALPH DT/(1-NU) or /(1-2NU)",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "smyy_min": {
+     "value": 205714285.71428573,
+     "unit": "Pa",
+     "formula": "-E ALPH DT/(1-NU) or /(1-2NU)",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "smyy_max": {
+     "value": 205714285.71428573,
+     "unit": "Pa",
+     "formula": "-E ALPH DT/(1-NU) or /(1-2NU)",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    }
+   },
+   "expected_markers": [
+    "GBM rx_right =",
+    "GBM ry_top =",
+    "GBM smxx_min =",
+    "GBM smxx_max =",
+    "GBM smyy_min =",
+    "GBM smyy_max =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "d_clamped_defo_heat",
+   "path": "d_clamped_defo_heat.dgibi",
+   "sha256": "d59e3ca2788409f551d7ba714b84ff8bd0084e20553edd84dfbe9b696de59003",
+   "kind": "thermo_mechanical",
+   "parameters": {
+    "case": {
+     "value": "d_clamped_defo_heat"
+    }
+   },
+   "references": {
+    "rx_right": {
+     "value": -600000000.0,
+     "unit": "N/m",
+     "formula": "stress times side",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "ry_top": {
+     "value": -600000000.0,
+     "unit": "N/m",
+     "formula": "stress times side",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "smxx_min": {
+     "value": -600000000.0,
+     "unit": "Pa",
+     "formula": "-E ALPH DT/(1-NU) or /(1-2NU)",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "smxx_max": {
+     "value": -600000000.0,
+     "unit": "Pa",
+     "formula": "-E ALPH DT/(1-NU) or /(1-2NU)",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "smyy_min": {
+     "value": -600000000.0,
+     "unit": "Pa",
+     "formula": "-E ALPH DT/(1-NU) or /(1-2NU)",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "smyy_max": {
+     "value": -600000000.0,
+     "unit": "Pa",
+     "formula": "-E ALPH DT/(1-NU) or /(1-2NU)",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    }
+   },
+   "expected_markers": [
+    "GBM rx_right =",
+    "GBM ry_top =",
+    "GBM smxx_min =",
+    "GBM smxx_max =",
+    "GBM smyy_min =",
+    "GBM smyy_max =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "d_uniaxial_cont",
+   "path": "d_uniaxial_cont.dgibi",
+   "sha256": "93d94f983906986da7f493717b3ae9c00bb1ef6468d1ab59a37ffb94333c13e1",
+   "kind": "thermo_mechanical",
+   "parameters": {
+    "case": {
+     "value": "d_uniaxial_cont"
+    }
+   },
+   "references": {
+    "uy_top": {
+     "value": 0.00156,
+     "unit": "m",
+     "formula": "(1+NU) ALPH DT H",
+     "rtol": 1e-09,
+     "atol": 1.2000000000000001e-12
+    },
+    "rx_right": {
+     "value": -240000000.0,
+     "unit": "N/m",
+     "formula": "-E ALPH DT H",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "smxx_min": {
+     "value": -240000000.0,
+     "unit": "Pa",
+     "formula": "uniaxial restraint",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "smxx_max": {
+     "value": -240000000.0,
+     "unit": "Pa",
+     "formula": "uniaxial restraint",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "smyy_min": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "uniaxial restraint",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "smyy_max": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "uniaxial restraint",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "smxy_min": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "uniaxial restraint",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "smxy_max": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "uniaxial restraint",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    }
+   },
+   "expected_markers": [
+    "GBM uy_top =",
+    "GBM rx_right =",
+    "GBM smxx_min =",
+    "GBM smxx_max =",
+    "GBM smyy_min =",
+    "GBM smyy_max =",
+    "GBM smxy_min =",
+    "GBM smxy_max =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "d_cube",
+   "path": "d_cube.dgibi",
+   "sha256": "6851487dbd85c0cf3844b5a906d98943d37f5ec2c8a9923164e5f73b4779ef0c",
+   "kind": "thermo_mechanical",
+   "parameters": {
+    "case": {
+     "value": "d_cube"
+    }
+   },
+   "references": {
+    "ux": {
+     "value": 0.0012000000000000001,
+     "unit": "m",
+     "formula": "ALPH DT L",
+     "rtol": 1e-09,
+     "atol": 1.2000000000000001e-12
+    },
+    "uy": {
+     "value": 0.0012000000000000001,
+     "unit": "m",
+     "formula": "ALPH DT L",
+     "rtol": 1e-09,
+     "atol": 1.2000000000000001e-12
+    },
+    "uz": {
+     "value": 0.0012000000000000001,
+     "unit": "m",
+     "formula": "ALPH DT L",
+     "rtol": 1e-09,
+     "atol": 1.2000000000000001e-12
+    },
+    "free_smxx_min": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "free expansion",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "free_smxx_max": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "free expansion",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "smxx_min": {
+     "value": -600000000.0,
+     "unit": "Pa",
+     "formula": "-E ALPH DT/(1-2NU)",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "smxx_max": {
+     "value": -600000000.0,
+     "unit": "Pa",
+     "formula": "-E ALPH DT/(1-2NU)",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "free_smyy_min": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "free expansion",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "free_smyy_max": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "free expansion",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "smyy_min": {
+     "value": -600000000.0,
+     "unit": "Pa",
+     "formula": "-E ALPH DT/(1-2NU)",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "smyy_max": {
+     "value": -600000000.0,
+     "unit": "Pa",
+     "formula": "-E ALPH DT/(1-2NU)",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "free_smzz_min": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "free expansion",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "free_smzz_max": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "free expansion",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "smzz_min": {
+     "value": -600000000.0,
+     "unit": "Pa",
+     "formula": "-E ALPH DT/(1-2NU)",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "smzz_max": {
+     "value": -600000000.0,
+     "unit": "Pa",
+     "formula": "-E ALPH DT/(1-2NU)",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    }
+   },
+   "expected_markers": [
+    "GBM ux =",
+    "GBM uy =",
+    "GBM uz =",
+    "GBM free_smxx_min =",
+    "GBM free_smxx_max =",
+    "GBM smxx_min =",
+    "GBM smxx_max =",
+    "GBM free_smyy_min =",
+    "GBM free_smyy_max =",
+    "GBM smyy_min =",
+    "GBM smyy_max =",
+    "GBM free_smzz_min =",
+    "GBM free_smzz_max =",
+    "GBM smzz_min =",
+    "GBM smzz_max =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "d_bar_heat",
+   "path": "d_bar_heat.dgibi",
+   "sha256": "b021b5f9344e39aac00e6483a85068d5d9bfa39527eb5ea84f8e608ec6d258df",
+   "kind": "thermo_mechanical",
+   "parameters": {
+    "case": {
+     "value": "d_bar_heat"
+    }
+   },
+   "references": {
+    "u_end": {
+     "value": 0.0024000000000000002,
+     "unit": "m",
+     "formula": "ALPH DT L",
+     "rtol": 1e-09,
+     "atol": 1.2000000000000001e-12
+    },
+    "r_left": {
+     "value": 2400000.0,
+     "unit": "N",
+     "formula": "E A ALPH DT",
+     "rtol": 1e-09,
+     "atol": 0.0024000000000000002
+    },
+    "r_right": {
+     "value": -2400000.0,
+     "unit": "N",
+     "formula": "-E A ALPH DT",
+     "rtol": 1e-09,
+     "atol": 0.0024000000000000002
+    },
+    "n_free_min": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "free",
+     "rtol": 1e-09,
+     "atol": 0.0024000000000000002
+    },
+    "n_free_max": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "free",
+     "rtol": 1e-09,
+     "atol": 0.0024000000000000002
+    },
+    "n_min": {
+     "value": -2400000.0,
+     "unit": "N",
+     "formula": "-E A ALPH DT",
+     "rtol": 1e-09,
+     "atol": 0.0024000000000000002
+    },
+    "n_max": {
+     "value": -2400000.0,
+     "unit": "N",
+     "formula": "-E A ALPH DT",
+     "rtol": 1e-09,
+     "atol": 0.0024000000000000002
+    }
+   },
+   "expected_markers": [
+    "GBM u_end =",
+    "GBM r_left =",
+    "GBM r_right =",
+    "GBM n_free_min =",
+    "GBM n_free_max =",
+    "GBM n_min =",
+    "GBM n_max =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "d_bar_cool",
+   "path": "d_bar_cool.dgibi",
+   "sha256": "0c68fea69fa29f352fe72546b9df2f12ed62dfb14100d7dd1bf7baaf9567a1fe",
+   "kind": "thermo_mechanical",
+   "parameters": {
+    "case": {
+     "value": "d_bar_cool"
+    }
+   },
+   "references": {
+    "u_end": {
+     "value": -0.00144,
+     "unit": "m",
+     "formula": "ALPH DT L",
+     "rtol": 1e-09,
+     "atol": 1.2000000000000001e-12
+    },
+    "r_left": {
+     "value": -1440000.0,
+     "unit": "N",
+     "formula": "E A ALPH DT",
+     "rtol": 1e-09,
+     "atol": 0.0024000000000000002
+    },
+    "r_right": {
+     "value": 1440000.0,
+     "unit": "N",
+     "formula": "-E A ALPH DT",
+     "rtol": 1e-09,
+     "atol": 0.0024000000000000002
+    },
+    "n_free_min": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "free",
+     "rtol": 1e-09,
+     "atol": 0.0024000000000000002
+    },
+    "n_free_max": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "free",
+     "rtol": 1e-09,
+     "atol": 0.0024000000000000002
+    },
+    "n_min": {
+     "value": 1440000.0,
+     "unit": "N",
+     "formula": "-E A ALPH DT",
+     "rtol": 1e-09,
+     "atol": 0.0024000000000000002
+    },
+    "n_max": {
+     "value": 1440000.0,
+     "unit": "N",
+     "formula": "-E A ALPH DT",
+     "rtol": 1e-09,
+     "atol": 0.0024000000000000002
+    }
+   },
+   "expected_markers": [
+    "GBM u_end =",
+    "GBM r_left =",
+    "GBM r_right =",
+    "GBM n_free_min =",
+    "GBM n_free_max =",
+    "GBM n_min =",
+    "GBM n_max =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "d_bar_linear_n01",
+   "path": "d_bar_linear_n01.dgibi",
+   "sha256": "fe02469b423b79b604012ffde7f61f6350cef7d2e2adc330a7a021fb812d7bd5",
+   "kind": "thermo_mechanical",
+   "parameters": {
+    "case": {
+     "value": "d_bar_linear_n01"
+    }
+   },
+   "references": {
+    "r_right": {
+     "value": -1200000.0,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T_h)",
+     "rtol": 1e-09,
+     "atol": 0.0024000000000000002
+    },
+    "n_min": {
+     "value": -1200000.0,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T_h)",
+     "rtol": 1e-09,
+     "atol": 0.0024000000000000002
+    },
+    "n_max": {
+     "value": -1200000.0,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T_h)",
+     "rtol": 1e-09,
+     "atol": 0.0024000000000000002
+    }
+   },
+   "expected_markers": [
+    "GBM r_right =",
+    "GBM n_min =",
+    "GBM n_max =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "d_bar_linear_n04",
+   "path": "d_bar_linear_n04.dgibi",
+   "sha256": "0af60f3c277e0c6e931bd36e885b0d5b6e85ccfaf0a5531fca696cbd933511be",
+   "kind": "thermo_mechanical",
+   "parameters": {
+    "case": {
+     "value": "d_bar_linear_n04"
+    }
+   },
+   "references": {
+    "r_right": {
+     "value": -1200000.0,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T_h)",
+     "rtol": 1e-09,
+     "atol": 0.0024000000000000002
+    },
+    "n_min": {
+     "value": -1200000.0,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T_h)",
+     "rtol": 1e-09,
+     "atol": 0.0024000000000000002
+    },
+    "n_max": {
+     "value": -1200000.0,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T_h)",
+     "rtol": 1e-09,
+     "atol": 0.0024000000000000002
+    },
+    "u_mid": {
+     "value": -0.00015000000000000001,
+     "unit": "m",
+     "formula": "ALPH int(T_h - mean)",
+     "rtol": 1e-09,
+     "atol": 1.2000000000000001e-12
+    }
+   },
+   "expected_markers": [
+    "GBM r_right =",
+    "GBM n_min =",
+    "GBM n_max =",
+    "GBM u_mid =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "d_bar_linear_n16",
+   "path": "d_bar_linear_n16.dgibi",
+   "sha256": "a3b0e7f4deea4d15bc5f0c99c2c49611b3068a0dca78f446d3f4c06dc3763d56",
+   "kind": "thermo_mechanical",
+   "parameters": {
+    "case": {
+     "value": "d_bar_linear_n16"
+    }
+   },
+   "references": {
+    "r_right": {
+     "value": -1200000.0,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T_h)",
+     "rtol": 1e-09,
+     "atol": 0.0024000000000000002
+    },
+    "n_min": {
+     "value": -1200000.0,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T_h)",
+     "rtol": 1e-09,
+     "atol": 0.0024000000000000002
+    },
+    "n_max": {
+     "value": -1200000.0,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T_h)",
+     "rtol": 1e-09,
+     "atol": 0.0024000000000000002
+    },
+    "u_mid": {
+     "value": -0.00015000000000000001,
+     "unit": "m",
+     "formula": "ALPH int(T_h - mean)",
+     "rtol": 1e-09,
+     "atol": 1.2000000000000001e-12
+    }
+   },
+   "expected_markers": [
+    "GBM r_right =",
+    "GBM n_min =",
+    "GBM n_max =",
+    "GBM u_mid =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "d_bar_quad_n02",
+   "path": "d_bar_quad_n02.dgibi",
+   "sha256": "7af53e11c9041dce79df2a76ba88d75c3745d359332695b6c71ecd3e49abdc02",
+   "kind": "thermo_mechanical",
+   "parameters": {
+    "case": {
+     "value": "d_bar_quad_n02"
+    }
+   },
+   "references": {
+    "r_right": {
+     "value": -900000.0,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T_h)",
+     "rtol": 1e-09,
+     "atol": 0.0024000000000000002
+    },
+    "n_min": {
+     "value": -900000.0,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T_h)",
+     "rtol": 1e-09,
+     "atol": 0.0024000000000000002
+    },
+    "n_max": {
+     "value": -900000.0,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T_h)",
+     "rtol": 1e-09,
+     "atol": 0.0024000000000000002
+    },
+    "u_mid": {
+     "value": -0.00015000000000000001,
+     "unit": "m",
+     "formula": "ALPH int(T_h - mean)",
+     "rtol": 1e-09,
+     "atol": 1.2000000000000001e-12
+    }
+   },
+   "expected_markers": [
+    "GBM r_right =",
+    "GBM n_min =",
+    "GBM n_max =",
+    "GBM u_mid =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "d_bar_quad_n04",
+   "path": "d_bar_quad_n04.dgibi",
+   "sha256": "a16a0e10a677b6f0978b3db622f39378191a1f1b45d7de1e3b272b3398ca60e2",
+   "kind": "thermo_mechanical",
+   "parameters": {
+    "case": {
+     "value": "d_bar_quad_n04"
+    }
+   },
+   "references": {
+    "r_right": {
+     "value": -825000.0,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T_h)",
+     "rtol": 1e-09,
+     "atol": 0.0024000000000000002
+    },
+    "n_min": {
+     "value": -825000.0,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T_h)",
+     "rtol": 1e-09,
+     "atol": 0.0024000000000000002
+    },
+    "n_max": {
+     "value": -825000.0,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T_h)",
+     "rtol": 1e-09,
+     "atol": 0.0024000000000000002
+    },
+    "u_mid": {
+     "value": -0.00015000000000000001,
+     "unit": "m",
+     "formula": "ALPH int(T_h - mean)",
+     "rtol": 1e-09,
+     "atol": 1.2000000000000001e-12
+    }
+   },
+   "expected_markers": [
+    "GBM r_right =",
+    "GBM n_min =",
+    "GBM n_max =",
+    "GBM u_mid =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "d_bar_quad_n08",
+   "path": "d_bar_quad_n08.dgibi",
+   "sha256": "2afb1df1ede1678c109cdb830e0fd1155da012ba624e30ee92b9f1c45c20c4c1",
+   "kind": "thermo_mechanical",
+   "parameters": {
+    "case": {
+     "value": "d_bar_quad_n08"
+    }
+   },
+   "references": {
+    "r_right": {
+     "value": -806250.0,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T_h)",
+     "rtol": 1e-09,
+     "atol": 0.0024000000000000002
+    },
+    "n_min": {
+     "value": -806250.0,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T_h)",
+     "rtol": 1e-09,
+     "atol": 0.0024000000000000002
+    },
+    "n_max": {
+     "value": -806250.0,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T_h)",
+     "rtol": 1e-09,
+     "atol": 0.0024000000000000002
+    },
+    "u_mid": {
+     "value": -0.00015000000000000001,
+     "unit": "m",
+     "formula": "ALPH int(T_h - mean)",
+     "rtol": 1e-09,
+     "atol": 1.2000000000000001e-12
+    }
+   },
+   "expected_markers": [
+    "GBM r_right =",
+    "GBM n_min =",
+    "GBM n_max =",
+    "GBM u_mid =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "d_bar_quad_n16",
+   "path": "d_bar_quad_n16.dgibi",
+   "sha256": "d80e4243b23c2687ee5500fa54239691c28d989633534d6c5f1a5b19a8c01f00",
+   "kind": "thermo_mechanical",
+   "parameters": {
+    "case": {
+     "value": "d_bar_quad_n16"
+    }
+   },
+   "references": {
+    "r_right": {
+     "value": -801562.5,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T_h)",
+     "rtol": 1e-09,
+     "atol": 0.0024000000000000002
+    },
+    "n_min": {
+     "value": -801562.5,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T_h)",
+     "rtol": 1e-09,
+     "atol": 0.0024000000000000002
+    },
+    "n_max": {
+     "value": -801562.5,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T_h)",
+     "rtol": 1e-09,
+     "atol": 0.0024000000000000002
+    },
+    "u_mid": {
+     "value": -0.00015000000000000001,
+     "unit": "m",
+     "formula": "ALPH int(T_h - mean)",
+     "rtol": 1e-09,
+     "atol": 1.2000000000000001e-12
+    }
+   },
+   "expected_markers": [
+    "GBM r_right =",
+    "GBM n_min =",
+    "GBM n_max =",
+    "GBM u_mid =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "d_bar_quad_n32",
+   "path": "d_bar_quad_n32.dgibi",
+   "sha256": "d456596ee5d23e6a1a59d194530af660377627c448a4d29eb272c3f930ffbf25",
+   "kind": "thermo_mechanical",
+   "parameters": {
+    "case": {
+     "value": "d_bar_quad_n32"
+    }
+   },
+   "references": {
+    "r_right": {
+     "value": -800390.625,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T_h)",
+     "rtol": 1e-09,
+     "atol": 0.0024000000000000002
+    },
+    "n_min": {
+     "value": -800390.625,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T_h)",
+     "rtol": 1e-09,
+     "atol": 0.0024000000000000002
+    },
+    "n_max": {
+     "value": -800390.625,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T_h)",
+     "rtol": 1e-09,
+     "atol": 0.0024000000000000002
+    },
+    "u_mid": {
+     "value": -0.00015000000000000001,
+     "unit": "m",
+     "formula": "ALPH int(T_h - mean)",
+     "rtol": 1e-09,
+     "atol": 1.2000000000000001e-12
+    }
+   },
+   "expected_markers": [
+    "GBM r_right =",
+    "GBM n_min =",
+    "GBM n_max =",
+    "GBM u_mid =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "d_gradient_qua8",
+   "path": "d_gradient_qua8.dgibi",
+   "sha256": "17ef4d51e914838d35a711f9b2b6b695fd6e4a09aabdd78ab8bb5858d402bf0c",
+   "kind": "thermo_mechanical",
+   "parameters": {
+    "case": {
+     "value": "d_gradient_qua8"
+    }
+   },
+   "references": {
+    "ux_pc": {
+     "value": 0.0024000000000000002,
+     "unit": "m",
+     "formula": "ALPH G L H",
+     "rtol": 1e-09,
+     "atol": 1.2000000000000001e-12
+    },
+    "uy_pb": {
+     "value": -0.0024000000000000002,
+     "unit": "m",
+     "formula": "-ALPH G L^2/2",
+     "rtol": 1e-09,
+     "atol": 1.2000000000000001e-12
+    },
+    "smxx_min": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "compatible strain",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "smxx_max": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "compatible strain",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "smyy_min": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "compatible strain",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "smyy_max": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "compatible strain",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "smxy_min": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "compatible strain",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    },
+    "smxy_max": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "compatible strain",
+     "rtol": 1e-09,
+     "atol": 0.24000000000000002
+    }
+   },
+   "expected_markers": [
+    "GBM ux_pc =",
+    "GBM uy_pb =",
+    "GBM smxx_min =",
+    "GBM smxx_max =",
+    "GBM smyy_min =",
+    "GBM smyy_max =",
+    "GBM smxy_min =",
+    "GBM smxy_max =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "d_gradient_qua4_n02",
+   "path": "d_gradient_qua4_n02.dgibi",
+   "sha256": "7b79d3d4d9f5461e97db7ddae1de94720298f25ef7aac084837f9291d1e62998",
+   "kind": "thermo_mechanical",
+   "parameters": {
+    "case": {
+     "value": "d_gradient_qua4_n02"
+    }
+   },
+   "references": {
+    "ux_pc": {
+     "value": 0.0024000000000000002,
+     "unit": "m",
+     "formula": "ALPH G L H, locking bound ALPH G h^2",
+     "rtol": 0.0,
+     "atol": 0.00030000000000000003
+    },
+    "uy_pb": {
+     "value": -0.0024000000000000002,
+     "unit": "m",
+     "formula": "-ALPH G L^2/2, locking bound ALPH G h^2",
+     "rtol": 0.0,
+     "atol": 0.00030000000000000003
+    },
+    "smxx_min": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "locking bound E ALPH G h",
+     "rtol": 0.0,
+     "atol": 120000000.0
+    },
+    "smxx_max": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "locking bound E ALPH G h",
+     "rtol": 0.0,
+     "atol": 120000000.0
+    },
+    "smyy_min": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "locking bound E ALPH G h",
+     "rtol": 0.0,
+     "atol": 120000000.0
+    },
+    "smyy_max": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "locking bound E ALPH G h",
+     "rtol": 0.0,
+     "atol": 120000000.0
+    },
+    "smxy_min": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "locking bound E ALPH G h",
+     "rtol": 0.0,
+     "atol": 120000000.0
+    },
+    "smxy_max": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "locking bound E ALPH G h",
+     "rtol": 0.0,
+     "atol": 120000000.0
+    }
+   },
+   "expected_markers": [
+    "GBM ux_pc =",
+    "GBM uy_pb =",
+    "GBM smxx_min =",
+    "GBM smxx_max =",
+    "GBM smyy_min =",
+    "GBM smyy_max =",
+    "GBM smxy_min =",
+    "GBM smxy_max =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "d_gradient_qua4_n04",
+   "path": "d_gradient_qua4_n04.dgibi",
+   "sha256": "144e92bd16c16d25da3a9e39aabdbe75f3128741afbb6eabe7e24b548001c9bf",
+   "kind": "thermo_mechanical",
+   "parameters": {
+    "case": {
+     "value": "d_gradient_qua4_n04"
+    }
+   },
+   "references": {
+    "ux_pc": {
+     "value": 0.0024000000000000002,
+     "unit": "m",
+     "formula": "ALPH G L H, locking bound ALPH G h^2",
+     "rtol": 0.0,
+     "atol": 7.500000000000001e-05
+    },
+    "uy_pb": {
+     "value": -0.0024000000000000002,
+     "unit": "m",
+     "formula": "-ALPH G L^2/2, locking bound ALPH G h^2",
+     "rtol": 0.0,
+     "atol": 7.500000000000001e-05
+    },
+    "smxx_min": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "locking bound E ALPH G h",
+     "rtol": 0.0,
+     "atol": 60000000.0
+    },
+    "smxx_max": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "locking bound E ALPH G h",
+     "rtol": 0.0,
+     "atol": 60000000.0
+    },
+    "smyy_min": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "locking bound E ALPH G h",
+     "rtol": 0.0,
+     "atol": 60000000.0
+    },
+    "smyy_max": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "locking bound E ALPH G h",
+     "rtol": 0.0,
+     "atol": 60000000.0
+    },
+    "smxy_min": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "locking bound E ALPH G h",
+     "rtol": 0.0,
+     "atol": 60000000.0
+    },
+    "smxy_max": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "locking bound E ALPH G h",
+     "rtol": 0.0,
+     "atol": 60000000.0
+    }
+   },
+   "expected_markers": [
+    "GBM ux_pc =",
+    "GBM uy_pb =",
+    "GBM smxx_min =",
+    "GBM smxx_max =",
+    "GBM smyy_min =",
+    "GBM smyy_max =",
+    "GBM smxy_min =",
+    "GBM smxy_max =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "d_gradient_qua4_n08",
+   "path": "d_gradient_qua4_n08.dgibi",
+   "sha256": "a5bd640915a65d3a9f7ec98567cbd4a3c9d56612b7114846ef9cb59cb7b0f0e3",
+   "kind": "thermo_mechanical",
+   "parameters": {
+    "case": {
+     "value": "d_gradient_qua4_n08"
+    }
+   },
+   "references": {
+    "ux_pc": {
+     "value": 0.0024000000000000002,
+     "unit": "m",
+     "formula": "ALPH G L H, locking bound ALPH G h^2",
+     "rtol": 0.0,
+     "atol": 1.8750000000000002e-05
+    },
+    "uy_pb": {
+     "value": -0.0024000000000000002,
+     "unit": "m",
+     "formula": "-ALPH G L^2/2, locking bound ALPH G h^2",
+     "rtol": 0.0,
+     "atol": 1.8750000000000002e-05
+    },
+    "smxx_min": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "locking bound E ALPH G h",
+     "rtol": 0.0,
+     "atol": 30000000.0
+    },
+    "smxx_max": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "locking bound E ALPH G h",
+     "rtol": 0.0,
+     "atol": 30000000.0
+    },
+    "smyy_min": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "locking bound E ALPH G h",
+     "rtol": 0.0,
+     "atol": 30000000.0
+    },
+    "smyy_max": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "locking bound E ALPH G h",
+     "rtol": 0.0,
+     "atol": 30000000.0
+    },
+    "smxy_min": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "locking bound E ALPH G h",
+     "rtol": 0.0,
+     "atol": 30000000.0
+    },
+    "smxy_max": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "locking bound E ALPH G h",
+     "rtol": 0.0,
+     "atol": 30000000.0
+    }
+   },
+   "expected_markers": [
+    "GBM ux_pc =",
+    "GBM uy_pb =",
+    "GBM smxx_min =",
+    "GBM smxx_max =",
+    "GBM smyy_min =",
+    "GBM smyy_max =",
+    "GBM smxy_min =",
+    "GBM smxy_max =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "d_gradient_qua4_n16",
+   "path": "d_gradient_qua4_n16.dgibi",
+   "sha256": "73f717673e8ac95935382c41247e8298eda575b7287bd2d01f28c35439dc860a",
+   "kind": "thermo_mechanical",
+   "parameters": {
+    "case": {
+     "value": "d_gradient_qua4_n16"
+    }
+   },
+   "references": {
+    "ux_pc": {
+     "value": 0.0024000000000000002,
+     "unit": "m",
+     "formula": "ALPH G L H, locking bound ALPH G h^2",
+     "rtol": 0.0,
+     "atol": 4.6875000000000004e-06
+    },
+    "uy_pb": {
+     "value": -0.0024000000000000002,
+     "unit": "m",
+     "formula": "-ALPH G L^2/2, locking bound ALPH G h^2",
+     "rtol": 0.0,
+     "atol": 4.6875000000000004e-06
+    },
+    "smxx_min": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "locking bound E ALPH G h",
+     "rtol": 0.0,
+     "atol": 15000000.0
+    },
+    "smxx_max": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "locking bound E ALPH G h",
+     "rtol": 0.0,
+     "atol": 15000000.0
+    },
+    "smyy_min": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "locking bound E ALPH G h",
+     "rtol": 0.0,
+     "atol": 15000000.0
+    },
+    "smyy_max": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "locking bound E ALPH G h",
+     "rtol": 0.0,
+     "atol": 15000000.0
+    },
+    "smxy_min": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "locking bound E ALPH G h",
+     "rtol": 0.0,
+     "atol": 15000000.0
+    },
+    "smxy_max": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "locking bound E ALPH G h",
+     "rtol": 0.0,
+     "atol": 15000000.0
+    }
+   },
+   "expected_markers": [
+    "GBM ux_pc =",
+    "GBM uy_pb =",
+    "GBM smxx_min =",
+    "GBM smxx_max =",
+    "GBM smyy_min =",
+    "GBM smyy_max =",
+    "GBM smxy_min =",
+    "GBM smxy_max =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "p_history",
+   "path": "p_history.dgibi",
+   "sha256": "f8e6748e5b5d5e2c54dec589ece4760c4d72ae251ce6353a7a032f419d9e4ada",
+   "kind": "thermo_mechanical",
+   "parameters": {
+    "case": {
+     "value": "p_history"
+    }
+   },
+   "references": {
+    "u0": {
+     "value": 0.0,
+     "unit": "m",
+     "formula": "ALPH (T-TREF) L",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "nfree0": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "free",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u1": {
+     "value": 0.0012000000000000001,
+     "unit": "m",
+     "formula": "ALPH (T-TREF) L",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "nfree1": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "free",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u2": {
+     "value": 0.0024000000000000002,
+     "unit": "m",
+     "formula": "ALPH (T-TREF) L",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "nfree2": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "free",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u3": {
+     "value": 0.0018,
+     "unit": "m",
+     "formula": "ALPH (T-TREF) L",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "nfree3": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "free",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u4": {
+     "value": 0.0012000000000000001,
+     "unit": "m",
+     "formula": "ALPH (T-TREF) L",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "nfree4": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "free",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u5": {
+     "value": -0.00036,
+     "unit": "m",
+     "formula": "ALPH (T-TREF) L",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "nfree5": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "free",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u6": {
+     "value": -0.00192,
+     "unit": "m",
+     "formula": "ALPH (T-TREF) L",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "nfree6": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "free",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u7": {
+     "value": -0.00096,
+     "unit": "m",
+     "formula": "ALPH (T-TREF) L",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "nfree7": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "free",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u8": {
+     "value": 0.0,
+     "unit": "m",
+     "formula": "ALPH (T-TREF) L",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "nfree8": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "free",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n0": {
+     "value": -0.0,
+     "unit": "N",
+     "formula": "-E A ALPH (T-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r0": {
+     "value": -0.0,
+     "unit": "N",
+     "formula": "-E A ALPH (T-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n1": {
+     "value": -1200000.0,
+     "unit": "N",
+     "formula": "-E A ALPH (T-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r1": {
+     "value": -1200000.0,
+     "unit": "N",
+     "formula": "-E A ALPH (T-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n2": {
+     "value": -2400000.0,
+     "unit": "N",
+     "formula": "-E A ALPH (T-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r2": {
+     "value": -2400000.0,
+     "unit": "N",
+     "formula": "-E A ALPH (T-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n3": {
+     "value": -1800000.0,
+     "unit": "N",
+     "formula": "-E A ALPH (T-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r3": {
+     "value": -1800000.0,
+     "unit": "N",
+     "formula": "-E A ALPH (T-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n4": {
+     "value": -1200000.0,
+     "unit": "N",
+     "formula": "-E A ALPH (T-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r4": {
+     "value": -1200000.0,
+     "unit": "N",
+     "formula": "-E A ALPH (T-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n5": {
+     "value": 360000.0,
+     "unit": "N",
+     "formula": "-E A ALPH (T-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r5": {
+     "value": 360000.0,
+     "unit": "N",
+     "formula": "-E A ALPH (T-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n6": {
+     "value": 1920000.0,
+     "unit": "N",
+     "formula": "-E A ALPH (T-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r6": {
+     "value": 1920000.0,
+     "unit": "N",
+     "formula": "-E A ALPH (T-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n7": {
+     "value": 960000.0,
+     "unit": "N",
+     "formula": "-E A ALPH (T-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r7": {
+     "value": 960000.0,
+     "unit": "N",
+     "formula": "-E A ALPH (T-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n8": {
+     "value": -0.0,
+     "unit": "N",
+     "formula": "-E A ALPH (T-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r8": {
+     "value": -0.0,
+     "unit": "N",
+     "formula": "-E A ALPH (T-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    }
+   },
+   "expected_markers": [
+    "GBM u0 =",
+    "GBM nfree0 =",
+    "GBM u1 =",
+    "GBM nfree1 =",
+    "GBM u2 =",
+    "GBM nfree2 =",
+    "GBM u3 =",
+    "GBM nfree3 =",
+    "GBM u4 =",
+    "GBM nfree4 =",
+    "GBM u5 =",
+    "GBM nfree5 =",
+    "GBM u6 =",
+    "GBM nfree6 =",
+    "GBM u7 =",
+    "GBM nfree7 =",
+    "GBM u8 =",
+    "GBM nfree8 =",
+    "GBM n0 =",
+    "GBM r0 =",
+    "GBM n1 =",
+    "GBM r1 =",
+    "GBM n2 =",
+    "GBM r2 =",
+    "GBM n3 =",
+    "GBM r3 =",
+    "GBM n4 =",
+    "GBM r4 =",
+    "GBM n5 =",
+    "GBM r5 =",
+    "GBM n6 =",
+    "GBM r6 =",
+    "GBM n7 =",
+    "GBM r7 =",
+    "GBM n8 =",
+    "GBM r8 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "p_history_tref50",
+   "path": "p_history_tref50.dgibi",
+   "sha256": "2bf3cca8415ef5e38b82a3fc3909c651f27bc5e569399e0fa82d8bd9c733ce06",
+   "kind": "thermo_mechanical",
+   "parameters": {
+    "case": {
+     "value": "p_history_tref50"
+    }
+   },
+   "references": {
+    "u0": {
+     "value": -0.00072,
+     "unit": "m",
+     "formula": "ALPH (T-TREF) L",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "nfree0": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "free",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u1": {
+     "value": 0.00048,
+     "unit": "m",
+     "formula": "ALPH (T-TREF) L",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "nfree1": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "free",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u2": {
+     "value": 0.00168,
+     "unit": "m",
+     "formula": "ALPH (T-TREF) L",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "nfree2": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "free",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u3": {
+     "value": 0.00108,
+     "unit": "m",
+     "formula": "ALPH (T-TREF) L",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "nfree3": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "free",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u4": {
+     "value": 0.00048,
+     "unit": "m",
+     "formula": "ALPH (T-TREF) L",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "nfree4": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "free",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u5": {
+     "value": -0.00108,
+     "unit": "m",
+     "formula": "ALPH (T-TREF) L",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "nfree5": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "free",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u6": {
+     "value": -0.00264,
+     "unit": "m",
+     "formula": "ALPH (T-TREF) L",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "nfree6": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "free",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u7": {
+     "value": -0.00168,
+     "unit": "m",
+     "formula": "ALPH (T-TREF) L",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "nfree7": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "free",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u8": {
+     "value": -0.00072,
+     "unit": "m",
+     "formula": "ALPH (T-TREF) L",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "nfree8": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "free",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n0": {
+     "value": 720000.0,
+     "unit": "N",
+     "formula": "-E A ALPH (T-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r0": {
+     "value": 720000.0,
+     "unit": "N",
+     "formula": "-E A ALPH (T-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n1": {
+     "value": -480000.0,
+     "unit": "N",
+     "formula": "-E A ALPH (T-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r1": {
+     "value": -480000.0,
+     "unit": "N",
+     "formula": "-E A ALPH (T-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n2": {
+     "value": -1680000.0,
+     "unit": "N",
+     "formula": "-E A ALPH (T-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r2": {
+     "value": -1680000.0,
+     "unit": "N",
+     "formula": "-E A ALPH (T-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n3": {
+     "value": -1080000.0,
+     "unit": "N",
+     "formula": "-E A ALPH (T-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r3": {
+     "value": -1080000.0,
+     "unit": "N",
+     "formula": "-E A ALPH (T-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n4": {
+     "value": -480000.0,
+     "unit": "N",
+     "formula": "-E A ALPH (T-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r4": {
+     "value": -480000.0,
+     "unit": "N",
+     "formula": "-E A ALPH (T-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n5": {
+     "value": 1080000.0,
+     "unit": "N",
+     "formula": "-E A ALPH (T-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r5": {
+     "value": 1080000.0,
+     "unit": "N",
+     "formula": "-E A ALPH (T-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n6": {
+     "value": 2640000.0,
+     "unit": "N",
+     "formula": "-E A ALPH (T-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r6": {
+     "value": 2640000.0,
+     "unit": "N",
+     "formula": "-E A ALPH (T-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n7": {
+     "value": 1680000.0,
+     "unit": "N",
+     "formula": "-E A ALPH (T-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r7": {
+     "value": 1680000.0,
+     "unit": "N",
+     "formula": "-E A ALPH (T-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n8": {
+     "value": 720000.0,
+     "unit": "N",
+     "formula": "-E A ALPH (T-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r8": {
+     "value": 720000.0,
+     "unit": "N",
+     "formula": "-E A ALPH (T-TREF)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    }
+   },
+   "expected_markers": [
+    "GBM u0 =",
+    "GBM nfree0 =",
+    "GBM u1 =",
+    "GBM nfree1 =",
+    "GBM u2 =",
+    "GBM nfree2 =",
+    "GBM u3 =",
+    "GBM nfree3 =",
+    "GBM u4 =",
+    "GBM nfree4 =",
+    "GBM u5 =",
+    "GBM nfree5 =",
+    "GBM u6 =",
+    "GBM nfree6 =",
+    "GBM u7 =",
+    "GBM nfree7 =",
+    "GBM u8 =",
+    "GBM nfree8 =",
+    "GBM n0 =",
+    "GBM r0 =",
+    "GBM n1 =",
+    "GBM r1 =",
+    "GBM n2 =",
+    "GBM r2 =",
+    "GBM n3 =",
+    "GBM r3 =",
+    "GBM n4 =",
+    "GBM r4 =",
+    "GBM n5 =",
+    "GBM r5 =",
+    "GBM n6 =",
+    "GBM r6 =",
+    "GBM n7 =",
+    "GBM r7 =",
+    "GBM n8 =",
+    "GBM r8 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "p_gradient",
+   "path": "p_gradient.dgibi",
+   "sha256": "e62548eab4d196cee0efae82243fbc138c7642d1fd687afcd0e020836a9f954e",
+   "kind": "thermo_mechanical",
+   "parameters": {
+    "case": {
+     "value": "p_gradient"
+    }
+   },
+   "references": {
+    "ux1": {
+     "value": 0.0024000000000000002,
+     "unit": "m",
+     "formula": "ALPH G L H",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "uy1": {
+     "value": -0.0024000000000000002,
+     "unit": "m",
+     "formula": "-ALPH G L^2/2",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "s1": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "free",
+     "rtol": 1e-08,
+     "atol": 2.4
+    },
+    "ux2": {
+     "value": 0.00096,
+     "unit": "m",
+     "formula": "ALPH G L H",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "uy2": {
+     "value": -0.00096,
+     "unit": "m",
+     "formula": "-ALPH G L^2/2",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "s2": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "free",
+     "rtol": 1e-08,
+     "atol": 2.4
+    },
+    "ux3": {
+     "value": -0.00192,
+     "unit": "m",
+     "formula": "ALPH G L H",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "uy3": {
+     "value": 0.00192,
+     "unit": "m",
+     "formula": "-ALPH G L^2/2",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "s3": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "free",
+     "rtol": 1e-08,
+     "atol": 2.4
+    },
+    "ux4": {
+     "value": 0.0,
+     "unit": "m",
+     "formula": "ALPH G L H",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "uy4": {
+     "value": -0.0,
+     "unit": "m",
+     "formula": "-ALPH G L^2/2",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "s4": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "free",
+     "rtol": 1e-08,
+     "atol": 2.4
+    }
+   },
+   "expected_markers": [
+    "GBM ux1 =",
+    "GBM uy1 =",
+    "GBM s1 =",
+    "GBM ux2 =",
+    "GBM uy2 =",
+    "GBM s2 =",
+    "GBM ux3 =",
+    "GBM uy3 =",
+    "GBM s3 =",
+    "GBM ux4 =",
+    "GBM uy4 =",
+    "GBM s4 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "p_plastic",
+   "path": "p_plastic.dgibi",
+   "sha256": "52b12c49a95610404d0bf1174e2588b88c6a8ec697a84d834b1240d10e65ee52",
+   "kind": "thermo_mechanical",
+   "parameters": {
+    "case": {
+     "value": "p_plastic"
+    }
+   },
+   "references": {
+    "n1": {
+     "value": -1200000.0000000002,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r1": {
+     "value": -1200000.0000000002,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n2": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r2": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n3": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r3": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n4": {
+     "value": 900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r4": {
+     "value": 900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n5": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r5": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n6": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r6": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n7": {
+     "value": -900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r7": {
+     "value": -900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    }
+   },
+   "expected_markers": [
+    "GBM n1 =",
+    "GBM r1 =",
+    "GBM n2 =",
+    "GBM r2 =",
+    "GBM n3 =",
+    "GBM r3 =",
+    "GBM n4 =",
+    "GBM r4 =",
+    "GBM n5 =",
+    "GBM r5 =",
+    "GBM n6 =",
+    "GBM r6 =",
+    "GBM n7 =",
+    "GBM r7 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "p_plastic_sub4",
+   "path": "p_plastic_sub4.dgibi",
+   "sha256": "560e230aec733e412c8833975a39d9ddfedd1db4b21f53642fb0d71731ef02ab",
+   "kind": "thermo_mechanical",
+   "parameters": {
+    "case": {
+     "value": "p_plastic_sub4"
+    }
+   },
+   "references": {
+    "n1": {
+     "value": -1200000.0000000002,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r1": {
+     "value": -1200000.0000000002,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n2": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r2": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n3": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r3": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n4": {
+     "value": 899999.9999999998,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r4": {
+     "value": 899999.9999999998,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n5": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r5": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n6": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r6": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n7": {
+     "value": -900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r7": {
+     "value": -900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    }
+   },
+   "expected_markers": [
+    "GBM n1 =",
+    "GBM r1 =",
+    "GBM n2 =",
+    "GBM r2 =",
+    "GBM n3 =",
+    "GBM r3 =",
+    "GBM n4 =",
+    "GBM r4 =",
+    "GBM n5 =",
+    "GBM r5 =",
+    "GBM n6 =",
+    "GBM r6 =",
+    "GBM n7 =",
+    "GBM r7 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "p_plastic_1el",
+   "path": "p_plastic_1el.dgibi",
+   "sha256": "e2587329adc12c86c401a78eb2cdf0863f6e8c83f9bc7944d176a17b29f9f487",
+   "kind": "thermo_mechanical",
+   "parameters": {
+    "case": {
+     "value": "p_plastic_1el"
+    }
+   },
+   "references": {
+    "n1": {
+     "value": -1200000.0000000002,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r1": {
+     "value": -1200000.0000000002,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n2": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r2": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n3": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r3": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n4": {
+     "value": 900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r4": {
+     "value": 900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n5": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r5": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n6": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r6": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n7": {
+     "value": -900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r7": {
+     "value": -900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    }
+   },
+   "expected_markers": [
+    "GBM n1 =",
+    "GBM r1 =",
+    "GBM n2 =",
+    "GBM r2 =",
+    "GBM n3 =",
+    "GBM r3 =",
+    "GBM n4 =",
+    "GBM r4 =",
+    "GBM n5 =",
+    "GBM r5 =",
+    "GBM n6 =",
+    "GBM r6 =",
+    "GBM n7 =",
+    "GBM r7 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "p_plastic_1el_sub4",
+   "path": "p_plastic_1el_sub4.dgibi",
+   "sha256": "2fec57eeec0fcd0ec742df672cbf91b9a901621a4205c5cdb01ddc9e699b71c9",
+   "kind": "thermo_mechanical",
+   "parameters": {
+    "case": {
+     "value": "p_plastic_1el_sub4"
+    }
+   },
+   "references": {
+    "n1": {
+     "value": -1200000.0000000002,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r1": {
+     "value": -1200000.0000000002,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n2": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r2": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n3": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r3": {
+     "value": -1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n4": {
+     "value": 899999.9999999998,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r4": {
+     "value": 899999.9999999998,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n5": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r5": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n6": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r6": {
+     "value": 1500000.0,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "n7": {
+     "value": -900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r7": {
+     "value": -900000.0000000001,
+     "unit": "N",
+     "formula": "1D return mapping",
+     "rtol": 1e-08,
+     "atol": 0.024
+    }
+   },
+   "expected_markers": [
+    "GBM n1 =",
+    "GBM r1 =",
+    "GBM n2 =",
+    "GBM r2 =",
+    "GBM n3 =",
+    "GBM r3 =",
+    "GBM n4 =",
+    "GBM r4 =",
+    "GBM n5 =",
+    "GBM r5 =",
+    "GBM n6 =",
+    "GBM r6 =",
+    "GBM n7 =",
+    "GBM r7 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "c_ramp_euler",
+   "path": "c_ramp_euler.dgibi",
+   "sha256": "fada5fc625b2a03b460a9fb4fb771a1ad75bced71da9e94ec8c26a8213c3e0e4",
+   "kind": "thermo_mechanical",
+   "parameters": {
+    "case": {
+     "value": "c_ramp_euler"
+    }
+   },
+   "references": {
+    "t1": {
+     "value": 5.1298767179246845,
+     "unit": "K",
+     "formula": "independent theta scheme",
+     "rtol": 1e-08,
+     "atol": 1e-06
+    },
+    "n1": {
+     "value": -266015.9617886138,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T-T0)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r1": {
+     "value": -266015.9617886138,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T-T0)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u1": {
+     "value": 5.518110069762524e-05,
+     "unit": "m",
+     "formula": "ALPH int(dT - mean)",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "t2": {
+     "value": 16.10588017391697,
+     "unit": "K",
+     "formula": "independent theta scheme",
+     "rtol": 1e-08,
+     "atol": 1e-06
+    },
+    "n2": {
+     "value": -648338.523796272,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T-T0)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r2": {
+     "value": -648338.523796272,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T-T0)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u2": {
+     "value": 0.0001237814578671531,
+     "unit": "m",
+     "formula": "ALPH int(dT - mean)",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "t4": {
+     "value": 34.13729564277865,
+     "unit": "K",
+     "formula": "independent theta scheme",
+     "rtol": 1e-08,
+     "atol": 1e-06
+    },
+    "n4": {
+     "value": -959515.5935306724,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T-T0)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r4": {
+     "value": -959515.5935306724,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T-T0)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u4": {
+     "value": 0.00014724670831152127,
+     "unit": "m",
+     "formula": "ALPH int(dT - mean)",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "t8": {
+     "value": 22.694187158325082,
+     "unit": "K",
+     "formula": "independent theta scheme",
+     "rtol": 1e-08,
+     "atol": 1e-06
+    },
+    "n8": {
+     "value": -180028.22386939623,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T-T0)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r8": {
+     "value": -180028.22386939623,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T-T0)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u8": {
+     "value": -3.570288574592117e-05,
+     "unit": "m",
+     "formula": "ALPH int(dT - mean)",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "t12": {
+     "value": -15.005378275918456,
+     "unit": "K",
+     "formula": "independent theta scheme",
+     "rtol": 1e-08,
+     "atol": 1e-06
+    },
+    "n12": {
+     "value": 449208.0030536021,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T-T0)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r12": {
+     "value": 449208.0030536021,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T-T0)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u12": {
+     "value": -7.456426564751007e-05,
+     "unit": "m",
+     "formula": "ALPH int(dT - mean)",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "n8_direct": {
+     "value": -180028.22386939623,
+     "unit": "N",
+     "formula": "same state, EPTH/RESO",
+     "rtol": 1e-08,
+     "atol": 0.024
+    }
+   },
+   "expected_markers": [
+    "GBM t1 =",
+    "GBM n1 =",
+    "GBM r1 =",
+    "GBM u1 =",
+    "GBM t2 =",
+    "GBM n2 =",
+    "GBM r2 =",
+    "GBM u2 =",
+    "GBM t4 =",
+    "GBM n4 =",
+    "GBM r4 =",
+    "GBM u4 =",
+    "GBM t8 =",
+    "GBM n8 =",
+    "GBM r8 =",
+    "GBM u8 =",
+    "GBM t12 =",
+    "GBM n12 =",
+    "GBM r12 =",
+    "GBM u12 =",
+    "GBM n8_direct =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "c_ramp_midpoint",
+   "path": "c_ramp_midpoint.dgibi",
+   "sha256": "11c9045e5644e80dd6f8f9ebe0ed0bd1c83544dc04e2a2418682c7ad6ed1726a",
+   "kind": "thermo_mechanical",
+   "parameters": {
+    "case": {
+     "value": "c_ramp_midpoint"
+    }
+   },
+   "references": {
+    "t1": {
+     "value": 1.9341275104020716,
+     "unit": "K",
+     "formula": "independent theta scheme",
+     "rtol": 1e-08,
+     "atol": 1e-06
+    },
+    "n1": {
+     "value": -194031.71013232466,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T-T0)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r1": {
+     "value": -194031.71013232466,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T-T0)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u1": {
+     "value": 4.502459520393525e-05,
+     "unit": "m",
+     "formula": "ALPH int(dT - mean)",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "t2": {
+     "value": 10.504603825206592,
+     "unit": "K",
+     "formula": "independent theta scheme",
+     "rtol": 1e-08,
+     "atol": 1e-06
+    },
+    "n2": {
+     "value": -568480.8017655002,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T-T0)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r2": {
+     "value": -568480.8017655002,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T-T0)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u2": {
+     "value": 0.00012082092101283952,
+     "unit": "m",
+     "formula": "ALPH int(dT - mean)",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "t4": {
+     "value": 35.394911032899266,
+     "unit": "K",
+     "formula": "independent theta scheme",
+     "rtol": 1e-08,
+     "atol": 1e-06
+    },
+    "n4": {
+     "value": -974034.300886013,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T-T0)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r4": {
+     "value": -974034.300886013,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T-T0)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u4": {
+     "value": 0.0001499604265290122,
+     "unit": "m",
+     "formula": "ALPH int(dT - mean)",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "t8": {
+     "value": 32.29581834348774,
+     "unit": "K",
+     "formula": "independent theta scheme",
+     "rtol": 1e-08,
+     "atol": 1e-06
+    },
+    "n8": {
+     "value": -318068.0853478426,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T-T0)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r8": {
+     "value": -318068.0853478426,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T-T0)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u8": {
+     "value": -3.1246838049329645e-05,
+     "unit": "m",
+     "formula": "ALPH int(dT - mean)",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "t12": {
+     "value": -17.24374619888552,
+     "unit": "K",
+     "formula": "independent theta scheme",
+     "rtol": 1e-08,
+     "atol": 1e-06
+    },
+    "n12": {
+     "value": 482078.7186392353,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T-T0)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r12": {
+     "value": 482078.7186392353,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T-T0)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u12": {
+     "value": -7.497639817360919e-05,
+     "unit": "m",
+     "formula": "ALPH int(dT - mean)",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "n8_direct": {
+     "value": -318068.0853478426,
+     "unit": "N",
+     "formula": "same state, EPTH/RESO",
+     "rtol": 1e-08,
+     "atol": 0.024
+    }
+   },
+   "expected_markers": [
+    "GBM t1 =",
+    "GBM n1 =",
+    "GBM r1 =",
+    "GBM u1 =",
+    "GBM t2 =",
+    "GBM n2 =",
+    "GBM r2 =",
+    "GBM u2 =",
+    "GBM t4 =",
+    "GBM n4 =",
+    "GBM r4 =",
+    "GBM u4 =",
+    "GBM t8 =",
+    "GBM n8 =",
+    "GBM r8 =",
+    "GBM u8 =",
+    "GBM t12 =",
+    "GBM n12 =",
+    "GBM r12 =",
+    "GBM u12 =",
+    "GBM n8_direct =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "c_cooling",
+   "path": "c_cooling.dgibi",
+   "sha256": "02cc9413a698c910b4e0ce74238b57ad40a24b36c33da6ab8b2933d00575615e",
+   "kind": "thermo_mechanical",
+   "parameters": {
+    "case": {
+     "value": "c_cooling"
+    }
+   },
+   "references": {
+    "t1": {
+     "value": 92.26348995839176,
+     "unit": "K",
+     "formula": "independent theta scheme",
+     "rtol": 1e-08,
+     "atol": 1e-06
+    },
+    "n1": {
+     "value": 776126.840529298,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T-T0)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r1": {
+     "value": 776126.840529298,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T-T0)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u1": {
+     "value": -2.1316282072803006e-20,
+     "unit": "m",
+     "formula": "ALPH int(dT - mean)",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "t2": {
+     "value": 78.99079234958687,
+     "unit": "K",
+     "formula": "independent theta scheme",
+     "rtol": 1e-08,
+     "atol": 1e-06
+    },
+    "n2": {
+     "value": 1136961.603530999,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T-T0)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r2": {
+     "value": 1136961.603530999,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T-T0)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u2": {
+     "value": -1.0658141036401503e-20,
+     "unit": "m",
+     "formula": "ALPH int(dT - mean)",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "t4": {
+     "value": 52.51815261635843,
+     "unit": "K",
+     "formula": "independent theta scheme",
+     "rtol": 1e-08,
+     "atol": 1e-06
+    },
+    "n4": {
+     "value": 1601739.8688324688,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T-T0)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r4": {
+     "value": 1601739.8688324688,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T-T0)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u4": {
+     "value": 8.526512829121202e-20,
+     "unit": "m",
+     "formula": "ALPH int(dT - mean)",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    },
+    "t8": {
+     "value": 21.64310414632283,
+     "unit": "K",
+     "formula": "independent theta scheme",
+     "rtol": 1e-08,
+     "atol": 1e-06
+    },
+    "n8": {
+     "value": 2073536.1505856276,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T-T0)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "r8": {
+     "value": 2073536.1505856276,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T-T0)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    },
+    "u8": {
+     "value": 4.263256414560601e-20,
+     "unit": "m",
+     "formula": "ALPH int(dT - mean)",
+     "rtol": 1e-08,
+     "atol": 1.2e-11
+    }
+   },
+   "expected_markers": [
+    "GBM t1 =",
+    "GBM n1 =",
+    "GBM r1 =",
+    "GBM u1 =",
+    "GBM t2 =",
+    "GBM n2 =",
+    "GBM r2 =",
+    "GBM u2 =",
+    "GBM t4 =",
+    "GBM n4 =",
+    "GBM r4 =",
+    "GBM u4 =",
+    "GBM t8 =",
+    "GBM n8 =",
+    "GBM r8 =",
+    "GBM u8 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "c_sine_time_s010",
+   "path": "c_sine_time_s010.dgibi",
+   "sha256": "f520093dc8dda7a1f3373a8d280bf2935fa557201baaf2eea80f93319efe8c3b",
+   "kind": "thermo_mechanical",
+   "parameters": {
+    "case": {
+     "value": "c_sine_time_s010"
+    }
+   },
+   "references": {
+    "t_end": {
+     "value": 39.00731432012273,
+     "unit": "K",
+     "formula": "independent theta scheme",
+     "rtol": 1e-08,
+     "atol": 1e-06
+    },
+    "n_end": {
+     "value": 931712.4614353812,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T-T0)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    }
+   },
+   "expected_markers": [
+    "GBM t_end =",
+    "GBM n_end =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "c_sine_time_s020",
+   "path": "c_sine_time_s020.dgibi",
+   "sha256": "6618f58f507176022ffa0407e91b6bd837ae273acd3eff4e13dbcdd6d82782f5",
+   "kind": "thermo_mechanical",
+   "parameters": {
+    "case": {
+     "value": "c_sine_time_s020"
+    }
+   },
+   "references": {
+    "t_end": {
+     "value": 38.152852076847964,
+     "unit": "K",
+     "formula": "independent theta scheme",
+     "rtol": 1e-08,
+     "atol": 1e-06
+    },
+    "n_end": {
+     "value": 944765.0612842164,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T-T0)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    }
+   },
+   "expected_markers": [
+    "GBM t_end =",
+    "GBM n_end =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "c_sine_time_s040",
+   "path": "c_sine_time_s040.dgibi",
+   "sha256": "020d80ac88c1c43119e509d3c59fcf309d7896da27041705b11dcfab445f9e9a",
+   "kind": "thermo_mechanical",
+   "parameters": {
+    "case": {
+     "value": "c_sine_time_s040"
+    }
+   },
+   "references": {
+    "t_end": {
+     "value": 37.71265842642879,
+     "unit": "K",
+     "formula": "independent theta scheme",
+     "rtol": 1e-08,
+     "atol": 1e-06
+    },
+    "n_end": {
+     "value": 951489.3742894328,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T-T0)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    }
+   },
+   "expected_markers": [
+    "GBM t_end =",
+    "GBM n_end =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "c_sine_time_s080",
+   "path": "c_sine_time_s080.dgibi",
+   "sha256": "e87bdf60c0f009b2f783d5872f9c69d53fba4078f18cb8b6ad2659b0a3604d9f",
+   "kind": "thermo_mechanical",
+   "parameters": {
+    "case": {
+     "value": "c_sine_time_s080"
+    }
+   },
+   "references": {
+    "t_end": {
+     "value": 37.48918235608167,
+     "unit": "K",
+     "formula": "independent theta scheme",
+     "rtol": 1e-08,
+     "atol": 1e-06
+    },
+    "n_end": {
+     "value": 954903.1514867162,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T-T0)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    }
+   },
+   "expected_markers": [
+    "GBM t_end =",
+    "GBM n_end =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "c_sine_space_n04",
+   "path": "c_sine_space_n04.dgibi",
+   "sha256": "1ccdc3cd6e2d52b6c00df27bfdea0840bd9ddab198e96e063df2440527f0cc19",
+   "kind": "thermo_mechanical",
+   "parameters": {
+    "case": {
+     "value": "c_sine_space_n04"
+    }
+   },
+   "references": {
+    "t_end": {
+     "value": 35.68905999139883,
+     "unit": "K",
+     "formula": "independent theta scheme",
+     "rtol": 1e-08,
+     "atol": 1e-06
+    },
+    "n_end": {
+     "value": 931562.0614663648,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T-T0)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    }
+   },
+   "expected_markers": [
+    "GBM t_end =",
+    "GBM n_end =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "c_sine_space_n08",
+   "path": "c_sine_space_n08.dgibi",
+   "sha256": "d6c43417728553d71aa205219e79e084fab2dda93e8d694d8c983dbe2c65dffe",
+   "kind": "thermo_mechanical",
+   "parameters": {
+    "case": {
+     "value": "c_sine_space_n08"
+    }
+   },
+   "references": {
+    "t_end": {
+     "value": 36.870399154670906,
+     "unit": "K",
+     "formula": "independent theta scheme",
+     "rtol": 1e-08,
+     "atol": 1e-06
+    },
+    "n_end": {
+     "value": 952121.8063555935,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T-T0)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    }
+   },
+   "expected_markers": [
+    "GBM t_end =",
+    "GBM n_end =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "c_sine_space_n16",
+   "path": "c_sine_space_n16.dgibi",
+   "sha256": "f2a5af7650c86184f4ec8be6414be6215726a148d4f18b684f28c6056a959165",
+   "kind": "thermo_mechanical",
+   "parameters": {
+    "case": {
+     "value": "c_sine_space_n16"
+    }
+   },
+   "references": {
+    "t_end": {
+     "value": 37.1704170802803,
+     "unit": "K",
+     "formula": "independent theta scheme",
+     "rtol": 1e-08,
+     "atol": 1e-06
+    },
+    "n_end": {
+     "value": 956879.1911494717,
+     "unit": "N",
+     "formula": "-E A ALPH mean(T-T0)",
+     "rtol": 1e-08,
+     "atol": 0.024
+    }
+   },
+   "expected_markers": [
+    "GBM t_end =",
+    "GBM n_end =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "c_square_steady",
+   "path": "c_square_steady.dgibi",
+   "sha256": "1be8c9eed364b6807ba7976fa3893560878281f63e7c1ff34abf0868aa4b4721",
+   "kind": "thermo_mechanical",
+   "parameters": {
+    "case": {
+     "value": "c_square_steady"
+    }
+   },
+   "references": {
+    "t": {
+     "value": 100.0,
+     "unit": "K",
+     "formula": "steady state",
+     "rtol": 1e-08,
+     "atol": 1e-06
+    },
+    "smxx_min": {
+     "value": -342857142.85714287,
+     "unit": "Pa",
+     "formula": "-E ALPH DT/(1-NU)",
+     "rtol": 1e-08,
+     "atol": 2.4
+    },
+    "smxx_max": {
+     "value": -342857142.85714287,
+     "unit": "Pa",
+     "formula": "-E ALPH DT/(1-NU)",
+     "rtol": 1e-08,
+     "atol": 2.4
+    },
+    "smyy_min": {
+     "value": -342857142.85714287,
+     "unit": "Pa",
+     "formula": "-E ALPH DT/(1-NU)",
+     "rtol": 1e-08,
+     "atol": 2.4
+    },
+    "smyy_max": {
+     "value": -342857142.85714287,
+     "unit": "Pa",
+     "formula": "-E ALPH DT/(1-NU)",
+     "rtol": 1e-08,
+     "atol": 2.4
+    }
+   },
+   "expected_markers": [
+    "GBM t =",
+    "GBM smxx_min =",
+    "GBM smxx_max =",
+    "GBM smyy_min =",
+    "GBM smyy_max =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "neg_epth_no_t",
+   "path": "neg_epth_no_t.dgibi",
+   "sha256": "79e1c7125347ae0b29ff62ea5a613dd9df698d71b6aa4e21cb744aa95af99188",
+   "expected_error": true,
+   "error_category": "temperature_input",
+   "refusal_words": [
+    "EPTH",
+    "composante T"
+   ]
+  },
+  {
+   "id": "neg_epth_partial_t",
+   "path": "neg_epth_partial_t.dgibi",
+   "sha256": "2f178c13fde0550d73898c99808f7c63c6098733022de3c668f3abf5f9f5ccb6",
+   "expected_error": true,
+   "error_category": "temperature_input",
+   "refusal_words": [
+    "EPTH",
+    "absente"
+   ]
+  },
+  {
+   "id": "neg_pasapas_partial_t",
+   "path": "neg_pasapas_partial_t.dgibi",
+   "sha256": "c550024ac4f2ba15237f7d9f908c9a683d45a26f07828ebe94f42041db4d2933",
+   "expected_error": true,
+   "error_category": "temperature_input",
+   "refusal_words": [
+    "ne donne pas T"
+   ]
+  },
+  {
+   "id": "neg_no_initial_temperature",
+   "path": "neg_no_initial_temperature.dgibi",
+   "sha256": "3a16c8e0fce2ed79d7468893030fdc728e1fd58724c9a049ac8059caae302eba",
+   "expected_error": true,
+   "error_category": "missing_data",
+   "refusal_words": [
+    "TEMPERATURES . 0"
+   ]
+  },
+  {
+   "id": "neg_known_t_with_thermal_model",
+   "path": "neg_known_t_with_thermal_model.dgibi",
+   "sha256": "334f3fe25c7ebcdb324d011913643223c0d4496c473ce0ecd2afa6026dc9bfc5",
+   "expected_error": true,
+   "error_category": "unsupported",
+   "refusal_words": [
+    "CHARGEMENT de nom T"
+   ]
+  },
+  {
+   "id": "neg_initial_stress",
+   "path": "neg_initial_stress.dgibi",
+   "sha256": "c4df3b2a5ced447e248f102ce2daac02a256be96fc7dd5457e27588e68c8c785",
+   "expected_error": true,
+   "error_category": "unsupported",
+   "refusal_words": [
+    "etat initial CONTRAINTES"
+   ]
+  },
+  {
+   "id": "neg_restart",
+   "path": "neg_restart.dgibi",
+   "sha256": "27e8ed5939427012c63c7dcb6e1efc5e22d102e90eb3c87477322283cd324beb",
+   "expected_error": true,
+   "error_category": "unsupported",
+   "refusal_words": [
+    "reprise"
+   ]
+  },
+  {
+   "id": "neg_epth_no_alpha",
+   "path": "neg_epth_no_alpha.dgibi",
+   "sha256": "d94e8c44fbfeb1457723450d2652152bf77fdf214dcc4da7367d69b36d948e52",
+   "expected_error": true,
+   "error_category": "material_input",
+   "refusal_words": [
+    "ALPH"
+   ]
+  }
+ ]
+}

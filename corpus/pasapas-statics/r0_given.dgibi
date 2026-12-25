@@ -1,0 +1,28 @@
+* gibiane-rust original case r0_given. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 3 'ELEM' 'SEG2' ;
+P1 = 0. 0. 0. ;
+P2 = 1.0 0. 0. ;
+LIG = 'DROI' 2 P1 P2 ;
+MOM = 'MODE' LIG 'MECANIQUE' 'ELASTIQUE' 'BARR' ;
+MAM = 'MATE' MOM 'YOUN' 200000000000.0 'NU' 0.3 'ALPH' 1.2E-05 'SECT' 0.01 ;
+CL1 = 'BLOQ' 'UX' P1 ;
+CL2 = 'BLOQ' 'UX' P2 ;
+CYZ = ('BLOQ' 'UY' LIG) 'ET' ('BLOQ' 'UZ' LIG) ;
+TAB = 'TABL' ;
+TAB . 'MODELE' = MOM ;
+TAB . 'CARACTERISTIQUES' = MAM ;
+TAB . 'BLOCAGES_MECANIQUES' = CL1 'ET' CYZ ;
+TAB . 'TEMPS_CALCULES' = ('PROG' 1.0) ;
+TAB . 'PRECISION' = 1.E-10 ;
+TAB . 'CHARGEMENT' = ('CHAR' 'T' ('MANU' 'CHPO' LIG 1 'T' 1.) ('EVOL' 'MANU' ('PROG' 0.0 1.0) ('PROG' 20.0 60.0))) ;
+TAB . 'TALPHA_REFERENCE' = 50. ;
+TAB . 'DEPLACEMENTS' = 'TABL' ;
+TAB . 'DEPLACEMENTS' . 0 = 'MANU' 'CHPO' P2 1 'UX' 1.E-4 ;
+PASAPAS TAB ;
+V_u0 = 'EXTR' (TAB . 'DEPLACEMENTS' . 0) 'UX' P2 ;
+'MESS' 'GBM u0 =' ('CHAI' 'FORMAT' '(E23.15)' V_u0) ;
+V_u1 = 'EXTR' (TAB . 'DEPLACEMENTS' . 1) 'UX' P2 ;
+'MESS' 'GBM u1 =' ('CHAI' 'FORMAT' '(E23.15)' V_u1) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

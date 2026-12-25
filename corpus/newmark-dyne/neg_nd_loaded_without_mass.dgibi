@@ -1,0 +1,26 @@
+* gibiane-rust original case neg_nd_loaded_without_mass. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 2 'ELEM' 'SEG2' ;
+A = 0. 0. ;
+B = 1. 0. ;
+C = 0. 1. ;
+L1 = 'DROI' 1 A B ;
+L2 = 'DROI' 1 A C ;
+L3 = 'DROI' 1 B C ;
+M1 = 'MODE' L1 'MECANIQUE' 'ELASTIQUE' 'BARR' ;
+M2 = 'MODE' L2 'MECANIQUE' 'ELASTIQUE' 'BARR' ;
+M3 = 'MODE' L3 'MECANIQUE' 'ELASTIQUE' 'BARR' ;
+K1 = 'RIGI' M1 ('MATE' M1 'YOUN' 400. 'SECT' 1.) ;
+K2 = 'RIGI' M2 ('MATE' M2 'YOUN' 100. 'SECT' 1.) ;
+K3 = 'RIGI' M3 ('MATE' M3 'YOUN' (2. * (2. ** 0.5)) 'SECT' 1.) ;
+CL = ('BLOQ' 'UX' A) 'ET' ('BLOQ' 'UY' A) 'ET' ('BLOQ' 'UY' B) 'ET' ('BLOQ' 'UX' C) ;
+EV = 'EVOL' 'MANU' ('PROG' 0. 1000.) ('PROG' 1. 1.) ;
+CH = 'CHAR' 'MECA' ('FORC' 'FX' 400. B) EV ;
+TM = 'TABL' ;
+TM . 'SOUSTYPE' = 'MOT' 'RAIDEUR_ET_MASSE' ;
+TM . 'RAIDEUR' = K1 'ET' K2 'ET' CL ;
+TM . 'MASSE' = ('MASS' 'UX' 0.0 B) ;
+TM . 'AMORTISSEMENT' = 'AMOR' 8. ('MASS' 'UX' 1.0 B) ;
+T = 'DYNE' TM CH 3 0.25 ;
+'MESS' 'GBM_END' ;
+'FIN' ;

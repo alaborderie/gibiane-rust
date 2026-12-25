@@ -1,0 +1,1239 @@
+{
+  "schema_version": 1,
+  "corpus_version": "wave6-solvers-io-1",
+  "comparison_rule": "|got - value| <= atol",
+  "disclosure": "References are derived from the mathematics of each case. No Cast3M run validates the syntax or any value. After the first engine run the error category of the refusals was corrected from ARGUMENT, a word this engine does not have, to VALEUR; no numeric reference changed.",
+  "cases": [
+    {
+      "id": "diag_2x2",
+      "path": "diag_2x2.dgibi",
+      "sha256": "459e60866c593aa85a31cb2afa24c0328cf33de441d1e86725cd9bd1b5f0025b",
+      "justification": "UX block [[2,-1],[-1,2]] has eigenvalues 1 and 3; the two UY rows of a bar along X are zero.",
+      "checks": [
+        {
+          "label": "VALP",
+          "values": [
+            0.0,
+            0.0,
+            1.0,
+            3.0
+          ],
+          "atol": 1e-12
+        },
+        {
+          "label": "NB",
+          "values": [
+            0,
+            2,
+            2
+          ],
+          "atol": 1e-12
+        }
+      ],
+      "eigen": {
+        "matrix": [
+          [
+            2.0,
+            0.0,
+            -1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            -1.0,
+            0.0,
+            2.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "values": [
+          0.0,
+          0.0,
+          1.0,
+          3.0
+        ],
+        "atol": 1e-12
+      }
+    },
+    {
+      "id": "diag_3x3",
+      "path": "diag_3x3.dgibi",
+      "sha256": "1788033f47e73a488fe22da89eb8ddcf5f88364f7c3b858d51d2bbc8e738b4c3",
+      "justification": "Fixed-fixed chain of three unit masses: tridiag(-1,2,-1) has 2-2cos(k pi/4).",
+      "checks": [
+        {
+          "label": "VALP",
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.5857864376269049,
+            2.0,
+            3.414213562373095
+          ],
+          "atol": 1e-12
+        },
+        {
+          "label": "NB",
+          "values": [
+            0,
+            3,
+            3
+          ],
+          "atol": 1e-12
+        }
+      ],
+      "eigen": {
+        "matrix": [
+          [
+            2.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            -1.0,
+            0.0,
+            2.0,
+            0.0,
+            -1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            2.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.5857864376269049,
+          2.0,
+          3.414213562373095
+        ],
+        "atol": 1e-12
+      }
+    },
+    {
+      "id": "diag_free_bar",
+      "path": "diag_free_bar.dgibi",
+      "sha256": "3d54358fd4be544c6777348aa4fcda2808c8e175eb32e57338a79e67a923616a",
+      "justification": "Free FEM bar of two elements: rigid translation, then 1 and 3 EA/L; three zero UY rows.",
+      "checks": [
+        {
+          "label": "VALP",
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            3.0
+          ],
+          "atol": 1e-12
+        },
+        {
+          "label": "NB",
+          "values": [
+            0,
+            4,
+            2
+          ],
+          "atol": 1e-12
+        }
+      ],
+      "eigen": {
+        "matrix": [
+          [
+            1.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            -1.0,
+            0.0,
+            2.0,
+            0.0,
+            -1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          3.0
+        ],
+        "atol": 1e-12
+      }
+    },
+    {
+      "id": "diag_indefinite",
+      "path": "diag_indefinite.dgibi",
+      "sha256": "da40aafc72b868505d8afb959f541653df6cf17be28f5ba9ae5adff7d1145bee",
+      "justification": "UX block [[2,-1],[-1,-2]]: eigenvalues -sqrt5 and sqrt5, one negative.",
+      "checks": [
+        {
+          "label": "VALP",
+          "values": [
+            -2.23606797749979,
+            0.0,
+            0.0,
+            2.23606797749979
+          ],
+          "atol": 1e-12
+        },
+        {
+          "label": "NB",
+          "values": [
+            1,
+            2,
+            1
+          ],
+          "atol": 1e-12
+        }
+      ],
+      "eigen": {
+        "matrix": [
+          [
+            2.0,
+            0.0,
+            -1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            -1.0,
+            0.0,
+            -2.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "values": [
+          -2.23606797749979,
+          0.0,
+          0.0,
+          2.23606797749979
+        ],
+        "atol": 1e-12
+      }
+    },
+    {
+      "id": "diag_repeated",
+      "path": "diag_repeated.dgibi",
+      "sha256": "187c71929d1db512efce939743d77d465b6ff143c329fb02b79a0ad27896b807",
+      "justification": "Uncoupled springs: a double eigenvalue 5 and a negative one.",
+      "checks": [
+        {
+          "label": "VALP",
+          "values": [
+            -7.0,
+            5.0,
+            5.0
+          ],
+          "atol": 1e-12
+        },
+        {
+          "label": "NB",
+          "values": [
+            1,
+            0,
+            2
+          ],
+          "atol": 1e-12
+        }
+      ],
+      "eigen": {
+        "matrix": [
+          [
+            5.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            5.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            -7.0
+          ]
+        ],
+        "values": [
+          -7.0,
+          5.0,
+          5.0
+        ],
+        "atol": 1e-12
+      }
+    },
+    {
+      "id": "diag_champ",
+      "path": "diag_champ.dgibi",
+      "sha256": "d6026e3d0c86a0f8fe6b27a61b6eb0534dcbf68f2258aed13ff272a66ef59cf5",
+      "justification": "The former forms of DIAG: diagonal terms (1+1, 1) and a diagonal matrix (8/4).",
+      "checks": [
+        {
+          "label": "DIAG",
+          "values": [
+            2.0,
+            1.0
+          ],
+          "atol": 1e-12
+        },
+        {
+          "label": "RESO",
+          "values": [
+            2.0
+          ],
+          "atol": 1e-12
+        }
+      ]
+    },
+    {
+      "id": "pod_rang1",
+      "path": "pod_rang1.dgibi",
+      "sha256": "c179d5c0d021cdbb71bc8d41470fd08764d5cf3874e8881960b71fa1b7dcf4d4",
+      "justification": "Rank 1 space-time field built from Hadamard vectors: singular values [4.0], distinct, so modes are fixed up to their sign.",
+      "checks": [
+        {
+          "label": "SV",
+          "values": [
+            4.0
+          ],
+          "atol": 1e-12
+        },
+        {
+          "label": "VALP",
+          "values": [
+            16.0
+          ],
+          "atol": 1e-12
+        },
+        {
+          "label": "RANG",
+          "values": [
+            1
+          ],
+          "atol": 1e-12
+        },
+        {
+          "label": "TOTAL",
+          "values": [
+            16.0
+          ],
+          "atol": 1e-12
+        },
+        {
+          "label": "CUM",
+          "values": [
+            1.0
+          ],
+          "atol": 1e-12
+        }
+      ],
+      "pod": {
+        "snapshots": [
+          [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        ],
+        "weights": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "modes": [
+          [
+            0.5,
+            0.5,
+            0.5,
+            0.5
+          ]
+        ],
+        "atol": 1e-12,
+        "exact": true
+      }
+    },
+    {
+      "id": "pod_rang2",
+      "path": "pod_rang2.dgibi",
+      "sha256": "d61ff0699cfebb538e93f15d0bbcab5180531e7945cb431b57a2ec8addc8c01e",
+      "justification": "Rank 2 space-time field built from Hadamard vectors: singular values [4.0, 2.0], distinct, so modes are fixed up to their sign.",
+      "checks": [
+        {
+          "label": "SV",
+          "values": [
+            4.0,
+            2.0
+          ],
+          "atol": 1e-12
+        },
+        {
+          "label": "VALP",
+          "values": [
+            16.0,
+            4.0
+          ],
+          "atol": 1e-12
+        },
+        {
+          "label": "RANG",
+          "values": [
+            2
+          ],
+          "atol": 1e-12
+        },
+        {
+          "label": "TOTAL",
+          "values": [
+            20.0
+          ],
+          "atol": 1e-12
+        },
+        {
+          "label": "CUM",
+          "values": [
+            0.8,
+            1.0
+          ],
+          "atol": 1e-12
+        }
+      ],
+      "pod": {
+        "snapshots": [
+          [
+            1.5,
+            0.5,
+            1.5,
+            0.5
+          ],
+          [
+            0.5,
+            1.5,
+            0.5,
+            1.5
+          ],
+          [
+            1.5,
+            0.5,
+            1.5,
+            0.5
+          ],
+          [
+            0.5,
+            1.5,
+            0.5,
+            1.5
+          ]
+        ],
+        "weights": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "modes": [
+          [
+            0.5,
+            0.5,
+            0.5,
+            0.5
+          ],
+          [
+            0.5,
+            -0.5,
+            0.5,
+            -0.5
+          ]
+        ],
+        "atol": 1e-12,
+        "exact": true
+      }
+    },
+    {
+      "id": "pod_rang3",
+      "path": "pod_rang3.dgibi",
+      "sha256": "e06f9edabcaba8db92100702fcd1268f89845c79556a1f494e312ff7a4ec4d9e",
+      "justification": "Rank 3 space-time field built from Hadamard vectors: singular values [4.0, 2.0, 1.0], distinct, so modes are fixed up to their sign.",
+      "checks": [
+        {
+          "label": "SV",
+          "values": [
+            4.0,
+            2.0,
+            1.0
+          ],
+          "atol": 1e-12
+        },
+        {
+          "label": "VALP",
+          "values": [
+            16.0,
+            4.0,
+            1.0
+          ],
+          "atol": 1e-12
+        },
+        {
+          "label": "RANG",
+          "values": [
+            3
+          ],
+          "atol": 1e-12
+        },
+        {
+          "label": "TOTAL",
+          "values": [
+            21.0
+          ],
+          "atol": 1e-12
+        },
+        {
+          "label": "CUM",
+          "values": [
+            0.7619047619047619,
+            0.9523809523809523,
+            1.0
+          ],
+          "atol": 1e-12
+        }
+      ],
+      "pod": {
+        "snapshots": [
+          [
+            1.75,
+            0.75,
+            1.25,
+            0.25
+          ],
+          [
+            0.75,
+            1.75,
+            0.25,
+            1.25
+          ],
+          [
+            1.25,
+            0.25,
+            1.75,
+            0.75
+          ],
+          [
+            0.25,
+            1.25,
+            0.75,
+            1.75
+          ]
+        ],
+        "weights": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "modes": [
+          [
+            0.5,
+            0.5,
+            0.5,
+            0.5
+          ],
+          [
+            0.5,
+            -0.5,
+            0.5,
+            -0.5
+          ],
+          [
+            0.5,
+            0.5,
+            -0.5,
+            -0.5
+          ]
+        ],
+        "atol": 1e-12,
+        "exact": true
+      }
+    },
+    {
+      "id": "pod_nbmo",
+      "path": "pod_nbmo.dgibi",
+      "sha256": "796bc6266eccc6c2a074f494cb44fb4b007dc88ba20f2d0e6d35c789024908c0",
+      "justification": "Two modes of the rank 3 field: the neglected energy is 1 out of 21.",
+      "checks": [
+        {
+          "label": "SV",
+          "values": [
+            4.0,
+            2.0
+          ],
+          "atol": 1e-12
+        },
+        {
+          "label": "VALP",
+          "values": [
+            16.0,
+            4.0
+          ],
+          "atol": 1e-12
+        },
+        {
+          "label": "RANG",
+          "values": [
+            3
+          ],
+          "atol": 1e-12
+        },
+        {
+          "label": "TOTAL",
+          "values": [
+            21.0
+          ],
+          "atol": 1e-12
+        },
+        {
+          "label": "CUM",
+          "values": [
+            0.7619047619047619,
+            0.9523809523809523
+          ],
+          "atol": 1e-12
+        }
+      ],
+      "pod": {
+        "snapshots": [
+          [
+            1.75,
+            0.75,
+            1.25,
+            0.25
+          ],
+          [
+            0.75,
+            1.75,
+            0.25,
+            1.25
+          ],
+          [
+            1.25,
+            0.25,
+            1.75,
+            0.75
+          ],
+          [
+            0.25,
+            1.25,
+            0.75,
+            1.75
+          ]
+        ],
+        "weights": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "modes": [
+          [
+            0.5,
+            0.5,
+            0.5,
+            0.5
+          ],
+          [
+            0.5,
+            -0.5,
+            0.5,
+            -0.5
+          ]
+        ],
+        "atol": 1e-12,
+        "exact": false
+      }
+    },
+    {
+      "id": "pod_ener",
+      "path": "pod_ener.dgibi",
+      "sha256": "6bc78a3d43864295035490a3be7c58845db7d3b06d458bbe6deceabace81ad9d",
+      "justification": "16/21 < 0.9 <= 20/21, so two modes are kept.",
+      "checks": [
+        {
+          "label": "SV",
+          "values": [
+            4.0,
+            2.0
+          ],
+          "atol": 1e-12
+        },
+        {
+          "label": "VALP",
+          "values": [
+            16.0,
+            4.0
+          ],
+          "atol": 1e-12
+        },
+        {
+          "label": "RANG",
+          "values": [
+            3
+          ],
+          "atol": 1e-12
+        },
+        {
+          "label": "TOTAL",
+          "values": [
+            21.0
+          ],
+          "atol": 1e-12
+        },
+        {
+          "label": "CUM",
+          "values": [
+            0.7619047619047619,
+            0.9523809523809523
+          ],
+          "atol": 1e-12
+        }
+      ],
+      "pod": {
+        "snapshots": [
+          [
+            1.75,
+            0.75,
+            1.25,
+            0.25
+          ],
+          [
+            0.75,
+            1.75,
+            0.25,
+            1.25
+          ],
+          [
+            1.25,
+            0.25,
+            1.75,
+            0.75
+          ],
+          [
+            0.25,
+            1.25,
+            0.75,
+            1.75
+          ]
+        ],
+        "weights": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "modes": [
+          [
+            0.5,
+            0.5,
+            0.5,
+            0.5
+          ],
+          [
+            0.5,
+            -0.5,
+            0.5,
+            -0.5
+          ]
+        ],
+        "atol": 1e-12,
+        "exact": false
+      }
+    },
+    {
+      "id": "pod_chpoint",
+      "path": "pod_chpoint.dgibi",
+      "sha256": "819e116a8b6743a0008f8b84de017ea09dfbcb93cc8392e2ec9a54e124d451c6",
+      "justification": "The rank 2 field as CHPOINT snapshots on four points.",
+      "checks": [
+        {
+          "label": "SV",
+          "values": [
+            4.0,
+            2.0
+          ],
+          "atol": 1e-12
+        },
+        {
+          "label": "VALP",
+          "values": [
+            16.0,
+            4.0
+          ],
+          "atol": 1e-12
+        },
+        {
+          "label": "RANG",
+          "values": [
+            2
+          ],
+          "atol": 1e-12
+        },
+        {
+          "label": "TOTAL",
+          "values": [
+            20.0
+          ],
+          "atol": 1e-12
+        },
+        {
+          "label": "CUM",
+          "values": [
+            0.8,
+            1.0
+          ],
+          "atol": 1e-12
+        }
+      ],
+      "pod": {
+        "snapshots": [
+          [
+            1.5,
+            0.5,
+            1.5,
+            0.5
+          ],
+          [
+            0.5,
+            1.5,
+            0.5,
+            1.5
+          ],
+          [
+            1.5,
+            0.5,
+            1.5,
+            0.5
+          ],
+          [
+            0.5,
+            1.5,
+            0.5,
+            1.5
+          ]
+        ],
+        "weights": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "modes": [
+          [
+            0.5,
+            0.5,
+            0.5,
+            0.5
+          ],
+          [
+            0.5,
+            -0.5,
+            0.5,
+            -0.5
+          ]
+        ],
+        "atol": 1e-12,
+        "exact": true
+      }
+    },
+    {
+      "id": "pod_metrique",
+      "path": "pod_metrique.dgibi",
+      "sha256": "9a003ba44577aa0320123027de3c133acdd979470e3c3e42065adfa87b7f558b",
+      "justification": "Inner product x^T K y with K = diag(4,1,4,1).",
+      "checks": [
+        {
+          "label": "SV",
+          "values": [
+            4.0,
+            2.0
+          ],
+          "atol": 1e-12
+        },
+        {
+          "label": "VALP",
+          "values": [
+            16.0,
+            4.0
+          ],
+          "atol": 1e-12
+        },
+        {
+          "label": "RANG",
+          "values": [
+            2
+          ],
+          "atol": 1e-12
+        },
+        {
+          "label": "TOTAL",
+          "values": [
+            20.0
+          ],
+          "atol": 1e-12
+        },
+        {
+          "label": "CUM",
+          "values": [
+            0.8,
+            1.0
+          ],
+          "atol": 1e-12
+        }
+      ],
+      "pod": {
+        "snapshots": [
+          [
+            0.75,
+            0.5,
+            0.75,
+            0.5
+          ],
+          [
+            0.25,
+            1.5,
+            0.25,
+            1.5
+          ],
+          [
+            0.75,
+            0.5,
+            0.75,
+            0.5
+          ],
+          [
+            0.25,
+            1.5,
+            0.25,
+            1.5
+          ]
+        ],
+        "weights": [
+          4.0,
+          1.0,
+          4.0,
+          1.0
+        ],
+        "modes": [
+          [
+            0.25,
+            0.5,
+            0.25,
+            0.5
+          ],
+          [
+            0.25,
+            -0.5,
+            0.25,
+            -0.5
+          ]
+        ],
+        "atol": 1e-12,
+        "exact": true
+      }
+    },
+    {
+      "id": "opti_fichiers",
+      "path": "opti_fichiers.dgibi",
+      "sha256": "64ee4de91a872b47b191065f8237dc79c323f3d496118e19d4fa3fe0271ac0ec",
+      "justification": "Each OPTI file option is used by the operator that takes no file name.",
+      "checks": [
+        {
+          "label": "REST",
+          "values": [
+            7.0,
+            2.5
+          ],
+          "atol": 0.0
+        },
+        {
+          "label": "ACQU",
+          "values": [
+            2.0
+          ],
+          "atol": 1e-12
+        },
+        {
+          "label": "LECT",
+          "values": [
+            1.0
+          ],
+          "atol": 1e-12
+        }
+      ],
+      "words": {
+        "VALE": [
+          "etat.sauv",
+          "courbe",
+          "SVG",
+          "dessin.svg"
+        ]
+      },
+      "files": {
+        "etat.sauv": "GIBIANE-SAUV-2",
+        "courbe.csv": "L1",
+        "dessin.ps": "%!PS-Adobe",
+        "dessin_2.ps": "%!PS-Adobe",
+        "dessin.svg": "<svg"
+      }
+    },
+    {
+      "id": "configur",
+      "path": "configur.dgibi",
+      "sha256": "f6f83abbbba3591ab15c6e87f864a291197ff1247d71627d5a2ff5e2f9744d5b",
+      "justification": "A CONFIGUR keeps the OPTI settings, restores them and survives SAUV/REST.",
+      "checks": [
+        {
+          "label": "APRES",
+          "values": [
+            2.0,
+            0.25
+          ],
+          "atol": 0.0
+        },
+        {
+          "label": "RELU",
+          "values": [
+            2.0,
+            0.25
+          ],
+          "atol": 0.0
+        }
+      ],
+      "words": {
+        "TYPE": [
+          "CONFIGUR"
+        ],
+        "ELEM": [
+          "SEG2",
+          "PLANDEFO"
+        ],
+        "REELEM": [
+          "SEG2",
+          "conf.sauv"
+        ]
+      }
+    },
+    {
+      "id": "neg_pod_vide",
+      "path": "neg_pod_vide.dgibi",
+      "sha256": "4fbf724f2c35fc100224930a0cce264abab0c4d6db345f7c07e1916603b5e0cd",
+      "justification": "No snapshot.",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "POD",
+        "forbidden_label": "INTERDIT"
+      }
+    },
+    {
+      "id": "neg_pod_tailles",
+      "path": "neg_pod_tailles.dgibi",
+      "sha256": "b001f5941797f905079c32b542deb4ae269a26500627d86194ac21f4abdb7fbd",
+      "justification": "Snapshots of different lengths.",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "POD",
+        "forbidden_label": "INTERDIT"
+      }
+    },
+    {
+      "id": "neg_pod_supports",
+      "path": "neg_pod_supports.dgibi",
+      "sha256": "215d1514e3a79513e25f6d3ad8a937d43b2aa9d495f4b05f6a7ca9ee7bdacb6e",
+      "justification": "Snapshots on different points.",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "POD",
+        "forbidden_label": "INTERDIT"
+      }
+    },
+    {
+      "id": "neg_pod_nbmo_zero",
+      "path": "neg_pod_nbmo_zero.dgibi",
+      "sha256": "aff5dc48137d489a81fca74a3f964ec19b1fb5cdef8d40fd38fb8a67d9cf2824",
+      "justification": "No mode asked.",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "POD",
+        "forbidden_label": "INTERDIT"
+      }
+    },
+    {
+      "id": "neg_pod_nbmo_grand",
+      "path": "neg_pod_nbmo_grand.dgibi",
+      "sha256": "ac1f601c58c03d0c69eada4bfae8c3f9a63ea8bb36e7f368885416c501e66385",
+      "justification": "More modes than snapshots.",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "POD",
+        "forbidden_label": "INTERDIT"
+      }
+    },
+    {
+      "id": "neg_diag_bloq",
+      "path": "neg_diag_bloq.dgibi",
+      "sha256": "00832d4cccf93434f48ab4039ed17a6f242af2ed8d67d0847b0dd507d663d868",
+      "justification": "Multipliers are not diagonalized.",
+      "expected_error": {
+        "category": "NON DISPONIBLE",
+        "operator": "DIAG",
+        "forbidden_label": "INTERDIT"
+      }
+    },
+    {
+      "id": "neg_rest_absent",
+      "path": "neg_rest_absent.dgibi",
+      "sha256": "63e00eaeaf21b374303e9367e2299cfb954c076f474f84e0066d532ecf97e374",
+      "justification": "No such file.",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "REST",
+        "forbidden_label": "INTERDIT"
+      }
+    },
+    {
+      "id": "neg_acqu_absent",
+      "path": "neg_acqu_absent.dgibi",
+      "sha256": "d5c5f5d694b36447dac840000c578c04a4a056ca4ed21cf92d9059b7bb09c730",
+      "justification": "No such file.",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "ACQU",
+        "forbidden_label": "INTERDIT"
+      }
+    },
+    {
+      "id": "neg_opti_vide",
+      "path": "neg_opti_vide.dgibi",
+      "sha256": "6f2f99af4934a9fa1de19ad4c81193f978304cc3043ff178c9f724fb2d08769e",
+      "justification": "A blank file name.",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "OPTI",
+        "forbidden_label": "INTERDIT"
+      }
+    }
+  ]
+}

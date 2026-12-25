@@ -1,0 +1,44 @@
+* Two coupled masses between two walls, one dashpot.
+* Original case of the gibiane-rust project. SI units: kg, N/m, N.s/m, N, m.
+* Cast3M syntax and conventions: see docs/harmonic-response.md.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 2 'ELEM' 'SEG2' ;
+* Bars of length 1 m and section 1 m2: stiffness E A / L = E.
+KK = 100.0 ;
+MM = 1.0 ;
+CC = 3.0 ;
+FF = 5.0 ;
+W = 12.0 ;
+P0 = 0. 0. ;
+P1 = 1. 0. ;
+P2 = 2. 0. ;
+P3 = 3. 0. ;
+LIG = ('DROI' 1 P0 P1) 'ET' ('DROI' 1 P1 P2) 'ET' ('DROI' 1 P2 P3) ;
+MO = 'MODE' LIG 'MECANIQUE' 'ELASTIQUE' 'BARR' ;
+MA = 'MATE' MO 'YOUN' KK 'NU' 0. 'RHO' 0. 'SECT' 1. ;
+BL = ('BLOQ' 'UY' LIG) 'ET' ('BLOQ' 'UX' P0) 'ET' ('BLOQ' 'UX' P3) ;
+KS = ('RIGI' MO MA) 'ET' BL ;
+MS = ('MASS' 'UX' MM P1) 'ET' ('MASS' 'UX' MM P2) ;
+CS = 'AMOR' 1. ('RIGI' 'UX' CC P1) ;
+KI = 'IMPE' KS 'RAIDEUR' ;
+KT = KI 'ET' ('IMPE' MS W 'MASSE') 'ET' ('IMPE' CS W 'AMORTISSEMENT') ;
+U = 'RESO' KT ('FORC' 'FX' FF P1) ;
+RE = 'REAC' KI U ;
+V = 'EXTR' U 'UX' P1 ;
+'MESS' 'GBM u1r =' ('CHAI' 'FORMAT' '(E23.15)' V) ;
+V = 'EXTR' U 'IUX' P1 ;
+'MESS' 'GBM u1i =' ('CHAI' 'FORMAT' '(E23.15)' V) ;
+V = 'EXTR' U 'UX' P2 ;
+'MESS' 'GBM u2r =' ('CHAI' 'FORMAT' '(E23.15)' V) ;
+V = 'EXTR' U 'IUX' P2 ;
+'MESS' 'GBM u2i =' ('CHAI' 'FORMAT' '(E23.15)' V) ;
+V = 'EXTR' RE 'FX' P0 ;
+'MESS' 'GBM r1r =' ('CHAI' 'FORMAT' '(E23.15)' V) ;
+V = 'EXTR' RE 'IFX' P0 ;
+'MESS' 'GBM r1i =' ('CHAI' 'FORMAT' '(E23.15)' V) ;
+V = 'EXTR' RE 'FX' P3 ;
+'MESS' 'GBM r2r =' ('CHAI' 'FORMAT' '(E23.15)' V) ;
+V = 'EXTR' RE 'IFX' P3 ;
+'MESS' 'GBM r2i =' ('CHAI' 'FORMAT' '(E23.15)' V) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

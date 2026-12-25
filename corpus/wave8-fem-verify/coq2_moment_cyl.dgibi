@@ -1,0 +1,16 @@
+* wave8 coq2_moment_cyl: original, clean-room.
+OPTI ECHO 0 ;
+OPTI DIME 2 ELEM SEG2 MODE PLAN DEFO ;
+A = 0. 0. ; B = 1.0 0. ; L = DROI 4 A B ;
+MO = MODE L MECANIQUE ELASTIQUE COQ2 ;
+MA = MATE MO YOUN 200000000000.0 NU 0.3 EPAI 0.02 ;
+K = (RIGI MO MA) ET (BLOQ UX UY RZ A) ;
+U = RESO K (MOME MZ 5.0 B) ;
+W = EXTR U UY B ; T = EXTR U RZ B ;
+MESS 'GBM' 'W' '=' W ;
+MESS 'GBM' 'T' '=' T ;
+GW = W '-' (1.7062499999999998E-05) ;
+MESS 'GBM' 'GW' '=' GW ;
+GT = T '-' (3.4124999999999996E-05) ;
+MESS 'GBM' 'GT' '=' GT ;
+FIN ;

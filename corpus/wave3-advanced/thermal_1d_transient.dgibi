@@ -1,0 +1,41 @@
+* 1D transient conduction, T0=100 everywhere, ends held at 0.
+* Original case of the gibiane-rust project. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 2 'ELEM' 'QUA4' ;
+LL = 1.0 ;
+HH = 0.025 ;
+P1 = 0. 0. ;
+P2 = LL 0. ;
+P3 = LL HH ;
+P4 = 0. HH ;
+LBO = 'DROI' 40 P1 P2 ;
+LRI = 'DROI' 1 P2 P3 ;
+LTO = 'DROI' 40 P3 P4 ;
+LLE = 'DROI' 1 P4 P1 ;
+SUR = 'DALL' LBO LRI LTO LLE ;
+MO1 = 'MODE' SUR 'THERMIQUE' 'ISOTROPE' ;
+MA1 = 'MATE' MO1 'K' 10.0 'RHO' 1000.0 'C' 1000.0 ;
+CL1 = 'BLOQ' 'T' (LLE 'ET' LRI) ;
+TI1 = 'DEPI' CL1 0. ;
+EV = 'EVOL' 'MANU' 'T' ('PROG' 0. 10000.) 'F' ('PROG' 1. 1.) ;
+CHG = 'CHAR' 'TIMP' TI1 EV ;
+TAB = 'TABL' ;
+TAB . 'MODELE' = MO1 ;
+TAB . 'CARACTERISTIQUES' = MA1 ;
+TAB . 'BLOCAGES_THERMIQUES' = CL1 ;
+TAB . 'CHARGEMENT' = CHG ;
+TAB . 'TEMPERATURES' = 'TABL' ;
+TAB . 'TEMPERATURES' . 0 = 'MANU' 'CHPO' SUR 1 'T' 100. ;
+TAB . 'TEMPS_CALCULES' = 'PROG' 0. 'PAS' 50. 10000. ;
+PASAPAS TAB ;
+PCM = 0.5 0. ;
+PM = 'POIN' LBO 'PROC' PCM ;
+* Saved step n is time 50*n.
+T5K = 'EXTR' (TAB . 'TEMPERATURES' . 100) 'T' PM ;
+T10K = 'EXTR' (TAB . 'TEMPERATURES' . 200) 'T' PM ;
+'MESS' 'GBM t_5000 ='
+  ('CHAI' 'FORMAT' '(E23.15)' T5K) ;
+'MESS' 'GBM t_10000 ='
+  ('CHAI' 'FORMAT' '(E23.15)' T10K) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

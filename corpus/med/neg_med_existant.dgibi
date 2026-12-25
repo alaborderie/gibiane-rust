@@ -1,0 +1,10 @@
+* Le premier fichier reste intact : le second SORT est refuse.
+OPTI DIME 2 ELEM QUA4 ;
+A = 0. 0. ; B = 2. 0. ; C = 2. 1. ; D = 0. 1. ;
+AB = DROI 2 A B ;
+S = DALL AB (DROI 1 B C) (DROI 2 C D) (DROI 1 D A) ;
+X = COOR S 1 ;
+OPTI SORT 'premier.med' ;
+SORT 'MED' S X 'X' ;
+SORT 'MED' AB ;
+FIN ;

@@ -1,0 +1,12 @@
+OPTI ECHO 0 ;
+OPTI DIME 3 ELEM CUB8 ;
+A = 0. 0. 0. ; B = 1. 0. 0. ; D = 1. 1. 0. ; E = 0. 1. 0. ;
+S = DALL (DROI 2 A B) (DROI 2 B D) (DROI 2 D E) (DROI 2 E A) ;
+V = S VOLU 2 'TRAN' (0. 0. 1.) ;
+HAUT = 'ELEM' ('ENVE' V) 'APPU' 'STRI' (POIN V 'PLAN' (0. 0. 1.) (1. 0. 1.) (0. 1. 1.) 1.E-6) ;
+MO = 'MODE' V 'POREUX' 'CUB8' ; MA = 'MATE' MO YOUN 10000000.0 NU 0.25 COB 0.9 MOB 50000000.0 PERM 1e-12 VISQ 0.001 ;
+PH = 'POIN' HAUT 'PROC' (0.5 0.5 1.) ;
+K = ('RIGI' MO MA) ET ('BLOQ' 'UX' V) ET ('BLOQ' 'UY' V) ET ('BLOQ' 'UZ' S) ;
+U = 'RESO' K ('PRES' 'MASS' MO 100000.0 HAUT) ;
+MESS 'REPO' (CHAI FORMAT '(E25.16)' (EXTR U 'UZ' PH) (EXTR U 'P' PH) (EXTR U 'P' A)) ;
+FIN ;

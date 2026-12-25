@@ -1,0 +1,10 @@
+OPTI ECHO 0 ;
+OPTI DIME 2 ELEM QUA8 ; A = 0. 0. ; B = 1. 0. ; C = 2. 0. ; V = 0. 1. ;
+S1 = (DROI 2 A B) TRAN 2 V ; S2 = (DROI 2 B C) TRAN 2 V ; ELIM 1.E-6 (S1 ET S2) ; S = S1 ET S2 ;
+MO = 'MODE' S 'THERMIQUE' ; M1 = 'MODE' S1 'THERMIQUE' ; M2 = 'MODE' S2 'THERMIQUE' ;
+X = COOR S 1 ; Y = COOR S 2 ;
+T = 'NOMC' 'T' ((X * X) - (Y * Y) + 300.) ; MA = 'MATE' MO 'K' 2. ;
+TG = CHAN 'CHAM' T MO 'STRESSES' ; Q = SIGM MO MA T ; QN = CHAN 'CHPO' MO Q ;
+MESS 'ECART' (CHAI 'FORMAT' '(E25.16)' (MAXI 'ABS' ((CHAN 'CHPO' TG) - T)) (MAXI 'ABS' ((EXCO QN 'QX') + (X * 4.))) (MAXI 'ABS' ((EXCO QN 'QY') - (Y * 4.)))) ;
+MESS 'MOYEN' (CHAI 'FORMAT' '(E25.16)' ((INTG MO TG) / 2.) ((INTG MO Q 'QX') / 2.)) ;
+FIN ;

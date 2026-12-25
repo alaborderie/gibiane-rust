@@ -1,0 +1,93 @@
+* Steady conduction through a unit cube meshed with TET4.
+* Original case of the gibiane-rust project. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 3 'ELEM' 'TET4' ;
+KK = 10.0 ;
+TG = 300.0 ;
+TD = 400.0 ;
+N000 = 0.0 0.0 0.0 ;
+N001 = 0.0 0.0 0.5 ;
+N002 = 0.0 0.0 1.0 ;
+N010 = 0.0 0.5 0.0 ;
+N011 = 0.0 0.5 0.5 ;
+N012 = 0.0 0.5 1.0 ;
+N020 = 0.0 1.0 0.0 ;
+N021 = 0.0 1.0 0.5 ;
+N022 = 0.0 1.0 1.0 ;
+N100 = 0.5 0.0 0.0 ;
+N101 = 0.5 0.0 0.5 ;
+N102 = 0.5 0.0 1.0 ;
+N110 = 0.5 0.5 0.0 ;
+N111 = 0.5 0.5 0.5 ;
+N112 = 0.5 0.5 1.0 ;
+N120 = 0.5 1.0 0.0 ;
+N121 = 0.5 1.0 0.5 ;
+N122 = 0.5 1.0 1.0 ;
+N200 = 1.0 0.0 0.0 ;
+N201 = 1.0 0.0 0.5 ;
+N202 = 1.0 0.0 1.0 ;
+N210 = 1.0 0.5 0.0 ;
+N211 = 1.0 0.5 0.5 ;
+N212 = 1.0 0.5 1.0 ;
+N220 = 1.0 1.0 0.0 ;
+N221 = 1.0 1.0 0.5 ;
+N222 = 1.0 1.0 1.0 ;
+* Six positively oriented tetrahedra of one cell, corners
+* given as V<x><y><z>.
+'DEBP' CELL ;
+  'ARGU' V000*'POINT' V100*'POINT' V010*'POINT' V110*'POINT' ;
+  'ARGU' V001*'POINT' V101*'POINT' V011*'POINT' V111*'POINT' ;
+  E1 = 'MANU' 'TET4' V000 V100 V110 V111 ;
+  E2 = 'MANU' 'TET4' V000 V101 V100 V111 ;
+  E3 = 'MANU' 'TET4' V000 V110 V010 V111 ;
+  E4 = 'MANU' 'TET4' V000 V010 V011 V111 ;
+  E5 = 'MANU' 'TET4' V000 V001 V101 V111 ;
+  E6 = 'MANU' 'TET4' V000 V011 V001 V111 ;
+  RES = E1 'ET' E2 'ET' E3 'ET' E4 'ET' E5 'ET' E6 ;
+  'RESP' RES ;
+'FINP' ;
+C1 = CELL N000 N100 N010 N110
+  N001 N101 N011 N111 ;
+C2 = CELL N001 N101 N011 N111
+  N002 N102 N012 N112 ;
+C3 = CELL N010 N110 N020 N120
+  N011 N111 N021 N121 ;
+C4 = CELL N011 N111 N021 N121
+  N012 N112 N022 N122 ;
+C5 = CELL N100 N200 N110 N210
+  N101 N201 N111 N211 ;
+C6 = CELL N101 N201 N111 N211
+  N102 N202 N112 N212 ;
+C7 = CELL N110 N210 N120 N220
+  N111 N211 N121 N221 ;
+C8 = CELL N111 N211 N121 N221
+  N112 N212 N122 N222 ;
+VOL = C1 'ET' C2 'ET' C3 'ET' C4 'ET' C5 'ET' C6 'ET' C7 'ET' C8 ;
+FA0 = N000 'ET' N001 'ET' N002
+  'ET' N010 'ET' N011 'ET' N012
+  'ET' N020 'ET' N021 'ET' N022 ;
+FA1 = N200 'ET' N201 'ET' N202
+  'ET' N210 'ET' N211 'ET' N212
+  'ET' N220 'ET' N221 'ET' N222 ;
+MO1 = 'MODE' VOL 'THERMIQUE' 'ISOTROPE' ;
+MA1 = 'MATE' MO1 'K' KK ;
+CND = 'CONDUCTIVITE' MO1 MA1 ;
+BL0 = 'BLOQ' 'T' FA0 ;
+BL1 = 'BLOQ' 'T' FA1 ;
+TI0 = 'DEPI' BL0 TG ;
+TI1 = 'DEPI' BL1 TD ;
+TE = 'RESO' (CND 'ET' BL0 'ET' BL1) (TI0 'ET' TI1) ;
+TM = 'EXTR' TE 'T' N111 ;
+GR = 'GRAD' MO1 TE ;
+GX = 'EXCO' GR 'T,X' ;
+MK = 0. '-' KK ;
+QMIN = MK '*' ('MAXI' GX) ;
+QMAX = MK '*' ('MINI' GX) ;
+'MESS' 'GBM t_mid ='
+  ('CHAI' 'FORMAT' '(E23.15)' TM) ;
+'MESS' 'GBM qx_min ='
+  ('CHAI' 'FORMAT' '(E23.15)' QMIN) ;
+'MESS' 'GBM qx_max ='
+  ('CHAI' 'FORMAT' '(E23.15)' QMAX) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

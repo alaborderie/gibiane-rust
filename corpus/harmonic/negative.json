@@ -1,0 +1,38 @@
+{
+ "schema_version": 1,
+ "corpus_version": "harmonic-negative",
+ "execution_status": "Never run by Cast3M: syntax and conventions are unconfirmed by the oracle.",
+ "cases": [
+  {
+   "id": "harm_neg_undamped_resonance",
+   "path": "harm_neg_undamped_resonance.dgibi",
+   "sha256": "2e9be774bb4114ba0f9723b0439feb98d68bb538efc1a9ecbf055e3c18c260ad",
+   "expected_error": true,
+   "error_category": "execution",
+   "expected_operator": "RESO",
+   "engine_diagnostic": {
+    "contains": [
+     "MATRICE SINGULIERE",
+     "RESO"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "harm_neg_mass_with_blocking",
+   "path": "harm_neg_mass_with_blocking.dgibi",
+   "sha256": "60c297c4f0ddb51e93761b553f2c9ab2871bbf627fc7899106af50b9a179b570",
+   "expected_error": true,
+   "error_category": "execution",
+   "expected_operator": "IMPE",
+   "engine_diagnostic": {
+    "contains": [
+     "VALEUR",
+     "IMPE",
+     "blocages"
+    ],
+    "demonstrates_category": true
+   }
+  }
+ ]
+}

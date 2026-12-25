@@ -1,0 +1,2339 @@
+{
+  "schema_version": 1,
+  "corpus_version": "wave4-fields-1",
+  "comparison_rule": "|a-b| <= atol + rtol*max(|a|,|b|)",
+  "tolerance_rationale": "Linear bar, Hermite beam and QUA4 conduction with a linear solution are nodally exact, so deviations are round-off. rtol=1e-6 for non-zero values; atol per unit for zero values. Fixed before the first run; see README.md.",
+  "output_format": "GBM <metric> = <E23.15 real>; GBM_END when done",
+  "cases": [
+    {
+      "id": "w4_bar_base",
+      "kind": "bar",
+      "path": "w4_bar_base.dgibi",
+      "sha256": "8448f1a2bf69c1984dcf58517140549460deff25af9c9fe53fbf8d3b7dfc0e84",
+      "family": "w4_bar",
+      "variant": "base",
+      "changed_parameter": null,
+      "parameters": {
+        "L": {
+          "value": 1.6,
+          "unit": "m"
+        },
+        "A": {
+          "value": 0.004,
+          "unit": "m^2"
+        },
+        "E": {
+          "value": 200000000000.0,
+          "unit": "Pa"
+        },
+        "F": {
+          "value": 24000.0,
+          "unit": "N"
+        },
+        "N": {
+          "value": 8,
+          "unit": "elements"
+        }
+      },
+      "references": {
+        "u_tip": {
+          "value": 4.8e-05,
+          "unit": "m",
+          "formula": "F*L/(E*A)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "r_x": {
+          "value": -24000.0,
+          "unit": "N",
+          "formula": "-F",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "sxx_min": {
+          "value": 6000000.0,
+          "unit": "Pa",
+          "formula": "F/A",
+          "rtol": 1e-06,
+          "atol": 0.0001
+        },
+        "sxx_max": {
+          "value": 6000000.0,
+          "unit": "Pa",
+          "formula": "F/A",
+          "rtol": 1e-06,
+          "atol": 0.0001
+        }
+      },
+      "field_references": {
+        "u_q1": {
+          "value": 1.2e-05,
+          "unit": "m",
+          "formula": "F*x/(E*A)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "u_mid": {
+          "value": 2.4e-05,
+          "unit": "m",
+          "formula": "F*x/(E*A)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "u_q3": {
+          "value": 3.6e-05,
+          "unit": "m",
+          "formula": "F*x/(E*A)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "ux_min": {
+          "value": 0.0,
+          "unit": "m",
+          "formula": "min over x of F*x/(E*A)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "ux_max": {
+          "value": 4.8e-05,
+          "unit": "m",
+          "formula": "max over x of F*x/(E*A)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "n_min": {
+          "value": 24000.0,
+          "unit": "N",
+          "formula": "N(x)=F",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "n_max": {
+          "value": 24000.0,
+          "unit": "N",
+          "formula": "N(x)=F",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "r_trans": {
+          "value": 0.0,
+          "unit": "N",
+          "formula": "no transverse load",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM u_tip =",
+        "GBM r_x =",
+        "GBM sxx_min =",
+        "GBM sxx_max =",
+        "GBM u_q1 =",
+        "GBM u_mid =",
+        "GBM u_q3 =",
+        "GBM ux_min =",
+        "GBM ux_max =",
+        "GBM n_min =",
+        "GBM n_max =",
+        "GBM r_trans =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "w4_bar_section",
+      "kind": "bar",
+      "path": "w4_bar_section.dgibi",
+      "sha256": "79dbbc5a0aba672346182fd4c61161585bef421fe7a4b5b6d122bd9434d84494",
+      "family": "w4_bar",
+      "variant": "section",
+      "changed_parameter": "A",
+      "parameters": {
+        "L": {
+          "value": 1.6,
+          "unit": "m"
+        },
+        "A": {
+          "value": 0.01,
+          "unit": "m^2"
+        },
+        "E": {
+          "value": 200000000000.0,
+          "unit": "Pa"
+        },
+        "F": {
+          "value": 24000.0,
+          "unit": "N"
+        },
+        "N": {
+          "value": 8,
+          "unit": "elements"
+        }
+      },
+      "references": {
+        "u_tip": {
+          "value": 1.92e-05,
+          "unit": "m",
+          "formula": "F*L/(E*A)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "r_x": {
+          "value": -24000.0,
+          "unit": "N",
+          "formula": "-F",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "sxx_min": {
+          "value": 2400000.0,
+          "unit": "Pa",
+          "formula": "F/A",
+          "rtol": 1e-06,
+          "atol": 0.0001
+        },
+        "sxx_max": {
+          "value": 2400000.0,
+          "unit": "Pa",
+          "formula": "F/A",
+          "rtol": 1e-06,
+          "atol": 0.0001
+        }
+      },
+      "field_references": {
+        "u_q1": {
+          "value": 4.8e-06,
+          "unit": "m",
+          "formula": "F*x/(E*A)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "u_mid": {
+          "value": 9.6e-06,
+          "unit": "m",
+          "formula": "F*x/(E*A)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "u_q3": {
+          "value": 1.44e-05,
+          "unit": "m",
+          "formula": "F*x/(E*A)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "ux_min": {
+          "value": 0.0,
+          "unit": "m",
+          "formula": "min over x of F*x/(E*A)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "ux_max": {
+          "value": 1.92e-05,
+          "unit": "m",
+          "formula": "max over x of F*x/(E*A)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "n_min": {
+          "value": 24000.0,
+          "unit": "N",
+          "formula": "N(x)=F",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "n_max": {
+          "value": 24000.0,
+          "unit": "N",
+          "formula": "N(x)=F",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "r_trans": {
+          "value": 0.0,
+          "unit": "N",
+          "formula": "no transverse load",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM u_tip =",
+        "GBM r_x =",
+        "GBM sxx_min =",
+        "GBM sxx_max =",
+        "GBM u_q1 =",
+        "GBM u_mid =",
+        "GBM u_q3 =",
+        "GBM ux_min =",
+        "GBM ux_max =",
+        "GBM n_min =",
+        "GBM n_max =",
+        "GBM r_trans =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "w4_bar_amplitude",
+      "kind": "bar",
+      "path": "w4_bar_amplitude.dgibi",
+      "sha256": "f96eed9a6274f63e98d867550d84f85bc9d5866efe197115ad72d9acdce68511",
+      "family": "w4_bar",
+      "variant": "amplitude",
+      "changed_parameter": "F",
+      "parameters": {
+        "L": {
+          "value": 1.6,
+          "unit": "m"
+        },
+        "A": {
+          "value": 0.004,
+          "unit": "m^2"
+        },
+        "E": {
+          "value": 200000000000.0,
+          "unit": "Pa"
+        },
+        "F": {
+          "value": 60000.0,
+          "unit": "N"
+        },
+        "N": {
+          "value": 8,
+          "unit": "elements"
+        }
+      },
+      "references": {
+        "u_tip": {
+          "value": 0.00012,
+          "unit": "m",
+          "formula": "F*L/(E*A)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "r_x": {
+          "value": -60000.0,
+          "unit": "N",
+          "formula": "-F",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "sxx_min": {
+          "value": 15000000.0,
+          "unit": "Pa",
+          "formula": "F/A",
+          "rtol": 1e-06,
+          "atol": 0.0001
+        },
+        "sxx_max": {
+          "value": 15000000.0,
+          "unit": "Pa",
+          "formula": "F/A",
+          "rtol": 1e-06,
+          "atol": 0.0001
+        }
+      },
+      "field_references": {
+        "u_q1": {
+          "value": 3e-05,
+          "unit": "m",
+          "formula": "F*x/(E*A)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "u_mid": {
+          "value": 6e-05,
+          "unit": "m",
+          "formula": "F*x/(E*A)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "u_q3": {
+          "value": 9e-05,
+          "unit": "m",
+          "formula": "F*x/(E*A)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "ux_min": {
+          "value": 0.0,
+          "unit": "m",
+          "formula": "min over x of F*x/(E*A)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "ux_max": {
+          "value": 0.00012,
+          "unit": "m",
+          "formula": "max over x of F*x/(E*A)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "n_min": {
+          "value": 60000.0,
+          "unit": "N",
+          "formula": "N(x)=F",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "n_max": {
+          "value": 60000.0,
+          "unit": "N",
+          "formula": "N(x)=F",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "r_trans": {
+          "value": 0.0,
+          "unit": "N",
+          "formula": "no transverse load",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM u_tip =",
+        "GBM r_x =",
+        "GBM sxx_min =",
+        "GBM sxx_max =",
+        "GBM u_q1 =",
+        "GBM u_mid =",
+        "GBM u_q3 =",
+        "GBM ux_min =",
+        "GBM ux_max =",
+        "GBM n_min =",
+        "GBM n_max =",
+        "GBM r_trans =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "w4_bar_sign",
+      "kind": "bar",
+      "path": "w4_bar_sign.dgibi",
+      "sha256": "f4cbabc163c161ede3088b95547dd77fae51484e4d8147f8bb972ea5c43a0fcc",
+      "family": "w4_bar",
+      "variant": "sign",
+      "changed_parameter": "F",
+      "parameters": {
+        "L": {
+          "value": 1.6,
+          "unit": "m"
+        },
+        "A": {
+          "value": 0.004,
+          "unit": "m^2"
+        },
+        "E": {
+          "value": 200000000000.0,
+          "unit": "Pa"
+        },
+        "F": {
+          "value": -24000.0,
+          "unit": "N"
+        },
+        "N": {
+          "value": 8,
+          "unit": "elements"
+        }
+      },
+      "references": {
+        "u_tip": {
+          "value": -4.8e-05,
+          "unit": "m",
+          "formula": "F*L/(E*A)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "r_x": {
+          "value": 24000.0,
+          "unit": "N",
+          "formula": "-F",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "sxx_min": {
+          "value": -6000000.0,
+          "unit": "Pa",
+          "formula": "F/A",
+          "rtol": 1e-06,
+          "atol": 0.0001
+        },
+        "sxx_max": {
+          "value": -6000000.0,
+          "unit": "Pa",
+          "formula": "F/A",
+          "rtol": 1e-06,
+          "atol": 0.0001
+        }
+      },
+      "field_references": {
+        "u_q1": {
+          "value": -1.2e-05,
+          "unit": "m",
+          "formula": "F*x/(E*A)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "u_mid": {
+          "value": -2.4e-05,
+          "unit": "m",
+          "formula": "F*x/(E*A)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "u_q3": {
+          "value": -3.6e-05,
+          "unit": "m",
+          "formula": "F*x/(E*A)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "ux_min": {
+          "value": -4.8e-05,
+          "unit": "m",
+          "formula": "min over x of F*x/(E*A)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "ux_max": {
+          "value": 0.0,
+          "unit": "m",
+          "formula": "max over x of F*x/(E*A)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "n_min": {
+          "value": -24000.0,
+          "unit": "N",
+          "formula": "N(x)=F",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "n_max": {
+          "value": -24000.0,
+          "unit": "N",
+          "formula": "N(x)=F",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "r_trans": {
+          "value": 0.0,
+          "unit": "N",
+          "formula": "no transverse load",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM u_tip =",
+        "GBM r_x =",
+        "GBM sxx_min =",
+        "GBM sxx_max =",
+        "GBM u_q1 =",
+        "GBM u_mid =",
+        "GBM u_q3 =",
+        "GBM ux_min =",
+        "GBM ux_max =",
+        "GBM n_min =",
+        "GBM n_max =",
+        "GBM r_trans =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "w4_bar_zero",
+      "kind": "bar",
+      "path": "w4_bar_zero.dgibi",
+      "sha256": "d26a6684f0c1a845d27fef4b1453fd73eaa201903aa6b086db0affea970af08d",
+      "family": "w4_bar",
+      "variant": "zero",
+      "changed_parameter": "F",
+      "parameters": {
+        "L": {
+          "value": 1.6,
+          "unit": "m"
+        },
+        "A": {
+          "value": 0.004,
+          "unit": "m^2"
+        },
+        "E": {
+          "value": 200000000000.0,
+          "unit": "Pa"
+        },
+        "F": {
+          "value": 0.0,
+          "unit": "N"
+        },
+        "N": {
+          "value": 8,
+          "unit": "elements"
+        }
+      },
+      "references": {
+        "u_tip": {
+          "value": 0.0,
+          "unit": "m",
+          "formula": "F*L/(E*A)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "r_x": {
+          "value": -0.0,
+          "unit": "N",
+          "formula": "-F",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "sxx_min": {
+          "value": 0.0,
+          "unit": "Pa",
+          "formula": "F/A",
+          "rtol": 1e-06,
+          "atol": 0.0001
+        },
+        "sxx_max": {
+          "value": 0.0,
+          "unit": "Pa",
+          "formula": "F/A",
+          "rtol": 1e-06,
+          "atol": 0.0001
+        }
+      },
+      "field_references": {
+        "u_q1": {
+          "value": 0.0,
+          "unit": "m",
+          "formula": "F*x/(E*A)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "u_mid": {
+          "value": 0.0,
+          "unit": "m",
+          "formula": "F*x/(E*A)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "u_q3": {
+          "value": 0.0,
+          "unit": "m",
+          "formula": "F*x/(E*A)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "ux_min": {
+          "value": 0.0,
+          "unit": "m",
+          "formula": "min over x of F*x/(E*A)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "ux_max": {
+          "value": 0.0,
+          "unit": "m",
+          "formula": "max over x of F*x/(E*A)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "n_min": {
+          "value": 0.0,
+          "unit": "N",
+          "formula": "N(x)=F",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "n_max": {
+          "value": 0.0,
+          "unit": "N",
+          "formula": "N(x)=F",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "r_trans": {
+          "value": 0.0,
+          "unit": "N",
+          "formula": "no transverse load",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM u_tip =",
+        "GBM r_x =",
+        "GBM sxx_min =",
+        "GBM sxx_max =",
+        "GBM u_q1 =",
+        "GBM u_mid =",
+        "GBM u_q3 =",
+        "GBM ux_min =",
+        "GBM ux_max =",
+        "GBM n_min =",
+        "GBM n_max =",
+        "GBM r_trans =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "w4_beam_base",
+      "kind": "beam",
+      "path": "w4_beam_base.dgibi",
+      "sha256": "7212b9c51fe28fa8aded0d7197cb4df4a36b443602b13fcb9eeb87435b1cb6ba",
+      "family": "w4_beam",
+      "variant": "base",
+      "changed_parameter": null,
+      "parameters": {
+        "L": {
+          "value": 1.5,
+          "unit": "m"
+        },
+        "A": {
+          "value": 0.006,
+          "unit": "m^2"
+        },
+        "E": {
+          "value": 200000000000.0,
+          "unit": "Pa"
+        },
+        "I": {
+          "value": 5e-06,
+          "unit": "m^4"
+        },
+        "J": {
+          "value": 1e-05,
+          "unit": "m^4"
+        },
+        "NU": {
+          "value": 0.3,
+          "unit": "1"
+        },
+        "F": {
+          "value": 800.0,
+          "unit": "N"
+        },
+        "N": {
+          "value": 8,
+          "unit": "elements"
+        }
+      },
+      "references": {
+        "w_tip": {
+          "value": 0.0008999999999999999,
+          "unit": "m",
+          "formula": "F*L^3/(3*E*I)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "theta_tip": {
+          "value": 0.0008999999999999999,
+          "unit": "rad",
+          "formula": "F*L^2/(2*E*I)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "r_y": {
+          "value": -800.0,
+          "unit": "N",
+          "formula": "-F",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "m_root": {
+          "value": 1200.0,
+          "unit": "N*m",
+          "formula": "abs(F*L) (magnitude of clamp moment)",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        }
+      },
+      "field_references": {
+        "w_q1": {
+          "value": 7.734374999999999e-05,
+          "unit": "m",
+          "formula": "F*x^2*(3L-x)/(6*E*I)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "th_q1": {
+          "value": 0.00039374999999999995,
+          "unit": "rad",
+          "formula": "F*x*(2L-x)/(2*E*I)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "w_mid": {
+          "value": 0.00028125,
+          "unit": "m",
+          "formula": "F*x^2*(3L-x)/(6*E*I)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "th_mid": {
+          "value": 0.0006749999999999999,
+          "unit": "rad",
+          "formula": "F*x*(2L-x)/(2*E*I)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "w_q3": {
+          "value": 0.0005695312499999999,
+          "unit": "m",
+          "formula": "F*x^2*(3L-x)/(6*E*I)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "th_q3": {
+          "value": 0.0008437499999999999,
+          "unit": "rad",
+          "formula": "F*x*(2L-x)/(2*E*I)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "uy_min": {
+          "value": 0.0,
+          "unit": "m",
+          "formula": "min over x of w(x)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "uy_max": {
+          "value": 0.0008999999999999999,
+          "unit": "m",
+          "formula": "max over x of w(x)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "mz_min": {
+          "value": 0.0,
+          "unit": "N*m",
+          "formula": "min of M(x)=F*(L-x)",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "mz_max": {
+          "value": 1200.0,
+          "unit": "N*m",
+          "formula": "max of M(x)=F*(L-x)",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "vy_min": {
+          "value": 800.0,
+          "unit": "N",
+          "formula": "V(x)=F",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "vy_max": {
+          "value": 800.0,
+          "unit": "N",
+          "formula": "V(x)=F",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "mz_reac": {
+          "value": -1200.0,
+          "unit": "N*m",
+          "formula": "-F*L (signed clamp moment)",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM w_tip =",
+        "GBM theta_tip =",
+        "GBM r_y =",
+        "GBM m_root =",
+        "GBM w_q1 =",
+        "GBM th_q1 =",
+        "GBM w_mid =",
+        "GBM th_mid =",
+        "GBM w_q3 =",
+        "GBM th_q3 =",
+        "GBM uy_min =",
+        "GBM uy_max =",
+        "GBM mz_min =",
+        "GBM mz_max =",
+        "GBM vy_min =",
+        "GBM vy_max =",
+        "GBM mz_reac =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "w4_beam_inertia",
+      "kind": "beam",
+      "path": "w4_beam_inertia.dgibi",
+      "sha256": "6487d2af9082863f6b14b36acc0af74bb04c9f8d0085cbb5ecf30508487a067a",
+      "family": "w4_beam",
+      "variant": "inertia",
+      "changed_parameter": "I",
+      "parameters": {
+        "L": {
+          "value": 1.5,
+          "unit": "m"
+        },
+        "A": {
+          "value": 0.006,
+          "unit": "m^2"
+        },
+        "E": {
+          "value": 200000000000.0,
+          "unit": "Pa"
+        },
+        "I": {
+          "value": 1.25e-05,
+          "unit": "m^4"
+        },
+        "J": {
+          "value": 1e-05,
+          "unit": "m^4"
+        },
+        "NU": {
+          "value": 0.3,
+          "unit": "1"
+        },
+        "F": {
+          "value": 800.0,
+          "unit": "N"
+        },
+        "N": {
+          "value": 8,
+          "unit": "elements"
+        }
+      },
+      "references": {
+        "w_tip": {
+          "value": 0.00036,
+          "unit": "m",
+          "formula": "F*L^3/(3*E*I)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "theta_tip": {
+          "value": 0.00036,
+          "unit": "rad",
+          "formula": "F*L^2/(2*E*I)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "r_y": {
+          "value": -800.0,
+          "unit": "N",
+          "formula": "-F",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "m_root": {
+          "value": 1200.0,
+          "unit": "N*m",
+          "formula": "abs(F*L) (magnitude of clamp moment)",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        }
+      },
+      "field_references": {
+        "w_q1": {
+          "value": 3.09375e-05,
+          "unit": "m",
+          "formula": "F*x^2*(3L-x)/(6*E*I)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "th_q1": {
+          "value": 0.0001575,
+          "unit": "rad",
+          "formula": "F*x*(2L-x)/(2*E*I)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "w_mid": {
+          "value": 0.0001125,
+          "unit": "m",
+          "formula": "F*x^2*(3L-x)/(6*E*I)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "th_mid": {
+          "value": 0.00027,
+          "unit": "rad",
+          "formula": "F*x*(2L-x)/(2*E*I)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "w_q3": {
+          "value": 0.0002278125,
+          "unit": "m",
+          "formula": "F*x^2*(3L-x)/(6*E*I)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "th_q3": {
+          "value": 0.0003375,
+          "unit": "rad",
+          "formula": "F*x*(2L-x)/(2*E*I)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "uy_min": {
+          "value": 0.0,
+          "unit": "m",
+          "formula": "min over x of w(x)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "uy_max": {
+          "value": 0.00036,
+          "unit": "m",
+          "formula": "max over x of w(x)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "mz_min": {
+          "value": 0.0,
+          "unit": "N*m",
+          "formula": "min of M(x)=F*(L-x)",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "mz_max": {
+          "value": 1200.0,
+          "unit": "N*m",
+          "formula": "max of M(x)=F*(L-x)",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "vy_min": {
+          "value": 800.0,
+          "unit": "N",
+          "formula": "V(x)=F",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "vy_max": {
+          "value": 800.0,
+          "unit": "N",
+          "formula": "V(x)=F",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "mz_reac": {
+          "value": -1200.0,
+          "unit": "N*m",
+          "formula": "-F*L (signed clamp moment)",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM w_tip =",
+        "GBM theta_tip =",
+        "GBM r_y =",
+        "GBM m_root =",
+        "GBM w_q1 =",
+        "GBM th_q1 =",
+        "GBM w_mid =",
+        "GBM th_mid =",
+        "GBM w_q3 =",
+        "GBM th_q3 =",
+        "GBM uy_min =",
+        "GBM uy_max =",
+        "GBM mz_min =",
+        "GBM mz_max =",
+        "GBM vy_min =",
+        "GBM vy_max =",
+        "GBM mz_reac =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "w4_beam_amplitude",
+      "kind": "beam",
+      "path": "w4_beam_amplitude.dgibi",
+      "sha256": "8f0b5ab7f8dbcc12f79697c876ec85adeab64c4323bb520801a629dc7ba5b4f1",
+      "family": "w4_beam",
+      "variant": "amplitude",
+      "changed_parameter": "F",
+      "parameters": {
+        "L": {
+          "value": 1.5,
+          "unit": "m"
+        },
+        "A": {
+          "value": 0.006,
+          "unit": "m^2"
+        },
+        "E": {
+          "value": 200000000000.0,
+          "unit": "Pa"
+        },
+        "I": {
+          "value": 5e-06,
+          "unit": "m^4"
+        },
+        "J": {
+          "value": 1e-05,
+          "unit": "m^4"
+        },
+        "NU": {
+          "value": 0.3,
+          "unit": "1"
+        },
+        "F": {
+          "value": 2000.0,
+          "unit": "N"
+        },
+        "N": {
+          "value": 8,
+          "unit": "elements"
+        }
+      },
+      "references": {
+        "w_tip": {
+          "value": 0.00225,
+          "unit": "m",
+          "formula": "F*L^3/(3*E*I)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "theta_tip": {
+          "value": 0.00225,
+          "unit": "rad",
+          "formula": "F*L^2/(2*E*I)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "r_y": {
+          "value": -2000.0,
+          "unit": "N",
+          "formula": "-F",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "m_root": {
+          "value": 3000.0,
+          "unit": "N*m",
+          "formula": "abs(F*L) (magnitude of clamp moment)",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        }
+      },
+      "field_references": {
+        "w_q1": {
+          "value": 0.00019335937499999998,
+          "unit": "m",
+          "formula": "F*x^2*(3L-x)/(6*E*I)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "th_q1": {
+          "value": 0.0009843749999999998,
+          "unit": "rad",
+          "formula": "F*x*(2L-x)/(2*E*I)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "w_mid": {
+          "value": 0.0007031249999999999,
+          "unit": "m",
+          "formula": "F*x^2*(3L-x)/(6*E*I)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "th_mid": {
+          "value": 0.0016874999999999998,
+          "unit": "rad",
+          "formula": "F*x*(2L-x)/(2*E*I)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "w_q3": {
+          "value": 0.0014238281249999997,
+          "unit": "m",
+          "formula": "F*x^2*(3L-x)/(6*E*I)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "th_q3": {
+          "value": 0.0021093749999999997,
+          "unit": "rad",
+          "formula": "F*x*(2L-x)/(2*E*I)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "uy_min": {
+          "value": 0.0,
+          "unit": "m",
+          "formula": "min over x of w(x)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "uy_max": {
+          "value": 0.00225,
+          "unit": "m",
+          "formula": "max over x of w(x)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "mz_min": {
+          "value": 0.0,
+          "unit": "N*m",
+          "formula": "min of M(x)=F*(L-x)",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "mz_max": {
+          "value": 3000.0,
+          "unit": "N*m",
+          "formula": "max of M(x)=F*(L-x)",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "vy_min": {
+          "value": 2000.0,
+          "unit": "N",
+          "formula": "V(x)=F",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "vy_max": {
+          "value": 2000.0,
+          "unit": "N",
+          "formula": "V(x)=F",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "mz_reac": {
+          "value": -3000.0,
+          "unit": "N*m",
+          "formula": "-F*L (signed clamp moment)",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM w_tip =",
+        "GBM theta_tip =",
+        "GBM r_y =",
+        "GBM m_root =",
+        "GBM w_q1 =",
+        "GBM th_q1 =",
+        "GBM w_mid =",
+        "GBM th_mid =",
+        "GBM w_q3 =",
+        "GBM th_q3 =",
+        "GBM uy_min =",
+        "GBM uy_max =",
+        "GBM mz_min =",
+        "GBM mz_max =",
+        "GBM vy_min =",
+        "GBM vy_max =",
+        "GBM mz_reac =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "w4_beam_sign",
+      "kind": "beam",
+      "path": "w4_beam_sign.dgibi",
+      "sha256": "0e9e29cb38c49c0b02154bad8101835924b2b697cba8a24b9e621564ba0e44ce",
+      "family": "w4_beam",
+      "variant": "sign",
+      "changed_parameter": "F",
+      "parameters": {
+        "L": {
+          "value": 1.5,
+          "unit": "m"
+        },
+        "A": {
+          "value": 0.006,
+          "unit": "m^2"
+        },
+        "E": {
+          "value": 200000000000.0,
+          "unit": "Pa"
+        },
+        "I": {
+          "value": 5e-06,
+          "unit": "m^4"
+        },
+        "J": {
+          "value": 1e-05,
+          "unit": "m^4"
+        },
+        "NU": {
+          "value": 0.3,
+          "unit": "1"
+        },
+        "F": {
+          "value": -800.0,
+          "unit": "N"
+        },
+        "N": {
+          "value": 8,
+          "unit": "elements"
+        }
+      },
+      "references": {
+        "w_tip": {
+          "value": -0.0008999999999999999,
+          "unit": "m",
+          "formula": "F*L^3/(3*E*I)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "theta_tip": {
+          "value": -0.0008999999999999999,
+          "unit": "rad",
+          "formula": "F*L^2/(2*E*I)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "r_y": {
+          "value": 800.0,
+          "unit": "N",
+          "formula": "-F",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "m_root": {
+          "value": 1200.0,
+          "unit": "N*m",
+          "formula": "abs(F*L) (magnitude of clamp moment)",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        }
+      },
+      "field_references": {
+        "w_q1": {
+          "value": -7.734374999999999e-05,
+          "unit": "m",
+          "formula": "F*x^2*(3L-x)/(6*E*I)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "th_q1": {
+          "value": -0.00039374999999999995,
+          "unit": "rad",
+          "formula": "F*x*(2L-x)/(2*E*I)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "w_mid": {
+          "value": -0.00028125,
+          "unit": "m",
+          "formula": "F*x^2*(3L-x)/(6*E*I)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "th_mid": {
+          "value": -0.0006749999999999999,
+          "unit": "rad",
+          "formula": "F*x*(2L-x)/(2*E*I)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "w_q3": {
+          "value": -0.0005695312499999999,
+          "unit": "m",
+          "formula": "F*x^2*(3L-x)/(6*E*I)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "th_q3": {
+          "value": -0.0008437499999999999,
+          "unit": "rad",
+          "formula": "F*x*(2L-x)/(2*E*I)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "uy_min": {
+          "value": -0.0008999999999999999,
+          "unit": "m",
+          "formula": "min over x of w(x)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "uy_max": {
+          "value": 0.0,
+          "unit": "m",
+          "formula": "max over x of w(x)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "mz_min": {
+          "value": -1200.0,
+          "unit": "N*m",
+          "formula": "min of M(x)=F*(L-x)",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "mz_max": {
+          "value": 0.0,
+          "unit": "N*m",
+          "formula": "max of M(x)=F*(L-x)",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "vy_min": {
+          "value": -800.0,
+          "unit": "N",
+          "formula": "V(x)=F",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "vy_max": {
+          "value": -800.0,
+          "unit": "N",
+          "formula": "V(x)=F",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "mz_reac": {
+          "value": 1200.0,
+          "unit": "N*m",
+          "formula": "-F*L (signed clamp moment)",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM w_tip =",
+        "GBM theta_tip =",
+        "GBM r_y =",
+        "GBM m_root =",
+        "GBM w_q1 =",
+        "GBM th_q1 =",
+        "GBM w_mid =",
+        "GBM th_mid =",
+        "GBM w_q3 =",
+        "GBM th_q3 =",
+        "GBM uy_min =",
+        "GBM uy_max =",
+        "GBM mz_min =",
+        "GBM mz_max =",
+        "GBM vy_min =",
+        "GBM vy_max =",
+        "GBM mz_reac =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "w4_beam_zero",
+      "kind": "beam",
+      "path": "w4_beam_zero.dgibi",
+      "sha256": "8b006de9aa3159f3725f260010fe0c05a5a66a9b60a1a06fc4a5ae7892bfe4be",
+      "family": "w4_beam",
+      "variant": "zero",
+      "changed_parameter": "F",
+      "parameters": {
+        "L": {
+          "value": 1.5,
+          "unit": "m"
+        },
+        "A": {
+          "value": 0.006,
+          "unit": "m^2"
+        },
+        "E": {
+          "value": 200000000000.0,
+          "unit": "Pa"
+        },
+        "I": {
+          "value": 5e-06,
+          "unit": "m^4"
+        },
+        "J": {
+          "value": 1e-05,
+          "unit": "m^4"
+        },
+        "NU": {
+          "value": 0.3,
+          "unit": "1"
+        },
+        "F": {
+          "value": 0.0,
+          "unit": "N"
+        },
+        "N": {
+          "value": 8,
+          "unit": "elements"
+        }
+      },
+      "references": {
+        "w_tip": {
+          "value": 0.0,
+          "unit": "m",
+          "formula": "F*L^3/(3*E*I)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "theta_tip": {
+          "value": 0.0,
+          "unit": "rad",
+          "formula": "F*L^2/(2*E*I)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "r_y": {
+          "value": -0.0,
+          "unit": "N",
+          "formula": "-F",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "m_root": {
+          "value": 0.0,
+          "unit": "N*m",
+          "formula": "abs(F*L) (magnitude of clamp moment)",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        }
+      },
+      "field_references": {
+        "w_q1": {
+          "value": 0.0,
+          "unit": "m",
+          "formula": "F*x^2*(3L-x)/(6*E*I)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "th_q1": {
+          "value": 0.0,
+          "unit": "rad",
+          "formula": "F*x*(2L-x)/(2*E*I)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "w_mid": {
+          "value": 0.0,
+          "unit": "m",
+          "formula": "F*x^2*(3L-x)/(6*E*I)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "th_mid": {
+          "value": 0.0,
+          "unit": "rad",
+          "formula": "F*x*(2L-x)/(2*E*I)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "w_q3": {
+          "value": 0.0,
+          "unit": "m",
+          "formula": "F*x^2*(3L-x)/(6*E*I)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "th_q3": {
+          "value": 0.0,
+          "unit": "rad",
+          "formula": "F*x*(2L-x)/(2*E*I)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "uy_min": {
+          "value": 0.0,
+          "unit": "m",
+          "formula": "min over x of w(x)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "uy_max": {
+          "value": 0.0,
+          "unit": "m",
+          "formula": "max over x of w(x)",
+          "rtol": 1e-06,
+          "atol": 1e-12
+        },
+        "mz_min": {
+          "value": 0.0,
+          "unit": "N*m",
+          "formula": "min of M(x)=F*(L-x)",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "mz_max": {
+          "value": 0.0,
+          "unit": "N*m",
+          "formula": "max of M(x)=F*(L-x)",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "vy_min": {
+          "value": 0.0,
+          "unit": "N",
+          "formula": "V(x)=F",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "vy_max": {
+          "value": 0.0,
+          "unit": "N",
+          "formula": "V(x)=F",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "mz_reac": {
+          "value": -0.0,
+          "unit": "N*m",
+          "formula": "-F*L (signed clamp moment)",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM w_tip =",
+        "GBM theta_tip =",
+        "GBM r_y =",
+        "GBM m_root =",
+        "GBM w_q1 =",
+        "GBM th_q1 =",
+        "GBM w_mid =",
+        "GBM th_mid =",
+        "GBM w_q3 =",
+        "GBM th_q3 =",
+        "GBM uy_min =",
+        "GBM uy_max =",
+        "GBM mz_min =",
+        "GBM mz_max =",
+        "GBM vy_min =",
+        "GBM vy_max =",
+        "GBM mz_reac =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "w4_thermal_base",
+      "kind": "thermal",
+      "path": "w4_thermal_base.dgibi",
+      "sha256": "fa405633ee8ff020c841c849d0162a3d5065e37b7ff3687fc38187732a736f66",
+      "family": "w4_thermal",
+      "variant": "base",
+      "changed_parameter": null,
+      "parameters": {
+        "L": {
+          "value": 0.8,
+          "unit": "m"
+        },
+        "H": {
+          "value": 0.2,
+          "unit": "m"
+        },
+        "k": {
+          "value": 25.0,
+          "unit": "W/(m*K)"
+        },
+        "T0": {
+          "value": 320.0,
+          "unit": "K"
+        },
+        "T1": {
+          "value": 380.0,
+          "unit": "K"
+        },
+        "N": {
+          "value": 8,
+          "unit": "elements"
+        }
+      },
+      "references": {
+        "t_0": {
+          "value": 320.0,
+          "unit": "K",
+          "formula": "T0",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        "t_l": {
+          "value": 380.0,
+          "unit": "K",
+          "formula": "T1",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        "qx_min": {
+          "value": -1875.0,
+          "unit": "W/m^2",
+          "formula": "-k*(T1-T0)/L",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "qx_max": {
+          "value": -1875.0,
+          "unit": "W/m^2",
+          "formula": "-k*(T1-T0)/L",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "q_mag": {
+          "value": 1875.0,
+          "unit": "W/m^2",
+          "formula": "k*|T1-T0|/L",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "t_mid": {
+          "value": 350.0,
+          "unit": "K",
+          "formula": "(T0+T1)/2",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        }
+      },
+      "field_references": {
+        "t_q1": {
+          "value": 335.0,
+          "unit": "K",
+          "formula": "T0+(T1-T0)*x/L",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        "t_q3": {
+          "value": 365.0,
+          "unit": "K",
+          "formula": "T0+(T1-T0)*x/L",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        "t_min": {
+          "value": 320.0,
+          "unit": "K",
+          "formula": "min(T0,T1)",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        "t_max": {
+          "value": 380.0,
+          "unit": "K",
+          "formula": "max(T0,T1)",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        "gy_amax": {
+          "value": 0.0,
+          "unit": "K/m",
+          "formula": "adiabatic sides: dT/dy=0",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        "r_left": {
+          "value": -375.0,
+          "unit": "W/m",
+          "formula": "-k*(T1-T0)*H/L, heat to hold x=0",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "r_right": {
+          "value": 375.0,
+          "unit": "W/m",
+          "formula": "k*(T1-T0)*H/L, heat to hold x=L",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM t_0 =",
+        "GBM t_l =",
+        "GBM qx_min =",
+        "GBM qx_max =",
+        "GBM q_mag =",
+        "GBM t_mid =",
+        "GBM t_q1 =",
+        "GBM t_q3 =",
+        "GBM t_min =",
+        "GBM t_max =",
+        "GBM gy_amax =",
+        "GBM r_left =",
+        "GBM r_right =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "w4_thermal_conductivity",
+      "kind": "thermal",
+      "path": "w4_thermal_conductivity.dgibi",
+      "sha256": "f6840a821f40678d1915cfefff5484f0a60d76659b0094924cddfa0c7f0b8fbc",
+      "family": "w4_thermal",
+      "variant": "conductivity",
+      "changed_parameter": "k",
+      "parameters": {
+        "L": {
+          "value": 0.8,
+          "unit": "m"
+        },
+        "H": {
+          "value": 0.2,
+          "unit": "m"
+        },
+        "k": {
+          "value": 80.0,
+          "unit": "W/(m*K)"
+        },
+        "T0": {
+          "value": 320.0,
+          "unit": "K"
+        },
+        "T1": {
+          "value": 380.0,
+          "unit": "K"
+        },
+        "N": {
+          "value": 8,
+          "unit": "elements"
+        }
+      },
+      "references": {
+        "t_0": {
+          "value": 320.0,
+          "unit": "K",
+          "formula": "T0",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        "t_l": {
+          "value": 380.0,
+          "unit": "K",
+          "formula": "T1",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        "qx_min": {
+          "value": -6000.0,
+          "unit": "W/m^2",
+          "formula": "-k*(T1-T0)/L",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "qx_max": {
+          "value": -6000.0,
+          "unit": "W/m^2",
+          "formula": "-k*(T1-T0)/L",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "q_mag": {
+          "value": 6000.0,
+          "unit": "W/m^2",
+          "formula": "k*|T1-T0|/L",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "t_mid": {
+          "value": 350.0,
+          "unit": "K",
+          "formula": "(T0+T1)/2",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        }
+      },
+      "field_references": {
+        "t_q1": {
+          "value": 335.0,
+          "unit": "K",
+          "formula": "T0+(T1-T0)*x/L",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        "t_q3": {
+          "value": 365.0,
+          "unit": "K",
+          "formula": "T0+(T1-T0)*x/L",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        "t_min": {
+          "value": 320.0,
+          "unit": "K",
+          "formula": "min(T0,T1)",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        "t_max": {
+          "value": 380.0,
+          "unit": "K",
+          "formula": "max(T0,T1)",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        "gy_amax": {
+          "value": 0.0,
+          "unit": "K/m",
+          "formula": "adiabatic sides: dT/dy=0",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        "r_left": {
+          "value": -1200.0,
+          "unit": "W/m",
+          "formula": "-k*(T1-T0)*H/L, heat to hold x=0",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "r_right": {
+          "value": 1200.0,
+          "unit": "W/m",
+          "formula": "k*(T1-T0)*H/L, heat to hold x=L",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM t_0 =",
+        "GBM t_l =",
+        "GBM qx_min =",
+        "GBM qx_max =",
+        "GBM q_mag =",
+        "GBM t_mid =",
+        "GBM t_q1 =",
+        "GBM t_q3 =",
+        "GBM t_min =",
+        "GBM t_max =",
+        "GBM gy_amax =",
+        "GBM r_left =",
+        "GBM r_right =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "w4_thermal_amplitude",
+      "kind": "thermal",
+      "path": "w4_thermal_amplitude.dgibi",
+      "sha256": "74bf8199bb785b0a944d9d3f92952d713841ed0400db1bae689f7a7dd55ed71c",
+      "family": "w4_thermal",
+      "variant": "amplitude",
+      "changed_parameter": "T1",
+      "parameters": {
+        "L": {
+          "value": 0.8,
+          "unit": "m"
+        },
+        "H": {
+          "value": 0.2,
+          "unit": "m"
+        },
+        "k": {
+          "value": 25.0,
+          "unit": "W/(m*K)"
+        },
+        "T0": {
+          "value": 320.0,
+          "unit": "K"
+        },
+        "T1": {
+          "value": 470.0,
+          "unit": "K"
+        },
+        "N": {
+          "value": 8,
+          "unit": "elements"
+        }
+      },
+      "references": {
+        "t_0": {
+          "value": 320.0,
+          "unit": "K",
+          "formula": "T0",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        "t_l": {
+          "value": 470.0,
+          "unit": "K",
+          "formula": "T1",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        "qx_min": {
+          "value": -4687.5,
+          "unit": "W/m^2",
+          "formula": "-k*(T1-T0)/L",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "qx_max": {
+          "value": -4687.5,
+          "unit": "W/m^2",
+          "formula": "-k*(T1-T0)/L",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "q_mag": {
+          "value": 4687.5,
+          "unit": "W/m^2",
+          "formula": "k*|T1-T0|/L",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "t_mid": {
+          "value": 395.0,
+          "unit": "K",
+          "formula": "(T0+T1)/2",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        }
+      },
+      "field_references": {
+        "t_q1": {
+          "value": 357.5,
+          "unit": "K",
+          "formula": "T0+(T1-T0)*x/L",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        "t_q3": {
+          "value": 432.5,
+          "unit": "K",
+          "formula": "T0+(T1-T0)*x/L",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        "t_min": {
+          "value": 320.0,
+          "unit": "K",
+          "formula": "min(T0,T1)",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        "t_max": {
+          "value": 470.0,
+          "unit": "K",
+          "formula": "max(T0,T1)",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        "gy_amax": {
+          "value": 0.0,
+          "unit": "K/m",
+          "formula": "adiabatic sides: dT/dy=0",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        "r_left": {
+          "value": -937.5,
+          "unit": "W/m",
+          "formula": "-k*(T1-T0)*H/L, heat to hold x=0",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "r_right": {
+          "value": 937.5,
+          "unit": "W/m",
+          "formula": "k*(T1-T0)*H/L, heat to hold x=L",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM t_0 =",
+        "GBM t_l =",
+        "GBM qx_min =",
+        "GBM qx_max =",
+        "GBM q_mag =",
+        "GBM t_mid =",
+        "GBM t_q1 =",
+        "GBM t_q3 =",
+        "GBM t_min =",
+        "GBM t_max =",
+        "GBM gy_amax =",
+        "GBM r_left =",
+        "GBM r_right =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "w4_thermal_sign",
+      "kind": "thermal",
+      "path": "w4_thermal_sign.dgibi",
+      "sha256": "6e43f628a705c3843eeb6d0aa78a3c37cc22a49ca8e7810767b324928b45d838",
+      "family": "w4_thermal",
+      "variant": "sign",
+      "changed_parameter": "T1",
+      "parameters": {
+        "L": {
+          "value": 0.8,
+          "unit": "m"
+        },
+        "H": {
+          "value": 0.2,
+          "unit": "m"
+        },
+        "k": {
+          "value": 25.0,
+          "unit": "W/(m*K)"
+        },
+        "T0": {
+          "value": 320.0,
+          "unit": "K"
+        },
+        "T1": {
+          "value": 260.0,
+          "unit": "K"
+        },
+        "N": {
+          "value": 8,
+          "unit": "elements"
+        }
+      },
+      "references": {
+        "t_0": {
+          "value": 320.0,
+          "unit": "K",
+          "formula": "T0",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        "t_l": {
+          "value": 260.0,
+          "unit": "K",
+          "formula": "T1",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        "qx_min": {
+          "value": 1875.0,
+          "unit": "W/m^2",
+          "formula": "-k*(T1-T0)/L",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "qx_max": {
+          "value": 1875.0,
+          "unit": "W/m^2",
+          "formula": "-k*(T1-T0)/L",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "q_mag": {
+          "value": 1875.0,
+          "unit": "W/m^2",
+          "formula": "k*|T1-T0|/L",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "t_mid": {
+          "value": 290.0,
+          "unit": "K",
+          "formula": "(T0+T1)/2",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        }
+      },
+      "field_references": {
+        "t_q1": {
+          "value": 305.0,
+          "unit": "K",
+          "formula": "T0+(T1-T0)*x/L",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        "t_q3": {
+          "value": 275.0,
+          "unit": "K",
+          "formula": "T0+(T1-T0)*x/L",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        "t_min": {
+          "value": 260.0,
+          "unit": "K",
+          "formula": "min(T0,T1)",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        "t_max": {
+          "value": 320.0,
+          "unit": "K",
+          "formula": "max(T0,T1)",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        "gy_amax": {
+          "value": 0.0,
+          "unit": "K/m",
+          "formula": "adiabatic sides: dT/dy=0",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        "r_left": {
+          "value": 375.0,
+          "unit": "W/m",
+          "formula": "-k*(T1-T0)*H/L, heat to hold x=0",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "r_right": {
+          "value": -375.0,
+          "unit": "W/m",
+          "formula": "k*(T1-T0)*H/L, heat to hold x=L",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM t_0 =",
+        "GBM t_l =",
+        "GBM qx_min =",
+        "GBM qx_max =",
+        "GBM q_mag =",
+        "GBM t_mid =",
+        "GBM t_q1 =",
+        "GBM t_q3 =",
+        "GBM t_min =",
+        "GBM t_max =",
+        "GBM gy_amax =",
+        "GBM r_left =",
+        "GBM r_right =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "w4_thermal_equal",
+      "kind": "thermal",
+      "path": "w4_thermal_equal.dgibi",
+      "sha256": "26698f66e8b7117ed76703f9f14240913182a69edcca175c2d2eb56c0be3ac42",
+      "family": "w4_thermal",
+      "variant": "equal",
+      "changed_parameter": "T1",
+      "parameters": {
+        "L": {
+          "value": 0.8,
+          "unit": "m"
+        },
+        "H": {
+          "value": 0.2,
+          "unit": "m"
+        },
+        "k": {
+          "value": 25.0,
+          "unit": "W/(m*K)"
+        },
+        "T0": {
+          "value": 320.0,
+          "unit": "K"
+        },
+        "T1": {
+          "value": 320.0,
+          "unit": "K"
+        },
+        "N": {
+          "value": 8,
+          "unit": "elements"
+        }
+      },
+      "references": {
+        "t_0": {
+          "value": 320.0,
+          "unit": "K",
+          "formula": "T0",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        "t_l": {
+          "value": 320.0,
+          "unit": "K",
+          "formula": "T1",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        "qx_min": {
+          "value": -0.0,
+          "unit": "W/m^2",
+          "formula": "-k*(T1-T0)/L",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "qx_max": {
+          "value": -0.0,
+          "unit": "W/m^2",
+          "formula": "-k*(T1-T0)/L",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "q_mag": {
+          "value": 0.0,
+          "unit": "W/m^2",
+          "formula": "k*|T1-T0|/L",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "t_mid": {
+          "value": 320.0,
+          "unit": "K",
+          "formula": "(T0+T1)/2",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        }
+      },
+      "field_references": {
+        "t_q1": {
+          "value": 320.0,
+          "unit": "K",
+          "formula": "T0+(T1-T0)*x/L",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        "t_q3": {
+          "value": 320.0,
+          "unit": "K",
+          "formula": "T0+(T1-T0)*x/L",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        "t_min": {
+          "value": 320.0,
+          "unit": "K",
+          "formula": "min(T0,T1)",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        "t_max": {
+          "value": 320.0,
+          "unit": "K",
+          "formula": "max(T0,T1)",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        "gy_amax": {
+          "value": 0.0,
+          "unit": "K/m",
+          "formula": "adiabatic sides: dT/dy=0",
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        "r_left": {
+          "value": -0.0,
+          "unit": "W/m",
+          "formula": "-k*(T1-T0)*H/L, heat to hold x=0",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        },
+        "r_right": {
+          "value": 0.0,
+          "unit": "W/m",
+          "formula": "k*(T1-T0)*H/L, heat to hold x=L",
+          "rtol": 1e-06,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM t_0 =",
+        "GBM t_l =",
+        "GBM qx_min =",
+        "GBM qx_max =",
+        "GBM q_mag =",
+        "GBM t_mid =",
+        "GBM t_q1 =",
+        "GBM t_q3 =",
+        "GBM t_min =",
+        "GBM t_max =",
+        "GBM gy_amax =",
+        "GBM r_left =",
+        "GBM r_right =",
+        "GBM_END"
+      ]
+    }
+  ]
+}

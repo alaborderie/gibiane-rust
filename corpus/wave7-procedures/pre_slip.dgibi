@@ -1,0 +1,7 @@
+* Anchorage draw-in with wobble only.
+OPTI ECHO 0 DIME 2 ELEM SEG2 ;
+A = 0. 0. ; B = 40. 0. ; L = DROI 80 A B ;
+R = PRECONT L 'TENS' 1.E6 'PHI' 0.005 'ANCR' A 'RECU' 0.005 'YOUN' 2.E11 'SECT' 1.E-3 ;
+MESS 'LP' (EXTR R.LONGUEUR_RECUL 1) ;
+MESS 'TA' (EXTR R.TENSION TENS A) ;
+MESS 'TB' (EXTR R.TENSION TENS B) ;

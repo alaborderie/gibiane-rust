@@ -1,0 +1,5 @@
+OPTI ECHO 0 ;
+L = PROG 1. 2. 3. 4. ; N = LECT 10 20 30 ; W = MOTS 'A' 'B' 'C' ;
+R = ENLE N (LECT 1 4) ;
+MESS 'APRES' 1 ;
+FIN ;

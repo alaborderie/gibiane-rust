@@ -1,0 +1,38 @@
+* Clamped axial bar with tip force. SI units.
+* Original case of the gibiane-rust project.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 3 'ELEM' 'SEG2' ;
+LL = 2.0 ;
+AA = 0.01 ;
+EE = 210000000000.0 ;
+FF = 10000.0 ;
+NEL = 20 ;
+P1 = 0. 0. 0. ;
+P2 = LL 0. 0. ;
+LIG = 'DROI' NEL P1 P2 ;
+MO1 = 'MODE' LIG 'MECANIQUE' 'ELASTIQUE' 'BARR' ;
+MA1 = 'MATE' MO1 'YOUN' EE 'NU' 0.3 'SECT' AA ;
+RI1 = 'RIGI' MO1 MA1 ;
+CLX = 'BLOQ' 'UX' P1 ;
+CLY = 'BLOQ' 'UY' LIG ;
+CLZ = 'BLOQ' 'UZ' LIG ;
+RTOT = RI1 'ET' CLX 'ET' CLY 'ET' CLZ ;
+F1 = 'FORC' 'FX' FF P2 ;
+U1 = 'RESO' RTOT F1 ;
+UTIP = 'EXTR' U1 'UX' P2 ;
+RE1 = 'REAC' CLX U1 ;
+RX = 'EXTR' RE1 'FX' P1 ;
+SIG = 'SIGM' MO1 MA1 U1 ;
+NAX = 'EXCO' SIG 'EFFX' ;
+SMIN = ('MINI' NAX) '/' AA ;
+SMAX = ('MAXI' NAX) '/' AA ;
+'MESS' 'GBM u_tip ='
+  ('CHAI' 'FORMAT' '(E23.15)' UTIP) ;
+'MESS' 'GBM r_x ='
+  ('CHAI' 'FORMAT' '(E23.15)' RX) ;
+'MESS' 'GBM sxx_min ='
+  ('CHAI' 'FORMAT' '(E23.15)' SMIN) ;
+'MESS' 'GBM sxx_max ='
+  ('CHAI' 'FORMAT' '(E23.15)' SMAX) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

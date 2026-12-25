@@ -1,0 +1,5 @@
+OPTI ECHO 0 ;
+OPTI DIME 2 ELEM QUA4 ; A = 0. 0. ; B = 2. 0. ; C = 2. 1. ; D = 0. 1. ;
+S = REGL (DROI 4 A B) (DROI 4 D C) ;
+MESS 'APRES' 1 ;
+FIN ;

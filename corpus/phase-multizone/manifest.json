@@ -1,0 +1,812 @@
+{
+  "schema_version": 1,
+  "corpus_version": "phase-multizone-1",
+  "comparison_rule": "|a-b| <= atol + rtol*max(|a|,|b|)",
+  "tolerance_rationale": "Fixed before the first run. The bar is uniform to within P/K < 1e-7 K, atol 1e-6 K.",
+  "output_format": "GBM <metric> = <E23.15 real>; GBM_END when done",
+  "cases": [
+    {
+      "id": "mz_00_heat",
+      "path": "mz_00_heat.dgibi",
+      "sha256": "fdccaf4e9f64ff4e75b2e85daffada2e8cf13e7bc827da9d7e3218a973b4223e",
+      "kind": "phase_multizone",
+      "parameters": {
+        "QLAT1": {
+          "value": 0.0
+        },
+        "QLAT2": {
+          "value": 0.0
+        },
+        "T_init": {
+          "value": -2.0
+        },
+        "P": {
+          "value": 8.0
+        },
+        "DT": {
+          "value": 1.0
+        },
+        "STEPS": {
+          "value": 6
+        }
+      },
+      "references": {
+        "t1": {
+          "value": -0.4,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t2": {
+          "value": 1.2,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t3": {
+          "value": 2.8,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t4": {
+          "value": 4.4,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t5": {
+          "value": 6.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t6": {
+          "value": 7.6,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM t1 =",
+        "GBM t2 =",
+        "GBM t3 =",
+        "GBM t4 =",
+        "GBM t5 =",
+        "GBM t6 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "mz_00_cool",
+      "path": "mz_00_cool.dgibi",
+      "sha256": "5108f247947a64e8804f14f662e2ad5156656cc9c62ed0d97b88b8d38a397830",
+      "kind": "phase_multizone",
+      "parameters": {
+        "QLAT1": {
+          "value": 0.0
+        },
+        "QLAT2": {
+          "value": 0.0
+        },
+        "T_init": {
+          "value": 3.0
+        },
+        "P": {
+          "value": -8.0
+        },
+        "DT": {
+          "value": 1.0
+        },
+        "STEPS": {
+          "value": 6
+        }
+      },
+      "references": {
+        "t1": {
+          "value": 1.4,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t2": {
+          "value": -0.2,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t3": {
+          "value": -1.8,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t4": {
+          "value": -3.4,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t5": {
+          "value": -5.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t6": {
+          "value": -6.6,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM t1 =",
+        "GBM t2 =",
+        "GBM t3 =",
+        "GBM t4 =",
+        "GBM t5 =",
+        "GBM t6 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "mz_01_heat",
+      "path": "mz_01_heat.dgibi",
+      "sha256": "ff9b0cc5ad16f439b7e20a893c1fc8d680eb02682b79a7172e2b4f2a32136950",
+      "kind": "phase_multizone",
+      "parameters": {
+        "QLAT1": {
+          "value": 0.0
+        },
+        "QLAT2": {
+          "value": 5.0
+        },
+        "T_init": {
+          "value": -2.0
+        },
+        "P": {
+          "value": 8.0
+        },
+        "DT": {
+          "value": 1.0
+        },
+        "STEPS": {
+          "value": 6
+        }
+      },
+      "references": {
+        "t1": {
+          "value": -0.4,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t2": {
+          "value": 1.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t3": {
+          "value": 1.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t4": {
+          "value": 1.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t5": {
+          "value": 2.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t6": {
+          "value": 3.6,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM t1 =",
+        "GBM t2 =",
+        "GBM t3 =",
+        "GBM t4 =",
+        "GBM t5 =",
+        "GBM t6 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "mz_01_cool",
+      "path": "mz_01_cool.dgibi",
+      "sha256": "c15a98212f15cd47a81c2bda8e5aed13caa17b85e57d8b5542e2dceedfe43425",
+      "kind": "phase_multizone",
+      "parameters": {
+        "QLAT1": {
+          "value": 0.0
+        },
+        "QLAT2": {
+          "value": 5.0
+        },
+        "T_init": {
+          "value": 3.0
+        },
+        "P": {
+          "value": -8.0
+        },
+        "DT": {
+          "value": 1.0
+        },
+        "STEPS": {
+          "value": 6
+        }
+      },
+      "references": {
+        "t1": {
+          "value": 1.4,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t2": {
+          "value": 1.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t3": {
+          "value": 1.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t4": {
+          "value": 0.6,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t5": {
+          "value": -1.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t6": {
+          "value": -2.6,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM t1 =",
+        "GBM t2 =",
+        "GBM t3 =",
+        "GBM t4 =",
+        "GBM t5 =",
+        "GBM t6 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "mz_10_heat",
+      "path": "mz_10_heat.dgibi",
+      "sha256": "604ca51443e5a5a819a0f1225b46954d4c1b1f4c6f50a885f57f39b65b69707e",
+      "kind": "phase_multizone",
+      "parameters": {
+        "QLAT1": {
+          "value": 5.0
+        },
+        "QLAT2": {
+          "value": 0.0
+        },
+        "T_init": {
+          "value": -2.0
+        },
+        "P": {
+          "value": 8.0
+        },
+        "DT": {
+          "value": 1.0
+        },
+        "STEPS": {
+          "value": 6
+        }
+      },
+      "references": {
+        "t1": {
+          "value": -0.4,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t2": {
+          "value": 0.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t3": {
+          "value": 0.8,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t4": {
+          "value": 2.4,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t5": {
+          "value": 4.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t6": {
+          "value": 5.6,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM t1 =",
+        "GBM t2 =",
+        "GBM t3 =",
+        "GBM t4 =",
+        "GBM t5 =",
+        "GBM t6 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "mz_10_cool",
+      "path": "mz_10_cool.dgibi",
+      "sha256": "cf6aa747f719141a3ab70d84f34e6eedf85cdd14072abb0e7e08c437c50a4c1d",
+      "kind": "phase_multizone",
+      "parameters": {
+        "QLAT1": {
+          "value": 5.0
+        },
+        "QLAT2": {
+          "value": 0.0
+        },
+        "T_init": {
+          "value": 3.0
+        },
+        "P": {
+          "value": -8.0
+        },
+        "DT": {
+          "value": 1.0
+        },
+        "STEPS": {
+          "value": 6
+        }
+      },
+      "references": {
+        "t1": {
+          "value": 1.4,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t2": {
+          "value": 0.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t3": {
+          "value": 0.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t4": {
+          "value": -1.4,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t5": {
+          "value": -3.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t6": {
+          "value": -4.6,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM t1 =",
+        "GBM t2 =",
+        "GBM t3 =",
+        "GBM t4 =",
+        "GBM t5 =",
+        "GBM t6 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "mz_11_heat",
+      "path": "mz_11_heat.dgibi",
+      "sha256": "d51a418f40a1e766c4f21aa3d42a499d48526662b5913cfc1074b3aed116fe18",
+      "kind": "phase_multizone",
+      "parameters": {
+        "QLAT1": {
+          "value": 5.0
+        },
+        "QLAT2": {
+          "value": 5.0
+        },
+        "T_init": {
+          "value": -2.0
+        },
+        "P": {
+          "value": 8.0
+        },
+        "DT": {
+          "value": 1.0
+        },
+        "STEPS": {
+          "value": 6
+        }
+      },
+      "references": {
+        "t1": {
+          "value": -0.4,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t2": {
+          "value": 0.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t3": {
+          "value": 0.8,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t4": {
+          "value": 1.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t5": {
+          "value": 1.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t6": {
+          "value": 1.6,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM t1 =",
+        "GBM t2 =",
+        "GBM t3 =",
+        "GBM t4 =",
+        "GBM t5 =",
+        "GBM t6 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "mz_11_cool",
+      "path": "mz_11_cool.dgibi",
+      "sha256": "d509597429a6bdf16e8680a784474d79b402ed5f5f9ad48351c3d443e504fd3f",
+      "kind": "phase_multizone",
+      "parameters": {
+        "QLAT1": {
+          "value": 5.0
+        },
+        "QLAT2": {
+          "value": 5.0
+        },
+        "T_init": {
+          "value": 3.0
+        },
+        "P": {
+          "value": -8.0
+        },
+        "DT": {
+          "value": 1.0
+        },
+        "STEPS": {
+          "value": 6
+        }
+      },
+      "references": {
+        "t1": {
+          "value": 1.4,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t2": {
+          "value": 1.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t3": {
+          "value": 1.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t4": {
+          "value": 0.6,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t5": {
+          "value": 0.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t6": {
+          "value": -0.6,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM t1 =",
+        "GBM t2 =",
+        "GBM t3 =",
+        "GBM t4 =",
+        "GBM t5 =",
+        "GBM t6 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "mz_11_heat_onestep",
+      "path": "mz_11_heat_onestep.dgibi",
+      "sha256": "8aae8f4a45e5b07225af4a8508b12f8a9967eedfeb45d23c22bf089c6ad4b9c2",
+      "kind": "phase_multizone",
+      "parameters": {
+        "QLAT1": {
+          "value": 5.0
+        },
+        "QLAT2": {
+          "value": 5.0
+        },
+        "T_init": {
+          "value": -2.0
+        },
+        "P": {
+          "value": 8.0
+        },
+        "DT": {
+          "value": 6.0
+        },
+        "STEPS": {
+          "value": 1
+        }
+      },
+      "references": {
+        "t1": {
+          "value": 1.6,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM t1 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "mz_11_cool_onestep",
+      "path": "mz_11_cool_onestep.dgibi",
+      "sha256": "c12ebade5548d6bcfecb3ed820c71aa1150ed847b88b54f6ecc4c41012b6d992",
+      "kind": "phase_multizone",
+      "parameters": {
+        "QLAT1": {
+          "value": 5.0
+        },
+        "QLAT2": {
+          "value": 5.0
+        },
+        "T_init": {
+          "value": 3.0
+        },
+        "P": {
+          "value": -8.0
+        },
+        "DT": {
+          "value": 6.0
+        },
+        "STEPS": {
+          "value": 1
+        }
+      },
+      "references": {
+        "t1": {
+          "value": -0.6,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM t1 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "mz_11_heat_reversed_et",
+      "path": "mz_11_heat_reversed_et.dgibi",
+      "sha256": "e7702aadab224c413693f26e502a49180207140050d81a154ee7089de0ddd985",
+      "kind": "phase_multizone",
+      "parameters": {
+        "QLAT1": {
+          "value": 5.0
+        },
+        "QLAT2": {
+          "value": 5.0
+        },
+        "T_init": {
+          "value": -2.0
+        },
+        "P": {
+          "value": 8.0
+        },
+        "DT": {
+          "value": 1.0
+        },
+        "STEPS": {
+          "value": 6
+        }
+      },
+      "references": {
+        "t1": {
+          "value": -0.4,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t2": {
+          "value": 0.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t3": {
+          "value": 0.8,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t4": {
+          "value": 1.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t5": {
+          "value": 1.0,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t6": {
+          "value": 1.6,
+          "unit": "K",
+          "formula": "enthalpy balance",
+          "rtol": 0.0,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM t1 =",
+        "GBM t2 =",
+        "GBM t3 =",
+        "GBM t4 =",
+        "GBM t5 =",
+        "GBM t6 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "mz_neg_initial_at_second_tpha",
+      "path": "mz_neg_initial_at_second_tpha.dgibi",
+      "sha256": "a6030a49a348403d3e9193b8fbf1bbf7b4a02c3746880527c5da2e7f990ac4d5",
+      "expected_error": true,
+      "error_category": "phase_change_input",
+      "engine_diagnostic": {
+        "contains": [
+          "VALEUR",
+          "fraction liquide indeterminee"
+        ],
+        "demonstrates_category": true
+      }
+    }
+  ]
+}

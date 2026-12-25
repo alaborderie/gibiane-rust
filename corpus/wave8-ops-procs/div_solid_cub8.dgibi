@@ -1,0 +1,9 @@
+OPTI ECHO 0 ;
+OPTI DIME 3 ELEM QUA4 ; A = 0. 0. 0. ; B = 2. 0. 0. ; S = (DROI 2 A B) TRAN 2 (0. 1. 0.) ;
+OPTI ELEM CUB8 ; V = VOLU S 'TRAN' 2 (0. 0. 3.) ; MM = 'MODE' V 'MECANIQUE' 'ELASTIQUE' ;
+XX = COOR V 1 ; YY = COOR V 2 ; ZZ = COOR V 3 ;
+U = ('NOMC' 'UX' (XX * 2.)) ET ('NOMC' 'UY' (YY * -5.)) ET ('NOMC' 'UZ' (ZZ * 4.)) ; D = DIV MM U ;
+E = CHAN 'CHAM' (XX * 0. + 1.) MM 'STRESSES' ;
+MESS 'ECART' (CHAI 'FORMAT' '(E25.16)' (MAXI 'ABS' (D - E))) ;
+MESS 'INTE' (CHAI 'FORMAT' '(E25.16)' (INTG MM D)) ;
+FIN ;

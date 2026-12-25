@@ -1,0 +1,8 @@
+* Negative: call of a nonexistent operator.
+* Original case of the gibiane-rust project. SI units.
+'OPTI' 'ECHO' 0 ;
+XA = 'ZZNOOPER' 1.0 ;
+XB = XA '+' 1.0 ;
+'MESS' 'GBM reached = 1.0' ;
+'MESS' 'GBM_END' ;
+'FIN' ;

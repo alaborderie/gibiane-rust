@@ -1,0 +1,7 @@
+OPTI ECHO 0 ;
+OPTI DIME 2 ELEM QUA8 MODE AXIS ; A = 1. 0. ; B = 3. 0. ; S = (DROI 2 A B) TRAN 2 (0. 1.) ;
+MM = 'MODE' S 'MECANIQUE' 'ELASTIQUE' ; R = COOR S 1 ; Z = COOR S 2 ;
+D = DIV MM (('NOMC' 'UR' (R * R)) ET ('NOMC' 'UZ' (Z * 4.))) ;
+E = CHAN 'CHAM' ((R * 3.) + 4.) MM 'STRESSES' ;
+MESS 'ECART' (CHAI 'FORMAT' '(E25.16)' (MAXI 'ABS' (D - E))) ;
+FIN ;

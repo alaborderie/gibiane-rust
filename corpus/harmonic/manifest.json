@@ -1,0 +1,278 @@
+{
+ "schema_version": 1,
+ "corpus_version": "harmonic",
+ "comparison_rule": "|a-b| <= atol + rtol*max(|a|,|b|)",
+ "tolerance_rationale": "Algebraic solutions of at most four unknowns: rtol 1e-12, atol 1e-14 for values that are exactly zero.",
+ "output_format": "GBM <metric> = <E23.15 real>; GBM_END when done",
+ "execution_status": "Never run by Cast3M: syntax and conventions are unconfirmed by the oracle.",
+ "cases": [
+  {
+   "id": "harm_sdof_static_limit",
+   "path": "harm_sdof_static_limit.dgibi",
+   "sha256": "38d8d1f408dc693a7a8e129b47d5841b236193f27aa17649afb5e9dfcaa2e328",
+   "kind": "harm_sdof_static_limit",
+   "parameters": {},
+   "references": {
+    "ur": {
+     "value": 0.0125,
+     "unit": "m",
+     "rtol": 1e-12,
+     "atol": 1e-14
+    },
+    "ui": {
+     "value": 0.0,
+     "unit": "m",
+     "rtol": 1e-12,
+     "atol": 1e-14
+    },
+    "amp": {
+     "value": 0.0125,
+     "unit": "m",
+     "rtol": 1e-12,
+     "atol": 1e-14
+    },
+    "phase": {
+     "value": 0.0,
+     "unit": "deg",
+     "rtol": 1e-12,
+     "atol": 1e-14
+    }
+   },
+   "expected_markers": [
+    "GBM ur =",
+    "GBM ui =",
+    "GBM amp =",
+    "GBM phase =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "harm_sdof_below",
+   "path": "harm_sdof_below.dgibi",
+   "sha256": "60e9dd3510b2e54b2dd252ca0fe8188f03321b549b50225bfd8da0100cbc5c2c",
+   "kind": "harm_sdof_below",
+   "parameters": {},
+   "references": {
+    "ur": {
+     "value": 0.016592920353982302,
+     "unit": "m",
+     "rtol": 1e-12,
+     "atol": 1e-14
+    },
+    "ui": {
+     "value": 0.0011061946902654867,
+     "unit": "m",
+     "rtol": 1e-12,
+     "atol": 1e-14
+    },
+    "amp": {
+     "value": 0.016629752630943483,
+     "unit": "m",
+     "rtol": 1e-12,
+     "atol": 1e-14
+    },
+    "phase": {
+     "value": 3.814074834290354,
+     "unit": "deg",
+     "rtol": 1e-12,
+     "atol": 1e-14
+    }
+   },
+   "expected_markers": [
+    "GBM ur =",
+    "GBM ui =",
+    "GBM amp =",
+    "GBM phase =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "harm_sdof_resonance",
+   "path": "harm_sdof_resonance.dgibi",
+   "sha256": "b5e86b8c5991399e4294a621dc9cf59d9c2009529d284ff94651f7449e3c512a",
+   "kind": "harm_sdof_resonance",
+   "parameters": {},
+   "references": {
+    "ur": {
+     "value": 0.0,
+     "unit": "m",
+     "rtol": 1e-12,
+     "atol": 1e-14
+    },
+    "ui": {
+     "value": 0.125,
+     "unit": "m",
+     "rtol": 1e-12,
+     "atol": 1e-14
+    },
+    "amp": {
+     "value": 0.125,
+     "unit": "m",
+     "rtol": 1e-12,
+     "atol": 1e-14
+    },
+    "phase": {
+     "value": 90.0,
+     "unit": "deg",
+     "rtol": 1e-12,
+     "atol": 1e-14
+    }
+   },
+   "expected_markers": [
+    "GBM ur =",
+    "GBM ui =",
+    "GBM amp =",
+    "GBM phase =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "harm_sdof_above",
+   "path": "harm_sdof_above.dgibi",
+   "sha256": "f5edb5468fc9e757b86273bfd4831f717de5f66bdf80df5cd1b1dd9b576add3f",
+   "kind": "harm_sdof_above",
+   "parameters": {},
+   "references": {
+    "ur": {
+     "value": -0.008421955495883069,
+     "unit": "m",
+     "rtol": 1e-12,
+     "atol": 1e-14
+    },
+    "ui": {
+     "value": 0.000901537879105309,
+     "unit": "m",
+     "rtol": 1e-12,
+     "atol": 1e-14
+    },
+    "amp": {
+     "value": 0.008470071128514608,
+     "unit": "m",
+     "rtol": 1e-12,
+     "atol": 1e-14
+    },
+    "phase": {
+     "value": 173.88997473203247,
+     "unit": "deg",
+     "rtol": 1e-12,
+     "atol": 1e-14
+    }
+   },
+   "expected_markers": [
+    "GBM ur =",
+    "GBM ui =",
+    "GBM amp =",
+    "GBM phase =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "harm_sdof_sine_load",
+   "path": "harm_sdof_sine_load.dgibi",
+   "sha256": "f205054bc023487bdaaa2ff60efa6a111095055c32b607d5ff5f6f196d5fe409",
+   "kind": "harm_sdof_sine_load",
+   "parameters": {},
+   "references": {
+    "ur": {
+     "value": -0.0011061946902654867,
+     "unit": "m",
+     "rtol": 1e-12,
+     "atol": 1e-14
+    },
+    "ui": {
+     "value": 0.016592920353982302,
+     "unit": "m",
+     "rtol": 1e-12,
+     "atol": 1e-14
+    },
+    "amp": {
+     "value": 0.016629752630943483,
+     "unit": "m",
+     "rtol": 1e-12,
+     "atol": 1e-14
+    },
+    "phase": {
+     "value": 93.81407483429035,
+     "unit": "deg",
+     "rtol": 1e-12,
+     "atol": 1e-14
+    }
+   },
+   "expected_markers": [
+    "GBM ur =",
+    "GBM ui =",
+    "GBM amp =",
+    "GBM phase =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "harm_chain_two_dof",
+   "path": "harm_chain_two_dof.dgibi",
+   "sha256": "8b30482fca0aaea4d5b598c427ec9384fc38f47e0263d05697092603193343e1",
+   "kind": "harm_chain_two_dof",
+   "parameters": {},
+   "references": {
+    "u1r": {
+     "value": -0.03755308453007998,
+     "unit": "m",
+     "rtol": 1e-12,
+     "atol": 1e-14
+    },
+    "u1i": {
+     "value": 0.011029577274568946,
+     "unit": "m",
+     "rtol": 1e-12,
+     "atol": 1e-14
+    },
+    "u2r": {
+     "value": -0.06705907951799997,
+     "unit": "m",
+     "rtol": 1e-12,
+     "atol": 1e-14
+    },
+    "u2i": {
+     "value": 0.019695673704587403,
+     "unit": "m",
+     "rtol": 1e-12,
+     "atol": 1e-14
+    },
+    "r1r": {
+     "value": 3.755308453007998,
+     "unit": "N",
+     "rtol": 1e-12,
+     "atol": 1e-14
+    },
+    "r1i": {
+     "value": -1.1029577274568947,
+     "unit": "N",
+     "rtol": 1e-12,
+     "atol": 1e-14
+    },
+    "r2r": {
+     "value": 6.705907951799997,
+     "unit": "N",
+     "rtol": 1e-12,
+     "atol": 1e-14
+    },
+    "r2i": {
+     "value": -1.9695673704587402,
+     "unit": "N",
+     "rtol": 1e-12,
+     "atol": 1e-14
+    }
+   },
+   "expected_markers": [
+    "GBM u1r =",
+    "GBM u1i =",
+    "GBM u2r =",
+    "GBM u2i =",
+    "GBM r1r =",
+    "GBM r1i =",
+    "GBM r2r =",
+    "GBM r2i =",
+    "GBM_END"
+   ]
+  }
+ ]
+}

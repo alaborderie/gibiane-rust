@@ -1,0 +1,7 @@
+* Negative: arithmetic on a never-assigned name.
+* Original case of the gibiane-rust project. SI units.
+'OPTI' 'ECHO' 0 ;
+YY = XNODEF '*' 2.0 ;
+'MESS' 'GBM reached = 1.0' ;
+'MESS' 'GBM_END' ;
+'FIN' ;

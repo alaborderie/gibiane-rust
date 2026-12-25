@@ -1,0 +1,9 @@
+* wave8 neg_dkt_thickness: original, clean-room.
+OPTI ECHO 0 ;
+OPTI DIME 3 ELEM TRI3 ;
+A = 0. 0. 0. ; B = 1.0 0. 0. ; L = DROI 2 A B ; S = L TRAN 2 (0. 1.0 0.) ;
+MO = MODE S MECANIQUE ELASTIQUE DKT ;
+MA = MATE MO YOUN 200000000000.0 NU 0.3 EPAI 0.0 ;
+CO = CONT S ;
+K = RIGI MO MA ;
+FIN ;

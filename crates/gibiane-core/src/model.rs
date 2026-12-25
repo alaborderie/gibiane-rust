@@ -1,0 +1,166 @@
+//! Finite element models (`MMODEL`).
+
+use crate::{Zone, options::Options};
+use std::rc::Rc;
+
+/// Calculation mode of the global options, frozen into each model.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Space {
+    Line,
+    PlaneStress,
+    PlaneStrain,
+    /// Radius along X, axis of revolution along Y; integrals cover the full turn.
+    Axisymmetric,
+    Solid,
+}
+
+impl Space {
+    pub fn dim(self) -> usize {
+        match self {
+            Self::Line => 1,
+            Self::PlaneStress | Self::PlaneStrain | Self::Axisymmetric => 2,
+            Self::Solid => 3,
+        }
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Line => "UNIDPLAN",
+            Self::PlaneStress => "PLANCONT",
+            Self::PlaneStrain => "PLANDEFO",
+            Self::Axisymmetric => "AXIS",
+            Self::Solid => "TRID",
+        }
+    }
+
+    pub fn translations(self) -> &'static [&'static str] {
+        match self {
+            Self::Axisymmetric => &["UR", "UZ"],
+            _ => &["UX", "UY", "UZ"][..self.dim()],
+        }
+    }
+
+    pub fn rotations(self) -> &'static [&'static str] {
+        match self {
+            Self::Line => &[],
+            Self::PlaneStress | Self::PlaneStrain => &["RZ"],
+            Self::Axisymmetric => &["RT"],
+            Self::Solid => &["RX", "RY", "RZ"],
+        }
+    }
+}
+
+impl From<&Options> for Space {
+    fn from(o: &Options) -> Self {
+        o.space
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Physics {
+    Bar,
+    /// Euler-Bernoulli `POUT`.
+    Beam,
+    /// Shear-flexible `TIMO`.
+    Timoshenko,
+    /// Continuum elasticity.
+    Elastic,
+    Conduction,
+    /// Exchange `H (TE - T)` through the boundary of a thermal domain.
+    Convection,
+    /// Exchange `EMIS sigma (TE^4 - T^4)` with a black outside.
+    Radiation,
+    /// Thin shell of revolution or cylinder on `SEG2`.
+    Coq2,
+    /// Thin flat shell on `TRI3`, discrete Kirchhoff bending.
+    Dkt,
+    /// Shear-flexible shell on `QUA4`.
+    Coq4,
+    /// Compressible fluid at rest, small motions: `P` and the potential `PI`.
+    Liquid,
+    /// Surface where a fluid pushes a structure (`LIQUIDE RACCORD`).
+    Interface,
+    /// Saturated porous solid: displacements and the pore pressure `P`.
+    Porous,
+}
+
+impl Physics {
+    pub fn is_thermal(self) -> bool {
+        matches!(self, Self::Conduction | Self::Convection | Self::Radiation)
+    }
+
+    /// Exchange with the outside, carried by the boundary of a domain.
+    pub fn is_exchange(self) -> bool {
+        matches!(self, Self::Convection | Self::Radiation)
+    }
+
+    pub fn is_shell(self) -> bool {
+        matches!(self, Self::Coq2 | Self::Dkt | Self::Coq4)
+    }
+
+    /// Has a pressure `P` among its unknowns.
+    pub fn has_pressure(self) -> bool {
+        matches!(self, Self::Liquid | Self::Interface | Self::Porous)
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Bar => "BARR",
+            Self::Beam => "POUT",
+            Self::Timoshenko => "TIMO",
+            Self::Elastic => "MASSIF",
+            Self::Conduction => "CONDUCTION",
+            Self::Convection => "CONVECTION",
+            Self::Radiation => "RAYONNEMENT",
+            Self::Coq2 => "COQ2",
+            Self::Dkt => "DKT",
+            Self::Coq4 => "COQ4",
+            Self::Liquid => "LIQUIDE",
+            Self::Interface => "RACCORD",
+            Self::Porous => "POREUX",
+        }
+    }
+}
+
+/// Constitutive behaviour of the material of a zone.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Behaviour {
+    #[default]
+    Isotropic,
+    Orthotropic,
+    /// Von Mises plasticity whose yield surface grows.
+    PlasticIsotropic,
+    /// Von Mises plasticity whose yield surface moves (Prager).
+    PlasticKinematic,
+    /// Von Mises plasticity whose yield surface never changes.
+    PlasticPerfect,
+    /// Conduction with the latent heat of a phase change (`PHASE`).
+    PhaseChange,
+    /// Isotropic scalar damage of Mazars (`ENDOMMAGEMENT`).
+    Damage,
+}
+
+impl Behaviour {
+    pub fn is_plastic(self) -> bool {
+        matches!(self, Self::PlasticIsotropic | Self::PlasticKinematic | Self::PlasticPerfect)
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct ModelZone {
+    pub support: Rc<Zone>,
+    pub physics: Physics,
+    pub space: Space,
+    pub behaviour: Behaviour,
+}
+
+impl ModelZone {
+    pub fn new(support: Rc<Zone>, physics: Physics, space: Space) -> Self {
+        Self { support, physics, space, behaviour: Behaviour::Isotropic }
+    }
+}
+
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Model {
+    pub zones: Vec<ModelZone>,
+}

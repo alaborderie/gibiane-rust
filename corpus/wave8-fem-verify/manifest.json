@@ -1,0 +1,988 @@
+{
+ "schema_version": 1,
+ "corpus_version": "wave8-fem-verify-1",
+ "comparison_rule": "|a-b| <= atol + rtol*|b|",
+ "output_format": "GBM <metric> = <value>",
+ "tolerance_rationale": "1e-8 to 1e-12 where the element is exact; otherwise above the discretisation error expected of a second-order element on that mesh.",
+ "cases": [
+  {
+   "name": "coq2_moment_cyl",
+   "item": "COQ2",
+   "file": "coq2_moment_cyl.dgibi",
+   "input_sha256": "84f262cd4dd414a226dd9dfdb3181cd0add153e2220e5c9f01876ff4ccb91b85",
+   "metrics": {
+    "GW": {
+     "value": 0.0,
+     "units": "m",
+     "rtol": 0.0,
+     "atol": 1.70625e-14,
+     "formula": "W - 1.7062499999999998E-05; M L^2/(2D)"
+    },
+    "GT": {
+     "value": 0.0,
+     "units": "rad",
+     "rtol": 0.0,
+     "atol": 3.4125e-14,
+     "formula": "T - 3.4124999999999996E-05; M L/D"
+    }
+   }
+  },
+  {
+   "name": "coq2_moment_beam",
+   "item": "COQ2",
+   "file": "coq2_moment_beam.dgibi",
+   "input_sha256": "4373a7af419fff3d0352f552015bc3aafc8cfce2227804f3927537e910086d4f",
+   "metrics": {
+    "GW": {
+     "value": 0.0,
+     "units": "m",
+     "rtol": 0.0,
+     "atol": 1.875e-14,
+     "formula": "W - 1.8749999999999998E-05; M L^2/(2D)"
+    },
+    "GT": {
+     "value": 0.0,
+     "units": "rad",
+     "rtol": 0.0,
+     "atol": 3.75e-14,
+     "formula": "T - 3.7499999999999997E-05; M L/D"
+    }
+   }
+  },
+  {
+   "name": "coq2_tip_thin",
+   "item": "COQ2",
+   "file": "coq2_tip_thin.dgibi",
+   "input_sha256": "419ceff5a8c3d744f279906a52995527a4cb148558ec42e288e1fb78972cd816",
+   "metrics": {
+    "GW": {
+     "value": 0.0,
+     "units": "m",
+     "rtol": 0.0,
+     "atol": 3.9999999999999994e-08,
+     "formula": "W - 3.9999999999999993E+01; Euler-Bernoulli P L^3/(3EI), also at L/h = 5: no shear strain"
+    }
+   }
+  },
+  {
+   "name": "coq2_tip_thick",
+   "item": "COQ2",
+   "file": "coq2_tip_thick.dgibi",
+   "input_sha256": "07edea3740a6656bde52ecf0ae811131615c69f75c14caee36d722e61bbdd061",
+   "metrics": {
+    "GW": {
+     "value": 0.0,
+     "units": "m",
+     "rtol": 0.0,
+     "atol": 4.999999999999999e-18,
+     "formula": "W - 4.9999999999999985E-09; Euler-Bernoulli P L^3/(3EI), also at L/h = 5: no shear strain"
+    }
+   }
+  },
+  {
+   "name": "coq2_cylinder_pressure",
+   "item": "COQ2",
+   "file": "coq2_cylinder_pressure.dgibi",
+   "input_sha256": "b8051e14198409efcaccecbd0544b59dc5177f5727e5615c0218aaaefdf558ad",
+   "metrics": {
+    "GUR": {
+     "value": 0.0,
+     "units": "m",
+     "rtol": 0.0,
+     "atol": 2.0000000000000003e-13,
+     "formula": "UR - 2.0000000000000001E-04; p R^2/(E h)"
+    },
+    "GUZ": {
+     "value": 0.0,
+     "units": "m",
+     "rtol": 0.0,
+     "atol": 4.5000000000000004e-14,
+     "formula": "UZ - -4.5000000000000003E-05; -nu p R L/(E h)"
+    }
+   }
+  },
+  {
+   "name": "coq2_circular_clamped",
+   "item": "COQ2",
+   "file": "coq2_circular_clamped.dgibi",
+   "input_sha256": "0fee508564ecd57a2618b3ec6d8bb8d225f964785dd1cf66dc57477e19637086",
+   "metrics": {
+    "W": {
+     "value": 0.0008531249999999998,
+     "units": "m",
+     "rtol": 0.001,
+     "atol": 0.0,
+     "formula": "clamped q R^4/(64D); supported times (5+nu)/(1+nu)"
+    }
+   }
+  },
+  {
+   "name": "coq2_circular_supported",
+   "item": "COQ2",
+   "file": "coq2_circular_supported.dgibi",
+   "input_sha256": "5e090eb0000cfb2d035af98229b2c63da36f71496a2dad7dcaddb52b53944825",
+   "metrics": {
+    "W": {
+     "value": 0.003478124999999999,
+     "units": "m",
+     "rtol": 0.001,
+     "atol": 0.0,
+     "formula": "clamped q R^4/(64D); supported times (5+nu)/(1+nu)"
+    }
+   }
+  },
+  {
+   "name": "ksig_coq2_column_cantilever",
+   "item": "KSIG",
+   "file": "ksig_coq2_column_cantilever.dgibi",
+   "input_sha256": "80af9910301ff5f8b6211841bcb847ee4d26b009d405ee32287ef1736d39b50c",
+   "metrics": {
+    "PC": {
+     "value": 82246.70334241132,
+     "units": "N/m",
+     "rtol": 0.002,
+     "atol": 0.0,
+     "formula": "Euler"
+    }
+   }
+  },
+  {
+   "name": "ksig_coq2_column_pinned",
+   "item": "KSIG",
+   "file": "ksig_coq2_column_pinned.dgibi",
+   "input_sha256": "eb4cf6b34a47b4dae85ea4e0663f9da20935ed111bcf01806be31e7cb8098240",
+   "metrics": {
+    "PC": {
+     "value": 328986.8133696453,
+     "units": "N/m",
+     "rtol": 0.002,
+     "atol": 0.0,
+     "formula": "Euler"
+    }
+   }
+  },
+  {
+   "name": "ksig_coq2_cylinder",
+   "item": "KSIG",
+   "file": "ksig_coq2_cylinder.dgibi",
+   "input_sha256": "f7cac01084cb561a0a381d4287caf15a86a427ec7a6f05ebe98dd92295ef17aa",
+   "metrics": {
+    "NC": {
+     "value": 12624744.325585447,
+     "units": "N/m",
+     "rtol": 0.001,
+     "atol": 0.0,
+     "formula": "min over m of D (m pi/L)^2 + E h/(R^2 (m pi/L)^2)"
+    }
+   }
+  },
+  {
+   "name": "dkt_patch_membrane",
+   "item": "DKT",
+   "file": "dkt_patch_membrane.dgibi",
+   "input_sha256": "42086d6020c2c77d1b8bb195205a0fab6cd9f8a6285ac77b7b8d3912b823b706",
+   "metrics": {
+    "GUX": {
+     "value": 0.0,
+     "units": "m",
+     "rtol": 0.0,
+     "atol": 1.6450000000000003e-13,
+     "formula": "UX - 1.6450000000000002E-03; linear field"
+    },
+    "GUY": {
+     "value": 0.0,
+     "units": "m",
+     "rtol": 0.0,
+     "atol": 6.999999999999997e-15,
+     "formula": "UY - -6.9999999999999967E-05; linear field"
+    },
+    "GTMIN": {
+     "value": 0.0,
+     "units": "N/m",
+     "rtol": 0.0,
+     "atol": 0.008571428571428572,
+     "formula": "TMIN - 8.5714285714285709E+06; trace of N, frame independent"
+    },
+    "GTMAX": {
+     "value": 0.0,
+     "units": "N/m",
+     "rtol": 0.0,
+     "atol": 0.008571428571428572,
+     "formula": "TMAX - 8.5714285714285709E+06; trace of N"
+    },
+    "GDMIN": {
+     "value": 0.0,
+     "units": "N^2/m^2",
+     "rtol": 0.0,
+     "atol": 15952.179688443426,
+     "formula": "DMIN - -1.5952179688443426E+13; determinant of N"
+    },
+    "GDMAX": {
+     "value": 0.0,
+     "units": "N^2/m^2",
+     "rtol": 0.0,
+     "atol": 15952.179688443426,
+     "formula": "DMAX - -1.5952179688443426E+13; determinant of N"
+    }
+   }
+  },
+  {
+   "name": "dkt_patch_bending",
+   "item": "DKT",
+   "file": "dkt_patch_bending.dgibi",
+   "input_sha256": "c4bbd3a1911b8ba9917d62ed1423412f1d6b5bf34d82deabed9d716c5fbfb522",
+   "metrics": {
+    "GUZ": {
+     "value": 0.0,
+     "units": "m",
+     "rtol": 0.0,
+     "atol": 2.0752500000000005e-12,
+     "formula": "UZ - 2.0752500000000003E-03; quadratic field"
+    },
+    "GTMIN": {
+     "value": 0.0,
+     "units": "N",
+     "rtol": 0.0,
+     "atol": 2.9761904761904775e-05,
+     "formula": "TMIN - -2.9761904761904775E+03; -D (1+nu)(a+b), outer-side convention"
+    },
+    "GTMAX": {
+     "value": 0.0,
+     "units": "N",
+     "rtol": 0.0,
+     "atol": 2.9761904761904775e-05,
+     "formula": "TMAX - -2.9761904761904775E+03; -D (1+nu)(a+b), outer-side convention"
+    },
+    "GDMIN": {
+     "value": 0.0,
+     "units": "N^2",
+     "rtol": 0.0,
+     "atol": 0.04822472628104501,
+     "formula": "DMIN - -4.8224726281045005E+06; determinant of M"
+    },
+    "GDMAX": {
+     "value": 0.0,
+     "units": "N^2",
+     "rtol": 0.0,
+     "atol": 0.04822472628104501,
+     "formula": "DMAX - -4.8224726281045005E+06; determinant of M"
+    }
+   }
+  },
+  {
+   "name": "dkt_moment",
+   "item": "DKT",
+   "file": "dkt_moment.dgibi",
+   "input_sha256": "b6e67dea108a0985f32a1d26a5e59f9a79979863fa6ebe1b765a3a1e9aa6bcec",
+   "metrics": {
+    "GW": {
+     "value": 0.0,
+     "units": "m",
+     "rtol": 0.0,
+     "atol": 2.1839999999999993e-13,
+     "formula": "W - 2.1839999999999991E-04; M L^2/(2D), M per width"
+    }
+   }
+  },
+  {
+   "name": "dkt_plate_supported",
+   "item": "DKT",
+   "file": "dkt_plate_supported.dgibi",
+   "input_sha256": "0e48d8c9160b43e8ec1314ab40b9cc11034a5d953f74aa3cced823c6ef7e9882",
+   "metrics": {
+    "W": {
+     "value": 0.00022180431,
+     "units": "m",
+     "rtol": 0.004,
+     "atol": 0.0,
+     "formula": "0.00406235 q a^4/D (Timoshenko & Woinowsky-Krieger)"
+    }
+   }
+  },
+  {
+   "name": "dkt_plate_clamped",
+   "item": "DKT",
+   "file": "dkt_plate_clamped.dgibi",
+   "input_sha256": "8451d98c9deb2e6ab8796206366ed4d1411a69f0912877f7e984164a0a6406ed",
+   "metrics": {
+    "W": {
+     "value": 6.9086472e-05,
+     "units": "m",
+     "rtol": 0.006,
+     "atol": 0.0,
+     "formula": "0.00126532 q a^4/D (Timoshenko & Woinowsky-Krieger)"
+    }
+   }
+  },
+  {
+   "name": "dkt_plate_supported_thin",
+   "item": "DKT",
+   "file": "dkt_plate_supported_thin.dgibi",
+   "input_sha256": "a44ad8f9a12d67c534ea65a16bf9df8c7d7e2738e19e5899155f3ca8d511c7d1",
+   "metrics": {
+    "W": {
+     "value": 221.80430999999996,
+     "units": "m",
+     "rtol": 0.004,
+     "atol": 0.0,
+     "formula": "0.00406235 q a^4/D (Timoshenko & Woinowsky-Krieger)"
+    }
+   }
+  },
+  {
+   "name": "dkt_cantilever_thick",
+   "item": "DKT",
+   "file": "dkt_cantilever_thick.dgibi",
+   "input_sha256": "af7038c6cb4213f62b26df7fafa8e7ff7decd9e62be2b9179a691467402227b2",
+   "metrics": {
+    "W": {
+     "value": 1.2499999999999998e-08,
+     "units": "m",
+     "rtol": 0.001,
+     "atol": 0.0,
+     "formula": "P L^3/(3EI)"
+    }
+   }
+  },
+  {
+   "name": "dkt_cylinder_pressure",
+   "item": "DKT",
+   "file": "dkt_cylinder_pressure.dgibi",
+   "input_sha256": "3df15b99464f6d37e79f93a92abe95b26fe19344d8dc2291c22642000f3c4789",
+   "metrics": {
+    "UR": {
+     "value": 0.0001,
+     "units": "m",
+     "rtol": 0.002,
+     "atol": 0.0,
+     "formula": "p R^2/(E h) at mid-height; facets"
+    }
+   }
+  },
+  {
+   "name": "coq4_patch_membrane",
+   "item": "COQ4",
+   "file": "coq4_patch_membrane.dgibi",
+   "input_sha256": "04f19f6ef54945917ece6bb1a9d3507ca8b107787e55da89f86e48cff43a2b1a",
+   "metrics": {
+    "GUX": {
+     "value": 0.0,
+     "units": "m",
+     "rtol": 0.0,
+     "atol": 1.6450000000000003e-13,
+     "formula": "UX - 1.6450000000000002E-03; linear field"
+    },
+    "GUY": {
+     "value": 0.0,
+     "units": "m",
+     "rtol": 0.0,
+     "atol": 6.999999999999997e-15,
+     "formula": "UY - -6.9999999999999967E-05; linear field"
+    },
+    "GTMIN": {
+     "value": 0.0,
+     "units": "N/m",
+     "rtol": 0.0,
+     "atol": 0.008571428571428572,
+     "formula": "TMIN - 8.5714285714285709E+06; trace of N, frame independent"
+    },
+    "GTMAX": {
+     "value": 0.0,
+     "units": "N/m",
+     "rtol": 0.0,
+     "atol": 0.008571428571428572,
+     "formula": "TMAX - 8.5714285714285709E+06; trace of N"
+    },
+    "GDMIN": {
+     "value": 0.0,
+     "units": "N^2/m^2",
+     "rtol": 0.0,
+     "atol": 15952.179688443426,
+     "formula": "DMIN - -1.5952179688443426E+13; determinant of N"
+    },
+    "GDMAX": {
+     "value": 0.0,
+     "units": "N^2/m^2",
+     "rtol": 0.0,
+     "atol": 15952.179688443426,
+     "formula": "DMAX - -1.5952179688443426E+13; determinant of N"
+    }
+   }
+  },
+  {
+   "name": "coq4_patch_bending",
+   "item": "COQ4",
+   "file": "coq4_patch_bending.dgibi",
+   "input_sha256": "b60cf84945a7f4761f909c579dc42fafd43f87d47f838dea40c2f9acee414016",
+   "metrics": {
+    "GUZ": {
+     "value": 0.0,
+     "units": "m",
+     "rtol": 0.0,
+     "atol": 2.0752500000000005e-12,
+     "formula": "UZ - 2.0752500000000003E-03; quadratic field"
+    },
+    "GTMIN": {
+     "value": 0.0,
+     "units": "N",
+     "rtol": 0.0,
+     "atol": 2.9761904761904775e-05,
+     "formula": "TMIN - -2.9761904761904775E+03; -D (1+nu)(a+b), outer-side convention"
+    },
+    "GTMAX": {
+     "value": 0.0,
+     "units": "N",
+     "rtol": 0.0,
+     "atol": 2.9761904761904775e-05,
+     "formula": "TMAX - -2.9761904761904775E+03; -D (1+nu)(a+b), outer-side convention"
+    },
+    "GDMIN": {
+     "value": 0.0,
+     "units": "N^2",
+     "rtol": 0.0,
+     "atol": 0.04822472628104501,
+     "formula": "DMIN - -4.8224726281045005E+06; determinant of M"
+    },
+    "GDMAX": {
+     "value": 0.0,
+     "units": "N^2",
+     "rtol": 0.0,
+     "atol": 0.04822472628104501,
+     "formula": "DMAX - -4.8224726281045005E+06; determinant of M"
+    }
+   }
+  },
+  {
+   "name": "coq4_moment",
+   "item": "COQ4",
+   "file": "coq4_moment.dgibi",
+   "input_sha256": "db11552272b4d9dd5199d9f7889e408cf4989536aac92028a4a526a0053ac166",
+   "metrics": {
+    "GW": {
+     "value": 0.0,
+     "units": "m",
+     "rtol": 0.0,
+     "atol": 2.1839999999999993e-13,
+     "formula": "W - 2.1839999999999991E-04; M L^2/(2D), M per width"
+    }
+   }
+  },
+  {
+   "name": "coq4_plate_supported",
+   "item": "COQ4",
+   "file": "coq4_plate_supported.dgibi",
+   "input_sha256": "01f961fab54c92ddc4306928b80fb6c139ff6c91d91d2088f965da08048035ee",
+   "metrics": {
+    "W": {
+     "value": 0.00022180431,
+     "units": "m",
+     "rtol": 0.004,
+     "atol": 0.0,
+     "formula": "0.00406235 q a^4/D (Timoshenko & Woinowsky-Krieger)"
+    }
+   }
+  },
+  {
+   "name": "coq4_plate_clamped",
+   "item": "COQ4",
+   "file": "coq4_plate_clamped.dgibi",
+   "input_sha256": "4528c92ab9a09a5054e6930f49208d01181bb02141f6544c17630b90b9538416",
+   "metrics": {
+    "W": {
+     "value": 6.9086472e-05,
+     "units": "m",
+     "rtol": 0.006,
+     "atol": 0.0,
+     "formula": "0.00126532 q a^4/D (Timoshenko & Woinowsky-Krieger)"
+    }
+   }
+  },
+  {
+   "name": "coq4_plate_supported_thin",
+   "item": "COQ4",
+   "file": "coq4_plate_supported_thin.dgibi",
+   "input_sha256": "1e63f0e58c9ac746d2c0258a8a2323bf9f805c5a3eea0aa84609443016652c31",
+   "metrics": {
+    "W": {
+     "value": 221.80430999999996,
+     "units": "m",
+     "rtol": 0.004,
+     "atol": 0.0,
+     "formula": "0.00406235 q a^4/D (Timoshenko & Woinowsky-Krieger)"
+    }
+   }
+  },
+  {
+   "name": "coq4_cantilever_thick",
+   "item": "COQ4",
+   "file": "coq4_cantilever_thick.dgibi",
+   "input_sha256": "325dcddb5edd43de1fb9d4c54bc62f191bae24cfdf78bf4e555c9254033f8cdd",
+   "metrics": {
+    "W": {
+     "value": 1.2799999999999997e-08,
+     "units": "m",
+     "rtol": 0.001,
+     "atol": 0.0,
+     "formula": "P L^3/(3EI) + P L/(k G A), k = 5/6"
+    }
+   }
+  },
+  {
+   "name": "coq4_cylinder_pressure",
+   "item": "COQ4",
+   "file": "coq4_cylinder_pressure.dgibi",
+   "input_sha256": "5e15b18b7f2d3039361bceef6ff1ad2b9583030e3d8820f4f47433da81031fcb",
+   "metrics": {
+    "UR": {
+     "value": 0.0001,
+     "units": "m",
+     "rtol": 0.002,
+     "atol": 0.0,
+     "formula": "p R^2/(E h) at mid-height; facets"
+    }
+   }
+  },
+  {
+   "name": "ksig_dkt_plate",
+   "item": "KSIG",
+   "file": "ksig_dkt_plate.dgibi",
+   "input_sha256": "b6b9a338b1eda3923f56aefc6c4982f2983246222dfbe74b9db3f487939a076b",
+   "metrics": {
+    "GNMIN": {
+     "value": 0.0,
+     "units": "N/m",
+     "rtol": 0.0,
+     "atol": 2e-05,
+     "formula": "NMIN - -2.0000000000000000E+03; uniaxial -E h strain"
+    },
+    "GNMAX": {
+     "value": 0.0,
+     "units": "N/m",
+     "rtol": 0.0,
+     "atol": 2e-05,
+     "formula": "NMAX - -2.0000000000000000E+03; uniaxial -E h strain"
+    },
+    "NC": {
+     "value": 723047.9414717479,
+     "units": "N/m",
+     "rtol": 0.004,
+     "atol": 0.0,
+     "formula": "4 pi^2 D/a^2"
+    }
+   }
+  },
+  {
+   "name": "ksig_dkt_column_cantilever",
+   "item": "KSIG",
+   "file": "ksig_dkt_column_cantilever.dgibi",
+   "input_sha256": "e658148e57b4b099464215e97ef61685fbe02dc474693b93dda5416e8ee42ffc",
+   "metrics": {
+    "PC": {
+     "value": 8224.670334241133,
+     "units": "N",
+     "rtol": 0.003,
+     "atol": 0.0,
+     "formula": "Euler"
+    }
+   }
+  },
+  {
+   "name": "ksig_dkt_column_pinned",
+   "item": "KSIG",
+   "file": "ksig_dkt_column_pinned.dgibi",
+   "input_sha256": "e84fa720f14b1478b530fd148d1c6a0c98dc69b0fe14de29fc3896031f8d0ae5",
+   "metrics": {
+    "PC": {
+     "value": 32898.68133696453,
+     "units": "N",
+     "rtol": 0.003,
+     "atol": 0.0,
+     "formula": "Euler"
+    }
+   }
+  },
+  {
+   "name": "ksig_coq4_plate",
+   "item": "KSIG",
+   "file": "ksig_coq4_plate.dgibi",
+   "input_sha256": "36ff517a74e86fd61855ea01e69991896665046b59d36e053956ff813dbfdff4",
+   "metrics": {
+    "GNMIN": {
+     "value": 0.0,
+     "units": "N/m",
+     "rtol": 0.0,
+     "atol": 2e-05,
+     "formula": "NMIN - -2.0000000000000000E+03; uniaxial -E h strain"
+    },
+    "GNMAX": {
+     "value": 0.0,
+     "units": "N/m",
+     "rtol": 0.0,
+     "atol": 2e-05,
+     "formula": "NMAX - -2.0000000000000000E+03; uniaxial -E h strain"
+    },
+    "NC": {
+     "value": 723047.9414717479,
+     "units": "N/m",
+     "rtol": 0.004,
+     "atol": 0.0,
+     "formula": "4 pi^2 D/a^2"
+    }
+   }
+  },
+  {
+   "name": "ksig_coq4_column_cantilever",
+   "item": "KSIG",
+   "file": "ksig_coq4_column_cantilever.dgibi",
+   "input_sha256": "aaa9aa05187158de678a432139a01368d31aba4b7f0356b975dac723aec36510",
+   "metrics": {
+    "PC": {
+     "value": 8224.670334241133,
+     "units": "N",
+     "rtol": 0.003,
+     "atol": 0.0,
+     "formula": "Euler"
+    }
+   }
+  },
+  {
+   "name": "ksig_coq4_column_pinned",
+   "item": "KSIG",
+   "file": "ksig_coq4_column_pinned.dgibi",
+   "input_sha256": "a7626cf49c363640fd13d5bfa0a9d84b7af6379764172c90457dfea9ef3539eb",
+   "metrics": {
+    "PC": {
+     "value": 32898.68133696453,
+     "units": "N",
+     "rtol": 0.003,
+     "atol": 0.0,
+     "formula": "Euler"
+    }
+   }
+  },
+  {
+   "name": "neg_dkt_thickness",
+   "item": "DKT",
+   "file": "neg_dkt_thickness.dgibi",
+   "input_sha256": "c1819ae7b8e80bfdf781e6d906bb13d2dfb2e072720ff2e2a32da2207a9f5700",
+   "expected_error": "epaisseur de coque"
+  },
+  {
+   "name": "neg_dkt_orthotropic",
+   "item": "DKT",
+   "file": "neg_dkt_orthotropic.dgibi",
+   "input_sha256": "70000b3c35bdbb52ae90ff7f11f9bca1b4c3cad8886b83f8dd54c3da95d74a8f",
+   "expected_error": "ORTHOTROPE"
+  },
+  {
+   "name": "neg_coq4_thickness",
+   "item": "COQ4",
+   "file": "neg_coq4_thickness.dgibi",
+   "input_sha256": "ff606e0b933ea148af7bdd6c264c0fe730308ae7e5911e6c141dfa7bd83c3aec",
+   "expected_error": "epaisseur de coque"
+  },
+  {
+   "name": "neg_coq4_orthotropic",
+   "item": "COQ4",
+   "file": "neg_coq4_orthotropic.dgibi",
+   "input_sha256": "e2f342945b34919cd1b15c098b90052006984e39ad97e074924815d13f214152",
+   "expected_error": "ORTHOTROPE"
+  },
+  {
+   "name": "neg_coq2_thickness",
+   "item": "COQ2",
+   "file": "neg_coq2_thickness.dgibi",
+   "input_sha256": "1001ee4550bede82038c504491dddb13bf21d390cccf700d7fe93307203fb67e",
+   "expected_error": "epaisseur de coque"
+  },
+  {
+   "name": "neg_ksig_no_stress",
+   "item": "KSIG",
+   "file": "neg_ksig_no_stress.dgibi",
+   "input_sha256": "b08f4a7439321b4839049b79e7d67888a8cab959708a74c241dab466a7bcdc1d",
+   "expected_error": "contrainte"
+  },
+  {
+   "name": "ve_creep_bar",
+   "item": "viscoelasticity",
+   "file": "ve_creep_bar.dgibi",
+   "input_sha256": "666ec20445daec4781bddb3258578020cf755b92046de28961131085e87f7dad",
+   "metrics": {
+    "W3": {
+     "value": 0.0006321205588285577,
+     "units": "m",
+     "rtol": 0.0002,
+     "atol": 0.0,
+     "formula": "(F/E)(1 - exp(-E t/eta))"
+    }
+   },
+   "ratios": [
+    {
+     "of": "E1",
+     "over": "E2",
+     "min": 3.9,
+     "max": 4.1
+    },
+    {
+     "of": "E2",
+     "over": "E3",
+     "min": 3.9,
+     "max": 4.1
+    }
+   ]
+  },
+  {
+   "name": "ve_recovery_bar",
+   "item": "viscoelasticity",
+   "file": "ve_recovery_bar.dgibi",
+   "input_sha256": "e77a15e54a9247695d30c64266591ca64f5a4dd78fa9c670667b02c2ec969921",
+   "metrics": {
+    "W": {
+     "value": 0.0001353352832366127,
+     "units": "m",
+     "rtol": 0.0003,
+     "atol": 0.0,
+     "formula": "u0 exp(-t/tau)"
+    }
+   }
+  },
+  {
+   "name": "ve_rate_stress",
+   "item": "viscoelasticity",
+   "file": "ve_rate_stress.dgibi",
+   "input_sha256": "be6859d8e3b3d8b08537cf7f480206c7cbd1b65bcab176f542f85a44428d16fc",
+   "metrics": {
+    "GR5": {
+     "value": 0.0,
+     "units": "N",
+     "rtol": 0.0,
+     "atol": 2e-06,
+     "formula": "R5 - -2.0000000000000000E+00; -(E r t + eta r) A"
+    },
+    "GR10": {
+     "value": 0.0,
+     "units": "N",
+     "rtol": 0.0,
+     "atol": 3e-06,
+     "formula": "R10 - -3.0000000000000000E+00; -(E r t + eta r) A"
+    },
+    "GS10": {
+     "value": 0.0,
+     "units": "N",
+     "rtol": 0.0,
+     "atol": 2e-09,
+     "formula": "S10 - 2.0000000000000000E+00; CONTRAINTES is the elastic part E eps A"
+    }
+   }
+  },
+  {
+   "name": "ve_creep_3d",
+   "item": "viscoelasticity",
+   "file": "ve_creep_3d.dgibi",
+   "input_sha256": "d5f2a0d097084cf4ad7f274af9d660e24cc02d5e5df1a3de78b6700fe4c0e7d5",
+   "metrics": {
+    "UX": {
+     "value": 0.0006321205588285577,
+     "units": "m",
+     "rtol": 0.0003,
+     "atol": 0.0,
+     "formula": "(s/E)(1 - exp(-t/tau))"
+    },
+    "UY": {
+     "value": -0.00018963616764856728,
+     "units": "m",
+     "rtol": 0.0003,
+     "atol": 0.0,
+     "formula": "-nu eps(t)"
+    }
+   }
+  },
+  {
+   "name": "neg_ve_static_amortissement",
+   "item": "viscoelasticity",
+   "file": "neg_ve_static_amortissement.dgibi",
+   "input_sha256": "449e8933dd3cf312f89110b88ec820f76ddc8523387437911c89b7a245a55857",
+   "expected_error": "AMORTISSEMENT en quasi statique"
+  },
+  {
+   "name": "neg_ve_maxwell",
+   "item": "viscoelasticity",
+   "file": "neg_ve_maxwell.dgibi",
+   "input_sha256": "3c79cfb01e7655ee935d95ef685b88b0611ff450e480ab1cc9c0ca5f468acf42",
+   "expected_error": "MECANIQUE commence par ELASTIQUE"
+  },
+  {
+   "name": "neg_ve_no_visq",
+   "item": "viscoelasticity",
+   "file": "neg_ve_no_visq.dgibi",
+   "input_sha256": "05103736d397d05d2b519960008e5aa8e8b7bc285a6d342dd33d031e657ad007",
+   "expected_error": "VISQ"
+  },
+  {
+   "name": "thermal_ortho_2d_patch",
+   "item": "thermal-orthotropic",
+   "file": "thermal_ortho_2d_patch.dgibi",
+   "input_sha256": "06b2bac5042ef91888fe9357c9ea652269b9313848315d71bf4308ebb1825d7b",
+   "metrics": {
+    "GTI": {
+     "value": 0.0,
+     "units": "K",
+     "rtol": 0.0,
+     "atol": 1.6000000000000007e-10,
+     "formula": "TI - 1.6000000000000005E+00; linear T"
+    },
+    "GQX": {
+     "value": 0.0,
+     "units": "W m",
+     "rtol": 0.0,
+     "atol": 5.121539030917348e-08,
+     "formula": "QX - 5.1215390309173479E+01; sum(R x) = area (K grad T)_x"
+    },
+    "GQY": {
+     "value": 0.0,
+     "units": "W m",
+     "rtol": 0.0,
+     "atol": 7.176914536239798e-09,
+     "formula": "QY - 7.1769145362397975E+00; sum(R y) = area (K grad T)_y"
+    }
+   }
+  },
+  {
+   "name": "thermal_ortho_3d_patch_aligned",
+   "item": "thermal-orthotropic",
+   "file": "thermal_ortho_3d_patch_aligned.dgibi",
+   "input_sha256": "de542f304c59dcbe3647acf4aac8a17c79624f1134afd76ecef06442d1dd5267",
+   "metrics": {
+    "GTI": {
+     "value": 0.0,
+     "units": "K",
+     "rtol": 0.0,
+     "atol": 3.7500000000000005e-10,
+     "formula": "TI - 3.7500000000000004E+00; linear T"
+    },
+    "GQX": {
+     "value": 0.0,
+     "units": "W m",
+     "rtol": 0.0,
+     "atol": 3.0000000000000004e-08,
+     "formula": "QX - 3.0000000000000000E+01; volume (K grad T)_x"
+    },
+    "GQY": {
+     "value": 0.0,
+     "units": "W m",
+     "rtol": 0.0,
+     "atol": 4e-09,
+     "formula": "QY - -4.0000000000000000E+00; volume (K grad T)_y"
+    },
+    "GQZ": {
+     "value": 0.0,
+     "units": "W m",
+     "rtol": 0.0,
+     "atol": 2e-09,
+     "formula": "QZ - 2.0000000000000000E+00; volume (K grad T)_z"
+    }
+   }
+  },
+  {
+   "name": "thermal_ortho_3d_patch_rotated",
+   "item": "thermal-orthotropic",
+   "file": "thermal_ortho_3d_patch_rotated.dgibi",
+   "input_sha256": "7f5239b3b2c9003427ca3e9a53f8f8177fb56745fda7e4603576fae5da6a3870",
+   "metrics": {
+    "GTI": {
+     "value": 0.0,
+     "units": "K",
+     "rtol": 0.0,
+     "atol": 3.7500000000000005e-10,
+     "formula": "TI - 3.7500000000000004E+00; linear T"
+    },
+    "GQX": {
+     "value": 0.0,
+     "units": "W m",
+     "rtol": 0.0,
+     "atol": 2.7599414802271204e-08,
+     "formula": "QX - 2.7599414802271202E+01; volume (K grad T)_x"
+    },
+    "GQY": {
+     "value": 0.0,
+     "units": "W m",
+     "rtol": 0.0,
+     "atol": 9.74685302727846e-09,
+     "formula": "QY - 9.7468530272784601E+00; volume (K grad T)_y"
+    },
+    "GQZ": {
+     "value": 0.0,
+     "units": "W m",
+     "rtol": 0.0,
+     "atol": 1.101768041150579e-08,
+     "formula": "QZ - 1.1017680411505790E+01; volume (K grad T)_z"
+    }
+   }
+  },
+  {
+   "name": "thermal_ortho_3d_transient",
+   "item": "thermal-orthotropic",
+   "file": "thermal_ortho_3d_transient.dgibi",
+   "input_sha256": "f6a77414e6e411cf1c81b9877edd02e2a79797028a619ecc28c33299eda7d8a8",
+   "metrics": {
+    "TM2": {
+     "value": 0.6203398502746407,
+     "units": "K",
+     "rtol": 0.02,
+     "atol": 0.0,
+     "formula": "exp(-pi^2 sum(Ki/ai^2) t/(rho c)), h = a/8"
+    },
+    "TURN": {
+     "value": 0.0,
+     "units": "K",
+     "rtol": 0.0,
+     "atol": 1e-09,
+     "formula": "box and axes turned together: same temperature"
+    }
+   },
+   "ratios": [
+    {
+     "of": "E1",
+     "over": "E2",
+     "min": 3.5,
+     "max": 4.5
+    }
+   ]
+  },
+  {
+   "name": "neg_thermal_2d_zero",
+   "item": "thermal-orthotropic",
+   "file": "neg_thermal_2d_zero.dgibi",
+   "input_sha256": "d50461afdd6f5c95254dfb3abbe35fbc83abcb1a6a6632452c504bfaa7208e7e",
+   "expected_error": "conductivite"
+  },
+  {
+   "name": "neg_thermal_2d_negative",
+   "item": "thermal-orthotropic",
+   "file": "neg_thermal_2d_negative.dgibi",
+   "input_sha256": "a7841598f7c7d0665cbc1fad749a652e61544110b2e1a7a1f612ec67d67f8717",
+   "expected_error": "conductivite"
+  },
+  {
+   "name": "neg_thermal_3d_negative",
+   "item": "thermal-orthotropic",
+   "file": "neg_thermal_3d_negative.dgibi",
+   "input_sha256": "9cbe5637dd88dce108ca4564369bad1ea4cb01307aa5105c64a9472585407b89",
+   "expected_error": "conductivite"
+  },
+  {
+   "name": "neg_thermal_iso_negative",
+   "item": "thermal-orthotropic",
+   "file": "neg_thermal_iso_negative.dgibi",
+   "input_sha256": "6d8a6ab137012183ad33899a64d499ae06f8cff6a5c665295ad1ea9cc32fcbf6",
+   "expected_error": "conductivite"
+  },
+  {
+   "name": "neg_thermal_iso_zero",
+   "item": "thermal-orthotropic",
+   "file": "neg_thermal_iso_zero.dgibi",
+   "input_sha256": "9a3ebff1181196106b8c851201f484568326c95a4a93c5a1e3f1301d2ff20359",
+   "expected_error": "conductivite"
+  }
+ ]
+}

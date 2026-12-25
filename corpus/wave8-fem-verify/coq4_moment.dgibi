@@ -1,0 +1,15 @@
+* wave8 coq4_moment: original, clean-room.
+OPTI ECHO 0 ;
+OPTI DIME 3 ELEM QUA4 ;
+A = 0. 0. 0. ; B = 2.0 0. 0. ; L = DROI 10 A B ; S = L TRAN 2 (0. 0.4 0.) ;
+MO = MODE S MECANIQUE ELASTIQUE COQ4 ;
+MA = MATE MO YOUN 200000000000.0 NU 0.3 EPAI 0.05 ;
+K = (RIGI MO MA) ET (BLOQ DEPL ROTA (COTE 4 S)) ET (BLOQ RX UY S) ;
+T = COTE 2 S ;
+F = (MOME MY -25.0 (POIN T PROC (2.0 0. 0.))) ET (MOME MY -50.0 (POIN T PROC (2.0 0.2 0.))) ;
+F = F ET (MOME MY -25.0 (POIN T PROC (2.0 0.4 0.))) ;
+U = RESO K F ; W = EXTR U UZ (POIN T PROC (2.0 0.2 0.)) ;
+MESS 'GBM' 'W' '=' W ;
+GW = W '-' (2.1839999999999991E-04) ;
+MESS 'GBM' 'GW' '=' GW ;
+FIN ;

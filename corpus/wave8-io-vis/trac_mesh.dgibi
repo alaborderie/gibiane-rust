@@ -1,0 +1,6 @@
+OPTI ECHO 0 DIME 2 ELEM QUA4 ; P0 = 0. 0. ; P1 = 2. 0. ; P2 = 2. 1. ; P3 = 0. 1. ;
+S = MANU QUA4 P0 P1 P2 P3 ;
+OPTI TRAC 'SVG' FTRA 'm.svg' ; TRAC S ;
+OPTI TRAC 'PSC' FTRA 'm.ps' ; TRAC S ;
+OPTI TRAC 'PNG' FTRA 'm.png' ; TRAC S ;
+FIN ;

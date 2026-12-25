@@ -1,0 +1,4 @@
+OPTI ECHO 0 ;
+T = COUL 3 'ROUGE' ;
+MESS 'APRES' 1 ;
+FIN ;

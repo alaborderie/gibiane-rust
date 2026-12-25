@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "fetch_date": "2026-12-24",
+  "note": "Unofficial third-party Gibiane files, recorded as byte-identical to upstream at fetch time. The candidate status field is about the Cast3M oracle only: none has run on it. The Rust engine checks (parse, execution, analytical value) are in evidence/results.json, produced by tests/third_party_candidates/verify.py.",
+  "candidates": [
+    {
+      "id": "fz-cast3m-poutre",
+      "repository": "https://github.com/Funz/fz-Cast3M",
+      "commit": "c4038746236f482a9336bd01a76c081d04472b47",
+      "url": "https://raw.githubusercontent.com/Funz/fz-Cast3M/c4038746236f482a9336bd01a76c081d04472b47/examples/Cast3m/poutre.dgibi",
+      "path": "fz-cast3m/poutre.dgibi",
+      "sha256": "9702f5c333eaa07e1bfc902c97d30d0d0d06d68347a879f650f26971ed527d4c",
+      "license": "BSD-3-Clause",
+      "license_file": "fz-cast3m/LICENSE",
+      "attribution": "Copyright (c) 2025, Funz Contributors",
+      "status": "not_yet_executed_oracle",
+      "comment": "2D POUT cantilever; prints one displacement with MESS."
+    },
+    {
+      "id": "kd-railway-modal",
+      "repository": "https://github.com/lekhuong/KD-Railway",
+      "commit": "14bd33d83949a0313df540278d12d804e790d881",
+      "url": "https://raw.githubusercontent.com/lekhuong/KD-Railway/14bd33d83949a0313df540278d12d804e790d881/KD_ModeModal.dgibi",
+      "path": "kd-railway/KD_ModeModal.dgibi",
+      "sha256": "2e39d9c575302a083164b6c4fc1baa04b2b5a8fd3c1134bbdce2595a5574f9de",
+      "license": "CC0-1.0",
+      "license_file": "kd-railway/LICENSE",
+      "attribution": "lekhuong, KD-Railway",
+      "status": "not_yet_executed_oracle",
+      "comment": "Template: several input variables are undefined, so it is a parser/coverage case, not runnable as is. Contains Latin-1 bytes."
+    },
+    {
+      "id": "failurecriteria-ct20-2d",
+      "repository": "https://github.com/thelfer/FailureCriteria",
+      "commit": "2a2ece2fce1db8d4c82fa4e2c9c6b27eaff042d5",
+      "url": "https://raw.githubusercontent.com/thelfer/FailureCriteria/2a2ece2fce1db8d4c82fa4e2c9c6b27eaff042d5/tests/castem/ct20_2d.dgibi",
+      "path": "failurecriteria/ct20_2d.dgibi",
+      "sha256": "d0093725b34e4c400330946883663743de492949503ad05ea5d56f5f6d06400e",
+      "license": "LGPL-2.1",
+      "license_file": "failurecriteria/LICENSE",
+      "attribution": "FailureCriteria project, github.com/thelfer/FailureCriteria",
+      "status": "not_yet_executed_oracle",
+      "comment": "2D plane strain fracture specimen. Needs an external .med mesh and a compiled MFront library, so parser/coverage case only."
+    },
+    {
+      "id": "failurecriteria-psnt2-shear",
+      "repository": "https://github.com/thelfer/FailureCriteria",
+      "commit": "2a2ece2fce1db8d4c82fa4e2c9c6b27eaff042d5",
+      "url": "https://raw.githubusercontent.com/thelfer/FailureCriteria/2a2ece2fce1db8d4c82fa4e2c9c6b27eaff042d5/tests/castem/psnt2_shear.dgibi",
+      "path": "failurecriteria/psnt2_shear.dgibi",
+      "sha256": "ad4f111a2eee383f15b1498d60c0c172c15827eaab387658ec82f7cc982ae060",
+      "license": "LGPL-2.1",
+      "license_file": "failurecriteria/LICENSE",
+      "attribution": "FailureCriteria project, github.com/thelfer/FailureCriteria",
+      "status": "not_yet_executed_oracle",
+      "comment": "Notched shear specimen test from tests/castem. Needs external mesh and MFront files; parser/coverage case only."
+    }
+  ]
+}

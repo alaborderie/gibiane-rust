@@ -1,0 +1,5 @@
+OPTI ECHO 0 ;
+OPTI DIME 3 ELEM TRI3 ; A = 0. 0. 0. ; B = 1. 0. 0. ; C = 1. 1. 1. ; D = 0. 1. 0. ;
+S = SURF (DROI 2 A B) (DROI 2 B C) (DROI 2 C D) (DROI 2 D A) ;
+MESS 'APRES' 1 ;
+FIN ;

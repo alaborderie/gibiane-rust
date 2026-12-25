@@ -1,0 +1,52 @@
+* One-bar oscillator under a step load (Newmark, PASAPAS).
+* Original case of the gibiane-rust project. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 3 'ELEM' 'SEG2' ;
+LL = 2.0 ;
+AA = 0.01 ;
+EE = 210.E9 ;
+RHO = 7800.0 ;
+FF = 10000.0 ;
+P1 = 0. 0. 0. ;
+P2 = LL 0. 0. ;
+LIG = 'DROI' 1 P1 P2 ;
+MO1 = 'MODE' LIG 'MECANIQUE' 'ELASTIQUE' 'BARR' ;
+MA1 = 'MATE' MO1 'YOUN' EE 'NU' 0.3 'RHO' RHO 'SECT' AA ;
+CL1 = 'BLOQ' 'UX' P1 ;
+CLY = 'BLOQ' 'UY' LIG ;
+CLZ = 'BLOQ' 'UZ' LIG ;
+* Consistent mass at the free node RHO*A*L/3, stiffness E*A/L.
+SM = ((RHO '*' AA) '*' LL) '/' 3. ;
+SK = (EE '*' AA) '/' LL ;
+PER = (2. '*' PI) '*' ((SM '/' SK) '**' 0.5) ;
+DT = PER '/' 200. ;
+FL = 'FORC' 'FX' FF P2 ;
+EV = 'EVOL' 'MANU' 'T' ('PROG' 0. PER) 'F' ('PROG' 1. 1.) ;
+CHG = 'CHAR' 'MECA' FL EV ;
+TAB = 'TABL' ;
+TAB . 'MODELE' = MO1 ;
+TAB . 'CARACTERISTIQUES' = MA1 ;
+TAB . 'BLOCAGES_MECANIQUES' = CL1 'ET' CLY 'ET' CLZ ;
+TAB . 'CHARGEMENT' = CHG ;
+TAB . 'DYNAMIQUE' = VRAI ;
+TAB . 'TEMPS_CALCULES' = 'PROG' 0. 'PAS' DT PER ;
+PASAPAS TAB ;
+UMAX = 0. ;
+TPK = 0. ;
+'REPE' BCL ('DIME' (TAB . 'TEMPS')) ;
+  II = &BCL '-' 1 ;
+  UU = 'EXTR' (TAB . 'DEPLACEMENTS' . II) 'UX' P2 ;
+  'SI' (UU '>' UMAX) ;
+    UMAX = UU ;
+    TPK = TAB . 'TEMPS' . II ;
+  'FINSI' ;
+'FIN' BCL ;
+DAF = UMAX '/' (FF '/' SK) ;
+'MESS' 'GBM u_max ='
+  ('CHAI' 'FORMAT' '(E23.15)' UMAX) ;
+'MESS' 'GBM daf ='
+  ('CHAI' 'FORMAT' '(E23.15)' DAF) ;
+'MESS' 'GBM t_peak ='
+  ('CHAI' 'FORMAT' '(E23.15)' TPK) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

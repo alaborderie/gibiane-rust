@@ -1,0 +1,8 @@
+* Stressing from both ends of the same arc: symmetric about the middle.
+OPTI ECHO 0 DIME 2 ELEM SEG2 ;
+O = 0. 0. ; A = 10. 0. ; B = 0. 10. ; L = CERC 32 A O B ;
+R = PRECONT L 'TENS' 1000. 'FROT' 0.2 'PHI' 0.01 'ANCR' A 'ANCR' B ;
+M = POIN L PROC (7.0710678118654755 7.0710678118654755) ;
+MESS 'TA' (EXTR R.TENSION TENS A) ;
+MESS 'TM' (EXTR R.TENSION TENS M) ;
+MESS 'TB' (EXTR R.TENSION TENS B) ;

@@ -1,0 +1,39 @@
+* 1D conduction, fixed temperature at x=0, convection at x=L.
+* Original case of the gibiane-rust project. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 2 'ELEM' 'QUA4' ;
+LL = 1.0 ;
+HH = 0.1 ;
+KK = 10.0 ;
+HC = 20.0 ;
+T0 = 400.0 ;
+TINF = 300.0 ;
+P1 = 0. 0. ;
+P2 = LL 0. ;
+P3 = LL HH ;
+P4 = 0. HH ;
+LBO = 'DROI' 10 P1 P2 ;
+LRI = 'DROI' 1 P2 P3 ;
+LTO = 'DROI' 10 P3 P4 ;
+LLE = 'DROI' 1 P4 P1 ;
+SUR = 'DALL' LBO LRI LTO LLE ;
+MO1 = 'MODE' SUR 'THERMIQUE' 'ISOTROPE' ;
+MA1 = 'MATE' MO1 'K' KK ;
+CND = 'CONDUCTIVITE' MO1 MA1 ;
+MOC = 'MODE' LRI 'THERMIQUE' 'CONVECTION' ;
+MAC = 'MATE' MOC 'H' HC ;
+CNV = 'CONDUCTIVITE' MOC MAC ;
+FCV = 'CONVECTION' MOC MAC 'T' TINF ;
+BL0 = 'BLOQ' 'T' LLE ;
+TI0 = 'DEPI' BL0 T0 ;
+TE = 'RESO' (CND 'ET' CNV 'ET' BL0) (TI0 'ET' FCV) ;
+TL = 'EXTR' TE 'T' P2 ;
+GX = 'EXCO' ('GRAD' MO1 TE) 'T,X' ;
+MK = 0. '-' KK ;
+QX = MK '*' ('MINI' GX) ;
+'MESS' 'GBM t_l ='
+  ('CHAI' 'FORMAT' '(E23.15)' TL) ;
+'MESS' 'GBM qx ='
+  ('CHAI' 'FORMAT' '(E23.15)' QX) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

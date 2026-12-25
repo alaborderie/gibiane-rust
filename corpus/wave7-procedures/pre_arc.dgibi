@@ -1,0 +1,11 @@
+* Quarter circle of radius 10 with friction and wobble: equilibrium.
+OPTI ECHO 0 DIME 2 ELEM SEG2 ;
+O = 0. 0. ; A = 10. 0. ; B = 0. 10. ; L = CERC 32 A O B ;
+R = PRECONT L 'TENS' 1000. 'FROT' 0.2 'PHI' 0.01 'ANCR' A ;
+MESS 'TB' (EXTR R.TENSION TENS B) ;
+F = R.FORCES ;
+MESS 'SOMX' (MAXI (EXCO FX (RESU F))) ;
+MESS 'SOMY' (MAXI (EXCO FY (RESU F))) ;
+X = COOR 1 L ; Y = COOR 2 L ;
+MZ = (XTY X (EXCO FY F) (MOTS SCAL) (MOTS FY)) - (XTY Y (EXCO FX F) (MOTS SCAL) (MOTS FX)) ;
+MESS 'SOMM' MZ ;

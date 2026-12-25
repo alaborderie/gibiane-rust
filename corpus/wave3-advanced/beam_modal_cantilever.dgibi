@@ -1,0 +1,29 @@
+* Cantilever Euler-Bernoulli beam, first two bending frequencies.
+* Original case of the gibiane-rust project. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 2 'ELEM' 'SEG2' ;
+LL = 2.0 ;
+AA = 0.01 ;
+EE = 210.E9 ;
+XI = 8.E-6 ;
+RHO = 7800.0 ;
+P1 = 0. 0. ;
+P2 = LL 0. ;
+LIG = 'DROI' 20 P1 P2 ;
+MO1 = 'MODE' LIG 'MECANIQUE' 'ELASTIQUE' 'POUT' ;
+MA1 = 'MATE' MO1 'YOUN' EE 'NU' 0.3 'RHO' RHO 'SECT' AA 'INRZ' XI ;
+RI1 = 'RIGI' MO1 MA1 ;
+MS1 = 'MASS' MO1 MA1 ;
+CL1 = 'BLOQ' 'DEPL' 'ROTA' P1 ;
+* Axial motion blocked: only the bending modes remain.
+CLX = 'BLOQ' 'UX' LIG ;
+RT = RI1 'ET' CL1 'ET' CLX ;
+TAB = 'VIBR' 'INTERVALLE' 1.0 200.0 RT MS1 ;
+FR1 = TAB . 'MODES' . 1 . 'FREQUENCE' ;
+FR2 = TAB . 'MODES' . 2 . 'FREQUENCE' ;
+'MESS' 'GBM f1 ='
+  ('CHAI' 'FORMAT' '(E23.15)' FR1) ;
+'MESS' 'GBM f2 ='
+  ('CHAI' 'FORMAT' '(E23.15)' FR2) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

@@ -1,0 +1,21 @@
+* gibiane-rust original case pc_cross_melt. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 1 'ELEM' 'SEG2' ;
+P1 = 'POIN' 0. ;
+P2 = 'POIN' 1. ;
+BAR = 'DROI' 4 P1 P2 ;
+MOD = 'MODE' BAR 'THERMIQUE' 'PHASE' ;
+MAT = 'MATE' MOD 'K' 1. 'RHO' 1000.0 'C' 2000.0 'TPHA' 300.0 'QLAT' 200000.0 ;
+EV = 'EVOL' 'MANU' ('PROG' 0. 1000.) ('PROG' 1. 1.) ;
+TAB = 'TABL' ;
+TAB . 'MODELE' = MOD ;
+TAB . 'CARACTERISTIQUES' = MAT ;
+TAB . 'CHARGEMENT' = 'CHAR' 'Q' ('SOUR' MOD (1000000.0) BAR MAT) EV ;
+TAB . 'TEMPERATURES' = 'TABL' ;
+TAB . 'TEMPERATURES' . 0 = 'MANU' 'CHPO' BAR 1 'T' 290.0 ;
+TAB . 'TEMPS_CALCULES' = 'PROG' 0. 240. ;
+PASAPAS TAB ;
+TEND = 'EXTR' (TAB . 'TEMPERATURES' . 1) 'T' P1 ;
+'MESS' 'GBM tend =' ('CHAI' 'FORMAT' '(E23.15)' TEND) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

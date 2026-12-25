@@ -1,0 +1,7 @@
+OPTI ECHO 0 DIME 2 ELEM QUA4 ; A = 0. 0. ; B = 1. 0. ; C = 2. 0. ; D = 2. 1. ;
+E = 1. 1. ; F = 0. 1. ; S = (MANU QUA4 A B E F) ET (MANU QUA4 B C D E) ;
+T = NOMC 'T' ((COOR 1 S) * 2.) ;
+OPTI TRAC 'f.svg' ; TRAC T S ;
+OPTI TRAC 'f.ps' ; TRAC S T ;
+OPTI TRAC 'f.png' ; TRAC T S ;
+FIN ;

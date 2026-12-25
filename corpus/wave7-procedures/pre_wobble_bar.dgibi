@@ -1,0 +1,10 @@
+* Straight tendon with wobble only, anchored on the bar it compresses.
+OPTI ECHO 0 DIME 2 ELEM SEG2 ;
+A = 0. 0. ; B = 10. 0. ; L = DROI 10 A B ;
+R = PRECONT L 'TENS' 1000. 'PHI' 0.05 'ANCR' A ;
+MESS 'TB' (EXTR R.TENSION TENS B) ;
+MO = MODE L MECANIQUE ELASTIQUE BARR ; MA = MATE MO YOUN 2.E5 SECT 1. ;
+K = (RIGI MO MA) ET (BLOQ UX A) ET (BLOQ UY L) ;
+U = RESO K R.FORCES ;
+MESS 'UB' (EXTR U UX B) ;
+MESS 'SOMX' (MAXI (EXCO FX (RESU R.FORCES))) ;

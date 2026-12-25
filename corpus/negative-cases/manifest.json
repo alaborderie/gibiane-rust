@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "corpus_version": "negative-cases",
+  "pass_rule": "The run reports an error (business error, non-zero exit). The engine error must also match engine_diagnostic on every repeat; it is Gibiane wording, not a Cast3M code. Reaching GBM_END without one is a FAIL. A timeout or a signal death is a FAIL. Run with harness/compare.py --manifest.",
+  "execution_status": "No case has been executed; error expectations are unconfirmed by the oracle.",
+  "cases": [
+    {
+      "id": "neg_syntax_missing_semi",
+      "path": "neg_syntax_missing_semi.dgibi",
+      "sha256": "f228ae669b34a4039085f1cc5e3122960ef2667c49153189b34a04797f45fd0a",
+      "expected_error": true,
+      "error_category": "syntax",
+      "engine_diagnostic": {"contains": ["SYNTAXE"], "demonstrates_category": true}
+    },
+    {
+      "id": "neg_undefined_ident",
+      "path": "neg_undefined_ident.dgibi",
+      "sha256": "983f7ce5f1a8588a6d7803bb5f993f9189a17a4edba4557acf3b1f7cce89ca2a",
+      "expected_error": true,
+      "error_category": "undefined_identifier",
+      "engine_diagnostic": {"contains": ["OPERANDE", "XNODEF (nom non defini)"], "demonstrates_category": true},
+      "note": "Gibiane reads an unassigned name as a word, so the error is expected from the '*' on it."
+    },
+    {
+      "id": "neg_type_mismatch",
+      "path": "neg_type_mismatch.dgibi",
+      "sha256": "ae74f16160c4387c12de73ce9126bed6576590ae1abc64e6de87ec16bd256d82",
+      "expected_error": true,
+      "error_category": "type_mismatch",
+      "engine_diagnostic": {"contains": ["VALEUR", "RIGI", "ABC"], "demonstrates_category": false}
+    },
+    {
+      "id": "neg_div_by_zero",
+      "path": "neg_div_by_zero.dgibi",
+      "sha256": "b4a820dbc4a42bb5bc4943a3e54d8d04b68eab744be0b6bbab97e486087c81e8",
+      "expected_error": true,
+      "error_category": "arithmetic",
+      "engine_diagnostic": {"contains": ["ARITHMETIQUE", "division par zero"], "demonstrates_category": true},
+      "note": "Confirm on the oracle that Cast3M rejects this and does not return Inf."
+    },
+    {
+      "id": "neg_singular_no_bc",
+      "path": "neg_singular_no_bc.dgibi",
+      "sha256": "157a81878ce6bc32ffa28163b5c9ba309e1afb054e42dbb5b1da067a97c043e5",
+      "expected_error": true,
+      "error_category": "singular_system",
+      "engine_diagnostic": {"contains": ["MATRICE SINGULIERE", "RESO"], "demonstrates_category": true},
+      "note": "Weakest expectation: Cast3M RESO may pin null pivots itself. Confirm on the oracle."
+    },
+    {
+      "id": "neg_unknown_operator",
+      "path": "neg_unknown_operator.dgibi",
+      "sha256": "a4ed3d9b657b49d6850393e5921c6d919a09ddd49660000f6c9f9223a6b69c53",
+      "expected_error": true,
+      "error_category": "unknown_operator",
+      "engine_diagnostic": {"contains": ["OPERATEUR INCONNU", "ZZNOOPER"], "demonstrates_category": true},
+      "note": "An unknown name is a word in Gibiane; the second statement forces the failure."
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+OPTI ECHO 0 ;
+X = (-8.) ** 0.5 ;
+MESS 'APRES' 1 ;
+FIN ;

@@ -1,0 +1,25 @@
+* gibiane-rust original case neg_fl_not_a_boundary. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 2 'ELEM' 'QUA4' 'MODE' 'PLAN' 'DEFO' ;
+A = 0. 0. ;
+B = 1. 0. ;
+BAS = 'DROI' 2 A B ;
+V = BAS 'TRAN' 2 (0. 1.) ;
+DROITE = 'COTE' 2 V ;
+HAUT = 'COTE' 3 V ;
+GAUCHE = 'COTE' 4 V ;
+PC = V 'POIN' 'PROC' (1. 1.) ;
+CS = (('BLOQ' 'UY' BAS) 'ET' ('BLOQ' 'UX' GAUCHE)) ;
+MO = 'MODE' V 'MECANIQUE' 'ELASTIQUE' ;
+MA = 'MATE' MO 'YOUN' 1000000.0 'NU' 0.3 ;
+TAB = 'TABL' ;
+TAB . 'MODELE' = MO ;
+TAB . 'CARACTERISTIQUES' = MA ;
+TAB . 'BLOCAGES_MECANIQUES' = CS ;
+TAB . 'TEMPS_CALCULES' = ('PROG' 1.0) ;
+TAB . 'PRECISION' = 1.E-10 ;
+TAB . 'GRANDS_DEPLACEMENTS' = VRAI ;
+TAB . 'CHARGEMENT' = 'CHAR' 'PSUI' 1.E4 ('MANU' 'SEG2' A PC) ('EVOL' 'MANU' ('PROG' 0. 1.) ('PROG' 0. 1.)) ;
+PASAPAS TAB ;
+'MESS' 'GBM_END' ;
+'FIN' ;

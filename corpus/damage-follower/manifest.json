@@ -1,0 +1,7078 @@
+{
+ "schema_version": 1,
+ "corpus_version": "damage-follower-1",
+ "comparison_rule": "|a-b| <= atol + rtol*max(|a|,|b|)",
+ "tolerance_rationale": "fixed before the first run: PRECISION is 1e-10, so exact states are asked to 1e-8 of their value plus 1e-8 of the scale of the case. The two cantilevers compare a plane-stress solid with a beam: 5e-3, well over the (h/L)^2 = 1e-4 that shear and extension bring, and over the mesh error.",
+ "output_format": "GBM <metric> = <E23.15 real>; GBM_END when done",
+ "cases": [
+  {
+   "id": "dg_bar_tension_n1",
+   "path": "dg_bar_tension_n1.dgibi",
+   "sha256": "f2045d9227f16edf4c7b2c1a9c4c6719f4e78ad250355c4dc6046adb4a910b9b",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "dg_bar_tension_n1"
+    }
+   },
+   "references": {
+    "s1_lo": {
+     "value": 1500000.0,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s1_hi": {
+     "value": 1500000.0,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d1_lo": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d1_hi": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y1": {
+     "value": 0.0001,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "r1": {
+     "value": 15000.0,
+     "unit": "N",
+     "formula": "SECT s",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "s2_lo": {
+     "value": 3000000.0,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s2_hi": {
+     "value": 3000000.0,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d2_lo": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d2_hi": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y2": {
+     "value": 0.0001,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "r2": {
+     "value": 30000.0,
+     "unit": "N",
+     "formula": "SECT s",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "s3_lo": {
+     "value": 2522687.1261808076,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s3_hi": {
+     "value": 2522687.1261808076,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d3_lo": {
+     "value": 0.4394028608487094,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d3_hi": {
+     "value": 0.4394028608487094,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y3": {
+     "value": 0.00015,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "r3": {
+     "value": 25226.871261808075,
+     "unit": "N",
+     "formula": "SECT s",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "s4_lo": {
+     "value": 1034815.4216442412,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s4_hi": {
+     "value": 1034815.4216442412,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d4_lo": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d4_hi": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y4": {
+     "value": 0.0003,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "r4": {
+     "value": 10348.154216442412,
+     "unit": "N",
+     "formula": "SECT s",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "s5_lo": {
+     "value": 300550.78659210197,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s5_hi": {
+     "value": 300550.78659210197,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d5_lo": {
+     "value": 0.9899816404469299,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d5_hi": {
+     "value": 0.9899816404469299,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y5": {
+     "value": 0.001,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "r5": {
+     "value": 3005.50786592102,
+     "unit": "N",
+     "formula": "SECT s",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "s6_lo": {
+     "value": 299999.9999999936,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s6_hi": {
+     "value": 299999.9999999936,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d6_lo": {
+     "value": 0.9975,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d6_hi": {
+     "value": 0.9975,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y6": {
+     "value": 0.004,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "r6": {
+     "value": 2999.999999999936,
+     "unit": "N",
+     "formula": "SECT s",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    }
+   },
+   "expected_markers": [
+    "GBM s1_lo =",
+    "GBM s1_hi =",
+    "GBM d1_lo =",
+    "GBM d1_hi =",
+    "GBM y1 =",
+    "GBM r1 =",
+    "GBM s2_lo =",
+    "GBM s2_hi =",
+    "GBM d2_lo =",
+    "GBM d2_hi =",
+    "GBM y2 =",
+    "GBM r2 =",
+    "GBM s3_lo =",
+    "GBM s3_hi =",
+    "GBM d3_lo =",
+    "GBM d3_hi =",
+    "GBM y3 =",
+    "GBM r3 =",
+    "GBM s4_lo =",
+    "GBM s4_hi =",
+    "GBM d4_lo =",
+    "GBM d4_hi =",
+    "GBM y4 =",
+    "GBM r4 =",
+    "GBM s5_lo =",
+    "GBM s5_hi =",
+    "GBM d5_lo =",
+    "GBM d5_hi =",
+    "GBM y5 =",
+    "GBM r5 =",
+    "GBM s6_lo =",
+    "GBM s6_hi =",
+    "GBM d6_lo =",
+    "GBM d6_hi =",
+    "GBM y6 =",
+    "GBM r6 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "dg_bar_cycle_n1",
+   "path": "dg_bar_cycle_n1.dgibi",
+   "sha256": "06ac324767a2c436728388ac014f43dc493b56a850f26f87ff9b4364ebd06755",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "dg_bar_cycle_n1"
+    }
+   },
+   "references": {
+    "s1_lo": {
+     "value": 2522687.1261808076,
+     "unit": "Pa",
+     "formula": "secant (1 - Dmax) E e, then growth again",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s1_hi": {
+     "value": 2522687.1261808076,
+     "unit": "Pa",
+     "formula": "secant (1 - Dmax) E e, then growth again",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d1_lo": {
+     "value": 0.4394028608487094,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d1_hi": {
+     "value": 0.4394028608487094,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y1": {
+     "value": 0.00015,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "r1": {
+     "value": 25226.871261808075,
+     "unit": "N",
+     "formula": "SECT s",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "s2_lo": {
+     "value": 1034815.4216442412,
+     "unit": "Pa",
+     "formula": "secant (1 - Dmax) E e, then growth again",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s2_hi": {
+     "value": 1034815.4216442412,
+     "unit": "Pa",
+     "formula": "secant (1 - Dmax) E e, then growth again",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d2_lo": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d2_hi": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y2": {
+     "value": 0.0003,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "r2": {
+     "value": 10348.154216442412,
+     "unit": "N",
+     "formula": "SECT s",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "s3_lo": {
+     "value": 172469.23694070688,
+     "unit": "Pa",
+     "formula": "secant (1 - Dmax) E e, then growth again",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s3_hi": {
+     "value": 172469.23694070688,
+     "unit": "Pa",
+     "formula": "secant (1 - Dmax) E e, then growth again",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d3_lo": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d3_hi": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y3": {
+     "value": 0.0003,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "r3": {
+     "value": 1724.6923694070688,
+     "unit": "N",
+     "formula": "SECT s",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "s4_lo": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "secant (1 - Dmax) E e, then growth again",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s4_hi": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "secant (1 - Dmax) E e, then growth again",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d4_lo": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d4_hi": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y4": {
+     "value": 0.0003,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "r4": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "SECT s",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "s5_lo": {
+     "value": 689876.9477628275,
+     "unit": "Pa",
+     "formula": "secant (1 - Dmax) E e, then growth again",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s5_hi": {
+     "value": 689876.9477628275,
+     "unit": "Pa",
+     "formula": "secant (1 - Dmax) E e, then growth again",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d5_lo": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d5_hi": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y5": {
+     "value": 0.0003,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "r5": {
+     "value": 6898.769477628275,
+     "unit": "N",
+     "formula": "SECT s",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "s6_lo": {
+     "value": 1034815.4216442412,
+     "unit": "Pa",
+     "formula": "secant (1 - Dmax) E e, then growth again",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s6_hi": {
+     "value": 1034815.4216442412,
+     "unit": "Pa",
+     "formula": "secant (1 - Dmax) E e, then growth again",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d6_lo": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d6_hi": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y6": {
+     "value": 0.0003,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "r6": {
+     "value": 10348.154216442412,
+     "unit": "N",
+     "formula": "SECT s",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "s7_lo": {
+     "value": 340155.7852619956,
+     "unit": "Pa",
+     "formula": "secant (1 - Dmax) E e, then growth again",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s7_hi": {
+     "value": 340155.7852619956,
+     "unit": "Pa",
+     "formula": "secant (1 - Dmax) E e, then growth again",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d7_lo": {
+     "value": 0.9811024563743336,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d7_hi": {
+     "value": 0.9811024563743336,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y7": {
+     "value": 0.0006,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "r7": {
+     "value": 3401.5578526199565,
+     "unit": "N",
+     "formula": "SECT s",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    }
+   },
+   "expected_markers": [
+    "GBM s1_lo =",
+    "GBM s1_hi =",
+    "GBM d1_lo =",
+    "GBM d1_hi =",
+    "GBM y1 =",
+    "GBM r1 =",
+    "GBM s2_lo =",
+    "GBM s2_hi =",
+    "GBM d2_lo =",
+    "GBM d2_hi =",
+    "GBM y2 =",
+    "GBM r2 =",
+    "GBM s3_lo =",
+    "GBM s3_hi =",
+    "GBM d3_lo =",
+    "GBM d3_hi =",
+    "GBM y3 =",
+    "GBM r3 =",
+    "GBM s4_lo =",
+    "GBM s4_hi =",
+    "GBM d4_lo =",
+    "GBM d4_hi =",
+    "GBM y4 =",
+    "GBM r4 =",
+    "GBM s5_lo =",
+    "GBM s5_hi =",
+    "GBM d5_lo =",
+    "GBM d5_hi =",
+    "GBM y5 =",
+    "GBM r5 =",
+    "GBM s6_lo =",
+    "GBM s6_hi =",
+    "GBM d6_lo =",
+    "GBM d6_hi =",
+    "GBM y6 =",
+    "GBM r6 =",
+    "GBM s7_lo =",
+    "GBM s7_hi =",
+    "GBM d7_lo =",
+    "GBM d7_hi =",
+    "GBM y7 =",
+    "GBM r7 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "dg_bar_tension_n4",
+   "path": "dg_bar_tension_n4.dgibi",
+   "sha256": "2c1e0a24657c1398df5cde9e6eb55b3dce064f2ae2dd482e84cecb2a9ee13a67",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "dg_bar_tension_n4"
+    }
+   },
+   "references": {
+    "s1_lo": {
+     "value": 1500000.0,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s1_hi": {
+     "value": 1500000.0,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d1_lo": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d1_hi": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y1": {
+     "value": 0.0001,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "r1": {
+     "value": 15000.0,
+     "unit": "N",
+     "formula": "SECT s",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "s2_lo": {
+     "value": 3000000.0,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s2_hi": {
+     "value": 3000000.0,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d2_lo": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d2_hi": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y2": {
+     "value": 0.0001,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "r2": {
+     "value": 30000.0,
+     "unit": "N",
+     "formula": "SECT s",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "s3_lo": {
+     "value": 2522687.1261808076,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s3_hi": {
+     "value": 2522687.1261808076,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d3_lo": {
+     "value": 0.4394028608487094,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d3_hi": {
+     "value": 0.4394028608487094,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y3": {
+     "value": 0.00015,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "r3": {
+     "value": 25226.871261808075,
+     "unit": "N",
+     "formula": "SECT s",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "s4_lo": {
+     "value": 1034815.4216442412,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s4_hi": {
+     "value": 1034815.4216442412,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d4_lo": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d4_hi": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y4": {
+     "value": 0.0003,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "r4": {
+     "value": 10348.154216442412,
+     "unit": "N",
+     "formula": "SECT s",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "s5_lo": {
+     "value": 300550.78659210197,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s5_hi": {
+     "value": 300550.78659210197,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d5_lo": {
+     "value": 0.9899816404469299,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d5_hi": {
+     "value": 0.9899816404469299,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y5": {
+     "value": 0.001,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "r5": {
+     "value": 3005.50786592102,
+     "unit": "N",
+     "formula": "SECT s",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "s6_lo": {
+     "value": 299999.9999999936,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s6_hi": {
+     "value": 299999.9999999936,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d6_lo": {
+     "value": 0.9975,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d6_hi": {
+     "value": 0.9975,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y6": {
+     "value": 0.004,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "r6": {
+     "value": 2999.999999999936,
+     "unit": "N",
+     "formula": "SECT s",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    }
+   },
+   "expected_markers": [
+    "GBM s1_lo =",
+    "GBM s1_hi =",
+    "GBM d1_lo =",
+    "GBM d1_hi =",
+    "GBM y1 =",
+    "GBM r1 =",
+    "GBM s2_lo =",
+    "GBM s2_hi =",
+    "GBM d2_lo =",
+    "GBM d2_hi =",
+    "GBM y2 =",
+    "GBM r2 =",
+    "GBM s3_lo =",
+    "GBM s3_hi =",
+    "GBM d3_lo =",
+    "GBM d3_hi =",
+    "GBM y3 =",
+    "GBM r3 =",
+    "GBM s4_lo =",
+    "GBM s4_hi =",
+    "GBM d4_lo =",
+    "GBM d4_hi =",
+    "GBM y4 =",
+    "GBM r4 =",
+    "GBM s5_lo =",
+    "GBM s5_hi =",
+    "GBM d5_lo =",
+    "GBM d5_hi =",
+    "GBM y5 =",
+    "GBM r5 =",
+    "GBM s6_lo =",
+    "GBM s6_hi =",
+    "GBM d6_lo =",
+    "GBM d6_hi =",
+    "GBM y6 =",
+    "GBM r6 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "dg_bar_cycle_n4",
+   "path": "dg_bar_cycle_n4.dgibi",
+   "sha256": "7ebb6ffea82c189e8b16f1aa2b27b2f0bf28cfa9ce5467e0e4513f8a3fc6d3fd",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "dg_bar_cycle_n4"
+    }
+   },
+   "references": {
+    "s1_lo": {
+     "value": 2522687.1261808076,
+     "unit": "Pa",
+     "formula": "secant (1 - Dmax) E e, then growth again",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s1_hi": {
+     "value": 2522687.1261808076,
+     "unit": "Pa",
+     "formula": "secant (1 - Dmax) E e, then growth again",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d1_lo": {
+     "value": 0.4394028608487094,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d1_hi": {
+     "value": 0.4394028608487094,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y1": {
+     "value": 0.00015,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "r1": {
+     "value": 25226.871261808075,
+     "unit": "N",
+     "formula": "SECT s",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "s2_lo": {
+     "value": 1034815.4216442412,
+     "unit": "Pa",
+     "formula": "secant (1 - Dmax) E e, then growth again",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s2_hi": {
+     "value": 1034815.4216442412,
+     "unit": "Pa",
+     "formula": "secant (1 - Dmax) E e, then growth again",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d2_lo": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d2_hi": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y2": {
+     "value": 0.0003,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "r2": {
+     "value": 10348.154216442412,
+     "unit": "N",
+     "formula": "SECT s",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "s3_lo": {
+     "value": 172469.23694070688,
+     "unit": "Pa",
+     "formula": "secant (1 - Dmax) E e, then growth again",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s3_hi": {
+     "value": 172469.23694070688,
+     "unit": "Pa",
+     "formula": "secant (1 - Dmax) E e, then growth again",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d3_lo": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d3_hi": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y3": {
+     "value": 0.0003,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "r3": {
+     "value": 1724.6923694070688,
+     "unit": "N",
+     "formula": "SECT s",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "s4_lo": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "secant (1 - Dmax) E e, then growth again",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s4_hi": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "secant (1 - Dmax) E e, then growth again",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d4_lo": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d4_hi": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y4": {
+     "value": 0.0003,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "r4": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "SECT s",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "s5_lo": {
+     "value": 689876.9477628275,
+     "unit": "Pa",
+     "formula": "secant (1 - Dmax) E e, then growth again",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s5_hi": {
+     "value": 689876.9477628275,
+     "unit": "Pa",
+     "formula": "secant (1 - Dmax) E e, then growth again",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d5_lo": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d5_hi": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y5": {
+     "value": 0.0003,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "r5": {
+     "value": 6898.769477628275,
+     "unit": "N",
+     "formula": "SECT s",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "s6_lo": {
+     "value": 1034815.4216442412,
+     "unit": "Pa",
+     "formula": "secant (1 - Dmax) E e, then growth again",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s6_hi": {
+     "value": 1034815.4216442412,
+     "unit": "Pa",
+     "formula": "secant (1 - Dmax) E e, then growth again",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d6_lo": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d6_hi": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y6": {
+     "value": 0.0003,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "r6": {
+     "value": 10348.154216442412,
+     "unit": "N",
+     "formula": "SECT s",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "s7_lo": {
+     "value": 340155.7852619956,
+     "unit": "Pa",
+     "formula": "secant (1 - Dmax) E e, then growth again",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s7_hi": {
+     "value": 340155.7852619956,
+     "unit": "Pa",
+     "formula": "secant (1 - Dmax) E e, then growth again",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d7_lo": {
+     "value": 0.9811024563743336,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d7_hi": {
+     "value": 0.9811024563743336,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y7": {
+     "value": 0.0006,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "r7": {
+     "value": 3401.5578526199565,
+     "unit": "N",
+     "formula": "SECT s",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    }
+   },
+   "expected_markers": [
+    "GBM s1_lo =",
+    "GBM s1_hi =",
+    "GBM d1_lo =",
+    "GBM d1_hi =",
+    "GBM y1 =",
+    "GBM r1 =",
+    "GBM s2_lo =",
+    "GBM s2_hi =",
+    "GBM d2_lo =",
+    "GBM d2_hi =",
+    "GBM y2 =",
+    "GBM r2 =",
+    "GBM s3_lo =",
+    "GBM s3_hi =",
+    "GBM d3_lo =",
+    "GBM d3_hi =",
+    "GBM y3 =",
+    "GBM r3 =",
+    "GBM s4_lo =",
+    "GBM s4_hi =",
+    "GBM d4_lo =",
+    "GBM d4_hi =",
+    "GBM y4 =",
+    "GBM r4 =",
+    "GBM s5_lo =",
+    "GBM s5_hi =",
+    "GBM d5_lo =",
+    "GBM d5_hi =",
+    "GBM y5 =",
+    "GBM r5 =",
+    "GBM s6_lo =",
+    "GBM s6_hi =",
+    "GBM d6_lo =",
+    "GBM d6_hi =",
+    "GBM y6 =",
+    "GBM r6 =",
+    "GBM s7_lo =",
+    "GBM s7_hi =",
+    "GBM d7_lo =",
+    "GBM d7_hi =",
+    "GBM y7 =",
+    "GBM r7 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "dg_bar_compression",
+   "path": "dg_bar_compression.dgibi",
+   "sha256": "23e1efcb52f2ae705b7eb7451196d245ba5862591efdc0b9ef1b1c6561c53846",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "dg_bar_compression"
+    }
+   },
+   "references": {
+    "s1_lo": {
+     "value": -6000000.0,
+     "unit": "Pa",
+     "formula": "equivalent strain sqrt(2) NU |e|",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s1_hi": {
+     "value": -6000000.0,
+     "unit": "Pa",
+     "formula": "equivalent strain sqrt(2) NU |e|",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d1_lo": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d1_hi": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y1": {
+     "value": 0.0001,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "r1": {
+     "value": -60000.0,
+     "unit": "N",
+     "formula": "SECT s",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "s2_lo": {
+     "value": -14447606.186913177,
+     "unit": "Pa",
+     "formula": "equivalent strain sqrt(2) NU |e|",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s2_hi": {
+     "value": -14447606.186913177,
+     "unit": "Pa",
+     "formula": "equivalent strain sqrt(2) NU |e|",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d2_lo": {
+     "value": 0.03682625420578822,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d2_hi": {
+     "value": 0.03682625420578822,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y2": {
+     "value": 0.00014142135623730954,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "r2": {
+     "value": -144476.06186913178,
+     "unit": "N",
+     "formula": "SECT s",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "s3_lo": {
+     "value": -22852635.447852284,
+     "unit": "Pa",
+     "formula": "equivalent strain sqrt(2) NU |e|",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s3_hi": {
+     "value": -22852635.447852284,
+     "unit": "Pa",
+     "formula": "equivalent strain sqrt(2) NU |e|",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d3_lo": {
+     "value": 0.2382454850715905,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d3_hi": {
+     "value": 0.2382454850715905,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y3": {
+     "value": 0.00028284271247461907,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "r3": {
+     "value": -228526.35447852284,
+     "unit": "N",
+     "formula": "SECT s",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "s4_lo": {
+     "value": -16181800.80332249,
+     "unit": "Pa",
+     "formula": "equivalent strain sqrt(2) NU |e|",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s4_hi": {
+     "value": -16181800.80332249,
+     "unit": "Pa",
+     "formula": "equivalent strain sqrt(2) NU |e|",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d4_lo": {
+     "value": 0.8651516599723126,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d4_hi": {
+     "value": 0.8651516599723126,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y4": {
+     "value": 0.0011313708498984763,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "r4": {
+     "value": -161818.0080332249,
+     "unit": "N",
+     "formula": "SECT s",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "s5_lo": {
+     "value": -4045450.2008306226,
+     "unit": "Pa",
+     "formula": "equivalent strain sqrt(2) NU |e|",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s5_hi": {
+     "value": -4045450.2008306226,
+     "unit": "Pa",
+     "formula": "equivalent strain sqrt(2) NU |e|",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d5_lo": {
+     "value": 0.8651516599723126,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d5_hi": {
+     "value": 0.8651516599723126,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y5": {
+     "value": 0.0011313708498984763,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "r5": {
+     "value": -40454.502008306226,
+     "unit": "N",
+     "formula": "SECT s",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "s6_lo": {
+     "value": -312773.8459912521,
+     "unit": "Pa",
+     "formula": "equivalent strain sqrt(2) NU |e|",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s6_hi": {
+     "value": -312773.8459912521,
+     "unit": "Pa",
+     "formula": "equivalent strain sqrt(2) NU |e|",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d6_lo": {
+     "value": 0.9988415783481805,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d6_hi": {
+     "value": 0.9988415783481805,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y6": {
+     "value": 0.0025455844122715715,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "r6": {
+     "value": -3127.738459912521,
+     "unit": "N",
+     "formula": "SECT s",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    }
+   },
+   "expected_markers": [
+    "GBM s1_lo =",
+    "GBM s1_hi =",
+    "GBM d1_lo =",
+    "GBM d1_hi =",
+    "GBM y1 =",
+    "GBM r1 =",
+    "GBM s2_lo =",
+    "GBM s2_hi =",
+    "GBM d2_lo =",
+    "GBM d2_hi =",
+    "GBM y2 =",
+    "GBM r2 =",
+    "GBM s3_lo =",
+    "GBM s3_hi =",
+    "GBM d3_lo =",
+    "GBM d3_hi =",
+    "GBM y3 =",
+    "GBM r3 =",
+    "GBM s4_lo =",
+    "GBM s4_hi =",
+    "GBM d4_lo =",
+    "GBM d4_hi =",
+    "GBM y4 =",
+    "GBM r4 =",
+    "GBM s5_lo =",
+    "GBM s5_hi =",
+    "GBM d5_lo =",
+    "GBM d5_hi =",
+    "GBM y5 =",
+    "GBM r5 =",
+    "GBM s6_lo =",
+    "GBM s6_hi =",
+    "GBM d6_lo =",
+    "GBM d6_hi =",
+    "GBM y6 =",
+    "GBM r6 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "dg_bar_epsd0",
+   "path": "dg_bar_epsd0.dgibi",
+   "sha256": "668866f9595c51893047c7ca6f7813525b3eb35690ccb58499bf4a0c6cf95a26",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "dg_bar_epsd0"
+    }
+   },
+   "references": {
+    "s1_lo": {
+     "value": 1500000.0,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s1_hi": {
+     "value": 1500000.0,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d1_lo": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d1_hi": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y1": {
+     "value": 0.0001,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "r1": {
+     "value": 15000.0,
+     "unit": "N",
+     "formula": "SECT s",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "s2_lo": {
+     "value": 3000000.0,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s2_hi": {
+     "value": 3000000.0,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d2_lo": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d2_hi": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y2": {
+     "value": 0.0001,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "r2": {
+     "value": 30000.0,
+     "unit": "N",
+     "formula": "SECT s",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "s3_lo": {
+     "value": 2522687.1261808076,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s3_hi": {
+     "value": 2522687.1261808076,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d3_lo": {
+     "value": 0.4394028608487094,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d3_hi": {
+     "value": 0.4394028608487094,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y3": {
+     "value": 0.00015,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "r3": {
+     "value": 25226.871261808075,
+     "unit": "N",
+     "formula": "SECT s",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "s4_lo": {
+     "value": 1034815.4216442412,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s4_hi": {
+     "value": 1034815.4216442412,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d4_lo": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d4_hi": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y4": {
+     "value": 0.0003,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "r4": {
+     "value": 10348.154216442412,
+     "unit": "N",
+     "formula": "SECT s",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "s5_lo": {
+     "value": 300550.78659210197,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s5_hi": {
+     "value": 300550.78659210197,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d5_lo": {
+     "value": 0.9899816404469299,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d5_hi": {
+     "value": 0.9899816404469299,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y5": {
+     "value": 0.001,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "r5": {
+     "value": 3005.50786592102,
+     "unit": "N",
+     "formula": "SECT s",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "s6_lo": {
+     "value": 299999.9999999936,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s6_hi": {
+     "value": 299999.9999999936,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d6_lo": {
+     "value": 0.9975,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d6_hi": {
+     "value": 0.9975,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y6": {
+     "value": 0.004,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "r6": {
+     "value": 2999.999999999936,
+     "unit": "N",
+     "formula": "SECT s",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    }
+   },
+   "expected_markers": [
+    "GBM s1_lo =",
+    "GBM s1_hi =",
+    "GBM d1_lo =",
+    "GBM d1_hi =",
+    "GBM y1 =",
+    "GBM r1 =",
+    "GBM s2_lo =",
+    "GBM s2_hi =",
+    "GBM d2_lo =",
+    "GBM d2_hi =",
+    "GBM y2 =",
+    "GBM r2 =",
+    "GBM s3_lo =",
+    "GBM s3_hi =",
+    "GBM d3_lo =",
+    "GBM d3_hi =",
+    "GBM y3 =",
+    "GBM r3 =",
+    "GBM s4_lo =",
+    "GBM s4_hi =",
+    "GBM d4_lo =",
+    "GBM d4_hi =",
+    "GBM y4 =",
+    "GBM r4 =",
+    "GBM s5_lo =",
+    "GBM s5_hi =",
+    "GBM d5_lo =",
+    "GBM d5_hi =",
+    "GBM y5 =",
+    "GBM r5 =",
+    "GBM s6_lo =",
+    "GBM s6_hi =",
+    "GBM d6_lo =",
+    "GBM d6_hi =",
+    "GBM y6 =",
+    "GBM r6 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "dg_bar_late_peak",
+   "path": "dg_bar_late_peak.dgibi",
+   "sha256": "5225aa9d8a33030177e17c75e1c007f08c1d75cc48a3335ec2fb587265f33db1",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "dg_bar_late_peak"
+    }
+   },
+   "references": {
+    "s1_lo": {
+     "value": 3454143.1714391895,
+     "unit": "Pa",
+     "formula": "peak at 1/BTRA",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s1_hi": {
+     "value": 3454143.1714391895,
+     "unit": "Pa",
+     "formula": "peak at 1/BTRA",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d1_lo": {
+     "value": 0.23241262856906897,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d1_hi": {
+     "value": 0.23241262856906897,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y1": {
+     "value": 0.00015,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "r1": {
+     "value": 34541.431714391896,
+     "unit": "N",
+     "formula": "SECT s",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "s2_lo": {
+     "value": 3575265.5624482203,
+     "unit": "Pa",
+     "formula": "peak at 1/BTRA",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s2_hi": {
+     "value": 3575265.5624482203,
+     "unit": "Pa",
+     "formula": "peak at 1/BTRA",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d2_lo": {
+     "value": 0.40412240625862994,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d2_hi": {
+     "value": 0.40412240625862994,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y2": {
+     "value": 0.0002,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "r2": {
+     "value": 35752.655624482206,
+     "unit": "N",
+     "formula": "SECT s",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "s3_lo": {
+     "value": 3279823.4734886824,
+     "unit": "Pa",
+     "formula": "peak at 1/BTRA",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s3_hi": {
+     "value": 3279823.4734886824,
+     "unit": "Pa",
+     "formula": "peak at 1/BTRA",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d3_lo": {
+     "value": 0.6355751696123686,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d3_hi": {
+     "value": 0.6355751696123686,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y3": {
+     "value": 0.0003,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "r3": {
+     "value": 32798.23473488683,
+     "unit": "N",
+     "formula": "SECT s",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    }
+   },
+   "expected_markers": [
+    "GBM s1_lo =",
+    "GBM s1_hi =",
+    "GBM d1_lo =",
+    "GBM d1_hi =",
+    "GBM y1 =",
+    "GBM r1 =",
+    "GBM s2_lo =",
+    "GBM s2_hi =",
+    "GBM d2_lo =",
+    "GBM d2_hi =",
+    "GBM y2 =",
+    "GBM r2 =",
+    "GBM s3_lo =",
+    "GBM s3_hi =",
+    "GBM d3_lo =",
+    "GBM d3_hi =",
+    "GBM y3 =",
+    "GBM r3 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "dg_plancont_qua4_tension",
+   "path": "dg_plancont_qua4_tension.dgibi",
+   "sha256": "0da7b1111919968167d4852f5fa920a1bf76138cd034428bcc95d64177cb45bd",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "dg_plancont_qua4_tension"
+    }
+   },
+   "references": {
+    "s1_lo": {
+     "value": 3000000.0,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s1_hi": {
+     "value": 3000000.0,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d1_lo": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d1_hi": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y1": {
+     "value": 0.0001,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s2_lo": {
+     "value": 2522687.1261808076,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s2_hi": {
+     "value": 2522687.1261808076,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d2_lo": {
+     "value": 0.4394028608487094,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d2_hi": {
+     "value": 0.4394028608487094,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y2": {
+     "value": 0.00015,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s3_lo": {
+     "value": 1034815.4216442412,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s3_hi": {
+     "value": 1034815.4216442412,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d3_lo": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d3_hi": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y3": {
+     "value": 0.0003,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s4_lo": {
+     "value": 300550.78659210197,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s4_hi": {
+     "value": 300550.78659210197,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d4_lo": {
+     "value": 0.9899816404469299,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d4_hi": {
+     "value": 0.9899816404469299,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y4": {
+     "value": 0.001,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s5_lo": {
+     "value": 299999.9999999936,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s5_hi": {
+     "value": 299999.9999999936,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d5_lo": {
+     "value": 0.9975,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d5_hi": {
+     "value": 0.9975,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y5": {
+     "value": 0.004,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    }
+   },
+   "expected_markers": [
+    "GBM s1_lo =",
+    "GBM s1_hi =",
+    "GBM d1_lo =",
+    "GBM d1_hi =",
+    "GBM y1 =",
+    "GBM s2_lo =",
+    "GBM s2_hi =",
+    "GBM d2_lo =",
+    "GBM d2_hi =",
+    "GBM y2 =",
+    "GBM s3_lo =",
+    "GBM s3_hi =",
+    "GBM d3_lo =",
+    "GBM d3_hi =",
+    "GBM y3 =",
+    "GBM s4_lo =",
+    "GBM s4_hi =",
+    "GBM d4_lo =",
+    "GBM d4_hi =",
+    "GBM y4 =",
+    "GBM s5_lo =",
+    "GBM s5_hi =",
+    "GBM d5_lo =",
+    "GBM d5_hi =",
+    "GBM y5 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "dg_plancont_tri6_tension",
+   "path": "dg_plancont_tri6_tension.dgibi",
+   "sha256": "b43b2d4a3dded83c2d943942182efcc64b8158efecc9abb3234064f693812e76",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "dg_plancont_tri6_tension"
+    }
+   },
+   "references": {
+    "s1_lo": {
+     "value": 3000000.0,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s1_hi": {
+     "value": 3000000.0,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d1_lo": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d1_hi": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y1": {
+     "value": 0.0001,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s2_lo": {
+     "value": 2522687.1261808076,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s2_hi": {
+     "value": 2522687.1261808076,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d2_lo": {
+     "value": 0.4394028608487094,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d2_hi": {
+     "value": 0.4394028608487094,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y2": {
+     "value": 0.00015,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s3_lo": {
+     "value": 1034815.4216442412,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s3_hi": {
+     "value": 1034815.4216442412,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d3_lo": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d3_hi": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y3": {
+     "value": 0.0003,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s4_lo": {
+     "value": 300550.78659210197,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s4_hi": {
+     "value": 300550.78659210197,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d4_lo": {
+     "value": 0.9899816404469299,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d4_hi": {
+     "value": 0.9899816404469299,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y4": {
+     "value": 0.001,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s5_lo": {
+     "value": 299999.9999999936,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s5_hi": {
+     "value": 299999.9999999936,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d5_lo": {
+     "value": 0.9975,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d5_hi": {
+     "value": 0.9975,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y5": {
+     "value": 0.004,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    }
+   },
+   "expected_markers": [
+    "GBM s1_lo =",
+    "GBM s1_hi =",
+    "GBM d1_lo =",
+    "GBM d1_hi =",
+    "GBM y1 =",
+    "GBM s2_lo =",
+    "GBM s2_hi =",
+    "GBM d2_lo =",
+    "GBM d2_hi =",
+    "GBM y2 =",
+    "GBM s3_lo =",
+    "GBM s3_hi =",
+    "GBM d3_lo =",
+    "GBM d3_hi =",
+    "GBM y3 =",
+    "GBM s4_lo =",
+    "GBM s4_hi =",
+    "GBM d4_lo =",
+    "GBM d4_hi =",
+    "GBM y4 =",
+    "GBM s5_lo =",
+    "GBM s5_hi =",
+    "GBM d5_lo =",
+    "GBM d5_hi =",
+    "GBM y5 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "dg_trid_cub8_tension",
+   "path": "dg_trid_cub8_tension.dgibi",
+   "sha256": "1730b7068562935ba7cfbf83c74abf69c19e3898dc791b525bb3f38400415153",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "dg_trid_cub8_tension"
+    }
+   },
+   "references": {
+    "s1_lo": {
+     "value": 3000000.0,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s1_hi": {
+     "value": 3000000.0,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d1_lo": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d1_hi": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y1": {
+     "value": 0.0001,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s2_lo": {
+     "value": 2522687.1261808076,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s2_hi": {
+     "value": 2522687.1261808076,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d2_lo": {
+     "value": 0.4394028608487094,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d2_hi": {
+     "value": 0.4394028608487094,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y2": {
+     "value": 0.00015,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s3_lo": {
+     "value": 1034815.4216442412,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s3_hi": {
+     "value": 1034815.4216442412,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d3_lo": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d3_hi": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y3": {
+     "value": 0.0003,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s4_lo": {
+     "value": 300550.78659210197,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s4_hi": {
+     "value": 300550.78659210197,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d4_lo": {
+     "value": 0.9899816404469299,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d4_hi": {
+     "value": 0.9899816404469299,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y4": {
+     "value": 0.001,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s5_lo": {
+     "value": 299999.9999999936,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s5_hi": {
+     "value": 299999.9999999936,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d5_lo": {
+     "value": 0.9975,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d5_hi": {
+     "value": 0.9975,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y5": {
+     "value": 0.004,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    }
+   },
+   "expected_markers": [
+    "GBM s1_lo =",
+    "GBM s1_hi =",
+    "GBM d1_lo =",
+    "GBM d1_hi =",
+    "GBM y1 =",
+    "GBM s2_lo =",
+    "GBM s2_hi =",
+    "GBM d2_lo =",
+    "GBM d2_hi =",
+    "GBM y2 =",
+    "GBM s3_lo =",
+    "GBM s3_hi =",
+    "GBM d3_lo =",
+    "GBM d3_hi =",
+    "GBM y3 =",
+    "GBM s4_lo =",
+    "GBM s4_hi =",
+    "GBM d4_lo =",
+    "GBM d4_hi =",
+    "GBM y4 =",
+    "GBM s5_lo =",
+    "GBM s5_hi =",
+    "GBM d5_lo =",
+    "GBM d5_hi =",
+    "GBM y5 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "dg_axis_qua8_tension",
+   "path": "dg_axis_qua8_tension.dgibi",
+   "sha256": "5c5bb9e5a267db32ffea6a558b62ac4b6031fe47c06d3d615ed42c205c4d7bc1",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "dg_axis_qua8_tension"
+    }
+   },
+   "references": {
+    "s1_lo": {
+     "value": 3000000.0,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s1_hi": {
+     "value": 3000000.0,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d1_lo": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d1_hi": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y1": {
+     "value": 0.0001,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s2_lo": {
+     "value": 2522687.1261808076,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s2_hi": {
+     "value": 2522687.1261808076,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d2_lo": {
+     "value": 0.4394028608487094,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d2_hi": {
+     "value": 0.4394028608487094,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y2": {
+     "value": 0.00015,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s3_lo": {
+     "value": 1034815.4216442412,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s3_hi": {
+     "value": 1034815.4216442412,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d3_lo": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d3_hi": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y3": {
+     "value": 0.0003,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s4_lo": {
+     "value": 300550.78659210197,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s4_hi": {
+     "value": 300550.78659210197,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d4_lo": {
+     "value": 0.9899816404469299,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d4_hi": {
+     "value": 0.9899816404469299,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y4": {
+     "value": 0.001,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s5_lo": {
+     "value": 299999.9999999936,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s5_hi": {
+     "value": 299999.9999999936,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d5_lo": {
+     "value": 0.9975,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d5_hi": {
+     "value": 0.9975,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y5": {
+     "value": 0.004,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    }
+   },
+   "expected_markers": [
+    "GBM s1_lo =",
+    "GBM s1_hi =",
+    "GBM d1_lo =",
+    "GBM d1_hi =",
+    "GBM y1 =",
+    "GBM s2_lo =",
+    "GBM s2_hi =",
+    "GBM d2_lo =",
+    "GBM d2_hi =",
+    "GBM y2 =",
+    "GBM s3_lo =",
+    "GBM s3_hi =",
+    "GBM d3_lo =",
+    "GBM d3_hi =",
+    "GBM y3 =",
+    "GBM s4_lo =",
+    "GBM s4_hi =",
+    "GBM d4_lo =",
+    "GBM d4_hi =",
+    "GBM y4 =",
+    "GBM s5_lo =",
+    "GBM s5_hi =",
+    "GBM d5_lo =",
+    "GBM d5_hi =",
+    "GBM y5 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "dg_plancont_cycle",
+   "path": "dg_plancont_cycle.dgibi",
+   "sha256": "959848d6a59412b035d588e58b3f1fddf589a0470f6cbd2a1bb638b2efb6c0f3",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "dg_plancont_cycle"
+    }
+   },
+   "references": {
+    "s1_lo": {
+     "value": 2522687.1261808076,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s1_hi": {
+     "value": 2522687.1261808076,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d1_lo": {
+     "value": 0.4394028608487094,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d1_hi": {
+     "value": 0.4394028608487094,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y1": {
+     "value": 0.00015,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s2_lo": {
+     "value": 1034815.4216442412,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s2_hi": {
+     "value": 1034815.4216442412,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d2_lo": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d2_hi": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y2": {
+     "value": 0.0003,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s3_lo": {
+     "value": 172469.23694070688,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s3_hi": {
+     "value": 172469.23694070688,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d3_lo": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d3_hi": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y3": {
+     "value": 0.0003,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s4_lo": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s4_hi": {
+     "value": 0.0,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d4_lo": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d4_hi": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y4": {
+     "value": 0.0003,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s5_lo": {
+     "value": 689876.9477628275,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s5_hi": {
+     "value": 689876.9477628275,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d5_lo": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d5_hi": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y5": {
+     "value": 0.0003,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s6_lo": {
+     "value": 1034815.4216442412,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s6_hi": {
+     "value": 1034815.4216442412,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d6_lo": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d6_hi": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y6": {
+     "value": 0.0003,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s7_lo": {
+     "value": 340155.7852619956,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s7_hi": {
+     "value": 340155.7852619956,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d7_lo": {
+     "value": 0.9811024563743336,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d7_hi": {
+     "value": 0.9811024563743336,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y7": {
+     "value": 0.0006,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    }
+   },
+   "expected_markers": [
+    "GBM s1_lo =",
+    "GBM s1_hi =",
+    "GBM d1_lo =",
+    "GBM d1_hi =",
+    "GBM y1 =",
+    "GBM s2_lo =",
+    "GBM s2_hi =",
+    "GBM d2_lo =",
+    "GBM d2_hi =",
+    "GBM y2 =",
+    "GBM s3_lo =",
+    "GBM s3_hi =",
+    "GBM d3_lo =",
+    "GBM d3_hi =",
+    "GBM y3 =",
+    "GBM s4_lo =",
+    "GBM s4_hi =",
+    "GBM d4_lo =",
+    "GBM d4_hi =",
+    "GBM y4 =",
+    "GBM s5_lo =",
+    "GBM s5_hi =",
+    "GBM d5_lo =",
+    "GBM d5_hi =",
+    "GBM y5 =",
+    "GBM s6_lo =",
+    "GBM s6_hi =",
+    "GBM d6_lo =",
+    "GBM d6_hi =",
+    "GBM y6 =",
+    "GBM s7_lo =",
+    "GBM s7_hi =",
+    "GBM d7_lo =",
+    "GBM d7_hi =",
+    "GBM y7 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "dg_trid_compression",
+   "path": "dg_trid_compression.dgibi",
+   "sha256": "1bd36e5564eab8f44be500d13663bb2a96a5d05a08f5f8120cc5faa7ae1bce52",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "dg_trid_compression"
+    }
+   },
+   "references": {
+    "s1_lo": {
+     "value": -6000000.0,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s1_hi": {
+     "value": -6000000.0,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d1_lo": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d1_hi": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y1": {
+     "value": 0.0001,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s2_lo": {
+     "value": -14447606.186913177,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s2_hi": {
+     "value": -14447606.186913177,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d2_lo": {
+     "value": 0.03682625420578822,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d2_hi": {
+     "value": 0.03682625420578822,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y2": {
+     "value": 0.00014142135623730954,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s3_lo": {
+     "value": -22852635.447852284,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s3_hi": {
+     "value": -22852635.447852284,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d3_lo": {
+     "value": 0.2382454850715905,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d3_hi": {
+     "value": 0.2382454850715905,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y3": {
+     "value": 0.00028284271247461907,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s4_lo": {
+     "value": -16181800.80332249,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s4_hi": {
+     "value": -16181800.80332249,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d4_lo": {
+     "value": 0.8651516599723126,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d4_hi": {
+     "value": 0.8651516599723126,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y4": {
+     "value": 0.0011313708498984763,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s5_lo": {
+     "value": -4045450.2008306226,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s5_hi": {
+     "value": -4045450.2008306226,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d5_lo": {
+     "value": 0.8651516599723126,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d5_hi": {
+     "value": 0.8651516599723126,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y5": {
+     "value": 0.0011313708498984763,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s6_lo": {
+     "value": -312773.8459912521,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s6_hi": {
+     "value": -312773.8459912521,
+     "unit": "Pa",
+     "formula": "simple tension: (1 - D(e)) E e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d6_lo": {
+     "value": 0.9988415783481805,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d6_hi": {
+     "value": 0.9988415783481805,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y6": {
+     "value": 0.0025455844122715715,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    }
+   },
+   "expected_markers": [
+    "GBM s1_lo =",
+    "GBM s1_hi =",
+    "GBM d1_lo =",
+    "GBM d1_hi =",
+    "GBM y1 =",
+    "GBM s2_lo =",
+    "GBM s2_hi =",
+    "GBM d2_lo =",
+    "GBM d2_hi =",
+    "GBM y2 =",
+    "GBM s3_lo =",
+    "GBM s3_hi =",
+    "GBM d3_lo =",
+    "GBM d3_hi =",
+    "GBM y3 =",
+    "GBM s4_lo =",
+    "GBM s4_hi =",
+    "GBM d4_lo =",
+    "GBM d4_hi =",
+    "GBM y4 =",
+    "GBM s5_lo =",
+    "GBM s5_hi =",
+    "GBM d5_lo =",
+    "GBM d5_hi =",
+    "GBM y5 =",
+    "GBM s6_lo =",
+    "GBM s6_hi =",
+    "GBM d6_lo =",
+    "GBM d6_hi =",
+    "GBM y6 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "dg_biaxial_tension",
+   "path": "dg_biaxial_tension.dgibi",
+   "sha256": "63dcd0ea12616be3dad3a22d9f0cf3cd1c0a6a2f01a4f6d6c288f03ca65097e3",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "dg_biaxial_tension"
+    }
+   },
+   "references": {
+    "s1_lo": {
+     "value": 2250000.0,
+     "unit": "Pa",
+     "formula": "Y = sqrt(2) e, s = (1 - D) E e / (1 - NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s1_hi": {
+     "value": 2250000.0,
+     "unit": "Pa",
+     "formula": "Y = sqrt(2) e, s = (1 - D) E e / (1 - NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d1_lo": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d1_hi": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y1": {
+     "value": 0.0001,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s2_lo": {
+     "value": 2019779.8528649944,
+     "unit": "Pa",
+     "formula": "Y = sqrt(2) e, s = (1 - D) E e / (1 - NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s2_hi": {
+     "value": 2019779.8528649944,
+     "unit": "Pa",
+     "formula": "Y = sqrt(2) e, s = (1 - D) E e / (1 - NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d2_lo": {
+     "value": 0.5511600326966679,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d2_hi": {
+     "value": 0.5511600326966679,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y2": {
+     "value": 0.00016970562748477142,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s3_lo": {
+     "value": 315677.49418178084,
+     "unit": "Pa",
+     "formula": "Y = sqrt(2) e, s = (1 - D) E e / (1 - NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s3_hi": {
+     "value": 315677.49418178084,
+     "unit": "Pa",
+     "formula": "Y = sqrt(2) e, s = (1 - D) E e / (1 - NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d3_lo": {
+     "value": 0.9789548337212146,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d3_hi": {
+     "value": 0.9789548337212146,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y3": {
+     "value": 0.000565685424949238,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s4_lo": {
+     "value": 157838.74709089042,
+     "unit": "Pa",
+     "formula": "Y = sqrt(2) e, s = (1 - D) E e / (1 - NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s4_hi": {
+     "value": 157838.74709089042,
+     "unit": "Pa",
+     "formula": "Y = sqrt(2) e, s = (1 - D) E e / (1 - NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d4_lo": {
+     "value": 0.9789548337212146,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d4_hi": {
+     "value": 0.9789548337212146,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y4": {
+     "value": 0.000565685424949238,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s5_lo": {
+     "value": 265278.89470198017,
+     "unit": "Pa",
+     "formula": "Y = sqrt(2) e, s = (1 - D) E e / (1 - NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s5_hi": {
+     "value": 265278.89470198017,
+     "unit": "Pa",
+     "formula": "Y = sqrt(2) e, s = (1 - D) E e / (1 - NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d5_lo": {
+     "value": 0.9911573701766007,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d5_hi": {
+     "value": 0.9911573701766007,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y5": {
+     "value": 0.001131370849898476,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    }
+   },
+   "expected_markers": [
+    "GBM s1_lo =",
+    "GBM s1_hi =",
+    "GBM d1_lo =",
+    "GBM d1_hi =",
+    "GBM y1 =",
+    "GBM s2_lo =",
+    "GBM s2_hi =",
+    "GBM d2_lo =",
+    "GBM d2_hi =",
+    "GBM y2 =",
+    "GBM s3_lo =",
+    "GBM s3_hi =",
+    "GBM d3_lo =",
+    "GBM d3_hi =",
+    "GBM y3 =",
+    "GBM s4_lo =",
+    "GBM s4_hi =",
+    "GBM d4_lo =",
+    "GBM d4_hi =",
+    "GBM y4 =",
+    "GBM s5_lo =",
+    "GBM s5_hi =",
+    "GBM d5_lo =",
+    "GBM d5_hi =",
+    "GBM y5 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "dg_biaxial_compression",
+   "path": "dg_biaxial_compression.dgibi",
+   "sha256": "75c00cebb0e4c88495891b084eca691f6fe16b07b2704b52cd95426083082ac3",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "dg_biaxial_compression"
+    }
+   },
+   "references": {
+    "s1_lo": {
+     "value": -16598641.242962258,
+     "unit": "Pa",
+     "formula": "Y = 2 NU e / (1 - NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s1_hi": {
+     "value": -16598641.242962258,
+     "unit": "Pa",
+     "formula": "Y = 2 NU e / (1 - NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d1_lo": {
+     "value": 0.26228261142389964,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d1_hi": {
+     "value": 0.26228261142389964,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y1": {
+     "value": 0.00030000000000000003,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s2_lo": {
+     "value": -18365489.823257882,
+     "unit": "Pa",
+     "formula": "Y = 2 NU e / (1 - NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s2_hi": {
+     "value": -18365489.823257882,
+     "unit": "Pa",
+     "formula": "Y = 2 NU e / (1 - NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d2_lo": {
+     "value": 0.5918780039276026,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d2_hi": {
+     "value": 0.5918780039276026,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y2": {
+     "value": 0.0006000000000000001,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s3_lo": {
+     "value": -2526738.934109812,
+     "unit": "Pa",
+     "formula": "Y = 2 NU e / (1 - NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s3_hi": {
+     "value": -2526738.934109812,
+     "unit": "Pa",
+     "formula": "Y = 2 NU e / (1 - NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d3_lo": {
+     "value": 0.9831550737726013,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d3_hi": {
+     "value": 0.9831550737726013,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y3": {
+     "value": 0.002,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s4_lo": {
+     "value": -1263369.467054906,
+     "unit": "Pa",
+     "formula": "Y = 2 NU e / (1 - NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s4_hi": {
+     "value": -1263369.467054906,
+     "unit": "Pa",
+     "formula": "Y = 2 NU e / (1 - NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d4_lo": {
+     "value": 0.9831550737726013,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d4_hi": {
+     "value": 0.9831550737726013,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y4": {
+     "value": 0.002,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s5_lo": {
+     "value": -7.5,
+     "unit": "Pa",
+     "formula": "Y = 2 NU e / (1 - NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s5_hi": {
+     "value": -7.5,
+     "unit": "Pa",
+     "formula": "Y = 2 NU e / (1 - NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d5_lo": {
+     "value": 0.999999975,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d5_hi": {
+     "value": 0.999999975,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y5": {
+     "value": 0.004,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    }
+   },
+   "expected_markers": [
+    "GBM s1_lo =",
+    "GBM s1_hi =",
+    "GBM d1_lo =",
+    "GBM d1_hi =",
+    "GBM y1 =",
+    "GBM s2_lo =",
+    "GBM s2_hi =",
+    "GBM d2_lo =",
+    "GBM d2_hi =",
+    "GBM y2 =",
+    "GBM s3_lo =",
+    "GBM s3_hi =",
+    "GBM d3_lo =",
+    "GBM d3_hi =",
+    "GBM y3 =",
+    "GBM s4_lo =",
+    "GBM s4_hi =",
+    "GBM d4_lo =",
+    "GBM d4_hi =",
+    "GBM y4 =",
+    "GBM s5_lo =",
+    "GBM s5_hi =",
+    "GBM d5_lo =",
+    "GBM d5_hi =",
+    "GBM y5 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "dg_mixed",
+   "path": "dg_mixed.dgibi",
+   "sha256": "bb6dcd5c0149b55fadf854fe843185e95b4670eb819885d47eadfa76bf05b2b1",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "dg_mixed"
+    }
+   },
+   "references": {
+    "s1_lo": {
+     "value": 1500000.0,
+     "unit": "Pa",
+     "formula": "Y = e, share of tension 1/(1+NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s1_hi": {
+     "value": 1500000.0,
+     "unit": "Pa",
+     "formula": "Y = e, share of tension 1/(1+NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d1_lo": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d1_hi": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y1": {
+     "value": 0.0001,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s2_lo": {
+     "value": 2471386.350891139,
+     "unit": "Pa",
+     "formula": "Y = e, share of tension 1/(1+NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s2_hi": {
+     "value": 2471386.350891139,
+     "unit": "Pa",
+     "formula": "Y = e, share of tension 1/(1+NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d2_lo": {
+     "value": 0.17620454970295363,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d2_hi": {
+     "value": 0.17620454970295363,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y2": {
+     "value": 0.00012,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s3_lo": {
+     "value": 1427551.1905427468,
+     "unit": "Pa",
+     "formula": "Y = e, share of tension 1/(1+NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s3_hi": {
+     "value": 1427551.1905427468,
+     "unit": "Pa",
+     "formula": "Y = e, share of tension 1/(1+NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d3_lo": {
+     "value": 0.8572448809457254,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d3_hi": {
+     "value": 0.8572448809457254,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y3": {
+     "value": 0.0004,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s4_lo": {
+     "value": 713775.5952713734,
+     "unit": "Pa",
+     "formula": "Y = e, share of tension 1/(1+NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s4_hi": {
+     "value": 713775.5952713734,
+     "unit": "Pa",
+     "formula": "Y = e, share of tension 1/(1+NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d4_lo": {
+     "value": 0.8572448809457254,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d4_hi": {
+     "value": 0.8572448809457254,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y4": {
+     "value": 0.0004,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s5_lo": {
+     "value": 1114760.8656291089,
+     "unit": "Pa",
+     "formula": "Y = e, share of tension 1/(1+NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s5_hi": {
+     "value": 1114760.8656291089,
+     "unit": "Pa",
+     "formula": "Y = e, share of tension 1/(1+NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d5_lo": {
+     "value": 0.9442619567185445,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d5_hi": {
+     "value": 0.9442619567185445,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y5": {
+     "value": 0.0008,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    }
+   },
+   "expected_markers": [
+    "GBM s1_lo =",
+    "GBM s1_hi =",
+    "GBM d1_lo =",
+    "GBM d1_hi =",
+    "GBM y1 =",
+    "GBM s2_lo =",
+    "GBM s2_hi =",
+    "GBM d2_lo =",
+    "GBM d2_hi =",
+    "GBM y2 =",
+    "GBM s3_lo =",
+    "GBM s3_hi =",
+    "GBM d3_lo =",
+    "GBM d3_hi =",
+    "GBM y3 =",
+    "GBM s4_lo =",
+    "GBM s4_hi =",
+    "GBM d4_lo =",
+    "GBM d4_hi =",
+    "GBM y4 =",
+    "GBM s5_lo =",
+    "GBM s5_hi =",
+    "GBM d5_lo =",
+    "GBM d5_hi =",
+    "GBM y5 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "dg_mixed_beta",
+   "path": "dg_mixed_beta.dgibi",
+   "sha256": "12fd32ae24cbfec8ef012e97fdb6aea5f9b3f34f24a25ec8a7fd0dcb7125abf7",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "dg_mixed_beta"
+    }
+   },
+   "references": {
+    "s1_lo": {
+     "value": 1500000.0,
+     "unit": "Pa",
+     "formula": "Y = e, share of tension 1/(1+NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s1_hi": {
+     "value": 1500000.0,
+     "unit": "Pa",
+     "formula": "Y = e, share of tension 1/(1+NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d1_lo": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d1_hi": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y1": {
+     "value": 0.0001,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s2_lo": {
+     "value": 2477762.061326515,
+     "unit": "Pa",
+     "formula": "Y = e, share of tension 1/(1+NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s2_hi": {
+     "value": 2477762.061326515,
+     "unit": "Pa",
+     "formula": "Y = e, share of tension 1/(1+NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d2_lo": {
+     "value": 0.17407931289116174,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d2_hi": {
+     "value": 0.17407931289116174,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y2": {
+     "value": 0.00012,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s3_lo": {
+     "value": 1580214.7830525292,
+     "unit": "Pa",
+     "formula": "Y = e, share of tension 1/(1+NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s3_hi": {
+     "value": 1580214.7830525292,
+     "unit": "Pa",
+     "formula": "Y = e, share of tension 1/(1+NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d3_lo": {
+     "value": 0.8419785216947471,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d3_hi": {
+     "value": 0.8419785216947471,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y3": {
+     "value": 0.0004,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s4_lo": {
+     "value": 790107.3915262646,
+     "unit": "Pa",
+     "formula": "Y = e, share of tension 1/(1+NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s4_hi": {
+     "value": 790107.3915262646,
+     "unit": "Pa",
+     "formula": "Y = e, share of tension 1/(1+NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d4_lo": {
+     "value": 0.8419785216947471,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d4_hi": {
+     "value": 0.8419785216947471,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y4": {
+     "value": 0.0004,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s5_lo": {
+     "value": 1541500.1384360413,
+     "unit": "Pa",
+     "formula": "Y = e, share of tension 1/(1+NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s5_hi": {
+     "value": 1541500.1384360413,
+     "unit": "Pa",
+     "formula": "Y = e, share of tension 1/(1+NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d5_lo": {
+     "value": 0.922924993078198,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d5_hi": {
+     "value": 0.922924993078198,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y5": {
+     "value": 0.0008,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    }
+   },
+   "expected_markers": [
+    "GBM s1_lo =",
+    "GBM s1_hi =",
+    "GBM d1_lo =",
+    "GBM d1_hi =",
+    "GBM y1 =",
+    "GBM s2_lo =",
+    "GBM s2_hi =",
+    "GBM d2_lo =",
+    "GBM d2_hi =",
+    "GBM y2 =",
+    "GBM s3_lo =",
+    "GBM s3_hi =",
+    "GBM d3_lo =",
+    "GBM d3_hi =",
+    "GBM y3 =",
+    "GBM s4_lo =",
+    "GBM s4_hi =",
+    "GBM d4_lo =",
+    "GBM d4_hi =",
+    "GBM y4 =",
+    "GBM s5_lo =",
+    "GBM s5_hi =",
+    "GBM d5_lo =",
+    "GBM d5_hi =",
+    "GBM y5 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "dg_confined",
+   "path": "dg_confined.dgibi",
+   "sha256": "93eb6fe13465d68494f29a4e656ba2482ad078307e6204382b3dc5826c934934",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "dg_confined"
+    }
+   },
+   "references": {
+    "s1_lo": {
+     "value": 2000000.0000000002,
+     "unit": "Pa",
+     "formula": "Y = e, s = (1 - D) C11 e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s1_hi": {
+     "value": 2000000.0000000002,
+     "unit": "Pa",
+     "formula": "Y = e, s = (1 - D) C11 e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d1_lo": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d1_hi": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y1": {
+     "value": 0.0001,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s2_lo": {
+     "value": 3165193.6331729265,
+     "unit": "Pa",
+     "formula": "Y = e, s = (1 - D) C11 e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s2_hi": {
+     "value": 3165193.6331729265,
+     "unit": "Pa",
+     "formula": "Y = e, s = (1 - D) C11 e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d2_lo": {
+     "value": 0.2087015917067685,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d2_hi": {
+     "value": 0.2087015917067685,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y2": {
+     "value": 0.00012,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s3_lo": {
+     "value": 661218.0027008445,
+     "unit": "Pa",
+     "formula": "Y = e, s = (1 - D) C11 e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s3_hi": {
+     "value": 661218.0027008445,
+     "unit": "Pa",
+     "formula": "Y = e, s = (1 - D) C11 e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d3_lo": {
+     "value": 0.9504086497974367,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d3_hi": {
+     "value": 0.9504086497974367,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y3": {
+     "value": 0.0004,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s4_lo": {
+     "value": 330609.0013504223,
+     "unit": "Pa",
+     "formula": "Y = e, s = (1 - D) C11 e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s4_hi": {
+     "value": 330609.0013504223,
+     "unit": "Pa",
+     "formula": "Y = e, s = (1 - D) C11 e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d4_lo": {
+     "value": 0.9504086497974367,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d4_hi": {
+     "value": 0.9504086497974367,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y4": {
+     "value": 0.0004,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s5_lo": {
+     "value": 338730.1491136264,
+     "unit": "Pa",
+     "formula": "Y = e, s = (1 - D) C11 e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s5_hi": {
+     "value": 338730.1491136264,
+     "unit": "Pa",
+     "formula": "Y = e, s = (1 - D) C11 e",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d5_lo": {
+     "value": 0.987297619408239,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d5_hi": {
+     "value": 0.987297619408239,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y5": {
+     "value": 0.0008,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    }
+   },
+   "expected_markers": [
+    "GBM s1_lo =",
+    "GBM s1_hi =",
+    "GBM d1_lo =",
+    "GBM d1_hi =",
+    "GBM y1 =",
+    "GBM s2_lo =",
+    "GBM s2_hi =",
+    "GBM d2_lo =",
+    "GBM d2_hi =",
+    "GBM y2 =",
+    "GBM s3_lo =",
+    "GBM s3_hi =",
+    "GBM d3_lo =",
+    "GBM d3_hi =",
+    "GBM y3 =",
+    "GBM s4_lo =",
+    "GBM s4_hi =",
+    "GBM d4_lo =",
+    "GBM d4_hi =",
+    "GBM y4 =",
+    "GBM s5_lo =",
+    "GBM s5_hi =",
+    "GBM d5_lo =",
+    "GBM d5_hi =",
+    "GBM y5 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "dg_shear",
+   "path": "dg_shear.dgibi",
+   "sha256": "23e5dd8d12b36c0e6e2baf4f717298b51444fb7895b68dd107ba0164f1a3cf94",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "dg_shear"
+    }
+   },
+   "references": {
+    "s1_lo": {
+     "value": 2000000.0,
+     "unit": "Pa",
+     "formula": "SMXY = (1 - D) 2 G g, share of tension 1/(1+NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s1_hi": {
+     "value": 2000000.0,
+     "unit": "Pa",
+     "formula": "SMXY = (1 - D) 2 G g, share of tension 1/(1+NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d1_lo": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d1_hi": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y1": {
+     "value": 0.0001,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s2_lo": {
+     "value": 2073209.0477487396,
+     "unit": "Pa",
+     "formula": "SMXY = (1 - D) 2 G g, share of tension 1/(1+NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s2_hi": {
+     "value": 2073209.0477487396,
+     "unit": "Pa",
+     "formula": "SMXY = (1 - D) 2 G g, share of tension 1/(1+NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d2_lo": {
+     "value": 0.5853581904502521,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d2_hi": {
+     "value": 0.5853581904502521,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y2": {
+     "value": 0.0002,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s3_lo": {
+     "value": 1036604.5238743698,
+     "unit": "Pa",
+     "formula": "SMXY = (1 - D) 2 G g, share of tension 1/(1+NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s3_hi": {
+     "value": 1036604.5238743698,
+     "unit": "Pa",
+     "formula": "SMXY = (1 - D) 2 G g, share of tension 1/(1+NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d3_lo": {
+     "value": 0.5853581904502521,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d3_hi": {
+     "value": 0.5853581904502521,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y3": {
+     "value": 0.0002,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s4_lo": {
+     "value": 1256524.2855018233,
+     "unit": "Pa",
+     "formula": "SMXY = (1 - D) 2 G g, share of tension 1/(1+NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s4_hi": {
+     "value": 1256524.2855018233,
+     "unit": "Pa",
+     "formula": "SMXY = (1 - D) 2 G g, share of tension 1/(1+NU)",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d4_lo": {
+     "value": 0.9162317142998785,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d4_hi": {
+     "value": 0.9162317142998785,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y4": {
+     "value": 0.0006,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    }
+   },
+   "expected_markers": [
+    "GBM s1_lo =",
+    "GBM s1_hi =",
+    "GBM d1_lo =",
+    "GBM d1_hi =",
+    "GBM y1 =",
+    "GBM s2_lo =",
+    "GBM s2_hi =",
+    "GBM d2_lo =",
+    "GBM d2_hi =",
+    "GBM y2 =",
+    "GBM s3_lo =",
+    "GBM s3_hi =",
+    "GBM d3_lo =",
+    "GBM d3_hi =",
+    "GBM y3 =",
+    "GBM s4_lo =",
+    "GBM s4_hi =",
+    "GBM d4_lo =",
+    "GBM d4_hi =",
+    "GBM y4 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "dg_localised",
+   "path": "dg_localised.dgibi",
+   "sha256": "c341d19b95cb611c638bac2cad58e8331ea336064fecbbba7d394c71128c1c51",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "dg_localised"
+    }
+   },
+   "references": {
+    "n1_lo": {
+     "value": 24000.0,
+     "unit": "N",
+     "formula": "one force along the bar",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "n1_hi": {
+     "value": 24000.0,
+     "unit": "N",
+     "formula": "one force along the bar",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "u1": {
+     "value": 8e-05,
+     "unit": "m",
+     "formula": "strain of the weak half",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "d1": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "weak half",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "o1": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "sound half",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "n2_lo": {
+     "value": 25226.871261808075,
+     "unit": "N",
+     "formula": "one force along the bar",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "n2_hi": {
+     "value": 25226.871261808075,
+     "unit": "N",
+     "formula": "one force along the bar",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "u2": {
+     "value": 0.00015,
+     "unit": "m",
+     "formula": "strain of the weak half",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "d2": {
+     "value": 0.4394028608487094,
+     "unit": "1",
+     "formula": "weak half",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "o2": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "sound half",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "n3_lo": {
+     "value": 10348.154216442412,
+     "unit": "N",
+     "formula": "one force along the bar",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "n3_hi": {
+     "value": 10348.154216442412,
+     "unit": "N",
+     "formula": "one force along the bar",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "u3": {
+     "value": 0.0003,
+     "unit": "m",
+     "formula": "strain of the weak half",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "d3": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "weak half",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "o3": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "sound half",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "n4_lo": {
+     "value": 3005.50786592102,
+     "unit": "N",
+     "formula": "one force along the bar",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "n4_hi": {
+     "value": 3005.50786592102,
+     "unit": "N",
+     "formula": "one force along the bar",
+     "rtol": 1e-08,
+     "atol": 0.00030000000000000003
+    },
+    "u4": {
+     "value": 0.001,
+     "unit": "m",
+     "formula": "strain of the weak half",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "d4": {
+     "value": 0.9899816404469299,
+     "unit": "1",
+     "formula": "weak half",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "o4": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "sound half",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    }
+   },
+   "expected_markers": [
+    "GBM n1_lo =",
+    "GBM n1_hi =",
+    "GBM u1 =",
+    "GBM d1 =",
+    "GBM o1 =",
+    "GBM n2_lo =",
+    "GBM n2_hi =",
+    "GBM u2 =",
+    "GBM d2 =",
+    "GBM o2 =",
+    "GBM n3_lo =",
+    "GBM n3_hi =",
+    "GBM u3 =",
+    "GBM d3 =",
+    "GBM o3 =",
+    "GBM n4_lo =",
+    "GBM n4_hi =",
+    "GBM u4 =",
+    "GBM d4 =",
+    "GBM o4 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "dg_cooled",
+   "path": "dg_cooled.dgibi",
+   "sha256": "a3c319f906b26a760c549d74267a70b7c953db1cac5bbaf3407db42279815161",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "dg_cooled"
+    }
+   },
+   "references": {
+    "s1_lo": {
+     "value": 1500000.0,
+     "unit": "Pa",
+     "formula": "simple tension under -ALPH dT",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s1_hi": {
+     "value": 1500000.0,
+     "unit": "Pa",
+     "formula": "simple tension under -ALPH dT",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d1_lo": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d1_hi": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y1": {
+     "value": 0.0001,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s2_lo": {
+     "value": 3000000.0,
+     "unit": "Pa",
+     "formula": "simple tension under -ALPH dT",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s2_hi": {
+     "value": 3000000.0,
+     "unit": "Pa",
+     "formula": "simple tension under -ALPH dT",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d2_lo": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d2_hi": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y2": {
+     "value": 0.0001,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s3_lo": {
+     "value": 1034815.4216442412,
+     "unit": "Pa",
+     "formula": "simple tension under -ALPH dT",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s3_hi": {
+     "value": 1034815.4216442412,
+     "unit": "Pa",
+     "formula": "simple tension under -ALPH dT",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d3_lo": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d3_hi": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y3": {
+     "value": 0.00030000000000000003,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s4_lo": {
+     "value": 344938.47388141375,
+     "unit": "Pa",
+     "formula": "simple tension under -ALPH dT",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s4_hi": {
+     "value": 344938.47388141375,
+     "unit": "Pa",
+     "formula": "simple tension under -ALPH dT",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d4_lo": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d4_hi": {
+     "value": 0.8850205087061954,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y4": {
+     "value": 0.00030000000000000003,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    }
+   },
+   "expected_markers": [
+    "GBM s1_lo =",
+    "GBM s1_hi =",
+    "GBM d1_lo =",
+    "GBM d1_hi =",
+    "GBM y1 =",
+    "GBM s2_lo =",
+    "GBM s2_hi =",
+    "GBM d2_lo =",
+    "GBM d2_hi =",
+    "GBM y2 =",
+    "GBM s3_lo =",
+    "GBM s3_hi =",
+    "GBM d3_lo =",
+    "GBM d3_hi =",
+    "GBM y3 =",
+    "GBM s4_lo =",
+    "GBM s4_hi =",
+    "GBM d4_lo =",
+    "GBM d4_hi =",
+    "GBM y4 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "dg_force_before_peak",
+   "path": "dg_force_before_peak.dgibi",
+   "sha256": "a7f0eddbf9bc78bba88273e87fff823a9ea81bf50c541ea0f476f68327bd5d04",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "dg_force_before_peak"
+    }
+   },
+   "references": {
+    "u": {
+     "value": 0.00028051412964324323,
+     "unit": "m",
+     "formula": "rising branch: s(e) = F / SECT",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "d": {
+     "value": 0.19279115847141903,
+     "unit": "1",
+     "formula": "D(e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    }
+   },
+   "expected_markers": [
+    "GBM u =",
+    "GBM d =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "dg_force_one_step",
+   "path": "dg_force_one_step.dgibi",
+   "sha256": "c514cbd41ebf394d54c8ab3a31e6a46f55dc1431ab9b84ea8c2d4c65ff6ce9d2",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "dg_force_one_step"
+    }
+   },
+   "references": {
+    "u": {
+     "value": 0.00028051412964324323,
+     "unit": "m",
+     "formula": "rising branch: s(e) = F / SECT",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "d": {
+     "value": 0.19279115847141903,
+     "unit": "1",
+     "formula": "D(e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    }
+   },
+   "expected_markers": [
+    "GBM u =",
+    "GBM d =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "dg_large_stretch",
+   "path": "dg_large_stretch.dgibi",
+   "sha256": "4b00514e9c7c12997348849be4953ce90792ab67075f1909004ec28b8728c494",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "dg_large_stretch"
+    }
+   },
+   "references": {
+    "s1_lo": {
+     "value": 1500074.9981250935,
+     "unit": "Pa",
+     "formula": "sqrt(1 + 2 KTR0) times the stress of small strains",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s1_hi": {
+     "value": 1500074.9981250935,
+     "unit": "Pa",
+     "formula": "sqrt(1 + 2 KTR0) times the stress of small strains",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d1_lo": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d1_hi": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y1": {
+     "value": 0.0001,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s2_lo": {
+     "value": 3000299.9850014993,
+     "unit": "Pa",
+     "formula": "sqrt(1 + 2 KTR0) times the stress of small strains",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s2_hi": {
+     "value": 3000299.9850014993,
+     "unit": "Pa",
+     "formula": "sqrt(1 + 2 KTR0) times the stress of small strains",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d2_lo": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d2_hi": {
+     "value": 0.0,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y2": {
+     "value": 0.0001,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s3_lo": {
+     "value": 2522939.3822812513,
+     "unit": "Pa",
+     "formula": "sqrt(1 + 2 KTR0) times the stress of small strains",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s3_hi": {
+     "value": 2522939.3822812513,
+     "unit": "Pa",
+     "formula": "sqrt(1 + 2 KTR0) times the stress of small strains",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d3_lo": {
+     "value": 0.439430882999593,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d3_hi": {
+     "value": 0.439430882999593,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y3": {
+     "value": 0.00015,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s4_lo": {
+     "value": 300580.84016815753,
+     "unit": "Pa",
+     "formula": "sqrt(1 + 2 KTR0) times the stress of small strains",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s4_hi": {
+     "value": 300580.84016815753,
+     "unit": "Pa",
+     "formula": "sqrt(1 + 2 KTR0) times the stress of small strains",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d4_lo": {
+     "value": 0.989990643018363,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d4_hi": {
+     "value": 0.989990643018363,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y4": {
+     "value": 0.001,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s5_lo": {
+     "value": 300029.998500117,
+     "unit": "Pa",
+     "formula": "sqrt(1 + 2 KTR0) times the stress of small strains",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s5_hi": {
+     "value": 300029.998500117,
+     "unit": "Pa",
+     "formula": "sqrt(1 + 2 KTR0) times the stress of small strains",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d5_lo": {
+     "value": 0.9999087037788296,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d5_hi": {
+     "value": 0.9999087037788296,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y5": {
+     "value": 0.1,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    },
+    "s6_lo": {
+     "value": 300029.9985087775,
+     "unit": "Pa",
+     "formula": "sqrt(1 + 2 KTR0) times the stress of small strains",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "s6_hi": {
+     "value": 300029.9985087775,
+     "unit": "Pa",
+     "formula": "sqrt(1 + 2 KTR0) times the stress of small strains",
+     "rtol": 1e-08,
+     "atol": 0.030000000000000002
+    },
+    "d6_lo": {
+     "value": 0.999999781760289,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "d6_hi": {
+     "value": 0.999999781760289,
+     "unit": "1",
+     "formula": "1 - s / (C e)",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "y6": {
+     "value": 10.0,
+     "unit": "1",
+     "formula": "max(KTR0, largest equivalent strain)",
+     "rtol": 1e-08,
+     "atol": 1e-12
+    }
+   },
+   "expected_markers": [
+    "GBM s1_lo =",
+    "GBM s1_hi =",
+    "GBM d1_lo =",
+    "GBM d1_hi =",
+    "GBM y1 =",
+    "GBM s2_lo =",
+    "GBM s2_hi =",
+    "GBM d2_lo =",
+    "GBM d2_hi =",
+    "GBM y2 =",
+    "GBM s3_lo =",
+    "GBM s3_hi =",
+    "GBM d3_lo =",
+    "GBM d3_hi =",
+    "GBM y3 =",
+    "GBM s4_lo =",
+    "GBM s4_hi =",
+    "GBM d4_lo =",
+    "GBM d4_hi =",
+    "GBM y4 =",
+    "GBM s5_lo =",
+    "GBM s5_hi =",
+    "GBM d5_lo =",
+    "GBM d5_hi =",
+    "GBM y5 =",
+    "GBM s6_lo =",
+    "GBM s6_hi =",
+    "GBM d6_lo =",
+    "GBM d6_hi =",
+    "GBM y6 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "fl_turned_over",
+   "path": "fl_turned_over.dgibi",
+   "sha256": "d7cd796f059d97997cf5e4c2e62bc07555bbb0cd9c857d45cb7c338e78912c9b",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "fl_turned_over"
+    }
+   },
+   "references": {
+    "px1": {
+     "value": -50000.0,
+     "unit": "N",
+     "formula": "less the force turned about Z",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "py1": {
+     "value": -29999.999999999996,
+     "unit": "N",
+     "formula": "less the force turned about Z",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "pz1": {
+     "value": -100000.0,
+     "unit": "N",
+     "formula": "less the force turned about Z",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "px2": {
+     "value": 29122.810532827567,
+     "unit": "N",
+     "formula": "less the force turned about Z",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "py2": {
+     "value": -50515.95695093807,
+     "unit": "N",
+     "formula": "less the force turned about Z",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "pz2": {
+     "value": -100000.0,
+     "unit": "N",
+     "formula": "less the force turned about Z",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "px3": {
+     "value": 29999.999127335363,
+     "unit": "N",
+     "formula": "less the force turned about Z",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "py3": {
+     "value": -50000.00052359878,
+     "unit": "N",
+     "formula": "less the force turned about Z",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "pz3": {
+     "value": -100000.0,
+     "unit": "N",
+     "formula": "less the force turned about Z",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "px4": {
+     "value": 30000.0,
+     "unit": "N",
+     "formula": "less the force turned about Z",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "py4": {
+     "value": -50000.0,
+     "unit": "N",
+     "formula": "less the force turned about Z",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "pz4": {
+     "value": -100000.0,
+     "unit": "N",
+     "formula": "less the force turned about Z",
+     "rtol": 1e-08,
+     "atol": 0.001
+    }
+   },
+   "expected_markers": [
+    "GBM px1 =",
+    "GBM py1 =",
+    "GBM pz1 =",
+    "GBM px2 =",
+    "GBM py2 =",
+    "GBM pz2 =",
+    "GBM px3 =",
+    "GBM py3 =",
+    "GBM pz3 =",
+    "GBM px4 =",
+    "GBM py4 =",
+    "GBM pz4 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "fl_block_plandefo_qua4",
+   "path": "fl_block_plandefo_qua4.dgibi",
+   "sha256": "d52fb8b8c77e3835dcb3103bbe9bbf05b99923ea890aa94c96620685d9bc86d1",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "fl_block_plandefo_qua4"
+    }
+   },
+   "references": {
+    "ux": {
+     "value": -0.11005618154852037,
+     "unit": "m",
+     "formula": "stretch less one; p on the deformed faces: s = -p",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "uy": {
+     "value": -0.11005618154852037,
+     "unit": "m",
+     "formula": "stretch less one; p on the deformed faces: s = -p",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "s_lo": {
+     "value": -200000.0,
+     "unit": "Pa",
+     "formula": "Cauchy stress",
+     "rtol": 1e-08,
+     "atol": 0.002
+    },
+    "s_hi": {
+     "value": -200000.0,
+     "unit": "Pa",
+     "formula": "Cauchy stress",
+     "rtol": 1e-08,
+     "atol": 0.002
+    }
+   },
+   "expected_markers": [
+    "GBM ux =",
+    "GBM uy =",
+    "GBM s_lo =",
+    "GBM s_hi =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "dd_block_plandefo_qua4",
+   "path": "dd_block_plandefo_qua4.dgibi",
+   "sha256": "095152fc90cc619a02d5d82bbff386dcd73b28bd2b7cdea6d8d175b75eb84594",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "dd_block_plandefo_qua4"
+    }
+   },
+   "references": {
+    "ux": {
+     "value": -0.1272633722577461,
+     "unit": "m",
+     "formula": "stretch less one; p on the initial faces: a S = -p",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "uy": {
+     "value": -0.1272633722577461,
+     "unit": "m",
+     "formula": "stretch less one; p on the initial faces: a S = -p",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "s_lo": {
+     "value": -229164.21018949852,
+     "unit": "Pa",
+     "formula": "Cauchy stress",
+     "rtol": 1e-08,
+     "atol": 0.002
+    },
+    "s_hi": {
+     "value": -229164.21018949852,
+     "unit": "Pa",
+     "formula": "Cauchy stress",
+     "rtol": 1e-08,
+     "atol": 0.002
+    }
+   },
+   "expected_markers": [
+    "GBM ux =",
+    "GBM uy =",
+    "GBM s_lo =",
+    "GBM s_hi =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "fl_block_plandefo_qua8",
+   "path": "fl_block_plandefo_qua8.dgibi",
+   "sha256": "2fc39c326a1d474abfdaa09bdbdc13f75186b90bbbe1de3b2a1425917bfa59a8",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "fl_block_plandefo_qua8"
+    }
+   },
+   "references": {
+    "ux": {
+     "value": -0.11005618154852037,
+     "unit": "m",
+     "formula": "stretch less one; p on the deformed faces: s = -p",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "uy": {
+     "value": -0.11005618154852037,
+     "unit": "m",
+     "formula": "stretch less one; p on the deformed faces: s = -p",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "s_lo": {
+     "value": -200000.0,
+     "unit": "Pa",
+     "formula": "Cauchy stress",
+     "rtol": 1e-08,
+     "atol": 0.002
+    },
+    "s_hi": {
+     "value": -200000.0,
+     "unit": "Pa",
+     "formula": "Cauchy stress",
+     "rtol": 1e-08,
+     "atol": 0.002
+    }
+   },
+   "expected_markers": [
+    "GBM ux =",
+    "GBM uy =",
+    "GBM s_lo =",
+    "GBM s_hi =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "dd_block_plandefo_qua8",
+   "path": "dd_block_plandefo_qua8.dgibi",
+   "sha256": "fc83c35ac30498f310e9fda52a6920f504db46a0524ecdc6fd6769b5332f168e",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "dd_block_plandefo_qua8"
+    }
+   },
+   "references": {
+    "ux": {
+     "value": -0.1272633722577461,
+     "unit": "m",
+     "formula": "stretch less one; p on the initial faces: a S = -p",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "uy": {
+     "value": -0.1272633722577461,
+     "unit": "m",
+     "formula": "stretch less one; p on the initial faces: a S = -p",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "s_lo": {
+     "value": -229164.21018949852,
+     "unit": "Pa",
+     "formula": "Cauchy stress",
+     "rtol": 1e-08,
+     "atol": 0.002
+    },
+    "s_hi": {
+     "value": -229164.21018949852,
+     "unit": "Pa",
+     "formula": "Cauchy stress",
+     "rtol": 1e-08,
+     "atol": 0.002
+    }
+   },
+   "expected_markers": [
+    "GBM ux =",
+    "GBM uy =",
+    "GBM s_lo =",
+    "GBM s_hi =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "fl_block_trid_cub8",
+   "path": "fl_block_trid_cub8.dgibi",
+   "sha256": "229587828cfece6c584033bec468a911e3eb84baa947dd4d54e30153b2526174",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "fl_block_trid_cub8"
+    }
+   },
+   "references": {
+    "ux": {
+     "value": -0.07680510368124371,
+     "unit": "m",
+     "formula": "stretch less one; p on the deformed faces: s = -p",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "uy": {
+     "value": -0.07680510368124371,
+     "unit": "m",
+     "formula": "stretch less one; p on the deformed faces: s = -p",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "s_lo": {
+     "value": -200000.0,
+     "unit": "Pa",
+     "formula": "Cauchy stress",
+     "rtol": 1e-08,
+     "atol": 0.002
+    },
+    "s_hi": {
+     "value": -200000.0,
+     "unit": "Pa",
+     "formula": "Cauchy stress",
+     "rtol": 1e-08,
+     "atol": 0.002
+    }
+   },
+   "expected_markers": [
+    "GBM ux =",
+    "GBM uy =",
+    "GBM s_lo =",
+    "GBM s_hi =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "dd_block_trid_cub8",
+   "path": "dd_block_trid_cub8.dgibi",
+   "sha256": "9ea5bbbac518c777db02d2eb1fcbd3375eddaa4ac6a8bcdb2afc75c73c500285",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "dd_block_trid_cub8"
+    }
+   },
+   "references": {
+    "ux": {
+     "value": -0.09241657932588976,
+     "unit": "m",
+     "formula": "stretch less one; p on the initial faces: a S = -p",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "uy": {
+     "value": -0.09241657932588976,
+     "unit": "m",
+     "formula": "stretch less one; p on the initial faces: a S = -p",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "s_lo": {
+     "value": -242804.58757518322,
+     "unit": "Pa",
+     "formula": "Cauchy stress",
+     "rtol": 1e-08,
+     "atol": 0.002
+    },
+    "s_hi": {
+     "value": -242804.58757518322,
+     "unit": "Pa",
+     "formula": "Cauchy stress",
+     "rtol": 1e-08,
+     "atol": 0.002
+    }
+   },
+   "expected_markers": [
+    "GBM ux =",
+    "GBM uy =",
+    "GBM s_lo =",
+    "GBM s_hi =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "fl_block_axis_qua4",
+   "path": "fl_block_axis_qua4.dgibi",
+   "sha256": "951774fc03271896a5bd2c51e4e7d5f7f311eb5bdcaecccb1e4acfe807efa71c",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "fl_block_axis_qua4"
+    }
+   },
+   "references": {
+    "ur": {
+     "value": -0.07680510368124371,
+     "unit": "m",
+     "formula": "stretch less one; p on the deformed faces: s = -p",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "uz": {
+     "value": -0.07680510368124371,
+     "unit": "m",
+     "formula": "stretch less one; p on the deformed faces: s = -p",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "s_lo": {
+     "value": -200000.0,
+     "unit": "Pa",
+     "formula": "Cauchy stress",
+     "rtol": 1e-08,
+     "atol": 0.002
+    },
+    "s_hi": {
+     "value": -200000.0,
+     "unit": "Pa",
+     "formula": "Cauchy stress",
+     "rtol": 1e-08,
+     "atol": 0.002
+    }
+   },
+   "expected_markers": [
+    "GBM ur =",
+    "GBM uz =",
+    "GBM s_lo =",
+    "GBM s_hi =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "dd_block_axis_qua4",
+   "path": "dd_block_axis_qua4.dgibi",
+   "sha256": "c2496d84e619755cb4534b676500d69cba203c80a939ffeaeffc7b5c27c2ce68",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "dd_block_axis_qua4"
+    }
+   },
+   "references": {
+    "ur": {
+     "value": -0.09241657932588976,
+     "unit": "m",
+     "formula": "stretch less one; p on the initial faces: a S = -p",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "uz": {
+     "value": -0.09241657932588976,
+     "unit": "m",
+     "formula": "stretch less one; p on the initial faces: a S = -p",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "s_lo": {
+     "value": -242804.58757518322,
+     "unit": "Pa",
+     "formula": "Cauchy stress",
+     "rtol": 1e-08,
+     "atol": 0.002
+    },
+    "s_hi": {
+     "value": -242804.58757518322,
+     "unit": "Pa",
+     "formula": "Cauchy stress",
+     "rtol": 1e-08,
+     "atol": 0.002
+    }
+   },
+   "expected_markers": [
+    "GBM ur =",
+    "GBM uz =",
+    "GBM s_lo =",
+    "GBM s_hi =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "fl_hinged_2d",
+   "path": "fl_hinged_2d.dgibi",
+   "sha256": "045a919b403bd7cefb577f048d72ed1ccecacfb621086398096f11f1abe9ad15",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "fl_hinged_2d"
+    }
+   },
+   "references": {
+    "ux3": {
+     "value": -0.05773498969831259,
+     "unit": "m",
+     "formula": "s cos(t) - 1",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "n3": {
+     "value": 100000.0,
+     "unit": "N",
+     "formula": "F",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "rx3": {
+     "value": -86602.54037844387,
+     "unit": "N",
+     "formula": "-N cos(t)",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "ry3": {
+     "value": -49999.99999999999,
+     "unit": "N",
+     "formula": "-N sin(t)",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "py3": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "0",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "ux6": {
+     "value": -0.4559830426543552,
+     "unit": "m",
+     "formula": "s cos(t) - 1",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "n6": {
+     "value": 100000.0,
+     "unit": "N",
+     "formula": "F",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "rx6": {
+     "value": -50000.000000000015,
+     "unit": "N",
+     "formula": "-N cos(t)",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "ry6": {
+     "value": -86602.54037844385,
+     "unit": "N",
+     "formula": "-N sin(t)",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "py6": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "0",
+     "rtol": 1e-08,
+     "atol": 0.001
+    }
+   },
+   "expected_markers": [
+    "GBM ux3 =",
+    "GBM n3 =",
+    "GBM rx3 =",
+    "GBM ry3 =",
+    "GBM py3 =",
+    "GBM ux6 =",
+    "GBM n6 =",
+    "GBM rx6 =",
+    "GBM ry6 =",
+    "GBM py6 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "fl_hinged_3d",
+   "path": "fl_hinged_3d.dgibi",
+   "sha256": "244c2b59cbf9b53dd96eafc202b3160d144f8cf6833f3d0290ac8ec7270896dd",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "fl_hinged_3d"
+    }
+   },
+   "references": {
+    "ux3": {
+     "value": -0.05773498969831259,
+     "unit": "m",
+     "formula": "s cos(t) - 1",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "n3": {
+     "value": 100000.0,
+     "unit": "N",
+     "formula": "F",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "rx3": {
+     "value": -86602.54037844387,
+     "unit": "N",
+     "formula": "-N cos(t)",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "ry3": {
+     "value": -29999.999999999993,
+     "unit": "N",
+     "formula": "-N sin(t)",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "py3": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "0",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "rz3": {
+     "value": -40000.0,
+     "unit": "N",
+     "formula": "-N sin(t)",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "pz3": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "0",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "ux6": {
+     "value": -0.4559830426543552,
+     "unit": "m",
+     "formula": "s cos(t) - 1",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "n6": {
+     "value": 100000.0,
+     "unit": "N",
+     "formula": "F",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "rx6": {
+     "value": -50000.000000000015,
+     "unit": "N",
+     "formula": "-N cos(t)",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "ry6": {
+     "value": -51961.52422706631,
+     "unit": "N",
+     "formula": "-N sin(t)",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "py6": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "0",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "rz6": {
+     "value": -69282.03230275509,
+     "unit": "N",
+     "formula": "-N sin(t)",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "pz6": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "0",
+     "rtol": 1e-08,
+     "atol": 0.001
+    }
+   },
+   "expected_markers": [
+    "GBM ux3 =",
+    "GBM n3 =",
+    "GBM rx3 =",
+    "GBM ry3 =",
+    "GBM py3 =",
+    "GBM rz3 =",
+    "GBM pz3 =",
+    "GBM ux6 =",
+    "GBM n6 =",
+    "GBM rx6 =",
+    "GBM ry6 =",
+    "GBM py6 =",
+    "GBM rz6 =",
+    "GBM pz6 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "fl_truss",
+   "path": "fl_truss.dgibi",
+   "sha256": "7969831318547672afe1a050e848ea870e87c0493844f06a80b996505ad79d55",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "fl_truss"
+    }
+   },
+   "references": {
+    "ux": {
+     "value": 0.15,
+     "unit": "m",
+     "formula": "chosen state",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "ox": {
+     "value": -277437.49999999994,
+     "unit": "N",
+     "formula": "force of O P",
+     "rtol": 1e-08,
+     "atol": 0.008592652839053836
+    },
+    "qx": {
+     "value": -73687.49999999997,
+     "unit": "N",
+     "formula": "force of Q P",
+     "rtol": 1e-08,
+     "atol": 0.008592652839053836
+    },
+    "uy": {
+     "value": 0.4,
+     "unit": "m",
+     "formula": "chosen state",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "oy": {
+     "value": -96500.0,
+     "unit": "N",
+     "formula": "force of O P",
+     "rtol": 1e-08,
+     "atol": 0.008592652839053836
+    },
+    "qy": {
+     "value": -687749.9999999998,
+     "unit": "N",
+     "formula": "force of Q P",
+     "rtol": 1e-08,
+     "atol": 0.008592652839053836
+    }
+   },
+   "expected_markers": [
+    "GBM ux =",
+    "GBM ox =",
+    "GBM qx =",
+    "GBM uy =",
+    "GBM oy =",
+    "GBM qy =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "fl_elastica",
+   "path": "fl_elastica.dgibi",
+   "sha256": "bbd35bf21ba0639c0c6565fa9be22df5668aad84392f7598a5446a03fc84a33e",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "fl_elastica"
+    }
+   },
+   "references": {
+    "ux": {
+     "value": -6.572542137765504,
+     "unit": "m",
+     "formula": "elastica, F L2 / (E I) = 4.0",
+     "rtol": 0.005,
+     "atol": 0.05
+    },
+    "uy": {
+     "value": 7.861684256498188,
+     "unit": "m",
+     "formula": "elastica, F L2 / (E I) = 4.0",
+     "rtol": 0.005,
+     "atol": 0.05
+    },
+    "rx": {
+     "value": 3915.7224233276365,
+     "unit": "N",
+     "formula": "elastica, F L2 / (E I) = 4.0",
+     "rtol": 0.005,
+     "atol": 20.000000000000004
+    },
+    "ry": {
+     "value": 816.77285915311,
+     "unit": "N",
+     "formula": "elastica, F L2 / (E I) = 4.0",
+     "rtol": 0.005,
+     "atol": 20.000000000000004
+    },
+    "bx": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "balance with the end section",
+     "rtol": 1e-08,
+     "atol": 4e-05
+    },
+    "by": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "balance with the end section",
+     "rtol": 1e-08,
+     "atol": 4e-05
+    }
+   },
+   "expected_markers": [
+    "GBM ux =",
+    "GBM uy =",
+    "GBM rx =",
+    "GBM ry =",
+    "GBM bx =",
+    "GBM by =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "dd_hinged_2d",
+   "path": "dd_hinged_2d.dgibi",
+   "sha256": "b5acc06d327eeb22c322adfa7187da1ed1b870dd1c04898fd87fbc815abd188d",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "dd_hinged_2d"
+    }
+   },
+   "references": {
+    "ux3": {
+     "value": -0.04739177817794338,
+     "unit": "m",
+     "formula": "s cos(t) - 1",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "n3": {
+     "value": 115470.05383792515,
+     "unit": "N",
+     "formula": "F / cos(t)",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "rx3": {
+     "value": -100000.0,
+     "unit": "N",
+     "formula": "-N cos(t)",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "ry3": {
+     "value": -57735.02691896257,
+     "unit": "N",
+     "formula": "-N sin(t)",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "py3": {
+     "value": 57735.02691896257,
+     "unit": "N",
+     "formula": "N sin(t)",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "ux6": {
+     "value": -0.42014757361756905,
+     "unit": "m",
+     "formula": "s cos(t) - 1",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "n6": {
+     "value": 199999.99999999994,
+     "unit": "N",
+     "formula": "F / cos(t)",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "rx6": {
+     "value": -100000.0,
+     "unit": "N",
+     "formula": "-N cos(t)",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "ry6": {
+     "value": -173205.08075688768,
+     "unit": "N",
+     "formula": "-N sin(t)",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "py6": {
+     "value": 173205.08075688768,
+     "unit": "N",
+     "formula": "N sin(t)",
+     "rtol": 1e-08,
+     "atol": 0.001
+    }
+   },
+   "expected_markers": [
+    "GBM ux3 =",
+    "GBM n3 =",
+    "GBM rx3 =",
+    "GBM ry3 =",
+    "GBM py3 =",
+    "GBM ux6 =",
+    "GBM n6 =",
+    "GBM rx6 =",
+    "GBM ry6 =",
+    "GBM py6 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "dd_hinged_3d",
+   "path": "dd_hinged_3d.dgibi",
+   "sha256": "7c71caa6276e66d62268e74467ad9ca7ba8d03a1823335a09680e49149d85490",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "dd_hinged_3d"
+    }
+   },
+   "references": {
+    "ux3": {
+     "value": -0.04739177817794338,
+     "unit": "m",
+     "formula": "s cos(t) - 1",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "n3": {
+     "value": 115470.05383792515,
+     "unit": "N",
+     "formula": "F / cos(t)",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "rx3": {
+     "value": -100000.0,
+     "unit": "N",
+     "formula": "-N cos(t)",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "ry3": {
+     "value": -34641.01615137754,
+     "unit": "N",
+     "formula": "-N sin(t)",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "py3": {
+     "value": 34641.01615137754,
+     "unit": "N",
+     "formula": "N sin(t)",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "rz3": {
+     "value": -46188.02153517006,
+     "unit": "N",
+     "formula": "-N sin(t)",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "pz3": {
+     "value": 46188.02153517006,
+     "unit": "N",
+     "formula": "N sin(t)",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "ux6": {
+     "value": -0.42014757361756905,
+     "unit": "m",
+     "formula": "s cos(t) - 1",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "n6": {
+     "value": 199999.99999999994,
+     "unit": "N",
+     "formula": "F / cos(t)",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "rx6": {
+     "value": -100000.0,
+     "unit": "N",
+     "formula": "-N cos(t)",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "ry6": {
+     "value": -103923.0484541326,
+     "unit": "N",
+     "formula": "-N sin(t)",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "py6": {
+     "value": 103923.0484541326,
+     "unit": "N",
+     "formula": "N sin(t)",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "rz6": {
+     "value": -138564.06460551015,
+     "unit": "N",
+     "formula": "-N sin(t)",
+     "rtol": 1e-08,
+     "atol": 0.001
+    },
+    "pz6": {
+     "value": 138564.06460551015,
+     "unit": "N",
+     "formula": "N sin(t)",
+     "rtol": 1e-08,
+     "atol": 0.001
+    }
+   },
+   "expected_markers": [
+    "GBM ux3 =",
+    "GBM n3 =",
+    "GBM rx3 =",
+    "GBM ry3 =",
+    "GBM py3 =",
+    "GBM rz3 =",
+    "GBM pz3 =",
+    "GBM ux6 =",
+    "GBM n6 =",
+    "GBM rx6 =",
+    "GBM ry6 =",
+    "GBM py6 =",
+    "GBM rz6 =",
+    "GBM pz6 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "dd_truss",
+   "path": "dd_truss.dgibi",
+   "sha256": "58c5281bb9ab6b8941a627d8a4544156669cd6f96c06ef6c6cea4c90e1e0eb86",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "dd_truss"
+    }
+   },
+   "references": {
+    "ux": {
+     "value": 0.2846905935586449,
+     "unit": "m",
+     "formula": "two equations solved by continuation",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "ox": {
+     "value": -477613.68274043076,
+     "unit": "N",
+     "formula": "force of O P",
+     "rtol": 1e-08,
+     "atol": 0.008592652839053836
+    },
+    "qx": {
+     "value": -111665.055113212,
+     "unit": "N",
+     "formula": "force of Q P",
+     "rtol": 1e-08,
+     "atol": 0.008592652839053836
+    },
+    "uy": {
+     "value": 0.30515031045798297,
+     "unit": "m",
+     "formula": "two equations solved by continuation",
+     "rtol": 1e-08,
+     "atol": 1e-08
+    },
+    "oy": {
+     "value": -113446.74297295691,
+     "unit": "N",
+     "formula": "force of O P",
+     "rtol": 1e-08,
+     "atol": 0.008592652839053836
+    },
+    "qy": {
+     "value": -511923.06541134365,
+     "unit": "N",
+     "formula": "force of Q P",
+     "rtol": 1e-08,
+     "atol": 0.008592652839053836
+    }
+   },
+   "expected_markers": [
+    "GBM ux =",
+    "GBM ox =",
+    "GBM qx =",
+    "GBM uy =",
+    "GBM oy =",
+    "GBM qy =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "dd_elastica",
+   "path": "dd_elastica.dgibi",
+   "sha256": "9dfbcae058930229ccf681bbcc3adf819f1459d66cc1f0a0715c1bed227ca93f",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "dd_elastica"
+    }
+   },
+   "references": {
+    "ux": {
+     "value": -3.2894124224684553,
+     "unit": "m",
+     "formula": "elastica, F L2 / (E I) = 4.0",
+     "rtol": 0.005,
+     "atol": 0.05
+    },
+    "uy": {
+     "value": 6.699641812776671,
+     "unit": "m",
+     "formula": "elastica, F L2 / (E I) = 4.0",
+     "rtol": 0.005,
+     "atol": 0.05
+    },
+    "rx": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "elastica, F L2 / (E I) = 4.0",
+     "rtol": 0.005,
+     "atol": 20.000000000000004
+    },
+    "ry": {
+     "value": -4000.0000000000005,
+     "unit": "N",
+     "formula": "elastica, F L2 / (E I) = 4.0",
+     "rtol": 0.005,
+     "atol": 20.000000000000004
+    },
+    "bx": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "balance with the end section",
+     "rtol": 1e-08,
+     "atol": 4e-05
+    },
+    "by": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "balance with the end section",
+     "rtol": 1e-08,
+     "atol": 4e-05
+    }
+   },
+   "expected_markers": [
+    "GBM ux =",
+    "GBM uy =",
+    "GBM rx =",
+    "GBM ry =",
+    "GBM bx =",
+    "GBM by =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "fl_bent_pressure",
+   "path": "fl_bent_pressure.dgibi",
+   "sha256": "265ee873789f9f356617e040cff579fa2b85fcfcc2ab8aa0c947aedd88dbc7eb",
+   "kind": "damage_follower",
+   "parameters": {
+    "case": {
+     "value": "fl_bent_pressure"
+    }
+   },
+   "references": {
+    "bx": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "R = -p (chord turned)",
+     "rtol": 1e-08,
+     "atol": 3e-05
+    },
+    "by": {
+     "value": 0.0,
+     "unit": "N",
+     "formula": "R = -p (chord turned)",
+     "rtol": 1e-08,
+     "atol": 3e-05
+    }
+   },
+   "expected_markers": [
+    "GBM bx =",
+    "GBM by =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "neg_dg_over_threshold",
+   "path": "neg_dg_over_threshold.dgibi",
+   "sha256": "7483955f8d3ea375127d1fe297ef8c5bf752d48a85475a0ead65d7efc2a6894a",
+   "expected_error": true,
+   "error_category": "no_equilibrium",
+   "engine_diagnostic": {
+    "contains": [
+     "VALEUR",
+     "pas de convergence"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_dg_over_peak",
+   "path": "neg_dg_over_peak.dgibi",
+   "sha256": "c822ba808622ccd6263c42a02b76c9c304cb23aa64ff0d5c9685998ffebf93f8",
+   "expected_error": true,
+   "error_category": "no_equilibrium",
+   "engine_diagnostic": {
+    "contains": [
+     "VALEUR",
+     "pas de convergence"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_dg_far_over_peak",
+   "path": "neg_dg_far_over_peak.dgibi",
+   "sha256": "07d7080c8210f3f15bcdee6e3eb0544b83da476b44044bfd60b93cbe65d8404c",
+   "expected_error": true,
+   "error_category": "no_equilibrium",
+   "engine_diagnostic": {
+    "contains": [
+     "VALEUR",
+     "pas de convergence"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_dg_plane_over_peak",
+   "path": "neg_dg_plane_over_peak.dgibi",
+   "sha256": "b835be2ffe17bf20f2f7fd8b218e20c40ae89558bd5eaeee3ac074ce78644ad4",
+   "expected_error": true,
+   "error_category": "no_equilibrium",
+   "engine_diagnostic": {
+    "contains": [
+     "VALEUR",
+     "pas de convergence"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_dg_solid_over_peak",
+   "path": "neg_dg_solid_over_peak.dgibi",
+   "sha256": "a96a409acb7687472de0e4d85b06946360b0d0de97a086a0ec3c92892c4b6761",
+   "expected_error": true,
+   "error_category": "no_equilibrium",
+   "engine_diagnostic": {
+    "contains": [
+     "VALEUR",
+     "pas de convergence"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_dg_large_over_peak",
+   "path": "neg_dg_large_over_peak.dgibi",
+   "sha256": "da11fb2d481bcb7395de9726f10571a653d86473fdc10c25b808fe3beb6ee17f",
+   "expected_error": true,
+   "error_category": "no_equilibrium",
+   "engine_diagnostic": {
+    "contains": [
+     "VALEUR",
+     "pas de convergence"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_dg_large_far_over_peak",
+   "path": "neg_dg_large_far_over_peak.dgibi",
+   "sha256": "dcd1c6f971e002029855bbf6be827bbac4805ca87fbc82a6a14a6d3a8b03c3ed",
+   "expected_error": true,
+   "error_category": "no_equilibrium",
+   "engine_diagnostic": {
+    "contains": [
+     "VALEUR",
+     "pas de convergence"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_dg_large_solid",
+   "path": "neg_dg_large_solid.dgibi",
+   "sha256": "0853383bbc5dc83799488f6abae21428ba8c9bd75d52c869c5c470a38be3cad7",
+   "expected_error": true,
+   "error_category": "no_equilibrium",
+   "engine_diagnostic": {
+    "contains": [
+     "VALEUR",
+     "pas de convergence"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_fl_crushed_segment",
+   "path": "neg_fl_crushed_segment.dgibi",
+   "sha256": "7baa543bfbca745ae863bf17c9c66a59afb2096a335ad57a86d6c650a3b1ed1d",
+   "expected_error": true,
+   "error_category": "no_equilibrium",
+   "engine_diagnostic": {
+    "contains": [
+     "VALEUR",
+     "pas de convergence",
+     "est ecrase"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_dg_ktr0_zero",
+   "path": "neg_dg_ktr0_zero.dgibi",
+   "sha256": "4531bd0e9cd967df4d9f52fca20e90b973ed31d4af66c56c70152bfb0939f17f",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "MODELE",
+     "ENDOMMAGEMENT",
+     "KTR0"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_dg_ktr0_negative",
+   "path": "neg_dg_ktr0_negative.dgibi",
+   "sha256": "72a1256903b8ba90b471957cc2ddea7ea96caeb23c87b4c95c1ce3ce70cebdd8",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "MODELE",
+     "ENDOMMAGEMENT",
+     "KTR0"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_dg_atra_negative",
+   "path": "neg_dg_atra_negative.dgibi",
+   "sha256": "2c0268545ef7a54adf9340f2f1ebc46318f0496698eb32c148e5971ed640781f",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "MODELE",
+     "ENDOMMAGEMENT",
+     "ATRA"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_dg_btra_negative",
+   "path": "neg_dg_btra_negative.dgibi",
+   "sha256": "c071bc28e563061679e32285eb06fef813a664d5e829ff9644d0aa2bf909cf62",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "MODELE",
+     "ENDOMMAGEMENT",
+     "BTRA"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_dg_acom_negative",
+   "path": "neg_dg_acom_negative.dgibi",
+   "sha256": "80c6fe73a297caf5e60f04e3e06a02c4db329f94777cb33f9542062affeaaf35",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "MODELE",
+     "ENDOMMAGEMENT",
+     "ACOM"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_dg_bcom_negative",
+   "path": "neg_dg_bcom_negative.dgibi",
+   "sha256": "c77bba3cb417a6c72ba6e71f664b203692f4ec66bb0d6f61f600f9659efc06c4",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "MODELE",
+     "ENDOMMAGEMENT",
+     "BCOM"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_dg_beta",
+   "path": "neg_dg_beta.dgibi",
+   "sha256": "6796d9cad0e7faf7a63067fa5c3f7004407eeb7df7d8f1e9f74edf5103988495",
+   "expected_error": true,
+   "error_category": "invalid_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "MODELE",
+     "BETA"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_dg_no_ktr0",
+   "path": "neg_dg_no_ktr0.dgibi",
+   "sha256": "1df2ad35dbe7751b589b82778376b9fb7b924cd785f0e12d88dfcfd31e48592e",
+   "expected_error": true,
+   "error_category": "missing_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "MODELE",
+     "parametre KTR0 absent"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_dg_no_atra",
+   "path": "neg_dg_no_atra.dgibi",
+   "sha256": "7861af4235e7c66806e1b1a8328bc0a7cfa6e7839532c8d1024aab3380d99616",
+   "expected_error": true,
+   "error_category": "missing_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "MODELE",
+     "parametre ATRA absent"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_dg_no_bcom",
+   "path": "neg_dg_no_bcom.dgibi",
+   "sha256": "ec56b07d5f354ec2d85d12b987c9b379c70f53dee59bff2ce56bc2db50bf6961",
+   "expected_error": true,
+   "error_category": "missing_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "MODELE",
+     "parametre BCOM absent"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_dg_no_nu",
+   "path": "neg_dg_no_nu.dgibi",
+   "sha256": "5f6a8f4d9c4dce1fa0aca1bee0ea62a29d9c69e84584aa9ce286623e51b041b1",
+   "expected_error": true,
+   "error_category": "missing_parameter",
+   "engine_diagnostic": {
+    "contains": [
+     "MODELE",
+     "parametre NU absent"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_dg_unnamed",
+   "path": "neg_dg_unnamed.dgibi",
+   "sha256": "66a1c1356292dad9c07760407065e0970dc0ddbeea0a8a768220873fe508433d",
+   "expected_error": true,
+   "error_category": "incomplete_model",
+   "engine_diagnostic": {
+    "contains": [
+     "MODELE",
+     "preciser MAZARS"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_fl_pressure_small",
+   "path": "neg_fl_pressure_small.dgibi",
+   "sha256": "80c6094112be4d2b08c80c44ee67efb76c176c3815dc4b3a6678c50a7512ce62",
+   "expected_error": true,
+   "error_category": "missing_option",
+   "engine_diagnostic": {
+    "contains": [
+     "OPERANDE",
+     "GRANDS_DEPLACEMENTS"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_fl_force_small",
+   "path": "neg_fl_force_small.dgibi",
+   "sha256": "53aad1b2c0217ba1963b74dde98784ac37e20aa034f5444bf3be41fb2607f4b7",
+   "expected_error": true,
+   "error_category": "missing_option",
+   "engine_diagnostic": {
+    "contains": [
+     "OPERANDE",
+     "GRANDS_DEPLACEMENTS"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_fl_dynamic",
+   "path": "neg_fl_dynamic.dgibi",
+   "sha256": "4ed14f67123905f039c47943c24d421e9a5472a4373d886b2806ea1e8d1e2777",
+   "expected_error": true,
+   "error_category": "unsupported",
+   "engine_diagnostic": {
+    "contains": [
+     "NON DISPONIBLE",
+     "DYNAMIQUE"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_fl_no_boundary",
+   "path": "neg_fl_no_boundary.dgibi",
+   "sha256": "158bdda05c5efbb92cc1c8dfa76b6e3cfb69f7c20a006b1d0e8a10184f4616ba",
+   "expected_error": true,
+   "error_category": "missing_operand",
+   "engine_diagnostic": {
+    "contains": [
+     "OPERANDE",
+     "MAILLAGE"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_fl_not_a_boundary",
+   "path": "neg_fl_not_a_boundary.dgibi",
+   "sha256": "27332020fc917ba3203fbde4c5015f15172ae1f9bcbc47c9f4790df706b012d0",
+   "expected_error": true,
+   "error_category": "invalid_operand",
+   "engine_diagnostic": {
+    "contains": [
+     "OPERANDE",
+     "bord du modele"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_fl_long_segment",
+   "path": "neg_fl_long_segment.dgibi",
+   "sha256": "bad90007567c33e1e3d4297cca79f0a4aad901f85d41ef48d200dd45abc9a796",
+   "expected_error": true,
+   "error_category": "invalid_operand",
+   "engine_diagnostic": {
+    "contains": [
+     "OPERANDE",
+     "un seul SEG2"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_fl_foreign_segment",
+   "path": "neg_fl_foreign_segment.dgibi",
+   "sha256": "ae0417d9b9060894ae901e590f7fdb06fde3e8eb7dfdd8a8ba0e72d5639169f1",
+   "expected_error": true,
+   "error_category": "invalid_operand",
+   "engine_diagnostic": {
+    "contains": [
+     "OPERANDE",
+     "appartenir au modele"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_fl_crushed",
+   "path": "neg_fl_crushed.dgibi",
+   "sha256": "50ee26ae6fb7d30eb3d9e94bab5fe2af43aef58344e12303468bd3894fd4d076",
+   "expected_error": true,
+   "error_category": "no_equilibrium",
+   "engine_diagnostic": {
+    "contains": [
+     "VALEUR",
+     "entre t ="
+    ],
+    "demonstrates_category": true
+   }
+  }
+ ]
+}

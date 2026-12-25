@@ -1,0 +1,44 @@
+* Thick cylinder, internal pressure, plane strain (axisymmetric Lame).
+* Original case of the gibiane-rust project. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 2 'ELEM' 'QUA8' ;
+'OPTI' 'MODE' 'AXIS' ;
+RA = 0.1 ;
+RB = 0.2 ;
+HZ = 0.01 ;
+EE = 210.E9 ;
+XNU = 0.3 ;
+PP = 10.E6 ;
+P1 = RA 0. ;
+P2 = RB 0. ;
+P3 = RB HZ ;
+P4 = RA HZ ;
+LBO = 'DROI' 20 P1 P2 ;
+LOU = 'DROI' 1 P2 P3 ;
+LTO = 'DROI' 20 P3 P4 ;
+LIN = 'DROI' 1 P4 P1 ;
+SUR = 'DALL' LBO LOU LTO LIN ;
+MO1 = 'MODE' SUR 'MECANIQUE' 'ELASTIQUE' 'ISOTROPE' ;
+MA1 = 'MATE' MO1 'YOUN' EE 'NU' XNU ;
+RI1 = 'RIGI' MO1 MA1 ;
+* UZ = 0 on both faces: plane strain.
+CL1 = 'BLOQ' 'UZ' LBO ;
+CL2 = 'BLOQ' 'UZ' LTO ;
+FP = 'PRES' 'MASS' MO1 PP LIN ;
+U1 = 'RESO' (RI1 'ET' CL1 'ET' CL2) FP ;
+URA = 'EXTR' U1 'UR' P1 ;
+URB = 'EXTR' U1 'UR' P2 ;
+SIG = 'SIGM' MO1 MA1 U1 ;
+SPT = 'CHAN' 'CHPO' MO1 SIG ;
+STA = 'EXTR' SPT 'SMTT' P1 ;
+SRA = 'EXTR' SPT 'SMRR' P1 ;
+'MESS' 'GBM ur_a ='
+  ('CHAI' 'FORMAT' '(E23.15)' URA) ;
+'MESS' 'GBM ur_b ='
+  ('CHAI' 'FORMAT' '(E23.15)' URB) ;
+'MESS' 'GBM stt_a ='
+  ('CHAI' 'FORMAT' '(E23.15)' STA) ;
+'MESS' 'GBM srr_a ='
+  ('CHAI' 'FORMAT' '(E23.15)' SRA) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

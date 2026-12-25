@@ -1,0 +1,46 @@
+* Thermo-elastic bar: free expansion, then fully clamped.
+* Original case of the gibiane-rust project. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 3 'ELEM' 'SEG2' ;
+LL = 2.0 ;
+AA = 0.01 ;
+EE = 210.E9 ;
+ALP = 1.2E-5 ;
+DT = 100.0 ;
+P1 = 0. 0. 0. ;
+P2 = LL 0. 0. ;
+LIG = 'DROI' 4 P1 P2 ;
+MO1 = 'MODE' LIG 'MECANIQUE' 'ELASTIQUE' 'BARR' ;
+MA1 = 'MATE' MO1 'YOUN' EE 'NU' 0.3 'ALPH' ALP 'SECT' AA ;
+RI1 = 'RIGI' MO1 MA1 ;
+CL1 = 'BLOQ' 'UX' P1 ;
+CL2 = 'BLOQ' 'UX' P2 ;
+CLY = 'BLOQ' 'UY' LIG ;
+CLZ = 'BLOQ' 'UZ' LIG ;
+CH1 = 'MANU' 'CHPO' LIG 1 'T' DT ;
+ETH = 'EPTH' MO1 MA1 CH1 ;
+STH = 'ELAS' MO1 ETH MA1 ;
+FTH = 'BSIG' MO1 STH MA1 ;
+* Free expansion.
+RFR = RI1 'ET' CL1 'ET' CLY 'ET' CLZ ;
+UFR = 'RESO' RFR FTH ;
+UEND = 'EXTR' UFR 'UX' P2 ;
+SFR = ('SIGM' MO1 MA1 UFR) '-' STH ;
+SFRA = ('MAXI' ('EXCO' SFR 'EFFX') 'ABS') '/' AA ;
+* Both ends clamped.
+RCL = RI1 'ET' CL1 'ET' CL2 'ET' CLY 'ET' CLZ ;
+UCL = 'RESO' RCL FTH ;
+SCL = ('SIGM' MO1 MA1 UCL) '-' STH ;
+NCL = 'EXCO' SCL 'EFFX' ;
+SMIN = ('MINI' NCL) '/' AA ;
+SMAX = ('MAXI' NCL) '/' AA ;
+'MESS' 'GBM u_free ='
+  ('CHAI' 'FORMAT' '(E23.15)' UEND) ;
+'MESS' 'GBM s_free ='
+  ('CHAI' 'FORMAT' '(E23.15)' SFRA) ;
+'MESS' 'GBM sclp_min ='
+  ('CHAI' 'FORMAT' '(E23.15)' SMIN) ;
+'MESS' 'GBM sclp_max ='
+  ('CHAI' 'FORMAT' '(E23.15)' SMAX) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

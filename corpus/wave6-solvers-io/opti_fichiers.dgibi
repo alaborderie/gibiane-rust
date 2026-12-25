@@ -1,0 +1,15 @@
+OPTI ECHO 0 ;
+OPTI DIME 2 ELEM SEG2 ;
+A = 0. 0. ; B = 1. 0. ; L = DROI 1 A B ;
+MO = MODE L MECANIQUE ELASTIQUE BARR ; MA = MATE MO YOUN 1. SECT 1. ;
+OPTI SAUV 'etat.sauv' ; N = 7 ; X = 2.5 ; SAUV N X ;
+OUBL N ; OUBL X ; OPTI REST 'etat.sauv' ; REST ;
+MESS 'REST' (CHAI FORMAT '(E25.16)' (FLOT N) X) ;
+OPTI SORT EXCE 'courbe' ; SORT (PROG 1. 2.) ;
+OPTI ACQU 'courbe.csv' ; T = LIRE 'CSV' ;
+MESS 'ACQU' (CHAI FORMAT '(E25.16)' (EXTR (T . 'L1') 2)) ;
+OPTI LECT 'courbe.csv' ; OPTI ACQU 'absent.txt' ; T = LIRE 'CSV' ;
+MESS 'LECT' (CHAI FORMAT '(E25.16)' (EXTR (T . 'L1') 1)) ;
+OPTI TRAC PSC FTRA 'dessin.ps' ; TRAC L ; TRAC L ;
+OPTI TRAC SVG FTRA 'dessin.svg' ; TRAC L ;
+MESS 'VALE' (VALE SAUV) (VALE SORT) (VALE TRAC) (VALE FTRA) ;

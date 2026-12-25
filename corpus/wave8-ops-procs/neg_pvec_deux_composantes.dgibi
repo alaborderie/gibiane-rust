@@ -1,0 +1,5 @@
+OPTI ECHO 0 ;
+OPTI DIME 3 ; A = 1. 0. 0. ; B = 0. 1. 0. ; F = 'MANU' 'CHPO' A 3 'UX' 1. 'UY' 0. 'UZ' 0. ;
+C = PVEC F F (MOTS 'UX' 'UY') ;
+MESS 'APRES' 1 ;
+FIN ;

@@ -1,0 +1,6 @@
+OPTI ECHO 0 ;
+OPTI DIME 2 ; P = 0. 0. ; F = 'MANU' 'CHPO' P 2 'FX' 3. 'FY' -4. 'NATU' 'DISCRET' ;
+R = EVOL 'MANU' (PROG 0. 1. 3.) (PROG 0. 2. -2.) ;
+C = CHAR F ;
+MESS 'APRES' 1 ;
+FIN ;

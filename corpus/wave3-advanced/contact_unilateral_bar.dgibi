@@ -1,0 +1,35 @@
+* Clamped bar pushed into a rigid stop (unilateral condition).
+* Original case of the gibiane-rust project. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 3 'ELEM' 'SEG2' ;
+LL = 2.0 ;
+AA = 0.01 ;
+EE = 210.E9 ;
+FF = 10000.0 ;
+GAP = 5.0E-6 ;
+P1 = 0. 0. 0. ;
+P2 = LL 0. 0. ;
+LIG = 'DROI' 4 P1 P2 ;
+MO1 = 'MODE' LIG 'MECANIQUE' 'ELASTIQUE' 'BARR' ;
+MA1 = 'MATE' MO1 'YOUN' EE 'NU' 0.3 'SECT' AA ;
+RI1 = 'RIGI' MO1 MA1 ;
+CL1 = 'BLOQ' 'UX' P1 ;
+CLY = 'BLOQ' 'UY' LIG ;
+CLZ = 'BLOQ' 'UZ' LIG ;
+* Stop: UX(P2) <= GAP.
+CLS = 'BLOQ' 'UX' 'MAXI' P2 ;
+DPS = 'DEPI' CLS GAP ;
+FL = 'FORC' 'FX' FF P2 ;
+RT = RI1 'ET' CL1 'ET' CLY 'ET' CLZ 'ET' CLS ;
+U1 = 'RESO' RT (FL 'ET' DPS) ;
+UTIP = 'EXTR' U1 'UX' P2 ;
+RC = 'EXTR' ('REAC' CL1 U1) 'FX' P1 ;
+RS = 'EXTR' ('REAC' CLS U1) 'FX' P2 ;
+'MESS' 'GBM u_tip ='
+  ('CHAI' 'FORMAT' '(E23.15)' UTIP) ;
+'MESS' 'GBM r_clamp ='
+  ('CHAI' 'FORMAT' '(E23.15)' RC) ;
+'MESS' 'GBM r_stop ='
+  ('CHAI' 'FORMAT' '(E23.15)' RS) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

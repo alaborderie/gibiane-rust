@@ -1,0 +1,4 @@
+OPTI ECHO 0 ;
+T = TEMPS ;
+MESS 'APRES' 1 ;
+FIN ;

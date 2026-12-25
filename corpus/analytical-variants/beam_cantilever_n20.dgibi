@@ -1,0 +1,39 @@
+* Euler-Bernoulli cantilever with tip transverse load. SI units.
+* Original case of the gibiane-rust project.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 3 'ELEM' 'SEG2' ;
+LL = 2.0 ;
+ASEC = 0.01 ;
+EE = 210000000000.0 ;
+XNU = 0.3 ;
+XIN = 8.E-6 ;
+XJT = 1.6E-5 ;
+FF = 1000.0 ;
+NEL = 20 ;
+P1 = 0. 0. 0. ;
+P2 = LL 0. 0. ;
+LIG = 'DROI' NEL P1 P2 ;
+MO1 = 'MODE' LIG 'MECANIQUE' 'ELASTIQUE' 'POUT' ;
+MA1 = 'MATE' MO1 'YOUN' EE 'NU' XNU 'SECT' ASEC
+  'INRY' XIN 'INRZ' XIN 'TORS' XJT
+  'VECT' (0. 1. 0.) ;
+RI1 = 'RIGI' MO1 MA1 ;
+CL1 = 'BLOQ' 'DEPL' 'ROTA' P1 ;
+F1 = 'FORC' 'FY' FF P2 ;
+U1 = 'RESO' (RI1 'ET' CL1) F1 ;
+WTIP = 'EXTR' U1 'UY' P2 ;
+TTIP = 'EXTR' U1 'RZ' P2 ;
+RE1 = 'REAC' CL1 U1 ;
+RY = 'EXTR' RE1 'FY' P1 ;
+XMZ = 'EXTR' RE1 'MZ' P1 ;
+XMR = 'ABS' XMZ ;
+'MESS' 'GBM w_tip ='
+  ('CHAI' 'FORMAT' '(E23.15)' WTIP) ;
+'MESS' 'GBM theta_tip ='
+  ('CHAI' 'FORMAT' '(E23.15)' TTIP) ;
+'MESS' 'GBM r_y ='
+  ('CHAI' 'FORMAT' '(E23.15)' RY) ;
+'MESS' 'GBM m_root ='
+  ('CHAI' 'FORMAT' '(E23.15)' XMR) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

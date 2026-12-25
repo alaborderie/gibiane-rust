@@ -1,0 +1,30 @@
+* Parabolic drape e = 0.05: the tendon balances q = 8 P e / L^2.
+OPTI ECHO 0 DIME 2 ELEM SEG2 ;
+L0 = 10. ; EC = 0.05 ; P = 1000. ; N = 40 ;
+A = 0. 0. ; B = L0 0. ; AXE = DROI N A B ;
+* Cable nodes under those of the beam.
+PR = A ;
+REPE I N ;
+  X = (FLOT &I) * L0 / N ;
+  Y = -4. * EC * X * (L0 - X) / (L0 * L0) ;
+  PN = X Y ;
+  S = DROI 1 PR PN ;
+  SI (&I EGA 1) ; CAB = S ; SINON ; CAB = CAB ET S ; FINSI ;
+  PR = PN ;
+FIN I ;
+R = PRECONT CAB 'TENS' P 'ANCR' A 'AXE' AXE ;
+MO = MODE AXE MECANIQUE ELASTIQUE POUT ; MA = MATE MO YOUN 3.E7 NU 0.2 SECT 0.5 INRZ 0.01 ;
+K = (RIGI MO MA) ET (BLOQ UX UY A) ET (BLOQ UY B) ;
+U = RESO K R.FORCES ;
+M = POIN AXE PROC (5. 0.) ;
+MESS 'WPRE' (EXTR U UY M) ;
+* Uniform load q lumped on the nodes.
+* Uniform load q as q h on each inner node; the ends are supported.
+Q = 8. * P * EC / (L0 * L0) ; H = L0 / N ;
+F = FORC FY (0. - (Q * H)) (POIN AXE PROC (H 0.)) ;
+REPE J (N - 2) ;
+  X = (FLOT (&J + 1)) * H ;
+  F = F ET (FORC FY (0. - (Q * H)) (POIN AXE PROC (X 0.))) ;
+FIN J ;
+V = RESO K (R.FORCES ET F) ;
+MESS 'WBAL' (EXTR V UY M) ;

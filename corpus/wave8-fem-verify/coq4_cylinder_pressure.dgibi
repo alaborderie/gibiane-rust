@@ -1,0 +1,14 @@
+* wave8 coq4_cylinder_pressure: original, clean-room.
+OPTI ECHO 0 ;
+OPTI DIME 3 ELEM QUA4 ;
+O = 0. 0. 0. ; A = 2.0 0. 0. ; B = 0. 2.0 0. ; C = CERC 32 A O B ;
+S = C TRAN 16 (0. 0. 1.0) ;
+MO = MODE S MECANIQUE ELASTIQUE COQ4 ;
+MA = MATE MO YOUN 200000000000.0 NU 0.3 EPAI 0.02 ;
+EA = S POIN 'DROIT' A (A PLUS (0. 0. 1.0)) 1.E-6 ;
+EB = S POIN 'DROIT' B (B PLUS (0. 0. 1.0)) 1.E-6 ;
+K = (RIGI MO MA) ET (BLOQ UY RX RZ EA) ET (BLOQ UX RY RZ EB) ET (BLOQ UZ C) ;
+U = RESO K (PRES COQU MO 100000.0) ;
+UR = EXTR U UX (S POIN 'PROC' (2.0 0. 0.5)) ;
+MESS 'GBM' 'UR' '=' UR ;
+FIN ;

@@ -1,0 +1,17 @@
+[package]
+name = "gibiane-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+gibiane-core.workspace = true
+gibiane-interp.workspace = true
+gibiane-parser.workspace = true
+
+[[bin]]
+name = "gibiane"
+path = "src/main.rs"

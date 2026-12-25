@@ -1,0 +1,5 @@
+OPTI ECHO 0 DIME 2 ELEM QUA4 ; P0 = 0. 0. ; P1 = 2. 0. ; P2 = 2. 1. ; P3 = 0. 1. ;
+S = MANU QUA4 P0 P1 P2 P3 ;
+Q = S PLUS (5. 0.) ; F = MANU CHPO Q 'T' 1. ; OPTI TRAC 'n.svg' ; TRAC F S ;
+MESS 'MARK' ;
+FIN ;

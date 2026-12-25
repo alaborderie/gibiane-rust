@@ -1,0 +1,6 @@
+OPTI ECHO 0 ;
+OPTI DIME 2 ELEM QUA4 ;
+OPTI 'MODE' 'PLAN' 'CONT' ; A = 0. 0. ; B = 1. 0. ; D = 1. 1. ; E = 0. 1. ;
+S = DALL (DROI 1 A B) (DROI 1 B D) (DROI 1 D E) (DROI 1 E A) ; MO = 'MODE' S 'POREUX' ;
+MESS 'INTERDIT' 1 ;
+FIN ;

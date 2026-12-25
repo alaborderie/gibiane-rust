@@ -1,0 +1,8 @@
+OPTI ECHO 0 ;
+OPTI DIME 2 ELEM QUA4 ; A = 0. 0. ; B = 1. 0. ; C = 2. 0. ; V = 0. 1. ;
+S1 = (DROI 1 A B) TRAN 1 V ; S2 = (DROI 1 B C) TRAN 1 V ; ELIM 1.E-6 (S1 ET S2) ; S = S1 ET S2 ;
+MO = 'MODE' S 'THERMIQUE' ; M1 = 'MODE' S1 'THERMIQUE' ; M2 = 'MODE' S2 'THERMIQUE' ;
+X = COOR S 1 ; Y = COOR S 2 ;
+T = X COUL 'ROUGE' ;
+MESS 'APRES' 1 ;
+FIN ;

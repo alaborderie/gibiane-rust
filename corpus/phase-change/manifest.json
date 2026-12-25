@@ -1,0 +1,389 @@
+{
+  "schema_version": 1,
+  "corpus_version": "phase-change-1",
+  "comparison_rule": "|a-b| <= atol + rtol*max(|a|,|b|)",
+  "tolerance_rationale": "Fixed before the first run. Uniform source: exact, atol 1e-6 K. Stefan: one element of front position.",
+  "output_format": "GBM <metric> = <E23.15 real>; GBM_END when done",
+  "cases": [
+    {
+      "id": "pc_melt",
+      "path": "pc_melt.dgibi",
+      "sha256": "8f025f4e5cd9488ab11551b5a032e805ab52192831b5bb6e441e03d01e6a8d60",
+      "kind": "phase_uniform",
+      "parameters": {
+        "RHO": {
+          "value": 1000.0
+        },
+        "C": {
+          "value": 2000.0
+        },
+        "QLAT": {
+          "value": 200000.0
+        },
+        "TPHA": {
+          "value": 300.0
+        },
+        "Q": {
+          "value": 1000000.0
+        },
+        "T_init": {
+          "value": 290.0
+        }
+      },
+      "references": {
+        "t10": {
+          "value": 295.0,
+          "unit": "K",
+          "formula": "nodally exact for any time step: round-off only",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t20": {
+          "value": 300.0,
+          "unit": "K",
+          "formula": "nodally exact for any time step: round-off only",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t120": {
+          "value": 300.0,
+          "unit": "K",
+          "formula": "nodally exact for any time step: round-off only",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t230": {
+          "value": 305.0,
+          "unit": "K",
+          "formula": "nodally exact for any time step: round-off only",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t240": {
+          "value": 310.0,
+          "unit": "K",
+          "formula": "nodally exact for any time step: round-off only",
+          "rtol": 0.0,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM t10 =",
+        "GBM t20 =",
+        "GBM t120 =",
+        "GBM t230 =",
+        "GBM t240 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "pc_freeze",
+      "path": "pc_freeze.dgibi",
+      "sha256": "1caca10beeae37c4e7237cefc6470f084ccd6fe058f0f853ec0531e515306493",
+      "kind": "phase_uniform",
+      "parameters": {
+        "RHO": {
+          "value": 1000.0
+        },
+        "C": {
+          "value": 2000.0
+        },
+        "QLAT": {
+          "value": 200000.0
+        },
+        "TPHA": {
+          "value": 300.0
+        },
+        "Q": {
+          "value": -1000000.0
+        },
+        "T_init": {
+          "value": 310.0
+        }
+      },
+      "references": {
+        "t10": {
+          "value": 305.0,
+          "unit": "K",
+          "formula": "nodally exact for any time step: round-off only",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t20": {
+          "value": 300.0,
+          "unit": "K",
+          "formula": "nodally exact for any time step: round-off only",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t120": {
+          "value": 300.0,
+          "unit": "K",
+          "formula": "nodally exact for any time step: round-off only",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t230": {
+          "value": 295.0,
+          "unit": "K",
+          "formula": "nodally exact for any time step: round-off only",
+          "rtol": 0.0,
+          "atol": 1e-06
+        },
+        "t240": {
+          "value": 290.0,
+          "unit": "K",
+          "formula": "nodally exact for any time step: round-off only",
+          "rtol": 0.0,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM t10 =",
+        "GBM t20 =",
+        "GBM t120 =",
+        "GBM t230 =",
+        "GBM t240 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "pc_cross_melt",
+      "path": "pc_cross_melt.dgibi",
+      "sha256": "dc0936593bb0831455c2a5fc0983b79c04678d15b4289a3ade6da3ad5c1e9cbd",
+      "kind": "phase_uniform",
+      "parameters": {
+        "RHO": {
+          "value": 1000.0
+        },
+        "C": {
+          "value": 2000.0
+        },
+        "QLAT": {
+          "value": 200000.0
+        },
+        "TPHA": {
+          "value": 300.0
+        },
+        "Q": {
+          "value": 1000000.0
+        },
+        "T_init": {
+          "value": 290.0
+        }
+      },
+      "references": {
+        "tend": {
+          "value": 310.0,
+          "unit": "K",
+          "formula": "nodally exact for any time step: round-off only",
+          "rtol": 0.0,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM tend =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "pc_cross_freeze",
+      "path": "pc_cross_freeze.dgibi",
+      "sha256": "d8b14fd7e2302c882fabc54cd5f05abb05a63463ca4371bbe4d415823be98aa8",
+      "kind": "phase_uniform",
+      "parameters": {
+        "RHO": {
+          "value": 1000.0
+        },
+        "C": {
+          "value": 2000.0
+        },
+        "QLAT": {
+          "value": 200000.0
+        },
+        "TPHA": {
+          "value": 300.0
+        },
+        "Q": {
+          "value": -1000000.0
+        },
+        "T_init": {
+          "value": 310.0
+        }
+      },
+      "references": {
+        "tend": {
+          "value": 290.0,
+          "unit": "K",
+          "formula": "nodally exact for any time step: round-off only",
+          "rtol": 0.0,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM tend =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "pc_stefan_n20",
+      "path": "pc_stefan_n20.dgibi",
+      "sha256": "b31f3a751c67098657f72913965129060946918eae3042636b9793f9279d3ccd",
+      "kind": "phase_stefan",
+      "parameters": {
+        "x": {
+          "value": 0.25
+        },
+        "t": {
+          "value": 0.25
+        },
+        "N": {
+          "value": 20
+        }
+      },
+      "references": {
+        "tq": {
+          "value": 0.5539234528446471,
+          "unit": "1",
+          "formula": "Neumann solution at x=0.25, t=0.25; enthalpy front within one element h: atol h/s",
+          "rtol": 0.0,
+          "atol": 0.08063701522022308
+        }
+      },
+      "expected_markers": [
+        "GBM tq =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "pc_stefan_n40",
+      "path": "pc_stefan_n40.dgibi",
+      "sha256": "bcb02b14eb82dcdf368b82018706d07cf7ca1f8371e246de5c9594f9d7bec0da",
+      "kind": "phase_stefan",
+      "parameters": {
+        "x": {
+          "value": 0.25
+        },
+        "t": {
+          "value": 0.25
+        },
+        "N": {
+          "value": 40
+        }
+      },
+      "references": {
+        "tq": {
+          "value": 0.5539234528446471,
+          "unit": "1",
+          "formula": "Neumann solution at x=0.25, t=0.25; enthalpy front within one element h: atol h/s",
+          "rtol": 0.0,
+          "atol": 0.04031850761011154
+        }
+      },
+      "expected_markers": [
+        "GBM tq =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "pc_stefan_n80",
+      "path": "pc_stefan_n80.dgibi",
+      "sha256": "854baec4a167b1634c0f0323b1c2f1015e1259261144583b63019cbd034c1a39",
+      "kind": "phase_stefan",
+      "parameters": {
+        "x": {
+          "value": 0.25
+        },
+        "t": {
+          "value": 0.25
+        },
+        "N": {
+          "value": 80
+        }
+      },
+      "references": {
+        "tq": {
+          "value": 0.5539234528446471,
+          "unit": "1",
+          "formula": "Neumann solution at x=0.25, t=0.25; enthalpy front within one element h: atol h/s",
+          "rtol": 0.0,
+          "atol": 0.02015925380505577
+        }
+      },
+      "expected_markers": [
+        "GBM tq =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "neg_pc_initial_at_tpha",
+      "path": "neg_pc_initial_at_tpha.dgibi",
+      "sha256": "c35fec4b898d11bba99fcd50ad571d9ed33143964edb9962e553bbde12eb3828",
+      "expected_error": true,
+      "error_category": "phase_change_input",
+      "engine_diagnostic": {
+        "contains": [
+          "VALEUR",
+          "fraction liquide indeterminee"
+        ],
+        "demonstrates_category": true
+      }
+    },
+    {
+      "id": "neg_pc_no_qlat",
+      "path": "neg_pc_no_qlat.dgibi",
+      "sha256": "91d72f5f0693350ab8e117b82e0417a43ccdb07cd2107976017f7a9c9f8ad004",
+      "expected_error": true,
+      "error_category": "phase_change_input",
+      "engine_diagnostic": {
+        "contains": [
+          "MODELE",
+          "QLAT absent"
+        ],
+        "demonstrates_category": true
+      }
+    },
+    {
+      "id": "neg_pc_negative_qlat",
+      "path": "neg_pc_negative_qlat.dgibi",
+      "sha256": "2c2cf4982b140d0ca20432f31e71527decf5907dbebed18e1ac3263e2d578541",
+      "expected_error": true,
+      "error_category": "phase_change_input",
+      "engine_diagnostic": {
+        "contains": [
+          "VALEUR",
+          "QLAT"
+        ],
+        "demonstrates_category": true
+      }
+    },
+    {
+      "id": "neg_pc_without_phase",
+      "path": "neg_pc_without_phase.dgibi",
+      "sha256": "b94b209afa5fb8e982f76750ac9ddd1e7dbbea1034e2062420732450f52ed041",
+      "expected_error": true,
+      "error_category": "phase_change_input",
+      "engine_diagnostic": {
+        "contains": [
+          "MODELE",
+          "TPHA inconnu"
+        ],
+        "demonstrates_category": true
+      }
+    },
+    {
+      "id": "neg_pc_convection",
+      "path": "neg_pc_convection.dgibi",
+      "sha256": "28a8c60fb75e7a9ef4ed75b5c15350c94533beb36b515b9fff49099cb2a409e1",
+      "expected_error": true,
+      "error_category": "phase_change_input",
+      "engine_diagnostic": {
+        "contains": [
+          "NON DISPONIBLE",
+          "PHASE pour CONVECTION"
+        ],
+        "demonstrates_category": true
+      }
+    }
+  ]
+}

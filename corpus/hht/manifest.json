@@ -1,0 +1,4595 @@
+{
+  "schema_version": 1,
+  "corpus_version": "hht-1",
+  "comparison_rule": "|a-b| <= atol + rtol*max(|a|,|b|)",
+  "tolerance_rationale": "Set before any engine run. Linear structure: one solve balances each step, and the decks ask PRECISION 1e-10, so 1e-8 leaves two digits for accumulation over at most 256 steps. Accelerations and reactions are of the order of 400, hence atol 1e-6.",
+  "output_format": "GBM <metric> = <E23.15 real>; GBM_END when done",
+  "cases": [
+    {
+      "id": "hht_eq_alpha0",
+      "path": "hht_eq_alpha0.dgibi",
+      "sha256": "b6f2fabf1f264179c9fe51b9b519968ce8793ce788cb61e4b73bbfea12907e0c",
+      "kind": "hht_steps",
+      "parameters": {
+        "m": {
+          "value": 1.0
+        },
+        "c": {
+          "value": 8.0
+        },
+        "k": {
+          "value": 400.0
+        },
+        "ALPHA": {
+          "value": 0.0
+        },
+        "DT": {
+          "value": 0.03125
+        },
+        "STEPS": {
+          "value": [
+            1,
+            2,
+            3,
+            20
+          ]
+        },
+        "u0": {
+          "value": 1.0
+        },
+        "v0": {
+          "value": 4.0
+        },
+        "LOAD": {
+          "value": "sine"
+        },
+        "SUPPORT_LOADED": {
+          "value": false
+        }
+      },
+      "references": {
+        "u_1": {
+          "value": 0.962252712400521,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_1": {
+          "value": -6.415826406366656,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_1": {
+          "value": -234.61289000746598,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_1": {
+          "value": -502.2075299639414,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_2": {
+          "value": 0.7026089123222745,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_2": {
+          "value": -10.20137679864112,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_2": {
+          "value": -7.662335098099643,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_2": {
+          "value": -284.87473247795964,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_3": {
+          "value": 0.422369766828491,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_3": {
+          "value": -7.733928512961028,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_3": {
+          "value": 165.57902538162546,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_3": {
+          "value": -86.15839404058366,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_20": {
+          "value": -1.0654233398969828,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_20": {
+          "value": 1.943411132869592,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_20": {
+          "value": 27.05233703058103,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_20": {
+          "value": 439.6955044740837,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM u_1 =",
+        "GBM v_1 =",
+        "GBM a_1 =",
+        "GBM r_1 =",
+        "GBM u_2 =",
+        "GBM v_2 =",
+        "GBM a_2 =",
+        "GBM r_2 =",
+        "GBM u_3 =",
+        "GBM v_3 =",
+        "GBM a_3 =",
+        "GBM r_3 =",
+        "GBM u_20 =",
+        "GBM v_20 =",
+        "GBM a_20 =",
+        "GBM r_20 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "hht_eq_newmark",
+      "path": "hht_eq_newmark.dgibi",
+      "sha256": "fa82a95b5377bc47d8ac73b9916c08c65467825c92d0c33882c26c3135876f26",
+      "kind": "hht_steps",
+      "parameters": {
+        "m": {
+          "value": 1.0
+        },
+        "c": {
+          "value": 8.0
+        },
+        "k": {
+          "value": 400.0
+        },
+        "ALPHA": {
+          "value": 0.0
+        },
+        "DT": {
+          "value": 0.03125
+        },
+        "STEPS": {
+          "value": [
+            1,
+            2,
+            3,
+            20
+          ]
+        },
+        "u0": {
+          "value": 1.0
+        },
+        "v0": {
+          "value": 4.0
+        },
+        "LOAD": {
+          "value": "sine"
+        },
+        "SUPPORT_LOADED": {
+          "value": false
+        }
+      },
+      "references": {
+        "u_1": {
+          "value": 0.962252712400521,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_1": {
+          "value": -6.415826406366656,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_1": {
+          "value": -234.61289000746598,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_1": {
+          "value": -502.2075299639414,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_2": {
+          "value": 0.7026089123222745,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_2": {
+          "value": -10.20137679864112,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_2": {
+          "value": -7.662335098099643,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_2": {
+          "value": -284.87473247795964,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_3": {
+          "value": 0.422369766828491,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_3": {
+          "value": -7.733928512961028,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_3": {
+          "value": 165.57902538162546,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_3": {
+          "value": -86.15839404058366,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_20": {
+          "value": -1.0654233398969828,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_20": {
+          "value": 1.943411132869592,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_20": {
+          "value": 27.05233703058103,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_20": {
+          "value": 439.6955044740837,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM u_1 =",
+        "GBM v_1 =",
+        "GBM a_1 =",
+        "GBM r_1 =",
+        "GBM u_2 =",
+        "GBM v_2 =",
+        "GBM a_2 =",
+        "GBM r_2 =",
+        "GBM u_3 =",
+        "GBM v_3 =",
+        "GBM a_3 =",
+        "GBM r_3 =",
+        "GBM u_20 =",
+        "GBM v_20 =",
+        "GBM a_20 =",
+        "GBM r_20 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "hht_eq_default",
+      "path": "hht_eq_default.dgibi",
+      "sha256": "56a716a2d489fb50ab56adf0b398c378de3716ba906a46137921631dbd336f86",
+      "kind": "hht_steps",
+      "parameters": {
+        "m": {
+          "value": 1.0
+        },
+        "c": {
+          "value": 8.0
+        },
+        "k": {
+          "value": 400.0
+        },
+        "ALPHA": {
+          "value": 0.0
+        },
+        "DT": {
+          "value": 0.03125
+        },
+        "STEPS": {
+          "value": [
+            1,
+            2,
+            3,
+            20
+          ]
+        },
+        "u0": {
+          "value": 1.0
+        },
+        "v0": {
+          "value": 4.0
+        },
+        "LOAD": {
+          "value": "sine"
+        },
+        "SUPPORT_LOADED": {
+          "value": false
+        }
+      },
+      "references": {
+        "u_1": {
+          "value": 0.962252712400521,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_1": {
+          "value": -6.415826406366656,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_1": {
+          "value": -234.61289000746598,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_1": {
+          "value": -502.2075299639414,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_2": {
+          "value": 0.7026089123222745,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_2": {
+          "value": -10.20137679864112,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_2": {
+          "value": -7.662335098099643,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_2": {
+          "value": -284.87473247795964,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_3": {
+          "value": 0.422369766828491,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_3": {
+          "value": -7.733928512961028,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_3": {
+          "value": 165.57902538162546,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_3": {
+          "value": -86.15839404058366,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_20": {
+          "value": -1.0654233398969828,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_20": {
+          "value": 1.943411132869592,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_20": {
+          "value": 27.05233703058103,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_20": {
+          "value": 439.6955044740837,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM u_1 =",
+        "GBM v_1 =",
+        "GBM a_1 =",
+        "GBM r_1 =",
+        "GBM u_2 =",
+        "GBM v_2 =",
+        "GBM a_2 =",
+        "GBM r_2 =",
+        "GBM u_3 =",
+        "GBM v_3 =",
+        "GBM a_3 =",
+        "GBM r_3 =",
+        "GBM u_20 =",
+        "GBM v_20 =",
+        "GBM a_20 =",
+        "GBM r_20 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "hht_free_a000",
+      "path": "hht_free_a000.dgibi",
+      "sha256": "b63040d33b96cccabecf6727216e5a9828b55b1c6592ffed4f191c861a0e3c81",
+      "kind": "hht_steps",
+      "parameters": {
+        "m": {
+          "value": 1.0
+        },
+        "c": {
+          "value": 0.0
+        },
+        "k": {
+          "value": 400.0
+        },
+        "ALPHA": {
+          "value": 0.0
+        },
+        "DT": {
+          "value": 0.03125
+        },
+        "STEPS": {
+          "value": [
+            1,
+            2,
+            3,
+            20
+          ]
+        },
+        "u0": {
+          "value": 1.0
+        },
+        "v0": {
+          "value": 0.0
+        },
+        "LOAD": {
+          "value": "none"
+        },
+        "SUPPORT_LOADED": {
+          "value": false
+        }
+      },
+      "references": {
+        "u_1": {
+          "value": 0.8220640569395018,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_1": {
+          "value": -11.387900355871887,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_1": {
+          "value": -328.8256227758007,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_1": {
+          "value": -493.2384341637011,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_2": {
+          "value": 0.35157862742366486,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_2": {
+          "value": -18.72316713314168,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_2": {
+          "value": -140.63145096946593,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_2": {
+          "value": -210.9471764541989,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_3": {
+          "value": -0.2440237513532628,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_3": {
+          "value": -19.395385108581692,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_3": {
+          "value": 97.60950054130511,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_3": {
+          "value": 146.41425081195766,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_20": {
+          "value": 0.9000221997667631,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_20": {
+          "value": 8.716881091927243,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_20": {
+          "value": -360.00887990670526,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_20": {
+          "value": -540.0133198600579,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM u_1 =",
+        "GBM v_1 =",
+        "GBM a_1 =",
+        "GBM r_1 =",
+        "GBM u_2 =",
+        "GBM v_2 =",
+        "GBM a_2 =",
+        "GBM r_2 =",
+        "GBM u_3 =",
+        "GBM v_3 =",
+        "GBM a_3 =",
+        "GBM r_3 =",
+        "GBM u_20 =",
+        "GBM v_20 =",
+        "GBM a_20 =",
+        "GBM r_20 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "hht_free_a005",
+      "path": "hht_free_a005.dgibi",
+      "sha256": "4280e9120cc0716c3ed9bbc5348ab7e2c582cae31a3dec78f5f03824f95d0a23",
+      "kind": "hht_steps",
+      "parameters": {
+        "m": {
+          "value": 1.0
+        },
+        "c": {
+          "value": 0.0
+        },
+        "k": {
+          "value": 400.0
+        },
+        "ALPHA": {
+          "value": -0.05
+        },
+        "DT": {
+          "value": 0.03125
+        },
+        "STEPS": {
+          "value": [
+            1,
+            2,
+            3,
+            20
+          ]
+        },
+        "u0": {
+          "value": 1.0
+        },
+        "v0": {
+          "value": 0.0
+        },
+        "LOAD": {
+          "value": "none"
+        },
+        "SUPPORT_LOADED": {
+          "value": false
+        }
+      },
+      "references": {
+        "u_1": {
+          "value": 0.8228108838414601,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_1": {
+          "value": -11.342733585089535,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_1": {
+          "value": -332.66813585975484,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_1": {
+          "value": -499.00220378963223,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_2": {
+          "value": 0.3547438729997731,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_2": {
+          "value": -18.62064140746761,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_2": {
+          "value": -151.258889416743,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_2": {
+          "value": -226.88833412511448,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_3": {
+          "value": -0.23787376427201962,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_3": {
+          "value": -19.3160497233326,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_3": {
+          "value": 83.297152963372,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_3": {
+          "value": 124.94572944505799,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_20": {
+          "value": 0.8674615938105149,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_20": {
+          "value": 9.34652771732098,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_20": {
+          "value": -338.5903412353261,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_20": {
+          "value": -507.8855118529891,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM u_1 =",
+        "GBM v_1 =",
+        "GBM a_1 =",
+        "GBM r_1 =",
+        "GBM u_2 =",
+        "GBM v_2 =",
+        "GBM a_2 =",
+        "GBM r_2 =",
+        "GBM u_3 =",
+        "GBM v_3 =",
+        "GBM a_3 =",
+        "GBM r_3 =",
+        "GBM u_20 =",
+        "GBM v_20 =",
+        "GBM a_20 =",
+        "GBM r_20 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "hht_free_a010",
+      "path": "hht_free_a010.dgibi",
+      "sha256": "d135817f882ad0f6e05618cf896e0cf2d543119ec8a22f8d9d8e6b4836847108",
+      "kind": "hht_steps",
+      "parameters": {
+        "m": {
+          "value": 1.0
+        },
+        "c": {
+          "value": 0.0
+        },
+        "k": {
+          "value": 400.0
+        },
+        "ALPHA": {
+          "value": -0.1
+        },
+        "DT": {
+          "value": 0.03125
+        },
+        "STEPS": {
+          "value": [
+            1,
+            2,
+            3,
+            20
+          ]
+        },
+        "u0": {
+          "value": 1.0
+        },
+        "v0": {
+          "value": 0.0
+        },
+        "LOAD": {
+          "value": "none"
+        },
+        "SUPPORT_LOADED": {
+          "value": false
+        }
+      },
+      "references": {
+        "u_1": {
+          "value": 0.8234619119074941,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_1": {
+          "value": -11.308367905375585,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_1": {
+          "value": -336.44628828669784,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_1": {
+          "value": -504.6694324300468,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_2": {
+          "value": 0.35744125143485894,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_2": {
+          "value": -18.544271390075227,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_2": {
+          "value": -161.61732699284897,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_2": {
+          "value": -242.42599048927346,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_3": {
+          "value": -0.232713658960686,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_3": {
+          "value": -19.261751718077353,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_3": {
+          "value": 69.4792671684526,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_3": {
+          "value": 104.2189007526789,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_20": {
+          "value": 0.840096642101556,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_20": {
+          "value": 9.855706483011003,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_20": {
+          "value": -318.89298652886555,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_20": {
+          "value": -478.3394797932983,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM u_1 =",
+        "GBM v_1 =",
+        "GBM a_1 =",
+        "GBM r_1 =",
+        "GBM u_2 =",
+        "GBM v_2 =",
+        "GBM a_2 =",
+        "GBM r_2 =",
+        "GBM u_3 =",
+        "GBM v_3 =",
+        "GBM a_3 =",
+        "GBM r_3 =",
+        "GBM u_20 =",
+        "GBM v_20 =",
+        "GBM a_20 =",
+        "GBM r_20 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "hht_free_a033",
+      "path": "hht_free_a033.dgibi",
+      "sha256": "a87075453699740560bd4ea0cd20805e921b841c313065355b4c2a3ee44a7aef",
+      "kind": "hht_steps",
+      "parameters": {
+        "m": {
+          "value": 1.0
+        },
+        "c": {
+          "value": 0.0
+        },
+        "k": {
+          "value": 400.0
+        },
+        "ALPHA": {
+          "value": -0.3333333333333333
+        },
+        "DT": {
+          "value": 0.03125
+        },
+        "STEPS": {
+          "value": [
+            1,
+            2,
+            3,
+            20
+          ]
+        },
+        "u0": {
+          "value": 1.0
+        },
+        "v0": {
+          "value": 0.0
+        },
+        "LOAD": {
+          "value": "none"
+        },
+        "SUPPORT_LOADED": {
+          "value": false
+        }
+      },
+      "references": {
+        "u_1": {
+          "value": 0.8249481327800829,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_1": {
+          "value": -11.284362033195022,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_1": {
+          "value": -353.3195020746888,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_1": {
+          "value": -529.9792531120332,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_2": {
+          "value": 0.36334870697818566,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_2": {
+          "value": -18.512225921557825,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_2": {
+          "value": -206.8860728981939,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_2": {
+          "value": -310.32910934729085,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_3": {
+          "value": -0.22174485173124583,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_3": {
+          "value": -19.311490202332077,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_3": {
+          "value": 10.685466197907477,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_3": {
+          "value": 16.028199296861214,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_20": {
+          "value": 0.7825724835869605,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_20": {
+          "value": 10.988603156400492,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_20": {
+          "value": -253.54701197916594,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_20": {
+          "value": -380.3205179687489,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM u_1 =",
+        "GBM v_1 =",
+        "GBM a_1 =",
+        "GBM r_1 =",
+        "GBM u_2 =",
+        "GBM v_2 =",
+        "GBM a_2 =",
+        "GBM r_2 =",
+        "GBM u_3 =",
+        "GBM v_3 =",
+        "GBM a_3 =",
+        "GBM r_3 =",
+        "GBM u_20 =",
+        "GBM v_20 =",
+        "GBM a_20 =",
+        "GBM r_20 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "hht_damped_a010",
+      "path": "hht_damped_a010.dgibi",
+      "sha256": "7fb7c0597502aa54df22fdb9c7bf64624b5365069d03731dc553cb92bbe91c2a",
+      "kind": "hht_steps",
+      "parameters": {
+        "m": {
+          "value": 1.0
+        },
+        "c": {
+          "value": 8.0
+        },
+        "k": {
+          "value": 400.0
+        },
+        "ALPHA": {
+          "value": -0.1
+        },
+        "DT": {
+          "value": 0.03125
+        },
+        "STEPS": {
+          "value": [
+            1,
+            2,
+            3,
+            20
+          ]
+        },
+        "u0": {
+          "value": 1.0
+        },
+        "v0": {
+          "value": 4.0
+        },
+        "LOAD": {
+          "value": "none"
+        },
+        "SUPPORT_LOADED": {
+          "value": false
+        }
+      },
+      "references": {
+        "u_1": {
+          "value": 0.9445560677816763,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_1": {
+          "value": -7.564540491212612,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_1": {
+          "value": -328.77549286467263,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_1": {
+          "value": -544.4279308337398,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_2": {
+          "value": 0.601967973252571,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_2": {
+          "value": -14.389838691580566,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_2": {
+          "value": -144.83224210984247,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_2": {
+          "value": -326.90683413711383,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_3": {
+          "value": 0.13846548250517154,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_3": {
+          "value": -15.30441596866011,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_3": {
+          "value": 47.77737329565265,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_3": {
+          "value": -50.03760598413827,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_20": {
+          "value": 0.05035516379708605,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_20": {
+          "value": 1.7984947560252527,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_20": {
+          "value": -32.41269715974374,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_20": {
+          "value": -33.643106979475924,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM u_1 =",
+        "GBM v_1 =",
+        "GBM a_1 =",
+        "GBM r_1 =",
+        "GBM u_2 =",
+        "GBM v_2 =",
+        "GBM a_2 =",
+        "GBM r_2 =",
+        "GBM u_3 =",
+        "GBM v_3 =",
+        "GBM a_3 =",
+        "GBM r_3 =",
+        "GBM u_20 =",
+        "GBM v_20 =",
+        "GBM a_20 =",
+        "GBM r_20 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "hht_sine_a010",
+      "path": "hht_sine_a010.dgibi",
+      "sha256": "c381df5fc583f30eea449bc5c5083e465cbeefa2eb017feb90835db61b6c16c2",
+      "kind": "hht_steps",
+      "parameters": {
+        "m": {
+          "value": 1.0
+        },
+        "c": {
+          "value": 8.0
+        },
+        "k": {
+          "value": 400.0
+        },
+        "ALPHA": {
+          "value": -0.1
+        },
+        "DT": {
+          "value": 0.03125
+        },
+        "STEPS": {
+          "value": [
+            1,
+            2,
+            3,
+            20
+          ]
+        },
+        "u0": {
+          "value": 0.0
+        },
+        "v0": {
+          "value": 0.0
+        },
+        "LOAD": {
+          "value": "sine"
+        },
+        "SUPPORT_LOADED": {
+          "value": false
+        }
+      },
+      "references": {
+        "u_1": {
+          "value": 0.021195376719179277,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_1": {
+          "value": 1.3452933322586518,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_1": {
+          "value": 71.74897772046143,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_1": {
+          "value": 28.24415324132617,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_2": {
+          "value": 0.1095994051828799,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_2": {
+          "value": 4.3065717984810385,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_2": {
+          "value": 110.10219971821968,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_2": {
+          "value": 14.747498924505903,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_3": {
+          "value": 0.29403701070393784,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_3": {
+          "value": 7.4994996704436,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_3": {
+          "value": 96.88802002585683,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_3": {
+          "value": -61.7932900478044,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_20": {
+          "value": -1.1192039520574613,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_20": {
+          "value": 0.3832979743352162,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_20": {
+          "value": 60.22246909006471,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_20": {
+          "value": 477.1590854606385,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM u_1 =",
+        "GBM v_1 =",
+        "GBM a_1 =",
+        "GBM r_1 =",
+        "GBM u_2 =",
+        "GBM v_2 =",
+        "GBM a_2 =",
+        "GBM r_2 =",
+        "GBM u_3 =",
+        "GBM v_3 =",
+        "GBM a_3 =",
+        "GBM r_3 =",
+        "GBM u_20 =",
+        "GBM v_20 =",
+        "GBM a_20 =",
+        "GBM r_20 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "hht_step_a010",
+      "path": "hht_step_a010.dgibi",
+      "sha256": "b361a2bdf36128e6d9b26fb0e3e1dee06aa2febdef269188fac314aedc85403d",
+      "kind": "hht_steps",
+      "parameters": {
+        "m": {
+          "value": 1.0
+        },
+        "c": {
+          "value": 8.0
+        },
+        "k": {
+          "value": 400.0
+        },
+        "ALPHA": {
+          "value": -0.1
+        },
+        "DT": {
+          "value": 0.03125
+        },
+        "STEPS": {
+          "value": [
+            1,
+            2,
+            3,
+            20
+          ]
+        },
+        "u0": {
+          "value": 0.0
+        },
+        "v0": {
+          "value": 0.0
+        },
+        "LOAD": {
+          "value": "step"
+        },
+        "SUPPORT_LOADED": {
+          "value": false
+        }
+      },
+      "references": {
+        "u_1": {
+          "value": 0.1571620749878062,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_1": {
+          "value": 10.07855153641613,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_1": {
+          "value": 270.8560819421936,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_1": {
+          "value": 78.84969397548657,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_2": {
+          "value": 0.5481402565008363,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_2": {
+          "value": 14.973793832621858,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_2": {
+          "value": 80.5088678361764,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_2": {
+          "value": -163.3625414217251,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_3": {
+          "value": 1.0029617986195383,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_3": {
+          "value": 14.162511400905045,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_3": {
+          "value": -96.94097491568101,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_3": {
+          "value": -431.4623452209077,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_20": {
+          "value": 0.9354445889516021,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_20": {
+          "value": -1.4302060302298887,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_20": {
+          "value": 35.63428829102771,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_20": {
+          "value": -358.70574006495576,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM u_1 =",
+        "GBM v_1 =",
+        "GBM a_1 =",
+        "GBM r_1 =",
+        "GBM u_2 =",
+        "GBM v_2 =",
+        "GBM a_2 =",
+        "GBM r_2 =",
+        "GBM u_3 =",
+        "GBM v_3 =",
+        "GBM a_3 =",
+        "GBM r_3 =",
+        "GBM u_20 =",
+        "GBM v_20 =",
+        "GBM a_20 =",
+        "GBM r_20 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "hht_react_a010",
+      "path": "hht_react_a010.dgibi",
+      "sha256": "0b2017a36aa484a7098362c31b17029cd9ff9b5206ebd17f228b50536820bd2f",
+      "kind": "hht_steps",
+      "parameters": {
+        "m": {
+          "value": 1.0
+        },
+        "c": {
+          "value": 8.0
+        },
+        "k": {
+          "value": 400.0
+        },
+        "ALPHA": {
+          "value": -0.1
+        },
+        "DT": {
+          "value": 0.03125
+        },
+        "STEPS": {
+          "value": [
+            1,
+            2,
+            3,
+            20
+          ]
+        },
+        "u0": {
+          "value": 1.0
+        },
+        "v0": {
+          "value": 0.0
+        },
+        "LOAD": {
+          "value": "sine"
+        },
+        "SUPPORT_LOADED": {
+          "value": true
+        }
+      },
+      "references": {
+        "u_1": {
+          "value": 0.864033301731373,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_1": {
+          "value": -8.73325820415748,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_1": {
+          "value": -199.1071042217322,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_1": {
+          "value": -539.6709660657887,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_2": {
+          "value": 0.5614591486820436,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_2": {
+          "value": -10.66722203414082,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_2": {
+          "value": 29.59333188204327,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_2": {
+          "value": -404.379311921463,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_3": {
+          "value": 0.29107521208439957,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_3": {
+          "value": -6.663011730461444,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_3": {
+          "value": 193.82899494153784,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_3": {
+          "value": -294.8979199794651,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_20": {
+          "value": -1.0546485410090634,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_20": {
+          "value": 1.813504004565105,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_20": {
+          "value": 24.588180799037005,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_20": {
+          "value": 821.0492759633393,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM u_1 =",
+        "GBM v_1 =",
+        "GBM a_1 =",
+        "GBM r_1 =",
+        "GBM u_2 =",
+        "GBM v_2 =",
+        "GBM a_2 =",
+        "GBM r_2 =",
+        "GBM u_3 =",
+        "GBM v_3 =",
+        "GBM a_3 =",
+        "GBM r_3 =",
+        "GBM u_20 =",
+        "GBM v_20 =",
+        "GBM a_20 =",
+        "GBM r_20 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "hht_damped_a033",
+      "path": "hht_damped_a033.dgibi",
+      "sha256": "0ce65601079525cf95f4f29bb07381d6cecd91138d15181264f75c1b37f43104",
+      "kind": "hht_steps",
+      "parameters": {
+        "m": {
+          "value": 1.0
+        },
+        "c": {
+          "value": 8.0
+        },
+        "k": {
+          "value": 400.0
+        },
+        "ALPHA": {
+          "value": -0.3333333333333333
+        },
+        "DT": {
+          "value": 0.03125
+        },
+        "STEPS": {
+          "value": [
+            1,
+            2,
+            3,
+            20
+          ]
+        },
+        "u0": {
+          "value": 1.0
+        },
+        "v0": {
+          "value": 4.0
+        },
+        "LOAD": {
+          "value": "none"
+        },
+        "SUPPORT_LOADED": {
+          "value": false
+        }
+      },
+      "references": {
+        "u_1": {
+          "value": 0.9468980627306273,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_1": {
+          "value": -7.529866236162362,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_1": {
+          "value": -356.3468634686347,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_1": {
+          "value": -564.0129151291513,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_2": {
+          "value": 0.6089826782723546,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_2": {
+          "value": -14.382280078566469,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_2": {
+          "value": -191.86331885459074,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_2": {
+          "value": -384.5801153306736,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_3": {
+          "value": 0.14892751138757065,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_3": {
+          "value": -15.393547988979256,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_3": {
+          "value": -0.46002398893285024,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_3": {
+          "value": -121.14170546746588,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_20": {
+          "value": 0.04226337697709849,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_20": {
+          "value": 1.9587155829414815,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_20": {
+          "value": -24.882523564367915,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_20": {
+          "value": -19.944725927313204,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM u_1 =",
+        "GBM v_1 =",
+        "GBM a_1 =",
+        "GBM r_1 =",
+        "GBM u_2 =",
+        "GBM v_2 =",
+        "GBM a_2 =",
+        "GBM r_2 =",
+        "GBM u_3 =",
+        "GBM v_3 =",
+        "GBM a_3 =",
+        "GBM r_3 =",
+        "GBM u_20 =",
+        "GBM v_20 =",
+        "GBM a_20 =",
+        "GBM r_20 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "hht_sine_a033",
+      "path": "hht_sine_a033.dgibi",
+      "sha256": "1d3d53bfcc3a754d05d5e932703687363f9fc24fe2560676b399af05743fae7e",
+      "kind": "hht_steps",
+      "parameters": {
+        "m": {
+          "value": 1.0
+        },
+        "c": {
+          "value": 8.0
+        },
+        "k": {
+          "value": 400.0
+        },
+        "ALPHA": {
+          "value": -0.3333333333333333
+        },
+        "DT": {
+          "value": 0.03125
+        },
+        "STEPS": {
+          "value": [
+            1,
+            2,
+            3,
+            20
+          ]
+        },
+        "u0": {
+          "value": 0.0
+        },
+        "v0": {
+          "value": 0.0
+        },
+        "LOAD": {
+          "value": "sine"
+        },
+        "SUPPORT_LOADED": {
+          "value": false
+        }
+      },
+      "references": {
+        "u_1": {
+          "value": 0.02282324347366448,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_1": {
+          "value": 1.3693946084198687,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_1": {
+          "value": 52.584752963322956,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_1": {
+          "value": 20.20617822201762,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_2": {
+          "value": 0.11244452279990148,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_2": {
+          "value": 4.281761072838326,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_2": {
+          "value": 101.31792164100416,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_2": {
+          "value": 17.630655610706416,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_3": {
+          "value": 0.2955080363878478,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_3": {
+          "value": 7.435156442248329,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_3": {
+          "value": 100.82679785714328,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_3": {
+          "value": -43.38134714817463,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_20": {
+          "value": -1.1174221645932676,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_20": {
+          "value": 0.4450806161277423,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_20": {
+          "value": 57.35998874337703,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_20": {
+          "value": 473.8644613418595,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM u_1 =",
+        "GBM v_1 =",
+        "GBM a_1 =",
+        "GBM r_1 =",
+        "GBM u_2 =",
+        "GBM v_2 =",
+        "GBM a_2 =",
+        "GBM r_2 =",
+        "GBM u_3 =",
+        "GBM v_3 =",
+        "GBM a_3 =",
+        "GBM r_3 =",
+        "GBM u_20 =",
+        "GBM v_20 =",
+        "GBM a_20 =",
+        "GBM r_20 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "hht_step_a033",
+      "path": "hht_step_a033.dgibi",
+      "sha256": "39f4f8bd847db7f7237f50c8685245294a7a71eb344a31c61ee4f25ae779a786",
+      "kind": "hht_steps",
+      "parameters": {
+        "m": {
+          "value": 1.0
+        },
+        "c": {
+          "value": 8.0
+        },
+        "k": {
+          "value": 400.0
+        },
+        "ALPHA": {
+          "value": -0.3333333333333333
+        },
+        "DT": {
+          "value": 0.03125
+        },
+        "STEPS": {
+          "value": [
+            1,
+            2,
+            3,
+            20
+          ]
+        },
+        "u0": {
+          "value": 0.0
+        },
+        "v0": {
+          "value": 0.0
+        },
+        "LOAD": {
+          "value": "step"
+        },
+        "SUPPORT_LOADED": {
+          "value": false
+        }
+      },
+      "references": {
+        "u_1": {
+          "value": 0.1542320110701107,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_1": {
+          "value": 10.035170664206642,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_1": {
+          "value": 305.35055350553506,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_1": {
+          "value": 111.54674046740467,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_2": {
+          "value": 0.5402668043054969,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_2": {
+          "value": 14.97770106275786,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_2": {
+          "value": 128.72305660325975,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_2": {
+          "value": -100.27388765585073,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_3": {
+          "value": 0.9924091038295997,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_3": {
+          "value": 14.27446176146128,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_3": {
+          "value": -52.74900049044063,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_3": {
+          "value": -363.0525018405132,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_20": {
+          "value": 0.9419932177298898,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_20": {
+          "value": -1.6025225444476328,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_20": {
+          "value": 29.903664439489063,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_20": {
+          "value": -370.1487462597508,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM u_1 =",
+        "GBM v_1 =",
+        "GBM a_1 =",
+        "GBM r_1 =",
+        "GBM u_2 =",
+        "GBM v_2 =",
+        "GBM a_2 =",
+        "GBM r_2 =",
+        "GBM u_3 =",
+        "GBM v_3 =",
+        "GBM a_3 =",
+        "GBM r_3 =",
+        "GBM u_20 =",
+        "GBM v_20 =",
+        "GBM a_20 =",
+        "GBM r_20 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "hht_react_a033",
+      "path": "hht_react_a033.dgibi",
+      "sha256": "4415bcd679103f966731fe52c4b3e66771a6b72b5e5f0e696795a8205a3aa202",
+      "kind": "hht_steps",
+      "parameters": {
+        "m": {
+          "value": 1.0
+        },
+        "c": {
+          "value": 8.0
+        },
+        "k": {
+          "value": 400.0
+        },
+        "ALPHA": {
+          "value": -0.3333333333333333
+        },
+        "DT": {
+          "value": 0.03125
+        },
+        "STEPS": {
+          "value": [
+            1,
+            2,
+            3,
+            20
+          ]
+        },
+        "u0": {
+          "value": 1.0
+        },
+        "v0": {
+          "value": 0.0
+        },
+        "LOAD": {
+          "value": "sine"
+        },
+        "SUPPORT_LOADED": {
+          "value": true
+        }
+      },
+      "references": {
+        "u_1": {
+          "value": 0.8685912324035537,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_1": {
+          "value": -8.665776055786774,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_1": {
+          "value": -252.7658005422121,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_1": {
+          "value": -557.3149513799265,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_2": {
+          "value": 0.5721777184944046,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_2": {
+          "value": -10.695939989919534,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_2": {
+          "value": -27.405134962255598,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_2": {
+          "value": -442.92946159516674,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_3": {
+          "value": 0.3030989325582481,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_3": {
+          "value": -6.839305319212952,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_3": {
+          "value": 153.5757983475839,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_3": {
+          "value": -326.02258646111096,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_20": {
+          "value": -1.0594153823231576,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_20": {
+          "value": 2.0476031605753753,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_20": {
+          "value": 27.456324303887964,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_20": {
+          "value": 832.9653860418309,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM u_1 =",
+        "GBM v_1 =",
+        "GBM a_1 =",
+        "GBM r_1 =",
+        "GBM u_2 =",
+        "GBM v_2 =",
+        "GBM a_2 =",
+        "GBM r_2 =",
+        "GBM u_3 =",
+        "GBM v_3 =",
+        "GBM a_3 =",
+        "GBM r_3 =",
+        "GBM u_20 =",
+        "GBM v_20 =",
+        "GBM a_20 =",
+        "GBM r_20 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "hht_stiff_a000",
+      "path": "hht_stiff_a000.dgibi",
+      "sha256": "9b3675e867a7edfc3f34993680a0fd4345f5f7832e76cb78c556a5ed0d9669c2",
+      "kind": "hht_steps",
+      "parameters": {
+        "m": {
+          "value": 1.0
+        },
+        "c": {
+          "value": 0.0
+        },
+        "k": {
+          "value": 400.0
+        },
+        "ALPHA": {
+          "value": 0.0
+        },
+        "DT": {
+          "value": 50.0
+        },
+        "STEPS": {
+          "value": [
+            1,
+            10,
+            11,
+            20
+          ]
+        },
+        "u0": {
+          "value": 1.0
+        },
+        "v0": {
+          "value": 0.0
+        },
+        "LOAD": {
+          "value": "none"
+        },
+        "SUPPORT_LOADED": {
+          "value": false
+        }
+      },
+      "references": {
+        "u_1": {
+          "value": -0.9999920000319998,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_1": {
+          "value": -0.07999968000128,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_1": {
+          "value": 399.99680001279995,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_1": {
+          "value": 599.9952000192,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_10": {
+          "value": 0.9992001087937359,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_10": {
+          "value": 0.7997856179217929,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_10": {
+          "value": -399.68004351749437,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_10": {
+          "value": -599.5200652762416,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_11": {
+          "value": -0.9990321587410814,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_11": {
+          "value": -0.8797149086231856,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_11": {
+          "value": 399.61286349643257,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_11": {
+          "value": 599.4192952446489,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_20": {
+          "value": 0.9968017148268273,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_20": {
+          "value": 1.5982917528782414,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_20": {
+          "value": -398.7206859307309,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_20": {
+          "value": -598.0810288960963,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM u_1 =",
+        "GBM v_1 =",
+        "GBM a_1 =",
+        "GBM r_1 =",
+        "GBM u_10 =",
+        "GBM v_10 =",
+        "GBM a_10 =",
+        "GBM r_10 =",
+        "GBM u_11 =",
+        "GBM v_11 =",
+        "GBM a_11 =",
+        "GBM r_11 =",
+        "GBM u_20 =",
+        "GBM v_20 =",
+        "GBM a_20 =",
+        "GBM r_20 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "hht_stiff_a010",
+      "path": "hht_stiff_a010.dgibi",
+      "sha256": "14f6b7bec6e26a83feab045f422453258f946da06f5705b6901a7b3f806fdc98",
+      "kind": "hht_steps",
+      "parameters": {
+        "m": {
+          "value": 1.0
+        },
+        "c": {
+          "value": 0.0
+        },
+        "k": {
+          "value": 400.0
+        },
+        "ALPHA": {
+          "value": -0.1
+        },
+        "DT": {
+          "value": 50.0
+        },
+        "STEPS": {
+          "value": [
+            1,
+            10,
+            11,
+            20
+          ]
+        },
+        "u0": {
+          "value": 1.0
+        },
+        "v0": {
+          "value": 0.0
+        },
+        "LOAD": {
+          "value": "none"
+        },
+        "SUPPORT_LOADED": {
+          "value": false
+        }
+      },
+      "references": {
+        "u_1": {
+          "value": -0.8365405453056187,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_1": {
+          "value": -165.36211069931792,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_1": {
+          "value": 261.1545963100227,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_1": {
+          "value": 391.7318944650341,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_10": {
+          "value": -0.1709037986168188,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_10": {
+          "value": 271.6256772973946,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_10": {
+          "value": 54.87725656601896,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_10": {
+          "value": 82.31588484902844,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_11": {
+          "value": 0.1683982732798107,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_11": {
+          "value": -244.4459844639992,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_11": {
+          "value": -53.78722643605909,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_11": {
+          "value": -80.68083965408864,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_20": {
+          "value": -0.06987611562755602,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_20": {
+          "value": 72.95525362908086,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_20": {
+          "value": 21.968294031915928,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_20": {
+          "value": 32.95244104787389,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM u_1 =",
+        "GBM v_1 =",
+        "GBM a_1 =",
+        "GBM r_1 =",
+        "GBM u_10 =",
+        "GBM v_10 =",
+        "GBM a_10 =",
+        "GBM r_10 =",
+        "GBM u_11 =",
+        "GBM v_11 =",
+        "GBM a_11 =",
+        "GBM r_11 =",
+        "GBM u_20 =",
+        "GBM v_20 =",
+        "GBM a_20 =",
+        "GBM r_20 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "hht_stiff_a033",
+      "path": "hht_stiff_a033.dgibi",
+      "sha256": "69fc2a0074da0ac83ec3c8ff20df6c9767a1f04e440c202c9185fcc87470e41e",
+      "kind": "hht_steps",
+      "parameters": {
+        "m": {
+          "value": 1.0
+        },
+        "c": {
+          "value": 0.0
+        },
+        "k": {
+          "value": 400.0
+        },
+        "ALPHA": {
+          "value": -0.3333333333333333
+        },
+        "DT": {
+          "value": 50.0
+        },
+        "STEPS": {
+          "value": [
+            1,
+            10,
+            11,
+            20
+          ]
+        },
+        "u0": {
+          "value": 1.0
+        },
+        "v0": {
+          "value": 0.0
+        },
+        "LOAD": {
+          "value": "none"
+        },
+        "SUPPORT_LOADED": {
+          "value": false
+        }
+      },
+      "references": {
+        "u_1": {
+          "value": -0.6874943047067216,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_1": {
+          "value": -1250.0632810364264,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_1": {
+          "value": 49.998481255125775,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_1": {
+          "value": 74.99772188268867,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_10": {
+          "value": -0.044786834234855244,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_10": {
+          "value": 24.38823222505132,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_10": {
+          "value": 2.537267912829095,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_10": {
+          "value": 3.8059018692436424,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_11": {
+          "value": 0.02769803100312349,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_11": {
+          "value": -13.408022786882558,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_11": {
+          "value": -1.4145637028522322,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_11": {
+          "value": -2.121845554278348,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_20": {
+          "value": -0.00019505952125828814,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_20": {
+          "value": 0.04721193121207396,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_20": {
+          "value": 0.0052969179464067186,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_20": {
+          "value": 0.007945376919610078,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM u_1 =",
+        "GBM v_1 =",
+        "GBM a_1 =",
+        "GBM r_1 =",
+        "GBM u_10 =",
+        "GBM v_10 =",
+        "GBM a_10 =",
+        "GBM r_10 =",
+        "GBM u_11 =",
+        "GBM v_11 =",
+        "GBM a_11 =",
+        "GBM r_11 =",
+        "GBM u_20 =",
+        "GBM v_20 =",
+        "GBM a_20 =",
+        "GBM r_20 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "hht_ref_a000_n032",
+      "path": "hht_ref_a000_n032.dgibi",
+      "sha256": "520eb29e15c8a92d58cb1a281687cc4930582af7722b2f405eaecbccab20b510",
+      "kind": "hht_steps",
+      "parameters": {
+        "m": {
+          "value": 1.0
+        },
+        "c": {
+          "value": 8.0
+        },
+        "k": {
+          "value": 400.0
+        },
+        "ALPHA": {
+          "value": 0.0
+        },
+        "DT": {
+          "value": 0.015625
+        },
+        "STEPS": {
+          "value": [
+            32
+          ]
+        },
+        "u0": {
+          "value": 1.0
+        },
+        "v0": {
+          "value": 0.0
+        },
+        "LOAD": {
+          "value": "none"
+        },
+        "SUPPORT_LOADED": {
+          "value": false
+        }
+      },
+      "references": {
+        "u_32": {
+          "value": -0.14371464355283867,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_32": {
+          "value": 0.8730163766047918,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_32": {
+          "value": 50.50172640829713,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_32": {
+          "value": 82.73672062528404,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM u_32 =",
+        "GBM v_32 =",
+        "GBM a_32 =",
+        "GBM r_32 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "hht_ref_a000_n064",
+      "path": "hht_ref_a000_n064.dgibi",
+      "sha256": "9153fc9f7376aa121eda08ea338492349cca618844bf9fe40288c260f7d09d13",
+      "kind": "hht_steps",
+      "parameters": {
+        "m": {
+          "value": 1.0
+        },
+        "c": {
+          "value": 8.0
+        },
+        "k": {
+          "value": 400.0
+        },
+        "ALPHA": {
+          "value": 0.0
+        },
+        "DT": {
+          "value": 0.0078125
+        },
+        "STEPS": {
+          "value": [
+            64
+          ]
+        },
+        "u0": {
+          "value": 1.0
+        },
+        "v0": {
+          "value": 0.0
+        },
+        "LOAD": {
+          "value": "none"
+        },
+        "SUPPORT_LOADED": {
+          "value": false
+        }
+      },
+      "references": {
+        "u_64": {
+          "value": -0.13804506848017603,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_64": {
+          "value": 0.9751921319304244,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_64": {
+          "value": 47.41649033662702,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_64": {
+          "value": 78.92627256038392,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM u_64 =",
+        "GBM v_64 =",
+        "GBM a_64 =",
+        "GBM r_64 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "hht_ref_a000_n128",
+      "path": "hht_ref_a000_n128.dgibi",
+      "sha256": "c35bbffbe39e50a716ba945bcc4b5d6724e1cdc0a9832a48c21f4c895926bcf1",
+      "kind": "hht_steps",
+      "parameters": {
+        "m": {
+          "value": 1.0
+        },
+        "c": {
+          "value": 8.0
+        },
+        "k": {
+          "value": 400.0
+        },
+        "ALPHA": {
+          "value": 0.0
+        },
+        "DT": {
+          "value": 0.00390625
+        },
+        "STEPS": {
+          "value": [
+            128
+          ]
+        },
+        "u0": {
+          "value": 1.0
+        },
+        "v0": {
+          "value": 0.0
+        },
+        "LOAD": {
+          "value": "none"
+        },
+        "SUPPORT_LOADED": {
+          "value": false
+        }
+      },
+      "references": {
+        "u_128": {
+          "value": -0.1365831436700444,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_128": {
+          "value": 0.9992657450004278,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_128": {
+          "value": 46.63913150801434,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_128": {
+          "value": 77.95282322202492,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM u_128 =",
+        "GBM v_128 =",
+        "GBM a_128 =",
+        "GBM r_128 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "hht_ref_a000_n256",
+      "path": "hht_ref_a000_n256.dgibi",
+      "sha256": "7c2153014663d1838619ba45430747c6d3ad8a79a3cdc27a9a26a280890e3839",
+      "kind": "hht_steps",
+      "parameters": {
+        "m": {
+          "value": 1.0
+        },
+        "c": {
+          "value": 8.0
+        },
+        "k": {
+          "value": 400.0
+        },
+        "ALPHA": {
+          "value": 0.0
+        },
+        "DT": {
+          "value": 0.001953125
+        },
+        "STEPS": {
+          "value": [
+            256
+          ]
+        },
+        "u0": {
+          "value": 1.0
+        },
+        "v0": {
+          "value": 0.0
+        },
+        "LOAD": {
+          "value": "none"
+        },
+        "SUPPORT_LOADED": {
+          "value": false
+        }
+      },
+      "references": {
+        "u_256": {
+          "value": -0.13621499724303252,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_256": {
+          "value": 1.0051909342400602,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_256": {
+          "value": 46.444471423292526,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_256": {
+          "value": 77.70823460885927,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM u_256 =",
+        "GBM v_256 =",
+        "GBM a_256 =",
+        "GBM r_256 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "hht_ref_a010_n032",
+      "path": "hht_ref_a010_n032.dgibi",
+      "sha256": "fc58ba66479c82fa1c44b0991f2cbc06ee2e7c808580ccb414524be6efd635aa",
+      "kind": "hht_steps",
+      "parameters": {
+        "m": {
+          "value": 1.0
+        },
+        "c": {
+          "value": 8.0
+        },
+        "k": {
+          "value": 400.0
+        },
+        "ALPHA": {
+          "value": -0.1
+        },
+        "DT": {
+          "value": 0.015625
+        },
+        "STEPS": {
+          "value": [
+            32
+          ]
+        },
+        "u0": {
+          "value": 1.0
+        },
+        "v0": {
+          "value": 0.0
+        },
+        "LOAD": {
+          "value": "none"
+        },
+        "SUPPORT_LOADED": {
+          "value": false
+        }
+      },
+      "references": {
+        "u_32": {
+          "value": -0.14570908349731648,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_32": {
+          "value": 0.8316918266675962,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_32": {
+          "value": 52.577537668016326,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_32": {
+          "value": 84.8177271405069,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM u_32 =",
+        "GBM v_32 =",
+        "GBM a_32 =",
+        "GBM r_32 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "hht_ref_a010_n064",
+      "path": "hht_ref_a010_n064.dgibi",
+      "sha256": "0152237f2b99193e9e925b0e90854f399678e5f3f0b7ecddd16ca88b7b19c237",
+      "kind": "hht_steps",
+      "parameters": {
+        "m": {
+          "value": 1.0
+        },
+        "c": {
+          "value": 8.0
+        },
+        "k": {
+          "value": 400.0
+        },
+        "ALPHA": {
+          "value": -0.1
+        },
+        "DT": {
+          "value": 0.0078125
+        },
+        "STEPS": {
+          "value": [
+            64
+          ]
+        },
+        "u0": {
+          "value": 1.0
+        },
+        "v0": {
+          "value": 0.0
+        },
+        "LOAD": {
+          "value": "none"
+        },
+        "SUPPORT_LOADED": {
+          "value": false
+        }
+      },
+      "references": {
+        "u_64": {
+          "value": -0.13860817542456738,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_64": {
+          "value": 0.9666687332587608,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_64": {
+          "value": 48.2656976045493,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_64": {
+          "value": 79.81658548793533,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM u_64 =",
+        "GBM v_64 =",
+        "GBM a_64 =",
+        "GBM r_64 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "hht_ref_a010_n128",
+      "path": "hht_ref_a010_n128.dgibi",
+      "sha256": "cdfaf48a4dfe94d9551997ce8d5c489785e425019748b858d0766ef52d7a9c47",
+      "kind": "hht_steps",
+      "parameters": {
+        "m": {
+          "value": 1.0
+        },
+        "c": {
+          "value": 8.0
+        },
+        "k": {
+          "value": 400.0
+        },
+        "ALPHA": {
+          "value": -0.1
+        },
+        "DT": {
+          "value": 0.00390625
+        },
+        "STEPS": {
+          "value": [
+            128
+          ]
+        },
+        "u0": {
+          "value": 1.0
+        },
+        "v0": {
+          "value": 0.0
+        },
+        "LOAD": {
+          "value": "none"
+        },
+        "SUPPORT_LOADED": {
+          "value": false
+        }
+      },
+      "references": {
+        "u_128": {
+          "value": -0.13672923654570174,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_128": {
+          "value": 0.9973155831969417,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_128": {
+          "value": 47.004806618612626,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_128": {
+          "value": 78.33522596163115,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM u_128 =",
+        "GBM v_128 =",
+        "GBM a_128 =",
+        "GBM r_128 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "hht_ref_a010_n256",
+      "path": "hht_ref_a010_n256.dgibi",
+      "sha256": "02de705993b25f18d7a1483742d55ef06b9f5e91dde982b3f03dd1ed06c5b867",
+      "kind": "hht_steps",
+      "parameters": {
+        "m": {
+          "value": 1.0
+        },
+        "c": {
+          "value": 8.0
+        },
+        "k": {
+          "value": 400.0
+        },
+        "ALPHA": {
+          "value": -0.1
+        },
+        "DT": {
+          "value": 0.001953125
+        },
+        "STEPS": {
+          "value": [
+            256
+          ]
+        },
+        "u0": {
+          "value": 1.0
+        },
+        "v0": {
+          "value": 0.0
+        },
+        "LOAD": {
+          "value": "none"
+        },
+        "SUPPORT_LOADED": {
+          "value": false
+        }
+      },
+      "references": {
+        "u_256": {
+          "value": -0.13625204900449642,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_256": {
+          "value": 1.0047226100506084,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_256": {
+          "value": 46.61168738142079,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_256": {
+          "value": 77.8815552813274,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM u_256 =",
+        "GBM v_256 =",
+        "GBM a_256 =",
+        "GBM r_256 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "hht_light_a000",
+      "path": "hht_light_a000.dgibi",
+      "sha256": "d86424dfe25465f231ffbe24bf83882261efb00d9a9e80e55c9fde6477888266",
+      "kind": "hht_steps",
+      "parameters": {
+        "m": {
+          "value": 9.094947017729282e-13
+        },
+        "c": {
+          "value": 8.0
+        },
+        "k": {
+          "value": 400.0
+        },
+        "ALPHA": {
+          "value": 0.0
+        },
+        "DT": {
+          "value": 0.25
+        },
+        "STEPS": {
+          "value": [
+            1,
+            2,
+            3,
+            20
+          ]
+        },
+        "u0": {
+          "value": 0.0
+        },
+        "v0": {
+          "value": 0.0
+        },
+        "LOAD": {
+          "value": "step"
+        },
+        "SUPPORT_LOADED": {
+          "value": false
+        }
+      },
+      "references": {
+        "u_1": {
+          "value": 1.7241379310342664,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_1": {
+          "value": 13.793103448274131,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_1": {
+          "value": -439804651110289.6,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_1": {
+          "value": -889.6551724136564,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_2": {
+          "value": 0.47562425683784454,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_2": {
+          "value": -23.78121284184551,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_2": {
+          "value": 439804651109989.06,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_2": {
+          "value": 9.75029726467532,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_3": {
+          "value": 1.3797203657372534,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_3": {
+          "value": 31.013981713040778,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_3": {
+          "value": -439804651109550.7,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_3": {
+          "value": -751.8881462945151,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_20": {
+          "value": 0.9984280963038364,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_20": {
+          "value": -49.92140481365661,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_20": {
+          "value": 439804651096896.06,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_20": {
+          "value": -199.37123852767547,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM u_1 =",
+        "GBM v_1 =",
+        "GBM a_1 =",
+        "GBM r_1 =",
+        "GBM u_2 =",
+        "GBM v_2 =",
+        "GBM a_2 =",
+        "GBM r_2 =",
+        "GBM u_3 =",
+        "GBM v_3 =",
+        "GBM a_3 =",
+        "GBM r_3 =",
+        "GBM u_20 =",
+        "GBM v_20 =",
+        "GBM a_20 =",
+        "GBM r_20 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "hht_light_a010",
+      "path": "hht_light_a010.dgibi",
+      "sha256": "afd168e3d01152c43ef98e99d8da3ad4311e9ba3ffd00695df3a672bd26a4567",
+      "kind": "hht_steps",
+      "parameters": {
+        "m": {
+          "value": 9.094947017729282e-13
+        },
+        "c": {
+          "value": 8.0
+        },
+        "k": {
+          "value": 400.0
+        },
+        "ALPHA": {
+          "value": -0.1
+        },
+        "DT": {
+          "value": 0.25
+        },
+        "STEPS": {
+          "value": [
+            1,
+            2,
+            3,
+            20
+          ]
+        },
+        "u0": {
+          "value": 0.0
+        },
+        "v0": {
+          "value": 0.0
+        },
+        "LOAD": {
+          "value": "step"
+        },
+        "SUPPORT_LOADED": {
+          "value": false
+        }
+      },
+      "references": {
+        "u_1": {
+          "value": -15684901963.833982,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_1": {
+          "value": 784245098283.6313,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_1": {
+          "value": -287974800085042.44,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_1": {
+          "value": 5646564706849.278,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_2": {
+          "value": 21435286852.278618,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_2": {
+          "value": -1071764342591.2781,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_2": {
+          "value": 179609803784195.56,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_2": {
+          "value": -7089307188185.266,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_3": {
+          "value": -21663984640.2561,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_3": {
+          "value": 1083199232079.1542,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_3": {
+          "value": -105373445358327.5,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_3": {
+          "value": 6941622996353.133,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_20": {
+          "value": -64893620.72001591,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_20": {
+          "value": 3244681086.025265,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_20": {
+          "value": -152513691738.61313,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_20": {
+          "value": 20314978483.55445,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM u_1 =",
+        "GBM v_1 =",
+        "GBM a_1 =",
+        "GBM r_1 =",
+        "GBM u_2 =",
+        "GBM v_2 =",
+        "GBM a_2 =",
+        "GBM r_2 =",
+        "GBM u_3 =",
+        "GBM v_3 =",
+        "GBM a_3 =",
+        "GBM r_3 =",
+        "GBM u_20 =",
+        "GBM v_20 =",
+        "GBM a_20 =",
+        "GBM r_20 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "hht_light_a033",
+      "path": "hht_light_a033.dgibi",
+      "sha256": "10891edd7d1ab08a8d5527a2cfafd72a9e2a5b254cfa492d53b5a3d87b373cf8",
+      "kind": "hht_steps",
+      "parameters": {
+        "m": {
+          "value": 9.094947017729282e-13
+        },
+        "c": {
+          "value": 8.0
+        },
+        "k": {
+          "value": 400.0
+        },
+        "ALPHA": {
+          "value": -0.3333333333333333
+        },
+        "DT": {
+          "value": 0.25
+        },
+        "STEPS": {
+          "value": [
+            1,
+            2,
+            3,
+            20
+          ]
+        },
+        "u0": {
+          "value": 0.0
+        },
+        "v0": {
+          "value": 0.0
+        },
+        "LOAD": {
+          "value": "step"
+        },
+        "SUPPORT_LOADED": {
+          "value": false
+        }
+      },
+      "references": {
+        "u_1": {
+          "value": -119512133452.43288,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_1": {
+          "value": 5975606672706.753,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_1": {
+          "value": -59278018193087.59,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_1": {
+          "value": 31869902253955.145,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_2": {
+          "value": 91452762991.8472,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_2": {
+          "value": -4572638149553.302,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_2": {
+          "value": -38775971508230.74,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_2": {
+          "value": -8452452337519.17,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_3": {
+          "value": -47118053974.88178,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_3": {
+          "value": 2355902698792.5664,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_3": {
+          "value": 41012190373706.32,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_3": {
+          "value": 371112661074.1678,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_20": {
+          "value": -23623.69112098729,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_20": {
+          "value": 1181234.556166355,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_20": {
+          "value": -685549.0203407349,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_20": {
+          "value": 4210067.296493093,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM u_1 =",
+        "GBM v_1 =",
+        "GBM a_1 =",
+        "GBM r_1 =",
+        "GBM u_2 =",
+        "GBM v_2 =",
+        "GBM a_2 =",
+        "GBM r_2 =",
+        "GBM u_3 =",
+        "GBM v_3 =",
+        "GBM a_3 =",
+        "GBM r_3 =",
+        "GBM u_20 =",
+        "GBM v_20 =",
+        "GBM a_20 =",
+        "GBM r_20 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "hht_light_free_a010",
+      "path": "hht_light_free_a010.dgibi",
+      "sha256": "63cff6c341abc95b0835eb1c34fab1bdb155833bc94ecb46a5d6b9e0598f92dc",
+      "kind": "hht_steps",
+      "parameters": {
+        "m": {
+          "value": 9.094947017729282e-13
+        },
+        "c": {
+          "value": 0.0
+        },
+        "k": {
+          "value": 400.0
+        },
+        "ALPHA": {
+          "value": -0.1
+        },
+        "DT": {
+          "value": 0.25
+        },
+        "STEPS": {
+          "value": [
+            1,
+            2,
+            3,
+            20
+          ]
+        },
+        "u0": {
+          "value": 0.0
+        },
+        "v0": {
+          "value": 0.0
+        },
+        "LOAD": {
+          "value": "step"
+        },
+        "SUPPORT_LOADED": {
+          "value": false
+        }
+      },
+      "references": {
+        "u_1": {
+          "value": 1.8365472910925003,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_1": {
+          "value": 908687295697.2157,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_1": {
+          "value": -287145185435618.56,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_1": {
+          "value": -791.7355371899502,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_2": {
+          "value": 0.46377456845862175,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_2": {
+          "value": -1486942847505.7122,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_2": {
+          "value": 175459256002392.84,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_2": {
+          "value": -160.63110443320576,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_3": {
+          "value": 1.2993183263362478,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_3": {
+          "value": 1824884403756.86,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_3": {
+          "value": -94893988993178.08,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_3": {
+          "value": -529.458370329091,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "u_20": {
+          "value": 1.0699058916864461,
+          "unit": "m",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "v_20": {
+          "value": -401412704199.1903,
+          "unit": "m/s",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-08
+        },
+        "a_20": {
+          "value": -24165044793141.793,
+          "unit": "m/s2",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        },
+        "r_20": {
+          "value": -432.9669703112019,
+          "unit": "N",
+          "formula": "HHT-alpha, Newmark beta=(1-al)^2/4, gamma=1/2-al, 80 digits",
+          "rtol": 1e-08,
+          "atol": 1e-06
+        }
+      },
+      "expected_markers": [
+        "GBM u_1 =",
+        "GBM v_1 =",
+        "GBM a_1 =",
+        "GBM r_1 =",
+        "GBM u_2 =",
+        "GBM v_2 =",
+        "GBM a_2 =",
+        "GBM r_2 =",
+        "GBM u_3 =",
+        "GBM v_3 =",
+        "GBM a_3 =",
+        "GBM r_3 =",
+        "GBM u_20 =",
+        "GBM v_20 =",
+        "GBM a_20 =",
+        "GBM r_20 =",
+        "GBM_END"
+      ]
+    },
+    {
+      "id": "neg_hht_positive",
+      "path": "neg_hht_positive.dgibi",
+      "sha256": "d1b8daa2d29ca48827b5c1abc084443f5593b14e24d073c0ab88b939b4cd6b48",
+      "expected_error": true,
+      "error_category": "hht_input",
+      "engine_diagnostic": {
+        "contains": [
+          "VALEUR",
+          "HHT"
+        ],
+        "demonstrates_category": true
+      }
+    },
+    {
+      "id": "neg_hht_below_third",
+      "path": "neg_hht_below_third.dgibi",
+      "sha256": "c3ac5e3cbca8446562b1a24e67584ccf64b671308d9df512ece0be7f71683774",
+      "expected_error": true,
+      "error_category": "hht_input",
+      "engine_diagnostic": {
+        "contains": [
+          "VALEUR",
+          "HHT"
+        ],
+        "demonstrates_category": true
+      }
+    },
+    {
+      "id": "neg_hht_just_below_third",
+      "path": "neg_hht_just_below_third.dgibi",
+      "sha256": "aa104a114743d7fdf93b9a64276052a14baa0c4362923da0bdb1c21a33dfa891",
+      "expected_error": true,
+      "error_category": "hht_input",
+      "engine_diagnostic": {
+        "contains": [
+          "VALEUR",
+          "HHT"
+        ],
+        "demonstrates_category": true
+      }
+    },
+    {
+      "id": "neg_hht_tiny_positive",
+      "path": "neg_hht_tiny_positive.dgibi",
+      "sha256": "4ac52c818ab0cde94175e981b439904adf02fa3669c5c362dc97fb694992b5ba",
+      "expected_error": true,
+      "error_category": "hht_input",
+      "engine_diagnostic": {
+        "contains": [
+          "VALEUR",
+          "HHT"
+        ],
+        "demonstrates_category": true
+      }
+    },
+    {
+      "id": "neg_hht_with_beta",
+      "path": "neg_hht_with_beta.dgibi",
+      "sha256": "fc9eeb558a0314f28626659266ce1a967e739cc1ce3ac4e7559338cab48f5cc9",
+      "expected_error": true,
+      "error_category": "hht_input",
+      "engine_diagnostic": {
+        "contains": [
+          "OPERANDE",
+          "HHT_ALPHA"
+        ],
+        "demonstrates_category": true
+      }
+    },
+    {
+      "id": "neg_hht_with_gamma",
+      "path": "neg_hht_with_gamma.dgibi",
+      "sha256": "f464278e274d1718f5abc83b23e30b088a45ea52d7eb1fc8d7d1727a06fe4297",
+      "expected_error": true,
+      "error_category": "hht_input",
+      "engine_diagnostic": {
+        "contains": [
+          "OPERANDE",
+          "HHT_ALPHA"
+        ],
+        "demonstrates_category": true
+      }
+    },
+    {
+      "id": "neg_hht_word",
+      "path": "neg_hht_word.dgibi",
+      "sha256": "2a8683d31071ce9f8ac4cf49de9aa812a1344fd1e89f05028c28ef92316ebe87",
+      "expected_error": true,
+      "error_category": "hht_input",
+      "engine_diagnostic": {
+        "contains": [
+          "OPERANDE",
+          "HHT_ALPHA"
+        ],
+        "demonstrates_category": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+* wave8 dkt_cantilever_thick: original, clean-room.
+OPTI ECHO 0 ;
+OPTI DIME 3 ELEM TRI3 ;
+A = 0. 0. 0. ; B = 1.0 0. 0. ; L = DROI 32 A B ; S = L TRAN 2 (0. 0.2 0.) ;
+MO = MODE S MECANIQUE ELASTIQUE DKT ;
+MA = MATE MO YOUN 200000000000.0 NU 0. EPAI 0.2 ;
+K = (RIGI MO MA) ET (BLOQ DEPL ROTA (COTE 4 S)) ; T = COTE 2 S ;
+F = (FORC FZ 0.25 (POIN T PROC (1.0 0. 0.))) ET (FORC FZ 0.5 (POIN T PROC (1.0 0.1 0.))) ;
+F = F ET (FORC FZ 0.25 (POIN T PROC (1.0 0.2 0.))) ;
+U = RESO K F ; W = EXTR U UZ (POIN T PROC (1.0 0.1 0.)) ;
+MESS 'GBM' 'W' '=' W ;
+FIN ;

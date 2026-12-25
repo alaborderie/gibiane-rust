@@ -1,0 +1,24 @@
+* gibiane-rust original case neg_dg_plane_over_peak. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 2 'ELEM' 'QUA4' 'MODE' 'PLAN' 'CONT' ;
+A = 0. 0. ;
+B = 1. 0. ;
+BAS = 'DROI' 2 A B ;
+V = BAS 'TRAN' 2 (0. 1.) ;
+DROITE = 'COTE' 2 V ;
+HAUT = 'COTE' 3 V ;
+GAUCHE = 'COTE' 4 V ;
+PC = V 'POIN' 'PROC' (1. 1.) ;
+CS = (('BLOQ' 'UY' BAS) 'ET' ('BLOQ' 'UX' GAUCHE)) ;
+MO = 'MODE' V 'MECANIQUE' 'ELASTIQUE' 'ENDOMMAGEMENT' 'MAZARS' ;
+MA = 'MATE' MO 'YOUN' 30000000000.0 'NU' 0.2 'KTR0' 0.0001 'ATRA' 0.9 'BTRA' 12000.0 'ACOM' 1.2 'BCOM' 2000.0 ;
+TAB = 'TABL' ;
+TAB . 'MODELE' = MO ;
+TAB . 'CARACTERISTIQUES' = MA ;
+TAB . 'BLOCAGES_MECANIQUES' = CS ;
+TAB . 'TEMPS_CALCULES' = ('PROG' 0.5 1.0) ;
+TAB . 'PRECISION' = 1.E-10 ;
+TAB . 'CHARGEMENT' = 'CHAR' 'MECA' ('PRES' 'MASS' MO -3030000.0 HAUT) ('EVOL' 'MANU' ('PROG' 0. 1.) ('PROG' 0. 1.)) ;
+PASAPAS TAB ;
+'MESS' 'GBM_END' ;
+'FIN' ;

@@ -1,0 +1,47 @@
+* 3D cantilever: tip FZ (bending) and MX (torsion).
+* Original case of the gibiane-rust project. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 3 'ELEM' 'SEG2' ;
+LL = 2.0 ;
+EE = 210.E9 ;
+XNU = 0.3 ;
+XIY = 4.E-6 ;
+XIZ = 8.E-6 ;
+XJT = 1.6E-5 ;
+FF = 1000.0 ;
+TQ = 500.0 ;
+P1 = 0. 0. 0. ;
+P2 = LL 0. 0. ;
+LIG = 'DROI' 10 P1 P2 ;
+MO1 = 'MODE' LIG 'MECANIQUE' 'ELASTIQUE' 'POUT' ;
+* VECT is the local y axis: local y = global Z, so bending in global Z
+* is bending about local z and must use INRZ.
+MA1 = 'MATE' MO1 'YOUN' EE 'NU' XNU 'SECT' 0.01
+  'INRY' XIY 'INRZ' XIZ 'TORS' XJT
+  'VECT' (0. 0. 1.) ;
+RI1 = 'RIGI' MO1 MA1 ;
+CL1 = 'BLOQ' 'DEPL' 'ROTA' P1 ;
+F1 = 'FORC' 'FZ' FF P2 ;
+M1 = 'MOMENT' 'MX' TQ P2 ;
+U1 = 'RESO' (RI1 'ET' CL1) (F1 'ET' M1) ;
+WTIP = 'EXTR' U1 'UZ' P2 ;
+THY = 'EXTR' U1 'RY' P2 ;
+THX = 'EXTR' U1 'RX' P2 ;
+RE1 = 'REAC' CL1 U1 ;
+RZ1 = 'EXTR' RE1 'FZ' P1 ;
+XMY = 'EXTR' RE1 'MY' P1 ;
+XMX = 'EXTR' RE1 'MX' P1 ;
+'MESS' 'GBM w_tip ='
+  ('CHAI' 'FORMAT' '(E23.15)' WTIP) ;
+'MESS' 'GBM thy_tip ='
+  ('CHAI' 'FORMAT' '(E23.15)' THY) ;
+'MESS' 'GBM thx_tip ='
+  ('CHAI' 'FORMAT' '(E23.15)' THX) ;
+'MESS' 'GBM r_z ='
+  ('CHAI' 'FORMAT' '(E23.15)' RZ1) ;
+'MESS' 'GBM my_root ='
+  ('CHAI' 'FORMAT' '(E23.15)' XMY) ;
+'MESS' 'GBM mx_root ='
+  ('CHAI' 'FORMAT' '(E23.15)' XMX) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

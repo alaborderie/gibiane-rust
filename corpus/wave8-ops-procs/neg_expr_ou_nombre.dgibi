@@ -1,0 +1,4 @@
+OPTI ECHO 0 ;
+X = VRAI OU 1 ;
+MESS 'APRES' 1 ;
+FIN ;

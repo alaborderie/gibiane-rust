@@ -1,0 +1,266 @@
+{
+ "campaign": "cast3m-2026-blackbox",
+ "engine_commit": "29d3268",
+ "binary_sha256": "31d8b1ab9bf18c3d20ecb3dc9cd3dd7e5cf651acf5abe7ed834c2feb765813c3",
+ "archive_sha256": "dd882fe9af7ad25922c192caf377490ea7d854e616a4659d69a6ac5998a33985",
+ "suite_sha256sums_sha256": "9e8b95ddf0920a1ef89315c94b62bb270850cc4e18f5639b6a08dca9f0591955",
+ "limits": {
+  "jobs": 3,
+  "parse_timeout_s": 5.0,
+  "execute_timeout_s": 8.0,
+  "address_space_bytes": 2147483648,
+  "output_bytes": 33554432
+ },
+ "catalogue": {
+  "notice_names": 1099,
+  "known_to_binary": 200
+ },
+ "groups": {
+  "dgibi": {
+   "stage1_inventoried": 1533,
+   "stage2_parse_only": {
+    "PARSE_ERROR": 419,
+    "PASS": 1114
+   },
+   "stage3_execute": {
+    "EXIT_0": 25,
+    "RUNTIME_ERROR": 1508
+   },
+   "stage4_internal_check": {
+    "ENGINE_DIAGNOSTIC": 1499,
+    "ERRE_RAISED": 9,
+    "EXIT_0_UNCHECKED": 24,
+    "EXIT_0_WITH_WARNINGS": 1
+   },
+   "stage5_oracle_cast3m": {
+    "BLOCKED": 1533
+   }
+  },
+  "verification_Cast3M": {
+   "stage1_inventoried": 12,
+   "stage2_parse_only": {
+    "PARSE_ERROR": 2,
+    "PASS": 10
+   },
+   "stage3_execute": {
+    "EXIT_0": 1,
+    "RUNTIME_ERROR": 11
+   },
+   "stage4_internal_check": {
+    "ENGINE_DIAGNOSTIC": 10,
+    "ERRE_RAISED": 1,
+    "EXIT_0_WITH_WARNINGS": 1
+   },
+   "stage5_oracle_cast3m": {
+    "BLOCKED": 12
+   }
+  }
+ },
+ "all": {
+  "stage1_inventoried": 1545,
+  "stage2_parse_only": {
+   "PARSE_ERROR": 421,
+   "PASS": 1124
+  },
+  "stage3_execute": {
+   "EXIT_0": 26,
+   "RUNTIME_ERROR": 1519
+  },
+  "stage4_internal_check": {
+   "ENGINE_DIAGNOSTIC": 1509,
+   "ERRE_RAISED": 10,
+   "EXIT_0_UNCHECKED": 24,
+   "EXIT_0_WITH_WARNINGS": 2
+  },
+  "stage5_oracle_cast3m": {
+   "BLOCKED": 1545
+  }
+ },
+ "oracle": {
+  "status": "BLOCKED",
+  "compared": 0,
+  "of": 1545
+ },
+ "highlights": [
+  {
+   "file": "dgibi/poutre1.dgibi",
+   "parse_only": "PASS",
+   "execute": "RUNTIME_ERROR",
+   "internal_check": "ENGINE_DIAGNOSTIC",
+   "oracle_cast3m": "BLOCKED",
+   "category": "unsupported_element_or_formulation",
+   "detail": "MODE: PLASTIQUE pour <TOKEN>",
+   "line": 63
+  },
+  {
+   "file": "dgibi/test_deconv1.dgibi",
+   "parse_only": "PASS",
+   "execute": "RUNTIME_ERROR",
+   "internal_check": "ENGINE_DIAGNOSTIC",
+   "oracle_cast3m": "BLOCKED",
+   "category": "unsupported_element_or_formulation",
+   "detail": "OPTI: OPTI MODE FOUR",
+   "line": 30
+  },
+  {
+   "file": "dgibi/test_deconv2.dgibi",
+   "parse_only": "PASS",
+   "execute": "RUNTIME_ERROR",
+   "internal_check": "ENGINE_DIAGNOSTIC",
+   "oracle_cast3m": "BLOCKED",
+   "category": "unsupported_element_or_formulation",
+   "detail": "OPTI: OPTI MODE FOUR",
+   "line": 30
+  },
+  {
+   "file": "dgibi/traction.dgibi",
+   "parse_only": "PASS",
+   "execute": "RUNTIME_ERROR",
+   "internal_check": "ENGINE_DIAGNOSTIC",
+   "oracle_cast3m": "BLOCKED",
+   "category": "operator_gap_operand",
+   "detail": "DROI: operande en trop : <ENTIER>",
+   "line": 79
+  },
+  {
+   "file": "dgibi/waam1.dgibi",
+   "parse_only": "PASS",
+   "execute": "RUNTIME_ERROR",
+   "internal_check": "ENGINE_DIAGNOSTIC",
+   "oracle_cast3m": "BLOCKED",
+   "category": "missing_operator",
+   "detail": "BIBLIO",
+   "line": 109
+  },
+  {
+   "file": "dgibi/waam6.dgibi",
+   "parse_only": "PASS",
+   "execute": "RUNTIME_ERROR",
+   "internal_check": "ENGINE_DIAGNOSTIC",
+   "oracle_cast3m": "BLOCKED",
+   "category": "missing_operator",
+   "detail": "POSI",
+   "line": 135
+  },
+  {
+   "file": "verification_Cast3M/HHO_Mooney_LRGTreloar_Traction.dgibi",
+   "parse_only": "PASS",
+   "execute": "RUNTIME_ERROR",
+   "internal_check": "ENGINE_DIAGNOSTIC",
+   "oracle_cast3m": "BLOCKED",
+   "category": "missing_keyword_or_option",
+   "detail": "OPTI: OPTI ELEM POLY",
+   "line": 43
+  },
+  {
+   "file": "verification_Cast3M/MPI/A3.dgibi",
+   "parse_only": "PARSE_ERROR",
+   "execute": "RUNTIME_ERROR",
+   "internal_check": "ENGINE_DIAGNOSTIC",
+   "oracle_cast3m": "BLOCKED",
+   "category": "undefined_word",
+   "detail": "in *",
+   "line": 8
+  },
+  {
+   "file": "verification_Cast3M/MPI/A3_coll.dgibi",
+   "parse_only": "PARSE_ERROR",
+   "execute": "RUNTIME_ERROR",
+   "internal_check": "ENGINE_DIAGNOSTIC",
+   "oracle_cast3m": "BLOCKED",
+   "category": "missing_operator",
+   "detail": "COLL",
+   "line": 10
+  },
+  {
+   "file": "verification_Cast3M/TEST_HHO/NortonHHO.dgibi",
+   "parse_only": "PASS",
+   "execute": "RUNTIME_ERROR",
+   "internal_check": "ENGINE_DIAGNOSTIC",
+   "oracle_cast3m": "BLOCKED",
+   "category": "unsupported_element_or_formulation",
+   "detail": "MODE: comportement ou element NON_ dans MODE",
+   "line": 27
+  },
+  {
+   "file": "verification_Cast3M/TEST_MFRONT/MaterialProperty/test.dgibi",
+   "parse_only": "PASS",
+   "execute": "RUNTIME_ERROR",
+   "internal_check": "ENGINE_DIAGNOSTIC",
+   "oracle_cast3m": "BLOCKED",
+   "category": "missing_keyword_or_option",
+   "detail": "MANU: MANU CHML",
+   "line": 37
+  },
+  {
+   "file": "verification_Cast3M/TEST_MFRONT/norton/LogarithmicStrainNortonCreepUniaxialTesting.dgibi",
+   "parse_only": "PASS",
+   "execute": "RUNTIME_ERROR",
+   "internal_check": "ENGINE_DIAGNOSTIC",
+   "oracle_cast3m": "BLOCKED",
+   "category": "missing_operator",
+   "detail": "VENV",
+   "line": 23
+  },
+  {
+   "file": "verification_Cast3M/mpi.dgibi",
+   "parse_only": "PASS",
+   "execute": "RUNTIME_ERROR",
+   "internal_check": "ENGINE_DIAGNOSTIC",
+   "oracle_cast3m": "BLOCKED",
+   "category": "missing_operator",
+   "detail": "COLL",
+   "line": 1
+  },
+  {
+   "file": "verification_Cast3M/test_amplificateur_gui.dgibi",
+   "parse_only": "PASS",
+   "execute": "RUNTIME_ERROR",
+   "internal_check": "ENGINE_DIAGNOSTIC",
+   "oracle_cast3m": "BLOCKED",
+   "category": "operator_gap_model",
+   "detail": "MATE: parametre TALP inconnu pour ce modele",
+   "line": 130
+  },
+  {
+   "file": "verification_Cast3M/test_rest.dgibi",
+   "parse_only": "PASS",
+   "execute": "RUNTIME_ERROR",
+   "internal_check": "ENGINE_DIAGNOSTIC",
+   "oracle_cast3m": "BLOCKED",
+   "category": "missing_file",
+   "detail": "<auxiliary file>",
+   "line": 6
+  },
+  {
+   "file": "verification_Cast3M/test_sauv.dgibi",
+   "parse_only": "PASS",
+   "execute": "RUNTIME_ERROR",
+   "internal_check": "ERRE_RAISED",
+   "oracle_cast3m": "BLOCKED",
+   "category": "erre_raised",
+   "detail": "ERRE 0",
+   "line": 106
+  },
+  {
+   "file": "verification_Cast3M/test_trac.dgibi",
+   "parse_only": "PASS",
+   "execute": "EXIT_0",
+   "internal_check": "EXIT_0_WITH_WARNINGS",
+   "oracle_cast3m": "BLOCKED",
+   "category": "",
+   "detail": "",
+   "line": ""
+  },
+  {
+   "file": "verification_Cast3M/visco2d.dgibi",
+   "parse_only": "PASS",
+   "execute": "RUNTIME_ERROR",
+   "internal_check": "ENGINE_DIAGNOSTIC",
+   "oracle_cast3m": "BLOCKED",
+   "category": "unsupported_element_or_formulation",
+   "detail": "MODE: comportement ou element VISC dans MODE",
+   "line": 90
+  }
+ ]
+}

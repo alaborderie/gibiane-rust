@@ -1,0 +1,21 @@
+* SORT puis LIRE : les champs relus sont ceux des coordonnees relues.
+OPTI DIME 3 ELEM CUB8 ;
+A = 0. 0. 0. ; B = 2. 0. 0. ; C = 2. 1. 0. ; D = 0. 1. 0. ;
+S = DALL (DROI 2 A B) (DROI 1 B C) (DROI 2 C D) (DROI 1 D A) ;
+V = S VOLU 2 'TRAN' (0. 0. 2.) ;
+MO = MODE V 'MECANIQUE' 'ELASTIQUE' ;
+F = (COOR V 1) + (10. * (COOR V 2)) + (100. * (COOR V 3)) ;
+F1 = CHAN 'CHAM' F MO 'NOEUD' ;
+OPTI SORT 'med_relire.med' ;
+SORT 'MED' V F 'F' F1 'F_NOEUDS' ;
+TAB1 = LIRE 'MED' 'med_relire.med' ;
+W = TAB1 . 'MAILLAGE' ;
+G = (COOR W 1) + (10. * (COOR W 2)) + (100. * (COOR W 3)) ;
+ERR1 = MAXI (ABS (G - (TAB1 . 'F'))) ;
+ERR2 = MAXI (ABS (G - (CHAN 'CHPO' (TAB1 . 'F_NOEUDS')))) ;
+N1 = NBEL W ; N2 = NBNO W ;
+MESS 'GBM err1 = ' ERR1 ;
+MESS 'GBM err2 = ' ERR2 ;
+MESS 'GBM nbel = ' N1 ;
+MESS 'GBM nbno = ' N2 ;
+FIN ;

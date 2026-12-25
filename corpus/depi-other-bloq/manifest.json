@@ -1,0 +1,459 @@
+{
+ "schema_version": 1,
+ "corpus_version": "depi-support-1",
+ "comparison_rule": "|a-b| <= atol + rtol*max(|a|,|b|)",
+ "tolerance_rationale": "Linear systems of a few unknowns: rounding only. Fixed before the first run.",
+ "output_format": "GBM <metric> = <E23.15 real>; GBM_END when done",
+ "cases": [
+  {
+   "id": "thermal_same_bloq",
+   "path": "thermal_same_bloq.dgibi",
+   "sha256": "03ddb570483f9d0091704d544568a7cdd404cc5358bc04a8520bc6f4490cc7d8",
+   "kind": "depi_support",
+   "parameters": {
+    "case": {
+     "value": "thermal_same_bloq"
+    }
+   },
+   "references": {
+    "t_p1": {
+     "value": 100.0,
+     "unit": "K",
+     "formula": "imposed value",
+     "rtol": 1e-10,
+     "atol": 1e-10
+    },
+    "t_pm": {
+     "value": 50.0,
+     "unit": "K",
+     "formula": "mean of the ends",
+     "rtol": 1e-10,
+     "atol": 1e-10
+    }
+   },
+   "expected_markers": [
+    "GBM t_p1 =",
+    "GBM t_pm =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "thermal_other_bloq",
+   "path": "thermal_other_bloq.dgibi",
+   "sha256": "1d66264e41b78c94bb7273beaa7520a66e691d37d65e0bcd818b749744f4dd6b",
+   "expected_error": true,
+   "error_category": "unheld_imposed_value",
+   "engine_diagnostic": {
+    "contains": [
+     "OPERANDE",
+     "PASA",
+     "second membre FLX applique a un noeud sans inconnue LX"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "mechanical_other_bloq",
+   "path": "mechanical_other_bloq.dgibi",
+   "sha256": "30700feedaaefeb72e1a60b6c4e10e7458fba88a2ed918d644267c8a59e3f70e",
+   "expected_error": true,
+   "error_category": "unheld_imposed_value",
+   "engine_diagnostic": {
+    "contains": [
+     "OPERANDE",
+     "PASA",
+     "second membre FLX applique a un noeud sans inconnue LX"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "m_alias_doubled",
+   "path": "m_alias_doubled.dgibi",
+   "sha256": "519558628e6323cc3b794ac4e8874ad02d965404e34948607a3db6b30a52fbb7",
+   "kind": "depi_support",
+   "parameters": {
+    "case": {
+     "value": "m_alias_doubled"
+    }
+   },
+   "references": {
+    "u": {
+     "value": 0.001,
+     "unit": "m",
+     "formula": "imposed value; one object stated twice is one condition",
+     "rtol": 1e-10,
+     "atol": 1e-15
+    }
+   },
+   "expected_markers": [
+    "GBM u =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "m_sum",
+   "path": "m_sum.dgibi",
+   "sha256": "f8eea946cc97d2545dd340c9546fa298085bd473f7b7d0cdc12156807f7afe4f",
+   "kind": "depi_support",
+   "parameters": {
+    "case": {
+     "value": "m_sum"
+    }
+   },
+   "references": {
+    "u0": {
+     "value": 0.001,
+     "unit": "m",
+     "formula": "1E-3 * 1 + 4E-3 * 0",
+     "rtol": 1e-10,
+     "atol": 1e-15
+    },
+    "u1": {
+     "value": 0.006,
+     "unit": "m",
+     "formula": "1E-3 * 2 + 4E-3 * 1",
+     "rtol": 1e-10,
+     "atol": 1e-15
+    }
+   },
+   "expected_markers": [
+    "GBM u0 =",
+    "GBM u1 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "m_foreign_zero",
+   "path": "m_foreign_zero.dgibi",
+   "sha256": "d76940a1fa40f226ce38c42b630a71fcaad3f654c77b72ac97d7736400535627",
+   "kind": "depi_support",
+   "parameters": {
+    "case": {
+     "value": "m_foreign_zero"
+    }
+   },
+   "references": {
+    "u": {
+     "value": 0.001,
+     "unit": "m",
+     "formula": "a null foreign value acts on nothing, and RESO takes it",
+     "rtol": 1e-10,
+     "atol": 1e-15
+    }
+   },
+   "expected_markers": [
+    "GBM u =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "m_foreign_cancels",
+   "path": "m_foreign_cancels.dgibi",
+   "sha256": "3980f129bc885718d167c916ffd0328d692d73e58223bf74f0d8849ede501465",
+   "kind": "depi_support",
+   "parameters": {
+    "case": {
+     "value": "m_foreign_cancels"
+    }
+   },
+   "references": {
+    "u": {
+     "value": 0.0,
+     "unit": "m",
+     "formula": "foreign values of null sum act on nothing, and RESO takes them",
+     "rtol": 1e-10,
+     "atol": 1e-15
+    }
+   },
+   "expected_markers": [
+    "GBM u =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "m_dynamic",
+   "path": "m_dynamic.dgibi",
+   "sha256": "52fa12c929e2b7fb25c610582fb4e1567614f80e866930d72e308765c14b2ca7",
+   "kind": "depi_support",
+   "parameters": {
+    "case": {
+     "value": "m_dynamic"
+    }
+   },
+   "references": {
+    "u1": {
+     "value": 0.001,
+     "unit": "m",
+     "formula": "imposed value",
+     "rtol": 1e-10,
+     "atol": 1e-15
+    },
+    "u2": {
+     "value": 0.003,
+     "unit": "m",
+     "formula": "imposed value",
+     "rtol": 1e-10,
+     "atol": 1e-15
+    }
+   },
+   "expected_markers": [
+    "GBM u1 =",
+    "GBM u2 =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "t_composed",
+   "path": "t_composed.dgibi",
+   "sha256": "16c68c9555ffa90b6ad6a540f084ba95433aa23c9600c2072d0f17521567e34d",
+   "kind": "depi_support",
+   "parameters": {
+    "case": {
+     "value": "t_composed"
+    }
+   },
+   "references": {
+    "t1": {
+     "value": 100.0,
+     "unit": "K",
+     "formula": "imposed value",
+     "rtol": 1e-10,
+     "atol": 1e-10
+    },
+    "t2": {
+     "value": 20.0,
+     "unit": "K",
+     "formula": "imposed value",
+     "rtol": 1e-10,
+     "atol": 1e-10
+    },
+    "tm": {
+     "value": 60.0,
+     "unit": "K",
+     "formula": "mean of the ends",
+     "rtol": 1e-10,
+     "atol": 1e-10
+    }
+   },
+   "expected_markers": [
+    "GBM t1 =",
+    "GBM t2 =",
+    "GBM tm =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "t_transient",
+   "path": "t_transient.dgibi",
+   "sha256": "e1b13b988bfd35ed907390926f9045cbd2d61b52e13a524865f4a014ca10fca1",
+   "kind": "depi_support",
+   "parameters": {
+    "case": {
+     "value": "t_transient"
+    }
+   },
+   "references": {
+    "t1": {
+     "value": 100.0,
+     "unit": "K",
+     "formula": "imposed value",
+     "rtol": 1e-10,
+     "atol": 1e-10
+    },
+    "tm": {
+     "value": 88.46153846153847,
+     "unit": "K",
+     "formula": "one step of backward Euler by hand",
+     "rtol": 1e-10,
+     "atol": 1e-10
+    }
+   },
+   "expected_markers": [
+    "GBM t1 =",
+    "GBM tm =",
+    "GBM_END"
+   ]
+  },
+  {
+   "id": "neg_m_partly_held",
+   "path": "neg_m_partly_held.dgibi",
+   "sha256": "1d004878af9424d7762ed7c50e107d08411379db05d37cf83c4d1fd95d37102f",
+   "expected_error": true,
+   "error_category": "unheld_imposed_value",
+   "engine_diagnostic": {
+    "contains": [
+     "OPERANDE",
+     "PASA",
+     "second membre FLX applique a un noeud sans inconnue LX"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_m_first_time_only",
+   "path": "neg_m_first_time_only.dgibi",
+   "sha256": "1d50928f2a285d35ae4bcb0046adf87ba62f3b609a5652314da008b0186289e6",
+   "expected_error": true,
+   "error_category": "unheld_imposed_value",
+   "engine_diagnostic": {
+    "contains": [
+     "OPERANDE",
+     "PASA",
+     "second membre FLX applique a un noeud sans inconnue LX"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_m_late",
+   "path": "neg_m_late.dgibi",
+   "sha256": "07640ac752fcf697ea7618ba9f66d785b74bf4bf0eecab81639b87a877d3cf17",
+   "expected_error": true,
+   "error_category": "unheld_imposed_value",
+   "engine_diagnostic": {
+    "contains": [
+     "OPERANDE",
+     "PASA",
+     "second membre FLX applique a un noeud sans inconnue LX"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_m_hidden_by_valid",
+   "path": "neg_m_hidden_by_valid.dgibi",
+   "sha256": "74518f0c0798ab87fd38a827280c6d526af8a4dcbf2f4f2ca8f35b14531bcbec",
+   "expected_error": true,
+   "error_category": "unheld_imposed_value",
+   "engine_diagnostic": {
+    "contains": [
+     "OPERANDE",
+     "PASA",
+     "second membre FLX applique a un noeud sans inconnue LX"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_m_dynamic",
+   "path": "neg_m_dynamic.dgibi",
+   "sha256": "0c22df2fec04e6797796693e553b93e6599220e1039e4865a1c44a2cbd8313ef",
+   "expected_error": true,
+   "error_category": "unheld_imposed_value",
+   "engine_diagnostic": {
+    "contains": [
+     "OPERANDE",
+     "PASA",
+     "second membre FLX applique a un noeud sans inconnue LX"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_m_dynamic_first_time_only",
+   "path": "neg_m_dynamic_first_time_only.dgibi",
+   "sha256": "c874b670f2bc1ae5b03ecd24856f48936f765029d6a79892d7b0e2949cc2ef10",
+   "expected_error": true,
+   "error_category": "unheld_imposed_value",
+   "engine_diagnostic": {
+    "contains": [
+     "OPERANDE",
+     "PASA",
+     "second membre FLX applique a un noeud sans inconnue LX"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_m_nothing_held",
+   "path": "neg_m_nothing_held.dgibi",
+   "sha256": "e0e1aa24a2b2cb3ff37ca20bfcd93f20ee46879a417ae88cd8ae5c9627452e76",
+   "expected_error": true,
+   "error_category": "unheld_imposed_value",
+   "engine_diagnostic": {
+    "contains": [
+     "OPERANDE",
+     "PASA",
+     "second membre FLX applique a un noeud sans inconnue LX"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_t_partly_held",
+   "path": "neg_t_partly_held.dgibi",
+   "sha256": "1ec0a482039b5b6d03be7f42da449b5f65a1b06a9176ac4ec5a25626e6246b01",
+   "expected_error": true,
+   "error_category": "unheld_imposed_value",
+   "engine_diagnostic": {
+    "contains": [
+     "OPERANDE",
+     "PASA",
+     "second membre FLX applique a un noeud sans inconnue LX"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_t_first_time_only",
+   "path": "neg_t_first_time_only.dgibi",
+   "sha256": "ffd3628a714c2ccac15f8f64467f7739abd5a131c87557fdae64e866471b9dd8",
+   "expected_error": true,
+   "error_category": "unheld_imposed_value",
+   "engine_diagnostic": {
+    "contains": [
+     "OPERANDE",
+     "PASA",
+     "second membre FLX applique a un noeud sans inconnue LX"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_t_late",
+   "path": "neg_t_late.dgibi",
+   "sha256": "42b74218a140edac29f4712441fb3c26555b2001d84da0f391f9ff2e699ba9ce",
+   "expected_error": true,
+   "error_category": "unheld_imposed_value",
+   "engine_diagnostic": {
+    "contains": [
+     "OPERANDE",
+     "PASA",
+     "second membre FLX applique a un noeud sans inconnue LX"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_t_transient",
+   "path": "neg_t_transient.dgibi",
+   "sha256": "625905a0edd4f1c421861cb326138decbcfea90b120ea29fd7dd88a095422942",
+   "expected_error": true,
+   "error_category": "unheld_imposed_value",
+   "engine_diagnostic": {
+    "contains": [
+     "OPERANDE",
+     "PASA",
+     "second membre FLX applique a un noeud sans inconnue LX"
+    ],
+    "demonstrates_category": true
+   }
+  },
+  {
+   "id": "neg_t_transient_first_time_only",
+   "path": "neg_t_transient_first_time_only.dgibi",
+   "sha256": "284d9412ded6304e0c3077fb88c67e036bc894fc8000957271d5dd292588e6c2",
+   "expected_error": true,
+   "error_category": "unheld_imposed_value",
+   "engine_diagnostic": {
+    "contains": [
+     "OPERANDE",
+     "PASA",
+     "second membre FLX applique a un noeud sans inconnue LX"
+    ],
+    "demonstrates_category": true
+   }
+  }
+ ]
+}

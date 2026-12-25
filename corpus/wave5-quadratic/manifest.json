@@ -1,0 +1,335 @@
+{
+  "schema_version": 1,
+  "corpus_version": "wave5-quadratic-1",
+  "comparison_rule": "|a-b| <= atol + rtol*max(|a|,|b|)",
+  "disclosure": "Logs of earlier Rust runs of these inputs were read while collecting them; values are derived from geometry and mechanics, not copied from the logs.",
+  "cases": [
+    {
+      "id": "mixed",
+      "path": "mixed.dgibi",
+      "sha256": "c4d0c8ad41c30287d391b30145316dc4ff28cbcdad9a2b1d1464cf783a1c817f",
+      "origin": "local review, worktree t3-215ed39a, target/review/mixed.dgibi",
+      "justification": "Two TET4 share face ABC: 5 corners + (6+6-3) edges = 14 nodes; 4+4-2 = 6 boundary faces.",
+      "checks": [
+        {
+          "label": "MIXTE",
+          "index": 0,
+          "value": 14,
+          "atol": 0,
+          "rtol": 0
+        },
+        {
+          "label": "MIXTE",
+          "index": 1,
+          "value": 6,
+          "atol": 0,
+          "rtol": 0
+        },
+        {
+          "label": "TEMOIN",
+          "index": 0,
+          "value": 14,
+          "atol": 0,
+          "rtol": 0
+        },
+        {
+          "label": "TEMOIN",
+          "index": 1,
+          "value": 6,
+          "atol": 0,
+          "rtol": 0
+        }
+      ],
+      "rust_choice": "CHAN QUAD keeps existing mid nodes and gives them to the linear neighbour. Cast3M behaviour is unverified."
+    },
+    {
+      "id": "reverseTet",
+      "path": "reverseTet.dgibi",
+      "sha256": "46cc698a12e841aaf1cbcf3de83db58b269569787543eefe13dd275ebc0c0ec7",
+      "origin": "local review, worktree t3-c92a0d6e, target/review/reverseTet.dgibi",
+      "justification": "Two TET4 share face ABC: 5 corners + (6+6-3) edges = 14 nodes; 4+4-2 = 6 boundary faces. Operand order must not matter.",
+      "checks": [
+        {
+          "label": "MIXTE",
+          "index": 0,
+          "value": 14,
+          "atol": 0,
+          "rtol": 0
+        },
+        {
+          "label": "MIXTE",
+          "index": 1,
+          "value": 6,
+          "atol": 0,
+          "rtol": 0
+        },
+        {
+          "label": "TEMOIN",
+          "index": 0,
+          "value": 14,
+          "atol": 0,
+          "rtol": 0
+        },
+        {
+          "label": "TEMOIN",
+          "index": 1,
+          "value": 6,
+          "atol": 0,
+          "rtol": 0
+        }
+      ],
+      "rust_choice": "CHAN QUAD keeps existing mid nodes and gives them to the linear neighbour. Cast3M behaviour is unverified."
+    },
+    {
+      "id": "cubes",
+      "path": "cubes.dgibi",
+      "sha256": "9b3d88c3134e28f93dbf22daa6a248e24083950f958af8633dafc296dd2b457a",
+      "origin": "local review, worktree t3-215ed39a, target/review/cubes.dgibi",
+      "justification": "Two stacked CUB8: 12 corners + 20 edges = 32 nodes; 6+6-2 = 10 faces. T=0 at z=0, T=2 at z=2, k=1: T=z, so the error is 0; total flux = k*(2/2)*area 1 = +1 (unit flux).",
+      "checks": [
+        {
+          "label": "MIXTE",
+          "index": 0,
+          "value": 32,
+          "atol": 0,
+          "rtol": 0
+        },
+        {
+          "label": "MIXTE",
+          "index": 1,
+          "value": 10,
+          "atol": 0,
+          "rtol": 0
+        },
+        {
+          "label": "TEMOIN",
+          "index": 0,
+          "value": 32,
+          "atol": 0,
+          "rtol": 0
+        },
+        {
+          "label": "TEMOIN",
+          "index": 1,
+          "value": 10,
+          "atol": 0,
+          "rtol": 0
+        },
+        {
+          "label": "ERREUR",
+          "index": 0,
+          "value": 0.0,
+          "atol": 1e-10,
+          "rtol": 0
+        },
+        {
+          "label": "FLUX",
+          "index": 0,
+          "value": 1.0,
+          "atol": 0,
+          "rtol": 1e-05
+        }
+      ],
+      "rust_choice": "CHAN QUAD keeps existing mid nodes and gives them to the linear neighbour. Cast3M behaviour is unverified."
+    },
+    {
+      "id": "reverseCub",
+      "path": "reverseCub.dgibi",
+      "sha256": "5dcb03df14bc1bc9d9634384d279a1b3a09c28e8b857648d6b8d4dffa13f9c33",
+      "origin": "local review, worktree t3-c92a0d6e, target/review/reverseCub.dgibi",
+      "justification": "Two stacked CUB8: 12 corners + 20 edges = 32 nodes; 6+6-2 = 10 faces. T=0 at z=0, T=2 at z=2, k=1: T=z, so the error is 0; total flux = k*(2/2)*area 1 = +1 (unit flux). Operand order must not matter.",
+      "checks": [
+        {
+          "label": "MIXTE",
+          "index": 0,
+          "value": 32,
+          "atol": 0,
+          "rtol": 0
+        },
+        {
+          "label": "MIXTE",
+          "index": 1,
+          "value": 10,
+          "atol": 0,
+          "rtol": 0
+        },
+        {
+          "label": "TEMOIN",
+          "index": 0,
+          "value": 32,
+          "atol": 0,
+          "rtol": 0
+        },
+        {
+          "label": "TEMOIN",
+          "index": 1,
+          "value": 10,
+          "atol": 0,
+          "rtol": 0
+        },
+        {
+          "label": "ERREUR",
+          "index": 0,
+          "value": 0.0,
+          "atol": 1e-10,
+          "rtol": 0
+        },
+        {
+          "label": "FLUX",
+          "index": 0,
+          "value": 1.0,
+          "atol": 0,
+          "rtol": 1e-05
+        }
+      ],
+      "rust_choice": "CHAN QUAD keeps existing mid nodes and gives them to the linear neighbour. Cast3M behaviour is unverified."
+    },
+    {
+      "id": "curve",
+      "path": "curve.dgibi",
+      "sha256": "95a54d64cced197f50d0438d8a9590f152b244a47ea11c185ecb64b85330da8d",
+      "origin": "local review, worktree t3-c92a0d6e, target/review/curve.dgibi",
+      "justification": "Same topology as the two-TET4 case: 14 nodes, 6 faces. Requires the linear TET4 to adopt the TE10 mid node M, which is off the straight edge.",
+      "checks": [
+        {
+          "label": "RESULT",
+          "index": 0,
+          "value": 14,
+          "atol": 0,
+          "rtol": 0
+        },
+        {
+          "label": "RESULT",
+          "index": 1,
+          "value": 6,
+          "atol": 0,
+          "rtol": 0
+        }
+      ],
+      "rust_choice": "CHAN QUAD keeps existing mid nodes and gives them to the linear neighbour. Cast3M behaviour is unverified."
+    },
+    {
+      "id": "curve2",
+      "path": "curve2.dgibi",
+      "sha256": "117036c6e0c92e9a51ed282ad056a397981488e712eacfde255674cc319ca9bc",
+      "origin": "local review, worktree t3-c92a0d6e, target/review/curve2.dgibi",
+      "justification": "Same topology as the two-TET4 case: 14 nodes, 6 faces. Requires the linear TET4 to adopt the TE10 mid node M, which is off the straight edge. Operand order must not matter.",
+      "checks": [
+        {
+          "label": "RESULT",
+          "index": 0,
+          "value": 14,
+          "atol": 0,
+          "rtol": 0
+        },
+        {
+          "label": "RESULT",
+          "index": 1,
+          "value": 6,
+          "atol": 0,
+          "rtol": 0
+        }
+      ],
+      "rust_choice": "CHAN QUAD keeps existing mid nodes and gives them to the linear neighbour. Cast3M behaviour is unverified."
+    },
+    {
+      "id": "slit",
+      "path": "slit.dgibi",
+      "sha256": "43d8a355299a9623be55d5537c4d7c887193ab7a61d4bf9127bd254a69893949",
+      "origin": "local review, worktree t3-c92a0d6e, target/review/slit.dgibi",
+      "justification": "Both parts are already quadratic before the union, so no mid node is shared: TE10 10 nodes + E + 6 new mid nodes = 17 nodes; no face cancels, 4+4 = 8 faces (a slit).",
+      "checks": [
+        {
+          "label": "RESULT",
+          "index": 0,
+          "value": 17,
+          "atol": 0,
+          "rtol": 0
+        },
+        {
+          "label": "RESULT",
+          "index": 1,
+          "value": 8,
+          "atol": 0,
+          "rtol": 0
+        }
+      ],
+      "rust_choice": "Distinct mid nodes are never merged, even when coincident; merging needs ELIM. Cast3M behaviour is unverified."
+    },
+    {
+      "id": "rival",
+      "path": "rival.dgibi",
+      "sha256": "9e99cdb84b3d0bf441af169f4cf55a9e7ea08a5c6fdfd809f6f3d87b6c20189b",
+      "origin": "local review, worktree t3-c92a0d6e, target/review/rival.dgibi",
+      "justification": "Edge AB carries two different mid nodes (curved M and the straight one of Q2) and linear V1 can only take one: the input is ambiguous.",
+      "checks": [],
+      "rust_choice": "Refusing is a Gibiane choice; the diagnostic wording is Gibiane's. Cast3M may accept it.",
+      "expected_error": {
+        "category": "MAILLAGE",
+        "operator": "CHAN",
+        "forbidden_label": "RESULT"
+      }
+    },
+    {
+      "id": "cu20_flexion_pure",
+      "path": "cu20_flexion_pure.dgibi",
+      "sha256": "719ec0ca4cd1af5c64e50fc622f75a0b6f5205d6752bed7317ee1d6eb4c3b3f4",
+      "origin": "tracked CLI program, crates/gibiane-cli/tests/programs/ at e940995",
+      "justification": "Pure bending field is quadratic, equilibrated without body force and lies in the CU20 space, so it is exact: SMXX max = E*k*0.25 = 1.75e7. 3x1x2 CU20: 24 corners + 46 edges = 70 nodes, 6 elements.",
+      "checks": [
+        {
+          "label": "NOEUDS",
+          "index": 0,
+          "value": 70,
+          "atol": 0,
+          "rtol": 0
+        },
+        {
+          "label": "ELEMENTS",
+          "index": 0,
+          "value": 6,
+          "atol": 0,
+          "rtol": 0
+        },
+        {
+          "label": "SMXX",
+          "index": 0,
+          "value": 17500000.0,
+          "atol": 0,
+          "rtol": 1e-05
+        }
+      ]
+    },
+    {
+      "id": "te10_source_volumique",
+      "path": "te10_source_volumique.dgibi",
+      "sha256": "590d6f860a4feb27f0651e20708619480c569b333c213ca68fdc64cf40e80dc7",
+      "origin": "tracked CLI program, crates/gibiane-cli/tests/programs/ at e940995",
+      "justification": "T = 20 + q x (L-x)/(2k) is quadratic, hence in the TE10 space: TMAX = 20 + 500*16/120 = 86.6667 at x=2. Total reaction = -q*V = -500*0.4 = -200. Each cell split in six tetrahedra fills the half-step lattice: 9*3*5 = 135 nodes.",
+      "checks": [
+        {
+          "label": "NOEUDS",
+          "index": 0,
+          "value": 135,
+          "atol": 0,
+          "rtol": 0
+        },
+        {
+          "label": "TMAX",
+          "index": 0,
+          "value": 86.66666666666667,
+          "atol": 0,
+          "rtol": 1e-05
+        },
+        {
+          "label": "QTOT",
+          "index": 0,
+          "value": -200.0,
+          "atol": 0,
+          "rtol": 1e-05
+        }
+      ],
+      "rust_choice": "NOEUDS depends on Gibiane splitting each cell in six tetrahedra."
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+* gibiane-rust original case neg_epth_partial_t. SI units.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 3 'ELEM' 'SEG2' ;
+P1 = 0. 0. 0. ;
+P2 = 1.0 0. 0. ;
+LIG = 'DROI' 2 P1 P2 ;
+MOM = 'MODE' LIG 'MECANIQUE' 'ELASTIQUE' 'BARR' ;
+MAM = 'MATE' MOM 'YOUN' 200000000000.0 'NU' 0.3 'ALPH' 1.2E-05 'SECT' 0.01 ;
+CL1 = 'BLOQ' 'UX' P1 ;
+CL2 = 'BLOQ' 'UX' P2 ;
+CYZ = ('BLOQ' 'UY' LIG) 'ET' ('BLOQ' 'UZ' LIG) ;
+TF = 'MANU' 'CHPO' P1 1 'T' 1. ;
+ETH = 'EPTH' MOM MAM TF ;
+'MESS' 'GBM_END' ;
+'FIN' ;

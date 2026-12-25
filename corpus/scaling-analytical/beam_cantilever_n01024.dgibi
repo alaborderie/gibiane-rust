@@ -1,0 +1,97 @@
+* Euler-Bernoulli cantilever with tip transverse load. SI units.
+* gibiane-rust original case beam_cantilever_n01024.
+'OPTI' 'ECHO' 0 ;
+'OPTI' 'DIME' 3 'ELEM' 'SEG2' ;
+LL = 2.0 ;
+ASEC = 0.01 ;
+EE = 210000000000.0 ;
+XNU = 0.3 ;
+XIN = 8.E-6 ;
+XJT = 1.6E-5 ;
+FF = 1000.0 ;
+P1 = 0. 0. 0. ;
+P2 = LL 0. 0. ;
+LIG = 'DROI' 1024 P1 P2 ;
+MOD = 'MODE' LIG 'MECANIQUE' 'ELASTIQUE' 'POUT' ;
+MAT = 'MATE' MOD 'YOUN' EE 'NU' XNU 'SECT' ASEC
+  'INRY' XIN 'INRZ' XIN 'TORS' XJT
+  'VECT' (0. 1. 0.) ;
+CLE = 'BLOQ' 'DEPL' 'ROTA' P1 ;
+RTOT = ('RIGI' MOD MAT) 'ET' CLE ;
+SOL = 'RESO' RTOT ('FORC' 'FY' FF P2) ;
+WTIP = 'EXTR' SOL 'UY' P2 ;
+TTIP = 'EXTR' SOL 'RZ' P2 ;
+REA = 'REAC' CLE SOL ;
+RY = 'EXTR' REA 'FY' P1 ;
+MZR = 'EXTR' REA 'MZ' P1 ;
+MRA = 'ABS' MZR ;
+SIG = 'SIGM' MOD MAT SOL ;
+MZF = 'EXCO' SIG 'MOMZ' ;
+VYF = 'EXCO' SIG 'EFFY' ;
+MZMIN = 'MINI' MZF ;
+MZMAX = 'MAXI' MZF ;
+VYMIN = 'MINI' VYF ;
+VYMAX = 'MAXI' VYF ;
+UYF = 'EXCO' SOL 'UY' ;
+UMIN = 'MINI' UYF ;
+UMAX = 'MAXI' UYF ;
+'MESS' 'GBM w_tip ='
+  ('CHAI' 'FORMAT' '(E23.15)' WTIP) ;
+'MESS' 'GBM theta_tip ='
+  ('CHAI' 'FORMAT' '(E23.15)' TTIP) ;
+'MESS' 'GBM r_y ='
+  ('CHAI' 'FORMAT' '(E23.15)' RY) ;
+'MESS' 'GBM m_root ='
+  ('CHAI' 'FORMAT' '(E23.15)' MRA) ;
+'MESS' 'GBM mz_reac ='
+  ('CHAI' 'FORMAT' '(E23.15)' MZR) ;
+'MESS' 'GBM mz_min ='
+  ('CHAI' 'FORMAT' '(E23.15)' MZMIN) ;
+'MESS' 'GBM mz_max ='
+  ('CHAI' 'FORMAT' '(E23.15)' MZMAX) ;
+'MESS' 'GBM vy_min ='
+  ('CHAI' 'FORMAT' '(E23.15)' VYMIN) ;
+'MESS' 'GBM vy_max ='
+  ('CHAI' 'FORMAT' '(E23.15)' VYMAX) ;
+'MESS' 'GBM uy_min ='
+  ('CHAI' 'FORMAT' '(E23.15)' UMIN) ;
+'MESS' 'GBM uy_max ='
+  ('CHAI' 'FORMAT' '(E23.15)' UMAX) ;
+PC = (0.25 '*' LL) 0. 0. ;
+PP = 'POIN' LIG 'PROC' PC ;
+WP = 'EXTR' SOL 'UY' PP ;
+'MESS' 'GBM w_q1 ='
+  ('CHAI' 'FORMAT' '(E23.15)' WP) ;
+PC = (0.5 '*' LL) 0. 0. ;
+PP = 'POIN' LIG 'PROC' PC ;
+WP = 'EXTR' SOL 'UY' PP ;
+'MESS' 'GBM w_mid ='
+  ('CHAI' 'FORMAT' '(E23.15)' WP) ;
+PC = (0.75 '*' LL) 0. 0. ;
+PP = 'POIN' LIG 'PROC' PC ;
+WP = 'EXTR' SOL 'UY' PP ;
+'MESS' 'GBM w_q3 ='
+  ('CHAI' 'FORMAT' '(E23.15)' WP) ;
+PC = (0.25 '*' LL) 0. 0. ;
+PP = 'POIN' LIG 'PROC' PC ;
+TP = 'EXTR' SOL 'RZ' PP ;
+'MESS' 'GBM th_q1 ='
+  ('CHAI' 'FORMAT' '(E23.15)' TP) ;
+PC = (0.5 '*' LL) 0. 0. ;
+PP = 'POIN' LIG 'PROC' PC ;
+TP = 'EXTR' SOL 'RZ' PP ;
+'MESS' 'GBM th_mid ='
+  ('CHAI' 'FORMAT' '(E23.15)' TP) ;
+PC = (0.75 '*' LL) 0. 0. ;
+PP = 'POIN' LIG 'PROC' PC ;
+TP = 'EXTR' SOL 'RZ' PP ;
+'MESS' 'GBM th_q3 ='
+  ('CHAI' 'FORMAT' '(E23.15)' TP) ;
+XNEL = 1. '*' ('NBEL' LIG) ;
+XNNO = 1. '*' ('NBNO' LIG) ;
+'MESS' 'GBM n_el ='
+  ('CHAI' 'FORMAT' '(E23.15)' XNEL) ;
+'MESS' 'GBM n_no ='
+  ('CHAI' 'FORMAT' '(E23.15)' XNNO) ;
+'MESS' 'GBM_END' ;
+'FIN' ;

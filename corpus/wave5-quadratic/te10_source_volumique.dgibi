@@ -1,0 +1,22 @@
+* Mur en TE10 chauffe dans son volume, faces x = 0 et x = 4 a 20 degres.
+* T = 20 + q x (L - x) / (2 k) , maximum 20 + q L2 / (8 k)
+OPTI ECHO 0 DIME 3 ELEM TE10 ;
+Q1 = 500. ; K1 = 15. ;
+A = 0. 0. 0. ; B = 4. 0. 0. ;
+LIG = DROI 4 A B ;
+SUR1 = LIG TRAN 1 (0. 0.2 0.) ;
+VOL1 = SUR1 VOLU 2 TRAN (0. 0. 0.5) ;
+MO1 = MODE VOL1 THERMIQUE ;
+MA1 = MATE MO1 'K' K1 ;
+F0 = POIN VOL1 PLAN A (0. 1. 0.) (0. 0. 1.) 1.E-6 ;
+F1 = POIN VOL1 PLAN B (4. 1. 0.) (4. 0. 1.) 1.E-6 ;
+CL1 = BLOQ 'T' (F0 ET F1) ;
+SO1 = SOUR MO1 Q1 VOL1 ;
+T1 = RESO ((COND MO1 MA1) ET CL1) (SO1 ET (DEPI CL1 20.)) ;
+NNO = NBNO VOL1 ;
+NEL = NBEL VOL1 ;
+TMAX = MAXI T1 ;
+TMIL = EXTR T1 'T' (VOL1 POIN 'PROC' (1.5 0. 0.)) ;
+QTOT = MAXI (EXCO (RESU (REAC CL1 T1)) 'Q') ;
+MESS 'NOEUDS' NNO 'TMAX' TMAX 'QTOT' QTOT ;
+FIN ;

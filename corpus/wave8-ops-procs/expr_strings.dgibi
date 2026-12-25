@@ -1,0 +1,5 @@
+OPTI ECHO 0 ;
+A = 'abc' ; B = A ET 'def' ; C = CHAI 'x' 12 'y' ;
+MESS 'MOTS' B C (EXTR B 2 4) (CHAN 'MAJU' B) (TYPE B) ;
+MESS 'LONG' (DIME B) (DIME C) ;
+FIN ;

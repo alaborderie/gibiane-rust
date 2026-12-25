@@ -1,0 +1,22 @@
+# Cast3M is licensed by CEA and must never be committed.
+CAST3M*/
+Cast3M*/
+*cast3m*.tar*
+*CAST3M*.tar*
+castem[0-9][0-9]
+
+# Rust build output.
+/target
+
+# HDF5 build of interop/med.
+/interop/med/target
+
+# Private calculations and generated transcripts
+/.tools/
+/private/
+/runs/
+.DS_Store
+__pycache__/
+*.tgz
+*.tar*
+*.sauv

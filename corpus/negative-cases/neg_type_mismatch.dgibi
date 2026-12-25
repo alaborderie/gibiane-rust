@@ -1,0 +1,8 @@
+* Negative: RIGI applied to a string.
+* Original case of the gibiane-rust project. SI units.
+'OPTI' 'ECHO' 0 ;
+MOTX = 'ABC' ;
+RI1 = 'RIGI' MOTX ;
+'MESS' 'GBM reached = 1.0' ;
+'MESS' 'GBM_END' ;
+'FIN' ;
