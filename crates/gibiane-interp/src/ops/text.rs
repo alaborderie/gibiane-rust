@@ -3,6 +3,7 @@ use crate::eval::Interp;
 use gibiane_core::format::{Format, default_real, scientific};
 use gibiane_core::matrix::{primal_name, primal_of};
 use gibiane_core::{ElemKind, Error, ErrorKind, Key, Options, PlotDevice, Result, SortFormat, Space, Value};
+use std::collections::HashSet;
 use std::rc::Rc;
 
 type Out = Result<Vec<Value>>;
@@ -122,6 +123,34 @@ pub fn options(it: &mut Interp, args: &mut Args) -> Out {
                 }
                 _ => return Err(refused()),
             },
+            "INCO" => {
+                let dual = args.pop();
+                let names = |v: &Value| match v {
+                    Value::Words(list) => Some(list.to_vec()),
+                    Value::Word(word) => Some(vec![word.to_string()]),
+                    _ => None,
+                };
+                let dual = dual.as_ref().and_then(|i| match (&value.value, &i.value) {
+                    (Value::Words(_), Value::Words(_)) | (Value::Word(_), Value::Word(_)) => names(&i.value),
+                    _ => None,
+                });
+                let pair = names(&value.value).zip(dual).filter(|(p, d)| p.len() == d.len() && !p.is_empty());
+                let Some((primal, dual)) = pair else {
+                    return Err(Error::operand(
+                        "option INCO : on attend les inconnues primales puis duales (2 MOT ou 2 LISTMOTS \
+                         de meme longueur)",
+                    ));
+                };
+                for list in [primal, dual] {
+                    let mut seen = HashSet::new();
+                    if !list.iter().all(|n| !n.trim().is_empty() && seen.insert(n.trim_end())) {
+                        return Err(Error::value("option INCO : noms vides ou repetes dans les inconnues"));
+                    }
+                }
+                it.warn("OPTI INCO : sans effet, les noms d'inconnues restent ceux du moteur");
+                it.options.ignored.retain(|o| o.0 != key);
+                it.options.ignored.push((key, value.describe()));
+            }
             "NORM" => {
                 let name = normalisation(it, args, &value)?;
                 it.options.ignored.retain(|o| o.0 != key);

@@ -183,6 +183,49 @@ pub fn to_lines(mesh: &Mesh) -> Mesh {
     out
 }
 
+/// `CHAN SURFACE`: every face of the solids once, as triangles and
+/// quadrilaterals of their degree; surfaces stay as they are.
+pub fn to_faces(mesh: &Mesh) -> Result<Mesh> {
+    let mut seen = HashSet::new();
+    let mut out = Mesh::default();
+    for zone in mesh.filled() {
+        if zone.kind.dim() == 2 {
+            out = out.union(&Mesh::single(zone.clone()));
+            continue;
+        }
+        if zone.kind.dim() != 3 {
+            return Err(mesh_error(format!("CHAN SURFACE : {} n'a pas de facette", zone.kind.name())));
+        }
+        let mut found: Vec<(ElemKind, Vec<NodeId>)> = Vec::new();
+        for e in zone.elements() {
+            for face in zone.kind.faces() {
+                let nodes: Vec<NodeId> = face.iter().map(|&i| e[i]).collect();
+                let mut key = nodes.clone();
+                key.sort_unstable();
+                if !seen.insert(key) {
+                    continue;
+                }
+                let kind = match nodes.len() {
+                    3 => ElemKind::Tri3,
+                    4 => ElemKind::Qua4,
+                    6 => ElemKind::Tri6,
+                    7 => ElemKind::Tri7,
+                    8 => ElemKind::Qua8,
+                    _ => ElemKind::Qua9,
+                };
+                match found.iter_mut().find(|f| f.0 == kind) {
+                    Some(f) => f.1.extend(nodes),
+                    None => found.push((kind, nodes)),
+                }
+            }
+        }
+        for (kind, conn) in found {
+            out = out.union(&Mesh::single(Zone::new(kind, &zone.color, conn)));
+        }
+    }
+    Ok(out)
+}
+
 /// Both ends of an edge, whatever way an element runs along it.
 type EdgeEnds = (NodeId, NodeId);
 

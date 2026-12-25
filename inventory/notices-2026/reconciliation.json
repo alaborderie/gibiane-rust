@@ -12,8 +12,8 @@
   "sha256sums_sha256": "9e8b95ddf0920a1ef89315c94b62bb270850cc4e18f5639b6a08dca9f0591955",
   "rust_dispatch": {
    "file": "crates/gibiane-interp/src/ops/mod.rs",
-   "sha256": "dcc6c9259141785714e86c1546e6855576a73d41f753660bdf18a9489a2fa226",
-   "registered_operators": 182
+   "sha256": "0fd2df11d1829d0774a265940fe82403ef215e365962e378b40b1b67275134ca",
+   "registered_operators": 184
   },
   "coverage": {
    "file": "inventory/coverage-v1.json",
@@ -26,15 +26,15 @@
   "notice_files": 1099,
   "v1_items": 207,
   "dispatch_status": {
-   "exact_match": 162,
+   "exact_match": 164,
    "exact_name_semantic_conflict": 1,
    "intended_four_letter_alias": 1,
    "refused_prefix_collision": 41,
    "four_letter_prefix_collision": 0,
-   "not_in_rust": 894
+   "not_in_rust": 892
   },
-  "intended_name_dispatch": 163,
-  "raw_lookup_hits": 164,
+  "intended_name_dispatch": 165,
+  "raw_lookup_hits": 166,
   "v1_items_with_notice": 108,
   "v1_items_by_match": {
    "name_match": 106,
@@ -3573,9 +3573,9 @@
    "name": "ecro",
    "file": "ecro.notice",
    "sha256": "16ae408b34895da9f3bcb14edb595595cf2f03bab51a10e635c218815d524534",
-   "dispatch_status": "not_in_rust",
-   "raw_rust_lookup_kind": "none",
-   "raw_rust_lookup_target": null,
+   "dispatch_status": "exact_match",
+   "raw_rust_lookup_kind": "exact",
+   "raw_rust_lookup_target": "ECRO",
    "v1_ids": []
   },
   {
@@ -7306,9 +7306,9 @@
    "name": "pave",
    "file": "pave.notice",
    "sha256": "b6dcd1faaa42c8a0e2b2d42bc5770027b40d65508c17457701306066704b4f30",
-   "dispatch_status": "not_in_rust",
-   "raw_rust_lookup_kind": "none",
-   "raw_rust_lookup_target": null,
+   "dispatch_status": "exact_match",
+   "raw_rust_lookup_kind": "exact",
+   "raw_rust_lookup_target": "PAVE",
    "v1_ids": []
   },
   {

@@ -2,6 +2,7 @@
 
 mod arithmetic;
 mod clock;
+mod ecro;
 mod empty;
 mod evol_integral;
 mod fem;
@@ -11,6 +12,7 @@ mod harmonic;
 mod io;
 mod list;
 mod mesh;
+mod mesh_pave;
 mod nonlinear;
 mod objects;
 mod plot;
@@ -94,6 +96,7 @@ const OPERATORS: &[Operator] = &[
     op("ORDO", list::sort),
     op("EVOL", list::evolution),
     op("IPOL", list::interpolate),
+    op("ECRO", ecro::hardening),
     op("SOMM", list::integrate),
     op("OPTI", text::options),
     op("VALE", text::option_value),
@@ -113,6 +116,7 @@ const OPERATORS: &[Operator] = &[
     op("CERC", mesh::arc),
     op("C", mesh::arc),
     op("DALL", mesh::surface),
+    op("PAVE", mesh_pave::pave),
     op("REGL", mesh::ruled),
     op("TRAN", mesh::translation),
     op("VOLU", mesh::volume),

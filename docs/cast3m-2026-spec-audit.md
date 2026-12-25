@@ -5,20 +5,20 @@ Cast3M 2026 macOS arm64 notices (`dd882fe9…`). `inventory/notices-2026/build.p
 verifies all 1,099 `.notice` files against `SHA256SUMS` and `inventory.json`.
 The metadata reconciliation is in
 [`reconciliation.json`](../inventory/notices-2026/reconciliation.json). Of the
-1,099 notice names, **163 reach the Rust operator of the same name**: 162 by an
+1,099 notice names, **165 reach the Rust operator of the same name**: 164 by an
 exact name and one, `PASAPAS`, by its intended four-letter form `PASA`. The
 others are not coverage:
 
 | `dispatch_status` | Notices | Meaning |
 | --- | ---: | --- |
-| `exact_match` | 162 | Same name as a registered operator. |
+| `exact_match` | 164 | Same name as a registered operator. |
 | `intended_four_letter_alias` | 1 | `PASAPAS` to `PASA`. |
 | `exact_name_semantic_conflict` | 1 | `DIAG`: same name, different operation. |
 | `refused_prefix_collision` | 41 | An unrelated name that the four-letter rule would send to another operator, e.g. `CONTINU` to `CONT`, `LIREFLOT` to `LIRE`, `TABLO2D` to `TABL`, `TRANSFER` to `TRAN`. Since Wave 11-A the dispatch refuses each by name as unavailable. |
 | `four_letter_prefix_collision` | 0 | The same, not refused. The tests require zero. |
-| `not_in_rust` | 894 | No registered operator. |
+| `not_in_rust` | 892 | No registered operator. |
 
-The raw lookup result (164 hits: 163 exact, 1 by four letters) is kept per
+The raw lookup result (166 hits: 165 exact, 1 by four letters) is kept per
 notice in `raw_rust_lookup_kind` and `raw_rust_lookup_target` as a diagnostic.
 `exact_match` is a name match only and says nothing about behaviour. Separately,
 108 of the 207 v1 baseline items have an exact notice-stem match.
@@ -489,3 +489,35 @@ With `K` the elements and `C` the conditions, `(K ET C) * U` gives the loads,
 `K * U` the loads plus reactions, and `C * U` minus the reactions on the
 unknowns. The `mult` notice describes the integer test `MULT`, not this product;
 `chan.notice` shows the `CHPOINT * RIGIDITE` order. `MULT` itself is not added.
+
+## Done in Wave 19-C
+
+Each item is checked by analytical tests in
+`crates/gibiane-interp/tests/wave19c.rs`; none is compared with Cast3M.
+
+- **`ENTI`** takes `TRONCATURE` (default), `INFERIEUR`, `SUPERIEUR` and `PROCHE`
+  (halves away from zero), on `FLOTTANT`, `LISTREEL`, `CHPOINT`, `MOT` and
+  `LISTMOTS`. The result must be an `ENTIER` of 64 bits, also in a `CHPOINT`,
+  whose values stay doubles.
+- **`ECRO 'HPP' | 'TOTAL' | 'REACTUALISE'`** returns the hardening curve and the
+  Young modulus. The notice gives no formula: the code uses `(e, s)` for `HPP`,
+  `(ln(1+e), s(1+e))` for `REACTUALISE` (constant volume) and
+  `(e + e^2/2, s/(1+e))` for `TOTAL`, with a plastic strain of strain less
+  stress over `E`, set to zero at the elastic limit. In the last two modes this
+  drops a second-order term at that point. Strain and plastic strain must
+  increase strictly. `MATE 'ECRO'`, which would take the curve, is not done.
+- **`PAVE`** fills six structured faces, all `QUA4` or all `QUA8`, with `CUB8` or
+  `CU20` by transfinite interpolation. Faces go in opposite pairs and share the
+  nodes of their edges; they may be described from any corner. It refuses
+  elements whose Jacobian changes sign, but does not look for two cells that
+  overlap. The result has no `FACE` memory.
+- **Surfaces under `OPTI ELEM TET4`, `PYR5` or `PY13`** are now made, of `QUA4`
+  or `QUA8`. `PRI6`, `PR15` and `TE10` keep giving triangles, as before.
+- **`OPTI INCO`** takes the primal and dual names, two `MOT` or two `LISTMOTS`
+  of one length, and warns that they have no effect. A single name is now
+  refused. That this is the form the 2026 scripts use is inferred from the
+  notice and our diagnostic, not read from them.
+- **`CHAN CHAM CHPOINT MAILLAGE`** builds the field at the nodes of the elements,
+  and **`CHAN SURFACE`** gives every facet of the solids once.
+  `CHAN` conversions such as `QUA8` to `TRI6` or `CU27` to `TET4` are still
+  refused.

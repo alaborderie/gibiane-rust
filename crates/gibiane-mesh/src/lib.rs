@@ -7,6 +7,7 @@ mod homothety;
 mod join;
 mod measure;
 mod overlap;
+mod pave;
 mod select;
 mod sharp;
 mod skin;
@@ -24,6 +25,7 @@ pub use generate::{
 pub use homothety::homothety;
 pub use join::{Joined, join};
 pub use measure::{Measure, Target, centroid, edge_sizes, measure, projection, simplices};
+pub use pave::pave;
 pub use select::{
     Surface, boundary, closest, containing, element, elements_of_color, elements_of_kind, end_points,
     lying_on, on_surface, polyline, polylines, segment_between, select_elements,
@@ -32,7 +34,8 @@ pub use sharp::sharp_edges;
 pub use star::star;
 pub use topology::{area_vector, difference, envelope, intersection, orient, signed_volume};
 pub use transform::{
-    change_kind, eliminate, mapped, points_of, reverse, to_lines, to_points, transformed, unite, with_color,
+    change_kind, eliminate, mapped, points_of, reverse, to_faces, to_lines, to_points, transformed, unite,
+    with_color,
 };
 
 use gibiane_core::{Error, ErrorKind};

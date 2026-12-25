@@ -331,7 +331,7 @@ impl Envelope {
                 norm(add(sub(middle, a), sub(middle, b))) > self.eps
             }));
         }
-        match overlaps_itself(nodes, out, &chosen, &bent, &faces)? {
+        match overlaps_itself(nodes, out, &chosen, &bent, Some(&faces))? {
             OverlapResult::Disjoint => Ok(()),
             OverlapResult::Overlap => {
                 Err(mesh_error("VOLU : l'enveloppe courbe se recoupe, a decouper plus finement"))

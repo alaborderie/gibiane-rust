@@ -1,7 +1,9 @@
 use crate::args::{Args, Item, number, short};
 use crate::eval::Interp;
 use gibiane_core::mesh::{add, cross, dot, scale, sub, unit};
-use gibiane_core::{ElemKind, Error, Mesh, Nature, NodeField, NodeId, Result, Value, Zone};
+use gibiane_core::{
+    ElemField, ElemKind, Error, FieldZone, Mesh, Nature, NodeField, NodeId, Points, Result, Value, Zone,
+};
 use gibiane_fem::Location;
 use gibiane_mesh as gm;
 use gibiane_mesh::{Grading, Style, Surface};
@@ -223,7 +225,14 @@ fn surface_style(it: &Interp) -> Result<Style> {
             if (k.dim() == 2 && !k.is_interface())
                 || matches!(
                     k,
-                    ElemKind::Cub8 | ElemKind::Pri6 | ElemKind::Te10 | ElemKind::Cu20 | ElemKind::Pr15
+                    ElemKind::Tet4
+                        | ElemKind::Pyr5
+                        | ElemKind::Cub8
+                        | ElemKind::Pri6
+                        | ElemKind::Te10
+                        | ElemKind::Py13
+                        | ElemKind::Cu20
+                        | ElemKind::Pr15
                 ) =>
         {
             Ok(style(it))
@@ -1015,7 +1024,9 @@ pub fn change(it: &mut Interp, args: &mut Args) -> Out {
         }
         Some("CHAM") => {
             let field = args.need_node_field()?;
-            let model = args.need_model()?;
+            let Some(model) = args.model() else {
+                return field_on_mesh(args, &field);
+            };
             let location = match args.keyword(&["NOEU", "GRAV", "RIGI", "STRE", "MASS"]) {
                 None | Some("NOEU") => Location::Nodes,
                 Some("GRAV") => Location::Centre,
@@ -1064,11 +1075,42 @@ pub fn change(it: &mut Interp, args: &mut Args) -> Out {
     mesh_value(match target.as_str() {
         "POI1" => gm::to_points(&mesh),
         "LIGN" => gm::to_lines(&mesh),
+        "SURF" => gm::to_faces(&mesh)?,
         "SEG2" if mesh.zones.iter().any(|z| z.kind.dim() > 1 && !z.kind.is_quadratic()) => {
             gm::to_lines(&mesh)
         }
         _ => gm::change_kind(&mut it.nodes, &mesh, &target)?,
     })
+}
+
+/// `CHAN CHAM CHPOINT MAILLAGE (TYP1)`: the values of the field at the nodes of
+/// every element. The notice gives no other support for a mesh.
+fn field_on_mesh(args: &mut Args, field: &NodeField) -> Out {
+    let mesh = args.need_mesh()?;
+    if args.keyword(&["GRAV", "RIGI", "STRE", "MASS"]).is_some() {
+        return Err(Error::unsupported("CHAN CHAM sur un MAILLAGE ailleurs qu'aux noeuds"));
+    }
+    args.keyword(&["NOEU"]);
+    let subtype = args.word().unwrap_or_default();
+    let used: std::collections::HashSet<_> = mesh.zones.iter().flat_map(|z| z.conn.iter().copied()).collect();
+    let comps: Vec<_> =
+        field.comps.iter().filter(|(_, values)| values.keys().any(|n| used.contains(n))).collect();
+    if comps.is_empty() {
+        return Err(Error::operand("le champ n'a aucune valeur sur les noeuds du maillage"));
+    }
+    let mut zones = Vec::new();
+    for zone in mesh.filled() {
+        let mut out = FieldZone::new(Rc::new(zone.clone()), Points::Nodes, zone.kind.nodes());
+        for (name, values) in &comps {
+            let data =
+                zone.conn.iter().map(|n| values.get(n).copied()).collect::<Option<Vec<_>>>().ok_or_else(
+                    || Error::operand(format!("composante {name} absente de noeuds du maillage")),
+                )?;
+            out.comps.push((name.clone(), data));
+        }
+        zones.push(out);
+    }
+    Ok(vec![Value::ElemField(Rc::new(ElemField { zones, subtype }))])
 }
 
 /// `ELIM geometry (geometry) (distance)`: merges near nodes in every object. The

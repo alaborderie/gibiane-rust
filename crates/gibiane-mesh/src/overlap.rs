@@ -140,15 +140,15 @@ pub(crate) fn check_continuation(nodes: &NodeStore, a: &Mesh, b: &Mesh) -> Resul
 /// pairs where one of the two is `bent` are looked at: the nodes are taken as they are
 /// stored, and these solids are not made smaller by their rounding.
 ///
-/// `skin` has, for each solid, its faces on the curved surface. The caller makes sure
-/// that solids overlap only where that surface crosses itself: a pair whose faces are
-/// proven apart is not cut.
+/// The caller makes sure that solids overlap only where the surface of `chosen` crosses
+/// itself. `skin`, when given, has for each solid its faces on that surface: a pair
+/// whose faces are proven apart is not cut.
 pub(crate) fn overlaps_itself(
     nodes: &NodeStore,
     mesh: &Mesh,
     chosen: &[usize],
     bent: &[bool],
-    skin: &[Vec<skin::Face>],
+    skin: Option<&[Vec<skin::Face>]>,
 ) -> Result<OverlapResult> {
     let solids = solids(nodes, mesh);
     let Some(kind) = chosen.first().map(|&i| solids[i].kind) else { return Ok(OverlapResult::Disjoint) };
@@ -160,7 +160,7 @@ pub(crate) fn overlaps_itself(
     let meet = &mut |i: usize, j: usize| {
         if i >= j
             || !(bent[i] || bent[j])
-            || skin[i].iter().all(|f| skin[j].iter().all(|g| skin::apart(nodes, f, g)))
+            || skin.is_some_and(|s| s[i].iter().all(|f| s[j].iter().all(|g| skin::apart(nodes, f, g))))
         {
             return false;
         }

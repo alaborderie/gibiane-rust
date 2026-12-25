@@ -100,17 +100,17 @@ class Reconciliation(unittest.TestCase):
         self.assertEqual(
             denominators["dispatch_status"],
             {
-                "exact_match": 162,
+                "exact_match": 164,
                 "exact_name_semantic_conflict": 1,
                 "intended_four_letter_alias": 1,
                 "refused_prefix_collision": 41,
                 "four_letter_prefix_collision": 0,
-                "not_in_rust": 894,
+                "not_in_rust": 892,
             },
         )
         self.assertEqual(sum(denominators["dispatch_status"].values()), 1099)
-        self.assertEqual(denominators["intended_name_dispatch"], 163)
-        self.assertEqual(denominators["raw_lookup_hits"], 164)
+        self.assertEqual(denominators["intended_name_dispatch"], 165)
+        self.assertEqual(denominators["raw_lookup_hits"], 166)
         self.assertEqual(
             denominators["v1_items_with_notice"],
             sum(bool(row["notices"]) for row in document["v1_reconciliation"]),

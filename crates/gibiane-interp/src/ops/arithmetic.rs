@@ -738,18 +738,103 @@ fn parse_real(text: &str) -> Result<Real> {
         .ok_or_else(|| Error::value(format!("'{text}' n'est pas un nombre")))
 }
 
-fn truncate(v: f64) -> Result<i64> {
-    if v.abs() < i64::MAX as f64 { Ok(v.trunc() as i64) } else { Err(arithmetic("debordement d'ENTIER")) }
+/// How `ENTI` turns a real into an integer.
+#[derive(Clone, Copy)]
+enum Rounding {
+    /// Toward zero, the default.
+    Truncate,
+    Floor,
+    Ceil,
+    /// To the nearest, halves away from zero.
+    Nearest,
 }
 
+impl Rounding {
+    fn apply(self, v: f64) -> Result<i64> {
+        if !v.is_finite() {
+            return Err(Error::value("ENTI : valeur non finie"));
+        }
+        let r = match self {
+            Self::Truncate => v.trunc(),
+            Self::Floor => v.floor(),
+            Self::Ceil => v.ceil(),
+            Self::Nearest => v.round(),
+        };
+        // -2^63 is an ENTIER, 2^63 is not; both bounds are exact doubles.
+        const LIMIT: f64 = 9_223_372_036_854_775_808.0;
+        if (-LIMIT..LIMIT).contains(&r) { Ok(r as i64) } else { Err(arithmetic("debordement d'ENTIER")) }
+    }
+
+    /// A number written in a MOT, rounded from its digits: its double could
+    /// stand on the other side of an ENTIER bound.
+    fn word(self, text: &str) -> Result<i64> {
+        let not_a_number = || Error::value(format!("'{text}' n'est pas un nombre"));
+        let overflow = || Error::value(format!("ENTI : debordement d'ENTIER pour '{text}'"));
+        let upper = text.trim().to_uppercase().replace('D', "E");
+        let (mantissa, exponent) = upper.split_once('E').unwrap_or((&upper, "0"));
+        let negative = mantissa.starts_with('-');
+        let mantissa = mantissa.strip_prefix(['+', '-']).unwrap_or(mantissa);
+        let (whole, fraction) = mantissa.split_once('.').unwrap_or((mantissa, ""));
+        let size = exponent.strip_prefix(['+', '-']).unwrap_or(exponent);
+        let numeric = |s: &str| s.bytes().all(|b| b.is_ascii_digit());
+        if whole.len() + fraction.len() == 0
+            || size.is_empty()
+            || ![whole, fraction, size].into_iter().all(numeric)
+        {
+            return Err(not_a_number());
+        }
+        let size = size.parse::<i64>().unwrap_or(i64::MAX);
+        let exponent = if exponent.starts_with('-') { -size } else { size };
+        let all = [whole, fraction].concat();
+        let digits = all.trim_start_matches('0').as_bytes();
+        if digits.is_empty() {
+            return Ok(0);
+        }
+        // Number of digits before the point.
+        let point = exponent.saturating_add(digits.len() as i64 - fraction.len() as i64);
+        // 10^19 is beyond every ENTIER.
+        if point > 19 {
+            return Err(overflow());
+        }
+        let digit = |k: i64| usize::try_from(k).ok().and_then(|k| digits.get(k)).map_or(0, |d| d - b'0');
+        let whole = (0..point).fold(0_i128, |n, k| 10 * n + i128::from(digit(k)));
+        let after = usize::try_from(point).unwrap_or(0).min(digits.len());
+        let inexact = digits[after..].iter().any(|&d| d != b'0');
+        let away = match self {
+            Self::Truncate => false,
+            Self::Floor => negative && inexact,
+            Self::Ceil => !negative && inexact,
+            Self::Nearest => point >= 0 && digit(point) >= 5,
+        };
+        let magnitude = whole + i128::from(away);
+        i64::try_from(if negative { -magnitude } else { magnitude }).map_err(|_| overflow())
+    }
+}
+
+/// `ENTI ('TRONCATURE' | 'INFERIEUR' | 'SUPERIEUR' | 'PROCHE') OBJ`.
 pub fn to_int(_: &mut Interp, args: &mut Args) -> Out {
+    let mode = match args.keyword(&["TRON", "INFE", "SUPE", "PROC"]) {
+        Some("INFE") => Rounding::Floor,
+        Some("SUPE") => Rounding::Ceil,
+        Some("PROC") => Rounding::Nearest,
+        _ => Rounding::Truncate,
+    };
     let item = args.pop().ok_or_else(|| args.missing("FLOTTANT"))?;
+    let list = |v: Vec<i64>| Value::Ints(Rc::new(v));
     Ok(vec![match &item.value {
         Value::Int(v) => Value::Int(*v),
-        Value::Real(v) => Value::Int(truncate(v.value())?),
-        Value::Word(w) => Value::Int(truncate(parse_real(w)?.value())?),
+        Value::Real(v) => Value::Int(mode.apply(v.value())?),
+        Value::Word(w) => Value::Int(mode.word(w)?),
         Value::Ints(v) => Value::Ints(v.clone()),
-        Value::Reals(v) => Value::Ints(Rc::new(v.iter().map(|&x| truncate(x)).collect::<Result<_>>()?)),
+        Value::Reals(v) => list(v.iter().map(|&x| mode.apply(x)).collect::<Result<_>>()?),
+        Value::Words(v) => list(v.iter().map(|w| mode.word(w)).collect::<Result<_>>()?),
+        Value::NodeField(field) => {
+            let mut out = (**field).clone();
+            for value in out.comps.iter_mut().flat_map(|(_, values)| values.values_mut()) {
+                *value = mode.apply(*value)? as f64;
+            }
+            Value::NodeField(Rc::new(out))
+        }
         _ => return Err(Error::operand(format!("conversion impossible de {}", item.describe()))),
     }])
 }

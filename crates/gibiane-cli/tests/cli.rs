@@ -1524,3 +1524,102 @@ FIN ;\n";
     assert!(!out.status.success());
     assert!(text(&out.stdout).contains("aucun noeud"), "{}", text(&out.stdout));
 }
+
+#[test]
+fn integer_overflow_and_repeated_unknown_names_are_refused() {
+    for (name, source) in [
+        ("enti_mot.dgibi", "X = ENTI '-9223372036854775809' ;"),
+        ("enti_listmots.dgibi", "L = ENTI (MOTS '-9223372036854775809') ;"),
+        ("inco_twice.dgibi", "OPTI INCO (MOTS 'CA' 'CA') (MOTS 'QA' 'QB') ;"),
+    ] {
+        let out = gibiane(&[&program(name, source.as_bytes()), "--json-summary"]);
+        let json = text(&out.stdout);
+        assert_eq!(out.status.code(), Some(1), "{json}");
+        assert!(json.contains("\"kind\":\"VALEUR\""), "{json}");
+    }
+}
+
+#[test]
+fn a_tiny_plastic_strain_increment_is_accepted() {
+    let source = b"C = EVOL MANU 'E' (PROG 0. 0.015625 0.01562500000001) 'S' (PROG 0. 1. 1.) ;
+H Y = ECRO 'HPP' C ;\n";
+    let out = gibiane(&[&program("ecro_tiny.dgibi", source), "--json-summary"]);
+    let json = text(&out.stdout);
+    assert!(out.status.success() && json.contains("\"Y\":6.4e1"), "{json}");
+}
+
+#[test]
+fn hardening_curves_at_both_ends_of_the_range_are_converted() {
+    let run = |name: &str, first: &str, last: &str, stress: &str| {
+        let source = format!(
+            "C = EVOL MANU 'E' (PROG 0. {first} {last}) 'S' (PROG 0. {first} {stress}) ;
+H Y = ECRO 'HPP' C ; X = EXTR H 'ABSC' ; X1 = EXTR X 1 ; X2 = EXTR X 2 ; R = X2 / {first} ;\n"
+        );
+        let out = gibiane(&[&program(name, source.as_bytes()), "--json-summary"]);
+        (out.status.code(), text(&out.stdout))
+    };
+    for (name, first, last, stress) in [
+        ("ecro_large.dgibi", "1.e307", "1.e308", "9.e307"),
+        ("ecro_small.dgibi", "1.e-308", "1.e-307", "9.e-308"),
+    ] {
+        let (code, json) = run(name, first, last, stress);
+        assert!(code == Some(0) && json.contains("\"Y\":1e0") && json.contains("\"X1\":0e0"), "{json}");
+        let ratio = json.split_once("\"R\":").unwrap().1;
+        let ratio: f64 = ratio[..ratio.find([',', '}']).unwrap()].parse().unwrap();
+        assert!((ratio - 1.0).abs() < 1e-14, "{json}");
+        // Without plasticity.
+        let (code, json) = run(name, first, last, last);
+        assert!(code == Some(1) && json.contains("la deformation plastique ne croit pas"), "{json}");
+    }
+}
+
+#[test]
+fn pave_refuses_five_quarter_turns_and_takes_three() {
+    for (elem, line) in [("QUA4", "SEG2"), ("QUA8", "SEG3")] {
+        for turns in [3, 5] {
+            // Each rim goes round a quarter turn at a time.
+            let rim = |name: &str, from: &str, to: &str, centre: &str| {
+                let (mut out, mut previous, mut arcs) = (String::new(), from.to_owned(), Vec::new());
+                for k in 1..=turns {
+                    // The last point is the corner of the box.
+                    let next = if k == turns { to.to_owned() } else { format!("{from}{k}") };
+                    if k < turns {
+                        out += &format!("{next} = {from} TOUR {}. O Z ; ", 90 * k);
+                    }
+                    arcs.push(format!("(CERC 1 {previous} {centre} {next})"));
+                    previous = next;
+                }
+                out + &format!("{name} = {} ; ", arcs.join(" ET "))
+            };
+            let angle = 90 * turns;
+            let source = format!(
+                "OPTI DIME 3 ELEM {line} ; O = 0. 0. 0. ; Z = 0. 0. 1. ;
+A = 1. 0. 0. ; B = 2. 0. 0. ; E = 1. 0. 1. ; F = 2. 0. 1. ;
+D = A TOUR {angle}. O Z ; C = B TOUR {angle}. O Z ; H = E TOUR {angle}. O Z ; G = F TOUR {angle}. O Z ;
+AB = DROI 1 A B ; EF = DROI 1 E F ; DC = DROI 1 D C ; HG = DROI 1 H G ;
+AE = DROI 1 A E ; BF = DROI 1 B F ; DH = DROI 1 D H ; CG = DROI 1 C G ;
+{} {} {} {}
+OPTI ELEM {elem} ;
+S1 = DALL AB BC (INVE DC) (INVE AD) ; S2 = DALL EF FG (INVE HG) (INVE EH) ;
+S3 = DALL AB BF (INVE EF) (INVE AE) ; S4 = DALL (INVE DC) DH HG (INVE CG) ;
+S5 = DALL AE EH (INVE DH) (INVE AD) ; S6 = DALL BC CG (INVE FG) (INVE BF) ;
+V = PAVE S1 S2 S3 S4 S5 S6 ; N = NBEL V ;\n",
+                rim("AD", "A", "D", "O"),
+                rim("BC", "B", "C", "O"),
+                rim("EH", "E", "H", "Z"),
+                rim("FG", "F", "G", "Z"),
+            );
+            let out = gibiane(&[
+                &program(&format!("ring_{elem}_{turns}.dgibi"), source.as_bytes()),
+                "--json-summary",
+            ]);
+            let json = text(&out.stdout);
+            if turns == 3 {
+                assert!(out.status.success() && json.contains("\"N\":3"), "{json}");
+            } else {
+                assert_eq!(out.status.code(), Some(1), "{json}");
+                assert!(json.contains("\"kind\":\"MAILLAGE\"") && json.contains("recouvrent"), "{json}");
+            }
+        }
+    }
+}
