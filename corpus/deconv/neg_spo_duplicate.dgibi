@@ -1,0 +1,6 @@
+* gibiane-rust original case neg_spo_duplicate. SI units.
+OPTI ECHO 0 ;
+EV = EVOL MANU 'TEMPS' (PROG 0. 1. 1.) 'ACCE' (PROG 1. 1. 1.) ;
+S = SPO EV AMOR (PROG 0.5) FREQ (PROG 1.) DEPL ;
+MESS 'APRES' 1 ;
+FIN ;

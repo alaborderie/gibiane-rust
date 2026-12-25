@@ -6,9 +6,11 @@
 //! system is factorised directly with numerical pivoting. Plasticity, large
 //! displacements, contact and time integration build on the same kernel.
 
+mod absorbing;
 mod algebra;
 mod balance;
 mod body;
+mod column;
 mod constraint;
 mod damage;
 mod dd;
@@ -27,6 +29,7 @@ mod load;
 mod material;
 mod modal;
 mod modular;
+mod oscillator;
 mod phase;
 mod plastic;
 mod porous;
@@ -44,10 +47,12 @@ mod thermal;
 mod varying;
 mod wide;
 
+pub use absorbing::{Dashpots, Ground, GroundLayer};
 pub use algebra::{
     bilinear, conditions_of, diagonal, diagonal_matrix, lump, with_exact_scales, without_cancellation,
 };
 pub use body::{Body, Tangent, geometric_stiffness, tangent_stiffness};
+pub use column::{Control, Layer, Motion, Place, Share, deconvolve, rayleigh};
 pub use constraint::{ImposedValue, block, impose, linear_relation, reactions, rigid_body, same_value};
 pub use element::{
     capacity, conductivity, convection, damping, mass, nodal_matrix, rayleigh_damping, stiffness,
@@ -64,6 +69,7 @@ pub use load::{
 };
 pub use material::{characteristics, check_parameter, check_value, merge};
 pub use modal::{Mode, Wanted, modes};
+pub use oscillator::{Oscillator, Response};
 pub use phase::Latent;
 pub use porous::{Consolidation, PorousState};
 pub use post::{

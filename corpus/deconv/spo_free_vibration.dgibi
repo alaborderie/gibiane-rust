@@ -1,0 +1,5 @@
+* gibiane-rust original case spo_free_vibration. SI units.
+OPTI ECHO 0 ;
+EV = EVOL MANU 'TEMPS' (PROG 0. 0.05 0.1) 'ACCE' (PROG 0. 1. 0.) ;
+MESS 'PEAK' (CHAI FORMAT '(E22.14)' (EXTR (EXTR (SPO EV AMOR (PROG 0.) FREQ (PROG 1.) DEPL) ORDO) 1)) ;
+FIN ;

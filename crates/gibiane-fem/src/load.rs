@@ -177,8 +177,7 @@ pub fn pressure(
     for face in &faces {
         for &(xi, c) in &face.points {
             let (n, area, x) = oriented_area(nodes, face.kind, &face.nodes, xi)?;
-            let turn = if space == Space::Axisymmetric { 2.0 * std::f64::consts::PI * x[0] } else { 1.0 };
-            push(&mut out, space, &face.nodes, &n, scale(area, c * turn))?;
+            push(&mut out, space, &face.nodes, &n, scale(area, c * space.turn(x[0])))?;
         }
     }
     Ok(out)

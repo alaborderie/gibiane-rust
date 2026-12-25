@@ -348,12 +348,12 @@ pub fn gauss_points(
             kind.name()
         )));
     }
-    if space == Space::Axisymmetric {
+    if space.is_revolution() {
         for (p, _) in &mut points {
             if p.radius < 0.0 {
-                return Err(model_error("mode AXIS : element du cote des rayons negatifs"));
+                return Err(model_error("axe de revolution : element du cote des rayons negatifs"));
             }
-            p.weight *= 2.0 * std::f64::consts::PI * p.radius;
+            p.weight *= space.turn(p.radius);
         }
     }
     Ok(points.into_iter().map(|p| p.0).collect())

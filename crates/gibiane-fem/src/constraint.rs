@@ -122,7 +122,7 @@ pub fn rigid_body(
     rotations: bool,
     support: &[NodeId],
 ) -> Result<Stiffness> {
-    if space == Space::Axisymmetric || space == Space::Line {
+    if space.is_revolution() || space == Space::Line {
         return Err(Error::unsupported(format!("RELA CORI en mode {}", space.name())));
     }
     let [a, others @ ..] = support else {

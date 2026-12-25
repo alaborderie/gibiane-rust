@@ -11,6 +11,10 @@ pub enum Space {
     PlaneStrain,
     /// Radius along X, axis of revolution along Y; integrals cover the full turn.
     Axisymmetric,
+    /// Harmonic of that rank around the axis of revolution: `UR`, `UZ` and the
+    /// normal stresses vary as `cos(n t)`, `UT` as `sin(n t)`. Unknowns are the
+    /// amplitudes. Integrals cover the full turn.
+    Fourier(u16),
     Solid,
 }
 
@@ -18,7 +22,7 @@ impl Space {
     pub fn dim(self) -> usize {
         match self {
             Self::Line => 1,
-            Self::PlaneStress | Self::PlaneStrain | Self::Axisymmetric => 2,
+            Self::PlaneStress | Self::PlaneStrain | Self::Axisymmetric | Self::Fourier(_) => 2,
             Self::Solid => 3,
         }
     }
@@ -29,6 +33,7 @@ impl Space {
             Self::PlaneStress => "PLANCONT",
             Self::PlaneStrain => "PLANDEFO",
             Self::Axisymmetric => "AXIS",
+            Self::Fourier(_) => "FOUR",
             Self::Solid => "TRID",
         }
     }
@@ -36,13 +41,28 @@ impl Space {
     pub fn translations(self) -> &'static [&'static str] {
         match self {
             Self::Axisymmetric => &["UR", "UZ"],
+            Self::Fourier(_) => &["UR", "UZ", "UT"],
             _ => &["UX", "UY", "UZ"][..self.dim()],
         }
     }
 
+    /// Length, or number, that a point of the meshed section stands for: the
+    /// integral over the turn of `1` or of `cos(n t)^2` times the radius.
+    pub fn turn(self, radius: f64) -> f64 {
+        match self {
+            Self::Axisymmetric | Self::Fourier(0) => 2.0 * std::f64::consts::PI * radius,
+            Self::Fourier(_) => std::f64::consts::PI * radius,
+            _ => 1.0,
+        }
+    }
+
+    pub fn is_revolution(self) -> bool {
+        matches!(self, Self::Axisymmetric | Self::Fourier(_))
+    }
+
     pub fn rotations(self) -> &'static [&'static str] {
         match self {
-            Self::Line => &[],
+            Self::Line | Self::Fourier(_) => &[],
             Self::PlaneStress | Self::PlaneStrain => &["RZ"],
             Self::Axisymmetric => &["RT"],
             Self::Solid => &["RX", "RY", "RZ"],

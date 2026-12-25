@@ -117,7 +117,7 @@ pub fn model(it: &mut Interp, args: &mut Args) -> Out {
             return Err(model_error(format!("une formulation de ligne ne s'appuie pas sur {name}")));
         }
         // Lines in a meridian plane are shells of revolution.
-        let line_allowed = space != Space::Axisymmetric;
+        let line_allowed = !space.is_revolution();
         let physics = match (thermal, kind) {
             (true, _) if exchange.is_some() && kind.dim() + 1 == space.dim() => {
                 exchange.unwrap_or(Physics::Convection)
@@ -144,6 +144,13 @@ pub fn model(it: &mut Interp, args: &mut Args) -> Out {
         };
         if space == Space::Line && matches!(physics, Physics::Beam | Physics::Timoshenko) {
             return Err(model_error("une poutre demande la dimension 2 ou 3"));
+        }
+        if matches!(space, Space::Fourier(_))
+            && !(physics == Physics::Elastic && behaviour == Behaviour::Isotropic)
+        {
+            return Err(Error::unsupported(
+                "en mode FOUR, seule l'elasticite isotrope des massifs est disponible",
+            ));
         }
         let massive = kind.dim() == space.dim() && kind.dim() > 1;
         let known = match behaviour {
@@ -235,6 +242,9 @@ fn pressure_model(it: &Interp, mesh: &Mesh, physics: Physics, elements: &[String
     };
     let kinds = elements.iter().map(named).collect::<Result<Vec<_>>>()?;
     let space = it.options.space;
+    if matches!(space, Space::Fourier(_)) {
+        return Err(Error::unsupported(format!("{} en mode FOUR", physics.name())));
+    }
     let mut out = Model::default();
     for zone in mesh.zones.iter().filter(|z| !z.is_empty()) {
         let (dim, name) = (zone.kind.dim(), zone.kind.name());
@@ -242,7 +252,7 @@ fn pressure_model(it: &Interp, mesh: &Mesh, physics: Physics, elements: &[String
             return Err(model_error(format!("aucun element fini demande ne s'appuie sur {name}")));
         }
         // Pipes, and their ends, may run through a space of any dimension.
-        let pipe = space != Space::Axisymmetric;
+        let pipe = !space.is_revolution();
         let fits = match physics {
             Physics::Liquid => dim == space.dim() || (dim == 1 && pipe),
             Physics::Interface => dim + 1 == space.dim() || (dim == 0 && pipe),

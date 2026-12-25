@@ -12,8 +12,8 @@
   "sha256sums_sha256": "9e8b95ddf0920a1ef89315c94b62bb270850cc4e18f5639b6a08dca9f0591955",
   "rust_dispatch": {
    "file": "crates/gibiane-interp/src/ops/mod.rs",
-   "sha256": "b3339942a5bb76c727d53de5b03ecc83db740fe19af539af4f33e0c2fb33be18",
-   "registered_operators": 164
+   "sha256": "2af19ff7551ddb87143bcc51c7fe0f25c35edca8dda78de25a902060050f7875",
+   "registered_operators": 166
   },
   "coverage": {
    "file": "inventory/coverage-v1.json",
@@ -26,15 +26,15 @@
   "notice_files": 1099,
   "v1_items": 207,
   "dispatch_status": {
-   "exact_match": 143,
+   "exact_match": 145,
    "exact_name_semantic_conflict": 2,
    "intended_four_letter_alias": 1,
    "refused_prefix_collision": 39,
    "four_letter_prefix_collision": 0,
-   "not_in_rust": 914
+   "not_in_rust": 912
   },
-  "intended_name_dispatch": 144,
-  "raw_lookup_hits": 146,
+  "intended_name_dispatch": 146,
+  "raw_lookup_hits": 148,
   "v1_items_with_notice": 108,
   "v1_items_by_match": {
    "name_match": 106,
@@ -3058,9 +3058,9 @@
    "name": "deconv",
    "file": "deconv.notice",
    "sha256": "f86ed4db605dba0fe6252a57d9f67f6c5c588179893fa864ce0dc90e89940a7b",
-   "dispatch_status": "not_in_rust",
-   "raw_rust_lookup_kind": "none",
-   "raw_rust_lookup_target": null,
+   "dispatch_status": "exact_match",
+   "raw_rust_lookup_kind": "exact",
+   "raw_rust_lookup_target": "DECONV",
    "v1_ids": [
     "procedures.DECONV"
    ]
@@ -8740,9 +8740,9 @@
    "name": "spo",
    "file": "spo.notice",
    "sha256": "e6de7cdcc61259bc303c1f30c042305930aff67d54f1c52ac0949d5b400a7930",
-   "dispatch_status": "not_in_rust",
-   "raw_rust_lookup_kind": "none",
-   "raw_rust_lookup_target": null,
+   "dispatch_status": "exact_match",
+   "raw_rust_lookup_kind": "exact",
+   "raw_rust_lookup_target": "SPO",
    "v1_ids": []
   },
   {

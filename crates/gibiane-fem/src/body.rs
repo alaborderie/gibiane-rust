@@ -85,6 +85,9 @@ impl Body {
         if let Some(z) = model.zones.iter().find(small_only).filter(|_| large) {
             return Err(Error::unsupported(format!("GRANDS_DEPLACEMENTS pour {}", z.physics.name())));
         }
+        if large && model.zones.iter().any(|z| matches!(z.space, Space::Fourier(_))) {
+            return Err(Error::unsupported("GRANDS_DEPLACEMENTS en mode FOUR"));
+        }
         Ok(Self { model, material, large })
     }
 
@@ -615,6 +618,9 @@ pub fn geometric_stiffness(
 ) -> Result<Stiffness> {
     if let Some(z) = model.zones.iter().find(|z| z.physics.has_pressure()) {
         return Err(Error::unsupported(format!("KSIG pour {}", z.physics.name())));
+    }
+    if model.zones.iter().any(|z| matches!(z.space, Space::Fourier(_))) {
+        return Err(Error::unsupported("KSIG en mode FOUR"));
     }
     let mut out = Stiffness { blocks: Vec::new(), kind: StiffnessKind::Geometric };
     for zone in model.zones.iter().filter(|z| !z.physics.is_thermal()) {

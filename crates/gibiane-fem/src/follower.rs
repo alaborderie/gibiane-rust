@@ -94,6 +94,9 @@ impl Follower {
         boundary: &Mesh,
     ) -> Result<Self> {
         let (space, faces) = faces(nodes, model, characteristics, &Pressure::Field(field), boundary)?;
+        if matches!(space, Space::Fourier(_)) {
+            return Err(Error::unsupported("PSUI en mode FOUR"));
+        }
         Ok(Self { space, kind: Kind::Pressure(faces) })
     }
 

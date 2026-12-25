@@ -67,13 +67,40 @@ codes! {
     }
     Nature { Undetermined = 0, Diffuse = 1, Discrete = 2 }
     Points { Constant = 0, Nodes = 1, Centre = 2, Gauss = 3 }
-    Space { Line = 0, PlaneStress = 1, PlaneStrain = 2, Solid = 3, Axisymmetric = 4 }
     Physics { Bar = 0, Beam = 1, Timoshenko = 2, Elastic = 3, Conduction = 4, Convection = 5, Radiation = 6, Coq2 = 7, Dkt = 8, Coq4 = 9, Liquid = 10, Interface = 11, Porous = 12 }
     Behaviour { Isotropic = 0, Orthotropic = 1, PlasticIsotropic = 2, PlasticKinematic = 3, PlasticPerfect = 4, PhaseChange = 5, Damage = 6 }
     StiffnessKind { Stiffness = 0, Conductivity = 1, Mass = 2, Capacity = 3, Damping = 4, Geometric = 5 }
     Sense { Equal = 0, AtMost = 1, AtLeast = 2 }
     SortFormat { Vtk = 0, Exce = 1, Avs = 2, Gibi = 3, Med = 4 }
     PlotDevice { Svg = 0, PostScript = 1, Png = 2 }
+}
+
+/// Codes of the harmonics start here, away from the others: a damaged code must
+/// not read as one.
+const HARMONICS: usize = 1000;
+
+impl Code for Space {
+    fn code(self) -> usize {
+        match self {
+            Self::Line => 0,
+            Self::PlaneStress => 1,
+            Self::PlaneStrain => 2,
+            Self::Solid => 3,
+            Self::Axisymmetric => 4,
+            Self::Fourier(rank) => HARMONICS + usize::from(rank),
+        }
+    }
+
+    fn from_code(code: usize) -> Option<Self> {
+        Some(match code {
+            0 => Self::Line,
+            1 => Self::PlaneStress,
+            2 => Self::PlaneStrain,
+            3 => Self::Solid,
+            4 => Self::Axisymmetric,
+            _ => Self::Fourier(u16::try_from(code.checked_sub(HARMONICS)?).ok()?),
+        })
+    }
 }
 
 #[derive(Default)]
@@ -916,7 +943,8 @@ mod tests {
         for shape in all::<ElemKind>() {
             let support = Rc::new(Zone::new(shape, "ROUG", (0..2 * shape.nodes()).collect()));
             for physics in all::<Physics>() {
-                for space in all::<Space>() {
+                let harmonics = [0, 1, u16::MAX].map(Space::Fourier);
+                for space in all::<Space>().chain(harmonics) {
                     for behaviour in all::<Behaviour>() {
                         let zone = ModelZone { support: support.clone(), physics, space, behaviour };
                         let model = Model { zones: vec![zone] };
@@ -958,7 +986,7 @@ mod tests {
                 assert_eq!(back[2].data(), matrix[2].data());
             }
         }
-        assert_eq!(models, 13 * 13 * 5 * 7);
+        assert_eq!(models, 13 * 13 * 8 * 7);
     }
 
     #[test]

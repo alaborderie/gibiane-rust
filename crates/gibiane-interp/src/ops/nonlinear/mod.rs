@@ -19,11 +19,11 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 /// The table that drives an analysis.
-struct Settings(Rc<RefCell<Table>>);
+pub(in crate::ops) struct Settings(pub(in crate::ops) Rc<RefCell<Table>>);
 
 impl Settings {
     /// Entry of the table, with merged nodes resolved as for an operand.
-    fn get(&self, it: &Interp, name: &str) -> Result<Option<Value>> {
+    pub(in crate::ops) fn get(&self, it: &Interp, name: &str) -> Result<Option<Value>> {
         let value = self.0.borrow().get(&Key::Word(name.to_owned())).cloned();
         match value {
             None | Some(Value::Null) => Ok(None),
@@ -33,7 +33,7 @@ impl Settings {
     }
 
     /// Entry read by `take`, which returns nothing for a wrong type.
-    fn read<T>(
+    pub(in crate::ops) fn read<T>(
         &self,
         it: &Interp,
         name: &str,
@@ -48,7 +48,7 @@ impl Settings {
         take(&value).map(Some).ok_or_else(wrong)
     }
 
-    fn real(&self, it: &Interp, name: &str) -> Result<Option<f64>> {
+    pub(in crate::ops) fn real(&self, it: &Interp, name: &str) -> Result<Option<f64>> {
         self.read(it, name, "FLOTTANT", |v| match v {
             Value::Int(v) => Some(*v as f64),
             Value::Real(v) => Some(v.value()),
@@ -64,7 +64,7 @@ impl Settings {
         Ok(given.unwrap_or(false))
     }
 
-    fn table(&self, it: &Interp, name: &str) -> Result<Option<Self>> {
+    pub(in crate::ops) fn table(&self, it: &Interp, name: &str) -> Result<Option<Self>> {
         self.read(it, name, "TABLE", |v| match v {
             Value::Table(t) => Some(Self(t.clone())),
             _ => None,
@@ -90,7 +90,7 @@ impl Settings {
 macro_rules! entries {
     ($($take:ident $variant:ident $name:literal $ty:ty;)*) => {
         impl Settings {$(
-            fn $take(&self, it: &Interp, name: &str) -> Result<Option<$ty>> {
+            pub(in crate::ops) fn $take(&self, it: &Interp, name: &str) -> Result<Option<$ty>> {
                 self.read(it, name, $name, |v| match v {
                     Value::$variant(v) => Some(v.clone()),
                     _ => None,
@@ -105,6 +105,7 @@ entries! {
     stiffness Stiffness "RIGIDITE" Rc<gibiane_core::Stiffness>;
     model Model "MMODEL" Rc<gibiane_core::Model>;
     elem_field ElemField "MCHAML" Rc<gibiane_core::ElemField>;
+    mesh Mesh "MAILLAGE" Rc<gibiane_core::Mesh>;
     loading Loading "CHARGEMENT" Rc<Vec<gibiane_core::Load>>;
 }
 

@@ -33,7 +33,7 @@ const BEAM: &[&str] =
 pub fn section_names(zone: &ModelZone) -> &'static [&'static str] {
     let filled = zone.support.kind.dim() + usize::from(zone.physics.is_exchange());
     match filled {
-        _ if zone.space == Space::Axisymmetric => &[],
+        _ if zone.space.is_revolution() => &[],
         0 | 1 => &["SECT"],
         2 => &["DIM3", "EPAI"],
         _ => &[],

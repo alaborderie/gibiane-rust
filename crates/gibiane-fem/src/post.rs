@@ -27,6 +27,10 @@ pub fn tensor_names(zone: &ModelZone) -> Result<[&'static [&'static str]; 2]> {
         (Physics::Elastic | Physics::Porous, Space::Axisymmetric) => {
             Ok([&["EPRR", "EPZZ", "EPTT", "GARZ"], &["SMRR", "SMZZ", "SMTT", "SMRZ"]])
         }
+        (Physics::Elastic, Space::Fourier(_)) => Ok([
+            &["EPRR", "EPZZ", "EPTT", "GARZ", "GART", "GAZT"],
+            &["SMRR", "SMZZ", "SMTT", "SMRZ", "SMRT", "SMZT"],
+        ]),
         (Physics::Elastic | Physics::Porous, _) => {
             Ok([&["EPXX", "EPYY", "EPZZ", "GAXY"], &["SMXX", "SMYY", "SMZZ", "SMXY"]])
         }
@@ -239,6 +243,12 @@ pub fn thermal_strain(
                 let a = alpha.at(e, g)?;
                 let from =
                     reference.unwrap_or_else(|| material_reference.as_ref().map_or(0.0, |r| r.at(e, g)));
+                // A uniform reference has no part in a harmonic of rank 1 or more.
+                if from != 0.0 && matches!(zone.space, Space::Fourier(1..)) {
+                    return Err(Error::unsupported(
+                        "temperature de reference non nulle avec un harmonique FOUR de rang >= 1",
+                    ));
+                }
                 let rise = t - from;
                 if !rise.is_finite() || a.iter().flatten().any(|v| !v.is_finite()) {
                     return Err(Error::value("EPTH : temperature, reference ou dilatation non finie"));
@@ -471,7 +481,7 @@ fn solid_forces(
     };
     let mut out = Vec::new();
     for (e, elem) in zone.support.elements().enumerate() {
-        let mut f = vec![0.0; zone.space.dim() * elem.len()];
+        let mut f = vec![0.0; zone.space.translations().len() * elem.len()];
         for (g, p) in gauss_points(zone.support.kind, &rule, nodes, elem, zone.space)?.iter().enumerate() {
             let weight = p.weight * depth.as_ref().map_or(1.0, |d| d(e, g));
             let s = field.at(e, g);
@@ -534,6 +544,9 @@ pub fn gradient(nodes: &NodeStore, model: &Model, solution: &NodeField) -> Resul
     per_zone(model, "GRADIENT", |zone| {
         if !matches!(zone.physics, Physics::Conduction | Physics::Elastic) {
             return Err(Error::unsupported(format!("GRAD pour {}", zone.physics.name())));
+        }
+        if matches!(zone.space, Space::Fourier(_)) {
+            return Err(Error::unsupported("GRAD en mode FOUR : utiliser EPSI"));
         }
         let axes = axes(zone.space);
         let mut names: Vec<String> = zone_dofs(zone)

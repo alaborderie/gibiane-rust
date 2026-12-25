@@ -12,6 +12,7 @@ mod objects;
 mod plot;
 mod precont;
 mod procedures;
+mod seismic;
 mod spectral;
 mod text;
 
@@ -158,6 +159,7 @@ const OPERATORS: &[Operator] = &[
     op("@EXCEL1", procedures::excel),
     op("EXTR_RESU", procedures::extract_results),
     op("CHARTHER", procedures::thermal_loading),
+    op("DECONV", seismic::deconvolution),
     op("G_THETA", procedures::energy_release),
     op("PRECONT", precont::prestress),
     op("PREC", precont::prestress),
@@ -194,6 +196,7 @@ const OPERATORS: &[Operator] = &[
     op("DIAG", nonlinear::diagonal),
     op("DIAGNEG", nonlinear::negative_eigenvalues),
     op("POD", spectral::pod),
+    op("SPO", seismic::spectrum),
     op("LUMP", nonlinear::lumped),
     op("HOOK", nonlinear::hooke_matrix),
     op("KTAN", nonlinear::tangent_stiffness),

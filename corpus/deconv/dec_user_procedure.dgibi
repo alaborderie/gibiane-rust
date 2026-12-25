@@ -1,0 +1,6 @@
+* gibiane-rust original case dec_user_procedure. SI units.
+OPTI ECHO 0 ;
+DEBPROC DECONV X*'FLOTTANT' ;
+FINPROC (2. * X) ;
+MESS 'TWICE' (CHAI FORMAT '(E22.14)' (DECONV 3.)) ;
+FIN ;

@@ -9,11 +9,12 @@ use std::rc::Rc;
 pub const MULTIPLIER: &str = "LX";
 pub const MULTIPLIER_DUAL: &str = "FLX";
 
-const DUALS: [(&str, &str); 22] = [
+const DUALS: [(&str, &str); 24] = [
     ("UX", "FX"),
     ("UY", "FY"),
     ("UR", "FR"),
     ("UZ", "FZ"),
+    ("UT", "FT"),
     ("RX", "MX"),
     ("RY", "MY"),
     ("RZ", "MZ"),
@@ -28,6 +29,7 @@ const DUALS: [(&str, &str); 22] = [
     ("IUY", "IFY"),
     ("IUR", "IFR"),
     ("IUZ", "IFZ"),
+    ("IUT", "IFT"),
     ("IRX", "IMX"),
     ("IRY", "IMY"),
     ("IRZ", "IMZ"),

@@ -1,0 +1,1625 @@
+{
+  "schema_version": 1,
+  "corpus_version": "deconv-2",
+  "comparison_rule": "|got - value| <= atol",
+  "units": "SI; plane cases per metre of thickness",
+  "disclosure": "References are closed forms computed by generate.py, which never runs the engine. No Cast3M run validates any value or the reading of the notice; run.py calls the launcher first on every case. Forward cases compare a finite element answer: their tolerance, 2 % of the peak, was fixed before the first run. After that run three things changed in the inputs and no reference nor tolerance did: numbers are printed with 15 digits instead of 6, the ramps of the tones are smooth at both ends (cutting the spectrum of the first ones, sin^2, at FC left 2e-6: an independent NumPy transform gave the same, and sin^4 was tried and was worse), and neg_amplification has a slower soil (the first one was not hopeless). Version 2 adds cases after a review and changes none of version 1.",
+  "cases": [
+    {
+      "id": "dec_uniform_pulse",
+      "path": "dec_uniform_pulse.dgibi",
+      "sha256": "8564304f31854c5db9b6e77f2e6e3d6db262a37a0aebf4e15b453ce5d18bb2df",
+      "justification": "Undamped column: a(d,t) = [g(t-d/c) + g(t+d/c)]/2, strain [v(t+d/c)-v(t-d/c)]/(2c); boundary resultants L (S + rho cs v) + rho cp (trapezoid of v) and -integral of S.",
+      "checks": [
+        {
+          "label": "RECOVER",
+          "values": [
+            0.0
+          ],
+          "atol": 1e-09,
+          "unit": "m/s2"
+        },
+        {
+          "label": "BASE1",
+          "values": [
+            0.33819230659869426
+          ],
+          "atol": 1e-09,
+          "unit": "m/s2"
+        },
+        {
+          "label": "BASE2",
+          "values": [
+            0.0747516427894685
+          ],
+          "atol": 1e-09,
+          "unit": "m/s2"
+        },
+        {
+          "label": "BASE3",
+          "values": [
+            -0.12611451211156965
+          ],
+          "atol": 1e-09,
+          "unit": "m/s2"
+        },
+        {
+          "label": "BASE4",
+          "values": [
+            0.3331546038517656
+          ],
+          "atol": 1e-09,
+          "unit": "m/s2"
+        },
+        {
+          "label": "BASE5",
+          "values": [
+            -0.19878710714298078
+          ],
+          "atol": 1e-09,
+          "unit": "m/s2"
+        },
+        {
+          "label": "MID1",
+          "values": [
+            -0.06956734305478779
+          ],
+          "atol": 1e-09,
+          "unit": "m/s2"
+        },
+        {
+          "label": "MID2",
+          "values": [
+            0.4369427439442152
+          ],
+          "atol": 1e-09,
+          "unit": "m/s2"
+        },
+        {
+          "label": "STRAIN",
+          "values": [
+            0.0001719208635812166
+          ],
+          "atol": 1.7192086358121658e-11,
+          "unit": "1"
+        },
+        {
+          "label": "DEPTH",
+          "values": [
+            7.5
+          ],
+          "atol": 1e-12,
+          "unit": "m"
+        },
+        {
+          "label": "SUMFX",
+          "values": [
+            520724.37304189167
+          ],
+          "atol": 0.052072437304189166,
+          "unit": "N/m"
+        },
+        {
+          "label": "SUMFY",
+          "values": [
+            -158726.94697367275
+          ],
+          "atol": 0.15872694697367273,
+          "unit": "N/m"
+        },
+        {
+          "label": "PAS",
+          "values": [
+            0.01
+          ],
+          "atol": 1e-12,
+          "unit": "s"
+        },
+        {
+          "label": "FCDYN",
+          "values": [
+            25.0
+          ],
+          "atol": 1e-09,
+          "unit": "Hz"
+        }
+      ]
+    },
+    {
+      "id": "dec_transfer_uniform",
+      "path": "dec_transfer_uniform.dgibi",
+      "sha256": "bdb69144fb0bed942d42856440f9a0a91d1ce91c5517b89012fcafb1db3f44a0",
+      "justification": "Undamped column under a tone: surface / base = 1 / cos(w H / cs).",
+      "checks": [
+        {
+          "label": "RATIO1",
+          "values": [
+            -2.3486346560543514
+          ],
+          "atol": 1e-06,
+          "unit": "1"
+        },
+        {
+          "label": "RATIO2",
+          "values": [
+            -2.3486346560543514
+          ],
+          "atol": 1e-06,
+          "unit": "1"
+        }
+      ]
+    },
+    {
+      "id": "dec_transfer_damped",
+      "path": "dec_transfer_damped.dgibi",
+      "sha256": "28a1b80914ca71c64c0f76e03d8f4115fdd1c1062907092a929854b2e5ec8a25",
+      "justification": "Rayleigh damping 5 % at 1 and 10 Hz: base / surface = cos(k H), k = w sqrt(rho (1 - i a/w) / (G (1 + i b w))).",
+      "checks": [
+        {
+          "label": "BASE1",
+          "values": [
+            0.3003586998039555
+          ],
+          "atol": 1e-06,
+          "unit": "m/s2"
+        },
+        {
+          "label": "BASE2",
+          "values": [
+            0.4263435892573479
+          ],
+          "atol": 1e-06,
+          "unit": "m/s2"
+        },
+        {
+          "label": "BASE3",
+          "values": [
+            -0.3685513329021944
+          ],
+          "atol": 1e-06,
+          "unit": "m/s2"
+        }
+      ]
+    },
+    {
+      "id": "dec_attenuation",
+      "path": "dec_attenuation.dgibi",
+      "sha256": "c0b832691a6a4d20233c38dc10d66609c8d3230b1127bdc2c4c893e8a6f76845",
+      "justification": "Outcrop control, uniform damped half-space: surface = outcrop exp(-i k H); amplitude exp(Im(k) H), energy its square.",
+      "checks": [
+        {
+          "label": "SURF1",
+          "values": [
+            -0.4344900348828743
+          ],
+          "atol": 1e-06,
+          "unit": "m/s2"
+        },
+        {
+          "label": "SURF2",
+          "values": [
+            0.39038079407746823
+          ],
+          "atol": 1e-06,
+          "unit": "m/s2"
+        },
+        {
+          "label": "SURF3",
+          "values": [
+            -0.7113781727228714
+          ],
+          "atol": 1e-06,
+          "unit": "m/s2"
+        },
+        {
+          "label": "ENERGY",
+          "values": [
+            0.8908655912698192
+          ],
+          "atol": 1e-05,
+          "unit": "m2/s4"
+        }
+      ]
+    },
+    {
+      "id": "dec_two_layers_pulse",
+      "path": "dec_two_layers_pulse.dgibi",
+      "sha256": "b07636e60117c66c424acc4f5b079c0c4709cbaa1be3f4648aa7743b34738dfd",
+      "justification": "Two undamped layers: d'Alembert in each, velocity and traction continuous; four pulses weighted by (1 +- Z1/Z2)/4.",
+      "checks": [
+        {
+          "label": "INTER1",
+          "values": [
+            -0.13220083830504636
+          ],
+          "atol": 1e-09,
+          "unit": "m/s2"
+        },
+        {
+          "label": "INTER2",
+          "values": [
+            0.49100780750631545
+          ],
+          "atol": 1e-09,
+          "unit": "m/s2"
+        },
+        {
+          "label": "INTER3",
+          "values": [
+            0.5927417682474649
+          ],
+          "atol": 1e-09,
+          "unit": "m/s2"
+        },
+        {
+          "label": "BASE1",
+          "values": [
+            0.12457428837790745
+          ],
+          "atol": 1e-09,
+          "unit": "m/s2"
+        },
+        {
+          "label": "BASE2",
+          "values": [
+            0.20628551777930354
+          ],
+          "atol": 1e-09,
+          "unit": "m/s2"
+        },
+        {
+          "label": "BASE3",
+          "values": [
+            0.18100762755522393
+          ],
+          "atol": 1e-09,
+          "unit": "m/s2"
+        },
+        {
+          "label": "BASE4",
+          "values": [
+            0.2215866289953074
+          ],
+          "atol": 1e-09,
+          "unit": "m/s2"
+        },
+        {
+          "label": "BASE5",
+          "values": [
+            -0.15112506292320804
+          ],
+          "atol": 1e-09,
+          "unit": "m/s2"
+        }
+      ]
+    },
+    {
+      "id": "dec_two_layers_transfer",
+      "path": "dec_two_layers_transfer.dgibi",
+      "sha256": "7daf3e7dd7c215e0d748c1870cc40b9a120b72da0da1997d75fa905b97adf092",
+      "justification": "Transfer matrix of two layers: surface / base = 1 / (cos p cos q - Z1/Z2 sin p sin q); the outcrop adds i (cos p sin q + Z1/Z2 sin p cos q).",
+      "checks": [
+        {
+          "label": "RATIO",
+          "values": [
+            -3.1680787107892314
+          ],
+          "atol": 1e-06,
+          "unit": "1"
+        },
+        {
+          "label": "SURF1",
+          "values": [
+            -0.338357701665729
+          ],
+          "atol": 1e-05,
+          "unit": "m/s2"
+        },
+        {
+          "label": "SURF2",
+          "values": [
+            -1.8687879886121246
+          ],
+          "atol": 1e-05,
+          "unit": "m/s2"
+        },
+        {
+          "label": "SURF3",
+          "values": [
+            1.8262966768634497
+          ],
+          "atol": 1e-05,
+          "unit": "m/s2"
+        }
+      ]
+    },
+    {
+      "id": "dec_round_trip",
+      "path": "dec_round_trip.dgibi",
+      "sha256": "e1ad128ea53ee875c0e84dcab612fb273745a9b18387a33757bf61bd715708ee",
+      "justification": "The motion found at 22 m, given back as an INSIDE control, returns the surface accelerogram.",
+      "checks": [
+        {
+          "label": "ERROR",
+          "values": [
+            0.0
+          ],
+          "atol": 0.001,
+          "unit": "m/s2"
+        }
+      ]
+    },
+    {
+      "id": "dec_vertical_pulse",
+      "path": "dec_vertical_pulse.dgibi",
+      "sha256": "648098a2b6ef83e247b6f4c749c464859e9d855f32aef45226ff88d7f5c40fc2",
+      "justification": "P waves: a = [g(t-d/cp) + g(t+d/cp)]/2 with cp = sqrt(3) cs for nu = 1/4.",
+      "checks": [
+        {
+          "label": "BASE1",
+          "values": [
+            0.3010704307869591
+          ],
+          "atol": 1e-09,
+          "unit": "m/s2"
+        },
+        {
+          "label": "BASE2",
+          "values": [
+            0.47934130665996255
+          ],
+          "atol": 1e-09,
+          "unit": "m/s2"
+        },
+        {
+          "label": "BASE3",
+          "values": [
+            0.24731508272631475
+          ],
+          "atol": 1e-09,
+          "unit": "m/s2"
+        }
+      ]
+    },
+    {
+      "id": "dec_amor_lysmer",
+      "path": "dec_amor_lysmer.dgibi",
+      "sha256": "8fa23f4a772d91cec342f9b2ac7b571eba346c0349825fb841c992dafcd7def1",
+      "justification": "Dashpots of the boundary moved as one block: UX a rho cp H + b rho cs L, UY b rho cs H + a rho cp L.",
+      "checks": [
+        {
+          "label": "INVUX",
+          "values": [
+            17856406.460551016
+          ],
+          "atol": 13.856406460551018,
+          "unit": "N s/m2"
+        },
+        {
+          "label": "INVUY",
+          "values": [
+            14928203.230275508
+          ],
+          "atol": 13.856406460551018,
+          "unit": "N s/m2"
+        }
+      ]
+    },
+    {
+      "id": "dec_amor_white",
+      "path": "dec_amor_white.dgibi",
+      "sha256": "5145d7abaabc2acbe6133764f5e5dd100f167c473d11d65f242a631e03874d84",
+      "justification": "Dashpots of the boundary moved as one block: UX a rho cp H + b rho cs L, UY b rho cs H + a rho cp L, a = 8 (5 + 2 s - 2 s^2) / 15 pi and b = 8 (3 + 2 s) / 15 pi, s = cs/cp.",
+      "checks": [
+        {
+          "label": "INVUX",
+          "values": [
+            15730998.5291874
+          ],
+          "atol": 13.856406460551018,
+          "unit": "N s/m2"
+        },
+        {
+          "label": "INVUY",
+          "values": [
+            12097442.482191248
+          ],
+          "atol": 13.856406460551018,
+          "unit": "N s/m2"
+        }
+      ]
+    },
+    {
+      "id": "dec_amor_fourier",
+      "path": "dec_amor_fourier.dgibi",
+      "sha256": "f657fba2dbcb1f2eac194f7c835df5947544b7f9eae9d17c9c6462f740618f2f",
+      "justification": "FOURIER 1: integrals of cos^2 give pi r. UR pi (rho cp R H + rho cs R^2/2), UT rho cs pi (R H + R^2/2), UZ pi (rho cs R H + rho cp R^2/2).",
+      "checks": [
+        {
+          "label": "INVUR",
+          "values": [
+            498143700.4880082
+          ],
+          "atol": 435.31184741621223,
+          "unit": "N s/m"
+        },
+        {
+          "label": "INVUZ",
+          "values": [
+            360155374.14123654
+          ],
+          "atol": 435.31184741621223,
+          "unit": "N s/m"
+        },
+        {
+          "label": "INVUT",
+          "values": [
+            314159265.3589793
+          ],
+          "atol": 435.31184741621223,
+          "unit": "N s/m"
+        }
+      ]
+    },
+    {
+      "id": "dec_forward_sv",
+      "path": "dec_forward_sv.dgibi",
+      "sha256": "00034d91c867db6f9b482b64e2729faf5d37adf8fe3694e258eacb0ef4c9b391",
+      "justification": "The free field solves the equations of the mesh with its boundary: the surface gives the accelerogram back, within the errors of space and time steps, and is still once the waves have left.",
+      "checks": [
+        {
+          "label": "AXIS1",
+          "values": [
+            -0.3336907922964697
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "EDGE1",
+          "values": [
+            -0.3336907922964697
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "AXIS2",
+          "values": [
+            -0.1261145121115672
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "EDGE2",
+          "values": [
+            -0.1261145121115672
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "AXIS3",
+          "values": [
+            1.0
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "EDGE3",
+          "values": [
+            1.0
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "AXIS4",
+          "values": [
+            -0.12611451211156965
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "EDGE4",
+          "values": [
+            -0.12611451211156965
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "AXIS5",
+          "values": [
+            -0.1748604890051086
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "EDGE5",
+          "values": [
+            -0.1748604890051086
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "AXIS6",
+          "values": [
+            -1.4639424429527094e-58
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "EDGE6",
+          "values": [
+            -1.4639424429527094e-58
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        }
+      ]
+    },
+    {
+      "id": "dec_forward_sv_left_white",
+      "path": "dec_forward_sv_left_white.dgibi",
+      "sha256": "62de7b66cab041ef108386c7452ccc111b97072ecefc4b7b69cfd34706d6b579",
+      "justification": "The free field solves the equations of the mesh with its boundary: the surface gives the accelerogram back, within the errors of space and time steps, and is still once the waves have left. Left half, two layers, WHITE.",
+      "checks": [
+        {
+          "label": "AXIS1",
+          "values": [
+            -0.3336907922964697
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "EDGE1",
+          "values": [
+            -0.3336907922964697
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "AXIS2",
+          "values": [
+            -0.1261145121115672
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "EDGE2",
+          "values": [
+            -0.1261145121115672
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "AXIS3",
+          "values": [
+            1.0
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "EDGE3",
+          "values": [
+            1.0
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "AXIS4",
+          "values": [
+            -0.12611451211156965
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "EDGE4",
+          "values": [
+            -0.12611451211156965
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "AXIS5",
+          "values": [
+            -0.1748604890051086
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "EDGE5",
+          "values": [
+            -0.1748604890051086
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "AXIS6",
+          "values": [
+            -1.4639424429527094e-58
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "EDGE6",
+          "values": [
+            -1.4639424429527094e-58
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        }
+      ]
+    },
+    {
+      "id": "dec_forward_p",
+      "path": "dec_forward_p.dgibi",
+      "sha256": "828d536dc43770334f8f6924832cc37d3a52daba9a64a31b7bc1f0b21b3d503f",
+      "justification": "The free field solves the equations of the mesh with its boundary: the surface gives the accelerogram back, within the errors of space and time steps, and is still once the waves have left. P waves.",
+      "checks": [
+        {
+          "label": "AXIS1",
+          "values": [
+            -0.3336907922964697
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "EDGE1",
+          "values": [
+            -0.3336907922964697
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "AXIS2",
+          "values": [
+            -0.1261145121115672
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "EDGE2",
+          "values": [
+            -0.1261145121115672
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "AXIS3",
+          "values": [
+            1.0
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "EDGE3",
+          "values": [
+            1.0
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "AXIS4",
+          "values": [
+            -0.12611451211156965
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "EDGE4",
+          "values": [
+            -0.12611451211156965
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "AXIS5",
+          "values": [
+            -0.1748604890051086
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "EDGE5",
+          "values": [
+            -0.1748604890051086
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "AXIS6",
+          "values": [
+            -1.4639424429527094e-58
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "EDGE6",
+          "values": [
+            -1.4639424429527094e-58
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        }
+      ]
+    },
+    {
+      "id": "dec_forward_fourier1",
+      "path": "dec_forward_fourier1.dgibi",
+      "sha256": "89a4e4ba31fe5987aac744d43d5a885bc27f7935be9d5a1ac8d19a95f8d109ac",
+      "justification": "The free field solves the equations of the mesh with its boundary: the surface gives the accelerogram back, within the errors of space and time steps, and is still once the waves have left. Harmonic 1: UR = -UT on the axis.",
+      "checks": [
+        {
+          "label": "AXIS1",
+          "values": [
+            -0.3336907922964697
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "EDGE1",
+          "values": [
+            -0.3336907922964697
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "AXIS2",
+          "values": [
+            -0.1261145121115672
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "EDGE2",
+          "values": [
+            -0.1261145121115672
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "AXIS3",
+          "values": [
+            1.0
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "EDGE3",
+          "values": [
+            1.0
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "AXIS4",
+          "values": [
+            -0.12611451211156965
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "EDGE4",
+          "values": [
+            -0.12611451211156965
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "AXIS5",
+          "values": [
+            -0.1748604890051086
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "EDGE5",
+          "values": [
+            -0.1748604890051086
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "AXIS6",
+          "values": [
+            -1.4639424429527094e-58
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "EDGE6",
+          "values": [
+            -1.4639424429527094e-58
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        }
+      ]
+    },
+    {
+      "id": "dec_forward_fourier0",
+      "path": "dec_forward_fourier0.dgibi",
+      "sha256": "6c8efe1f5021adc76335df0dcc61f4192d63b277a5579785beb4861181c435fe",
+      "justification": "The free field solves the equations of the mesh with its boundary: the surface gives the accelerogram back, within the errors of space and time steps, and is still once the waves have left. Harmonic 0, P waves, two layers.",
+      "checks": [
+        {
+          "label": "AXIS1",
+          "values": [
+            -0.3336907922964697
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "EDGE1",
+          "values": [
+            -0.3336907922964697
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "AXIS2",
+          "values": [
+            -0.1261145121115672
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "EDGE2",
+          "values": [
+            -0.1261145121115672
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "AXIS3",
+          "values": [
+            1.0
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "EDGE3",
+          "values": [
+            1.0
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "AXIS4",
+          "values": [
+            -0.12611451211156965
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "EDGE4",
+          "values": [
+            -0.12611451211156965
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "AXIS5",
+          "values": [
+            -0.1748604890051086
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "EDGE5",
+          "values": [
+            -0.1748604890051086
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "AXIS6",
+          "values": [
+            -1.4639424429527094e-58
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "EDGE6",
+          "values": [
+            -1.4639424429527094e-58
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        }
+      ]
+    },
+    {
+      "id": "dec_forward_pasapas",
+      "path": "dec_forward_pasapas.dgibi",
+      "sha256": "1ba946f32ea4eaff16fd7c8e1aea7cf7b05f8aff55fb5da695f6fca7f2d445a2",
+      "justification": "The free field solves the equations of the mesh with its boundary: the surface gives the accelerogram back, within the errors of space and time steps, and is still once the waves have left. Same as dec_forward_sv with PASAPAS.",
+      "checks": [
+        {
+          "label": "AXIS1",
+          "values": [
+            -0.3336907922964697
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "EDGE1",
+          "values": [
+            -0.3336907922964697
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "AXIS2",
+          "values": [
+            -0.1261145121115672
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "EDGE2",
+          "values": [
+            -0.1261145121115672
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "AXIS3",
+          "values": [
+            1.0
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "EDGE3",
+          "values": [
+            1.0
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "AXIS4",
+          "values": [
+            -0.12611451211156965
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "EDGE4",
+          "values": [
+            -0.12611451211156965
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "AXIS5",
+          "values": [
+            -0.1748604890051086
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "EDGE5",
+          "values": [
+            -0.1748604890051086
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "AXIS6",
+          "values": [
+            -1.4639424429527094e-58
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        },
+        {
+          "label": "EDGE6",
+          "values": [
+            -1.4639424429527094e-58
+          ],
+          "atol": 0.02,
+          "unit": "m/s2"
+        }
+      ]
+    },
+    {
+      "id": "spo_step",
+      "path": "spo_step.dgibi",
+      "sha256": "53dac5150e12a1015efd2595378a23a244060b750eb50e779dc7a4334e03736e",
+      "justification": "Step of base acceleration g: largest relative displacement g/w^2 (1 + exp(-pi z / sqrt(1 - z^2))).",
+      "checks": [
+        {
+          "label": "D11",
+          "values": [
+            0.15198177546350666
+          ],
+          "atol": 0.0022797266319525998,
+          "unit": "m"
+        },
+        {
+          "label": "D12",
+          "values": [
+            0.009498860966469166
+          ],
+          "atol": 0.00014248291449703749,
+          "unit": "m"
+        },
+        {
+          "label": "D21",
+          "values": [
+            0.1409226614596176
+          ],
+          "atol": 0.002113839921894264,
+          "unit": "m"
+        },
+        {
+          "label": "D22",
+          "values": [
+            0.0088076663412261
+          ],
+          "atol": 0.0001321149951183915,
+          "unit": "m"
+        }
+      ]
+    },
+    {
+      "id": "spo_outputs",
+      "path": "spo_outputs.dgibi",
+      "sha256": "5d9146b37ca0b561da9c391df262ef6a242b2649b664351ea50f5e6b15f4be8a",
+      "justification": "Unit step, 1 Hz, z = 1/2: D = (1 + exp(-pi z / k)) / w^2, w D, w^2 D, k = sqrt(1 - z^2); absolute acceleration 1 - exp(-z x) (cos kx - z/k sin kx) at kx = 2 pi/3; TEMP looks at t = 1 s, then 0.2 s, only.",
+      "checks": [
+        {
+          "label": "DEPL",
+          "values": [
+            0.02945998359096365
+          ],
+          "atol": 1e-12,
+          "unit": "m"
+        },
+        {
+          "label": "VITE",
+          "values": [
+            0.18510253604849453
+          ],
+          "atol": 1e-11,
+          "unit": "m/s"
+        },
+        {
+          "label": "ACCE",
+          "values": [
+            1.1630335348215806
+          ],
+          "atol": 1e-10,
+          "unit": "m/s2"
+        },
+        {
+          "label": "ACCA",
+          "values": [
+            1.2984360591922748
+          ],
+          "atol": 1e-10,
+          "unit": "m/s2"
+        },
+        {
+          "label": "AT1",
+          "values": [
+            0.025072487426787946
+          ],
+          "atol": 1e-12,
+          "unit": "m"
+        },
+        {
+          "label": "AT2",
+          "values": [
+            0.4796121468845548
+          ],
+          "atol": 1e-10,
+          "unit": "m/s2"
+        }
+      ]
+    },
+    {
+      "id": "spo_free_vibration",
+      "path": "spo_free_vibration.dgibi",
+      "sha256": "0846935bfd9f42039d18eeea372874be3cadc47e9fb0699b515b76eb59430541",
+      "justification": "Undamped, 1 Hz, triangle of 0.1 s: the peak 4 sin^2(w h/2) / (w^3 h), h = 0.05 s, comes after the signal.",
+      "checks": [
+        {
+          "label": "PEAK",
+          "values": [
+            0.007892512249937964
+          ],
+          "atol": 1e-14,
+          "unit": "m"
+        }
+      ]
+    },
+    {
+      "id": "spo_extreme_frequencies",
+      "path": "spo_extreme_frequencies.dgibi",
+      "sha256": "01cce14269d3ae93666e765d34e9124531944b4db3d6cb0d3efa904f0f976943",
+      "justification": "Unit ramp of 1 s: at 1e-7 Hz u(1) = -1/6 as for a free mass; at 1e12 Hz the mass follows its base.",
+      "checks": [
+        {
+          "label": "SLOW",
+          "values": [
+            0.16666666666666666
+          ],
+          "atol": 1e-07,
+          "unit": "m"
+        },
+        {
+          "label": "FAST",
+          "values": [
+            1.0
+          ],
+          "atol": 1e-09,
+          "unit": "m/s2"
+        },
+        {
+          "label": "STIFF",
+          "values": [
+            1.0
+          ],
+          "atol": 1e-09,
+          "unit": "m/s2"
+        }
+      ]
+    },
+    {
+      "id": "spo_default_grid",
+      "path": "spo_default_grid.dgibi",
+      "sha256": "8c72c842064cb45f8236cbf1c9fedfadf910bb7c917c34b7b3482f40a8dd0efa",
+      "justification": "T = 2 s, DT = 0.01 s: from 1/T to 1/(2 DT), 1/T apart up to 1/(z T), then dF/F = z. z = 0.2: 5 frequencies up to 2.5 Hz, then 2.5 x 1.2^n under 50 Hz.",
+      "checks": [
+        {
+          "label": "COUNT",
+          "values": [
+            21.0
+          ],
+          "atol": 0.0,
+          "unit": "1"
+        },
+        {
+          "label": "FIRST",
+          "values": [
+            0.5
+          ],
+          "atol": 1e-12,
+          "unit": "Hz"
+        },
+        {
+          "label": "KNEE",
+          "values": [
+            2.5
+          ],
+          "atol": 1e-12,
+          "unit": "Hz"
+        },
+        {
+          "label": "NEXT",
+          "values": [
+            3.0
+          ],
+          "atol": 1e-12,
+          "unit": "Hz"
+        },
+        {
+          "label": "LAST",
+          "values": [
+            46.22106472375908
+          ],
+          "atol": 1e-10,
+          "unit": "Hz"
+        },
+        {
+          "label": "COUNT0",
+          "values": [
+            100.0
+          ],
+          "atol": 0.0,
+          "unit": "1"
+        },
+        {
+          "label": "LAST0",
+          "values": [
+            50.0
+          ],
+          "atol": 1e-10,
+          "unit": "Hz"
+        }
+      ]
+    },
+    {
+      "id": "neg_spo_descending",
+      "path": "neg_spo_descending.dgibi",
+      "sha256": "c52d7f6c0f747bb122cb3afbc9e84e1d9ef55111b3639fc5c8ae74292a9d12c4",
+      "justification": "Times go forward.",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "SPO",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_spo_duplicate",
+      "path": "neg_spo_duplicate.dgibi",
+      "sha256": "64a4901587cf8167e31b8c470a87c69c562c5b468be4da323e25f04d2baec581",
+      "justification": "Two accelerations at one time have no slope.",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "SPO",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_spo_damping",
+      "path": "neg_spo_damping.dgibi",
+      "sha256": "6be9717d0bac0912a4ddc78c23163f38ca9c76d5d9c1f76a08d1990b5c346319",
+      "justification": "Without vibration there is no damped period.",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "SPO",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "dec_nyquist",
+      "path": "dec_nyquist.dgibi",
+      "sha256": "8f4932021cf604eb256189d9f0d2a62e672c9050691771dc9358aff398529733",
+      "justification": "Samples 1, -1 every 0.01 s and FC = 50 Hz: the cutoff is the last frequency of the samples and is kept. The surface comes back; the waves take 10 steps to the base, a = [g(i-10) + g(i+10)]/2.",
+      "checks": [
+        {
+          "label": "RECOVER",
+          "values": [
+            0.0
+          ],
+          "atol": 1e-09,
+          "unit": "m/s2"
+        },
+        {
+          "label": "BASE1",
+          "values": [
+            -0.5
+          ],
+          "atol": 1e-09,
+          "unit": "m/s2"
+        },
+        {
+          "label": "BASE2",
+          "values": [
+            -0.5
+          ],
+          "atol": 1e-09,
+          "unit": "m/s2"
+        },
+        {
+          "label": "BASE3",
+          "values": [
+            1.0
+          ],
+          "atol": 1e-09,
+          "unit": "m/s2"
+        },
+        {
+          "label": "BASE4",
+          "values": [
+            -0.5
+          ],
+          "atol": 1e-09,
+          "unit": "m/s2"
+        }
+      ]
+    },
+    {
+      "id": "dec_user_procedure",
+      "path": "dec_user_procedure.dgibi",
+      "sha256": "e59600ababf58e10f2421155abc867ac2a3154620458aae4f6fcc553bbce080f",
+      "justification": "A user DEBPROC DECONV replaces the built-in one.",
+      "checks": [
+        {
+          "label": "TWICE",
+          "values": [
+            6.0
+          ],
+          "atol": 1e-12,
+          "unit": "1"
+        }
+      ]
+    },
+    {
+      "id": "neg_poisson",
+      "path": "neg_poisson.dgibi",
+      "sha256": "9814d349d231eac4d153fabce1a9e9838f8e33ceb26ea6a010a89cea4e830cf4",
+      "justification": "nu = 1/2 has no P wave.",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "DECONV",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_young",
+      "path": "neg_young.dgibi",
+      "sha256": "2d87253326b71ef73acd4348740a863054e4abf7c9e2337ac95a18219ff1ca42",
+      "justification": "A negative modulus has no wave.",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "DECONV",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_damping",
+      "path": "neg_damping.dgibi",
+      "sha256": "d7686cb1c703c32b403b6267471ee06d5e6640f3d8ebbdf912331576e3067761",
+      "justification": "A reduced damping is under 1.",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "DECONV",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_density",
+      "path": "neg_density.dgibi",
+      "sha256": "88a179595393b44b6414ed1dcbba2bdb7848df7a761ceecc8aa2aa4e06c3c691",
+      "justification": "The density is required.",
+      "expected_error": {
+        "category": "OPERANDE",
+        "operator": "DECONV",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_frequency",
+      "path": "neg_frequency.dgibi",
+      "sha256": "f70f1bd779cb90814b8c4a10571f9e160f18a5df5c87d390f954df7a68a98952",
+      "justification": "Frequencies of the damping are positive.",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "DECONV",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_cutoff",
+      "path": "neg_cutoff.dgibi",
+      "sha256": "8bbc6391a96505fe6513365aabcc12bc87a3ae6be8adecab38ad75daf9eebacd",
+      "justification": "The cutoff is positive.",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "DECONV",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_empty_side",
+      "path": "neg_empty_side.dgibi",
+      "sha256": "938657a8541523fee80749b562bde020068f392b3591b6ddb43e9a9f190e8a7f",
+      "justification": "A layer needs a boundary.",
+      "expected_error": {
+        "category": "MAILLAGE",
+        "operator": "DECONV",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_empty_base",
+      "path": "neg_empty_base.dgibi",
+      "sha256": "e1b3dfaa363daf0d46cadde17a03f08ccf8134db5b8bbd326a3d10de79009f55",
+      "justification": "The mesh needs a base.",
+      "expected_error": {
+        "category": "MAILLAGE",
+        "operator": "DECONV",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_impedance",
+      "path": "neg_impedance.dgibi",
+      "sha256": "9af570c7680d2bec8a305a6c2403f743f87a9b52dd6585ce3965040566fe6e55",
+      "justification": "rho E over the largest float: no impedance.",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "DECONV",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_direction",
+      "path": "neg_direction.dgibi",
+      "sha256": "7431e5a1d2ce22f4e123c7a9a773d430ad898a491e9b2e81605d5d08b692e7ba",
+      "justification": "HORI or VERT is required.",
+      "expected_error": {
+        "category": "OPERANDE",
+        "operator": "DECONV",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_oblique",
+      "path": "neg_oblique.dgibi",
+      "sha256": "1178754268f3dc5f3d47f979c9a034d604b9bcb9366e365914f6febc2969ef5b",
+      "justification": "Oblique boundaries are out of the notice.",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "DECONV",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_gap",
+      "path": "neg_gap.dgibi",
+      "sha256": "018e478cb3714677d41af0ced8e17f679f81076b8f55a2243d8ce52cb7d723d5",
+      "justification": "Layers must touch.",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "DECONV",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_base",
+      "path": "neg_base.dgibi",
+      "sha256": "62ae97af9c803de0dc914a6903738189bc1e9061ed53c650e92df61c7d3ebece",
+      "justification": "The base lies at the bottom of the layers.",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "DECONV",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_foreign_edges",
+      "path": "neg_foreign_edges.dgibi",
+      "sha256": "0b7b238c582c300310a07cf7dea56946a1b7d6f811a6939fce020788d38944dd",
+      "justification": "The boundary must bound the model.",
+      "expected_error": {
+        "category": "MODELE",
+        "operator": "DECONV",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_no_rest",
+      "path": "neg_no_rest.dgibi",
+      "sha256": "fc8597757c1b3715df0cfe620880cb79860be6c56ccd22785f8627a9ce793aa0",
+      "justification": "Without rest the waves that built the start of the signal are lost.",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "DECONV",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_uneven_steps",
+      "path": "neg_uneven_steps.dgibi",
+      "sha256": "45c0a6a3c491238ba9714e5357adfe0253b7d879c8971379b41170682cc0adf7",
+      "justification": "A constant time step is needed.",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "DECONV",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_null_signal",
+      "path": "neg_null_signal.dgibi",
+      "sha256": "d8fa2bf2f9685f1ddb4653bd6efed27e114a833aba8f8ba306d5f7059a94b993",
+      "justification": "A null signal has no motion.",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "DECONV",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_resonance",
+      "path": "neg_resonance.dgibi",
+      "sha256": "f6ac71a2358c4d246883893ba7f5c9538108d755f953004937ac81824887825c",
+      "justification": "An undamped column over a given base motion resonates for ever.",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "DECONV",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_control_off",
+      "path": "neg_control_off.dgibi",
+      "sha256": "2b84ae6dcab679034ef719b11e5055e0c45d7ab3d6f284e2ea2af390d1e1d6d7",
+      "justification": "A control point sits on the vertical boundary.",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "DECONV",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_amplification",
+      "path": "neg_amplification.dgibi",
+      "sha256": "f3a007e71c67c1bc373a2b3352b7bc56bc8e6778c48fd8db158b5ad6aff5ec66",
+      "justification": "High frequencies through a slow damped soil grow by exp(-Im(k) H): no digit is left.",
+      "expected_error": {
+        "category": "VALEUR",
+        "operator": "DECONV",
+        "forbidden_label": "APRES"
+      }
+    },
+    {
+      "id": "neg_mode",
+      "path": "neg_mode.dgibi",
+      "sha256": "d3dec0b140c68118862d2a785e91b7611684202e74d3c3bcaa843e90375797a5",
+      "justification": "A horizontal motion is a harmonic 1.",
+      "expected_error": {
+        "category": "NON DISPONIBLE",
+        "operator": "DECONV",
+        "forbidden_label": "APRES"
+      }
+    }
+  ]
+}

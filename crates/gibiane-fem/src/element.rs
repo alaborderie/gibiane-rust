@@ -89,7 +89,9 @@ pub fn mass(nodes: &NodeStore, model: &Model, material: &ElemField) -> Result<St
     }
     fluid::check_units(&massive, material)?;
     assemble_scaled(&massive, material, StiffnessKind::Mass, Some("RHO"), |zone, props| match zone.physics {
-        Physics::Bar | Physics::Elastic => Some(consistent(nodes, zone, props, &["RHO"], zone.space.dim())),
+        Physics::Bar | Physics::Elastic => {
+            Some(consistent(nodes, zone, props, &["RHO"], zone.space.translations().len()))
+        }
         Physics::Beam | Physics::Timoshenko => Some(beam(nodes, zone, props, |b| b.local_mass(zone.physics))),
         Physics::Coq2 | Physics::Dkt | Physics::Coq4 => Some(shell::mass(nodes, zone, props)),
         Physics::Liquid => Some(fluid::mass(nodes, zone, props)),
@@ -483,10 +485,10 @@ fn turn(r: &[[f64; 3]; 3], k: &[[f64; 12]; 12], rows: &[usize], out: &mut Vec<f6
 }
 
 /// Strain of each unknown of an element, node by node: `XX YY ZZ XY (XZ YZ)`
-/// with engineering shears, `RR ZZ TT RZ` in axisymmetric mode, or the axial
+/// with engineering shears, `RR ZZ TT RZ (RT ZT)` around an axis, or the axial
 /// strain of a bar.
 pub fn strain_columns(zone: &ModelZone, p: &GaussPoint) -> Vec<Tensor> {
-    let mut out = Vec::with_capacity(p.grad.len() * zone.space.dim());
+    let mut out = Vec::with_capacity(p.grad.len() * zone.space.translations().len());
     for (&[x, y, z], n) in p.grad.iter().zip(&p.n) {
         if zone.physics == Physics::Bar {
             out.extend([x, y, z][..zone.space.dim()].iter().map(|&g| [g, 0.0, 0.0, 0.0, 0.0, 0.0]));
@@ -494,6 +496,13 @@ pub fn strain_columns(zone: &ModelZone, p: &GaussPoint) -> Vec<Tensor> {
             out.push([x, 0.0, 0.0, 0.0, 0.0, 0.0]);
         } else if zone.space == Space::Solid {
             out.extend([[x, 0.0, 0.0, y, z, 0.0], [0.0, y, 0.0, x, 0.0, z], [0.0, 0.0, z, 0.0, x, y]]);
+        } else if let Space::Fourier(rank) = zone.space {
+            let (around, turned) = (n / p.radius, f64::from(rank) * n / p.radius);
+            out.extend([
+                [x, 0.0, around, y, -turned, 0.0],
+                [0.0, y, 0.0, x, 0.0, -turned],
+                [0.0, 0.0, turned, 0.0, x - around, y],
+            ]);
         } else {
             let hoop = if zone.space == Space::Axisymmetric { n / p.radius } else { 0.0 };
             out.extend([[x, 0.0, hoop, y, 0.0, 0.0], [0.0, y, 0.0, x, 0.0, 0.0]]);
@@ -536,7 +545,7 @@ pub fn material_stiffness(
     let kind = zone.support.kind;
     let rule = stiffness_rule(zone);
     let depth = thickness(zone, props, &rule)?;
-    let size = zone.space.dim() * kind.nodes();
+    let size = zone.space.translations().len() * kind.nodes();
     let mut out = vec![0.0; zone.support.len() * size * size];
     for (e, (elem, k)) in zone.support.elements().zip(out.chunks_exact_mut(size * size)).enumerate() {
         for (g, p) in gauss_points(kind, &rule, nodes, elem, zone.space)?.iter().enumerate() {

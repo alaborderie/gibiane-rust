@@ -5,20 +5,20 @@ Cast3M 2026 macOS arm64 notices (`dd882fe9…`). `inventory/notices-2026/build.p
 verifies all 1,099 `.notice` files against `SHA256SUMS` and `inventory.json`.
 The metadata reconciliation is in
 [`reconciliation.json`](../inventory/notices-2026/reconciliation.json). Of the
-1,099 notice names, **144 reach the Rust operator of the same name**: 143 by an
+1,099 notice names, **146 reach the Rust operator of the same name**: 145 by an
 exact name and one, `PASAPAS`, by its intended four-letter form `PASA`. The
 others are not coverage:
 
 | `dispatch_status` | Notices | Meaning |
 | --- | ---: | --- |
-| `exact_match` | 143 | Same name as a registered operator. |
+| `exact_match` | 145 | Same name as a registered operator. |
 | `intended_four_letter_alias` | 1 | `PASAPAS` to `PASA`. |
 | `exact_name_semantic_conflict` | 2 | `PREC` and `DIAG`: same name, different operation. |
 | `refused_prefix_collision` | 39 | An unrelated name that the four-letter rule would send to another operator, e.g. `CONTINU` to `CONT`, `LIREFLOT` to `LIRE`, `TABLO2D` to `TABL`, `TRANSFER` to `TRAN`. Since Wave 11-A the dispatch refuses each by name as unavailable. |
 | `four_letter_prefix_collision` | 0 | The same, not refused. The tests require zero. |
-| `not_in_rust` | 914 | No registered operator. |
+| `not_in_rust` | 912 | No registered operator. |
 
-The raw lookup result (146 hits: 145 exact, 1 by four letters) is kept per
+The raw lookup result (148 hits: 147 exact, 1 by four letters) is kept per
 notice in `raw_rust_lookup_kind` and `raw_rust_lookup_target` as a diagnostic.
 `exact_match` is a name match only and says nothing about behaviour. Separately,
 108 of the 207 v1 baseline items have an exact notice-stem match.
@@ -111,6 +111,17 @@ The matrix above records the engine before this wave. Since then:
 - `MANU CHML` and `MANU RIGI` (from `LISTREEL`) exist. `ANTI`/`QUEL` matrices that
   are not symmetric are built but refused by the linear solvers.
 
+## Done in Wave 10-A
+
+Merged after Waves 11-A and 11-B; details and limits are in
+[`deconv.md`](deconv.md).
+
+- `DECONV` and `SPO` exist. `DECONV3D` does not, and the four-letter rule does
+  not send it to `DECONV`.
+- `OPTI MODE FOUR n` exists for isotropic elastic solids only; `COQ2` is refused
+  there.
+- `TRAN` takes `LIGNE` to draw the line swept by a point.
+
 ## Wave 11 alignment queue
 
 1. **Stop wrong dispatch first.** Split `PREC` from `PRECONT`: a script that calls
@@ -126,7 +137,7 @@ The matrix above records the engine before this wave. Since then:
 4. **Align model/material vocabulary.** Add the official fluid/porous element
    aliases and the missing `LIQUIDE`/`POREUX` keys. The coupled-formulation order,
    porous `VISC` and the negative-`ATRA` regimes are done.
-5. **Then widen coverage.** Implement `DECONV`, mesh `RACCORD` and the
+5. **Then widen coverage.** Implement mesh `RACCORD` and the
    notice-listed `RIGI`/`OPTI` branches, then the remaining `SORT`/`LIRE`
    formats and `PASAPAS` keys as separate verified units. Keep every new
    syntax case analytical or oracle-gated; do not award compatibility credit

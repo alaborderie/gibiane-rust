@@ -261,6 +261,15 @@ fn mode(it: &Interp, args: &mut Args, value: &Item) -> Result<Space> {
             Some("GENE") => return Err(Error::unsupported("OPTI MODE PLAN GENE")),
             _ => Space::PlaneStrain,
         },
+        "FOUR" => match args.items.first().map(|i| &i.value) {
+            Some(Value::Int(n)) => {
+                let rank = u16::try_from(*n)
+                    .map_err(|_| Error::value(format!("OPTI MODE FOUR : harmonique {n} impossible")))?;
+                args.pop();
+                Space::Fourier(rank)
+            }
+            _ => return Err(Error::unsupported("OPTI MODE FOUR sans le rang ENTIER d'un harmonique")),
+        },
         other => return Err(Error::unsupported(format!("OPTI MODE {other}"))),
     };
     if space.dim() != dim {

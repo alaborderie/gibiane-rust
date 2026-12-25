@@ -135,11 +135,22 @@ fn ruled_alone(it: &mut Interp, args: &mut Args) -> Out {
     mesh_value(gm::ruled(&mut it.nodes, &a, &b, g, &style)?)
 }
 
+/// `LINE TRAN (n) VECTOR`: the surface a line sweeps, or `POINT 'LIGNE' TRAN (n)
+/// VECTOR`: the line a point draws.
 pub fn translation(it: &mut Interp, args: &mut Args) -> Out {
     chained(it, args, translation_alone)
 }
 
 fn translation_alone(it: &mut Interp, args: &mut Args) -> Out {
+    if args.keyword(&["LIGN"]).is_some() {
+        let (start, vector) = (args.need_point()?, args.need_point()?);
+        let g = grading(it, args, (Some(start), Some(vector)))?;
+        no_stray_number(args)?;
+        let end = gibiane_core::mesh::add(it.nodes.xyz(start), it.nodes.xyz(vector));
+        let end = it.nodes.add(end, it.nodes.density(vector))?;
+        let style = style(it);
+        return mesh_value(gm::line(&mut it.nodes, start, end, g, &style)?);
+    }
     let style = surface_style(it)?;
     let base = args.need_mesh()?;
     let vector = args.need_point()?;
