@@ -379,7 +379,7 @@ def viscoelasticity():
         "PASAPAS TAB ;"]), error="AMORTISSEMENT en quasi statique")
     case("neg_ve_maxwell", "viscoelasticity", [
         "OPTI DIME 2 ELEM SEG2 ;", "L = DROI 1 (0. 0.) (1. 0.) ;",
-        "MO = MODE L MECANIQUE VISCOELASTIQUE MAXWELL ;"], error="MECANIQUE commence par ELASTIQUE")
+        "MO = MODE L MECANIQUE VISCOELASTIQUE MAXWELL ;"], error="comportement ou element VISC")
     case("neg_ve_no_visq", "viscoelasticity", bar(["C2 = AMOR MO (MATE MO SECT 1. YOUN 1.) ;"]), error="VISQ")
 
 

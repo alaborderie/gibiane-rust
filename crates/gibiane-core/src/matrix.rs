@@ -108,6 +108,23 @@ impl ElementBlock {
         Cow::Owned(self.unit.iter().map(|v| k * v).collect())
     }
 
+    /// Matrices written term by term (`MANU 'RIGI'`), the same on every element.
+    pub fn given(support: Rc<Zone>, dofs: Vec<(usize, &'static str)>, data: Vec<f64>) -> Self {
+        Self { error: 0.0, source: Source::DATA, ..Self::computed(support, dofs, data) }
+    }
+
+    /// Whether every element matrix is symmetric, to the last bit, once the
+    /// equation of each row is multiplied by `sign` of its unknown. It reads the
+    /// stored terms: nothing else has to follow a matrix through copies and
+    /// archives.
+    pub fn is_symmetric(&self, sign: impl Fn(&str) -> f64) -> bool {
+        let size = self.dofs.len();
+        let sign: Vec<f64> = self.dofs.iter().map(|d| sign(d.1)).collect();
+        self.unit.chunks_exact(size * size).all(|m| {
+            (0..size).all(|i| (0..i).all(|j| sign[i] * m[i * size + j] == sign[j] * m[j * size + i]))
+        })
+    }
+
     /// The same matrices times `k`.
     pub fn scaled(&self, k: Real) -> Self {
         Self { scale: self.scale.times(k), ..self.clone() }

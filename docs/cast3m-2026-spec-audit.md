@@ -5,20 +5,20 @@ Cast3M 2026 macOS arm64 notices (`dd882fe9…`). `inventory/notices-2026/build.p
 verifies all 1,099 `.notice` files against `SHA256SUMS` and `inventory.json`.
 The metadata reconciliation is in
 [`reconciliation.json`](../inventory/notices-2026/reconciliation.json). Of the
-1,099 notice names, **143 reach the Rust operator of the same name**: 142 by an
+1,099 notice names, **144 reach the Rust operator of the same name**: 143 by an
 exact name and one, `PASAPAS`, by its intended four-letter form `PASA`. The
 others are not coverage:
 
 | `dispatch_status` | Notices | Meaning |
 | --- | ---: | --- |
-| `exact_match` | 142 | Same name as a registered operator. |
+| `exact_match` | 143 | Same name as a registered operator. |
 | `intended_four_letter_alias` | 1 | `PASAPAS` to `PASA`. |
 | `exact_name_semantic_conflict` | 2 | `PREC` and `DIAG`: same name, different operation. |
 | `refused_prefix_collision` | 39 | An unrelated name that the four-letter rule would send to another operator, e.g. `CONTINU` to `CONT`, `LIREFLOT` to `LIRE`, `TABLO2D` to `TABL`, `TRANSFER` to `TRAN`. Since Wave 11-A the dispatch refuses each by name as unavailable. |
 | `four_letter_prefix_collision` | 0 | The same, not refused. The tests require zero. |
-| `not_in_rust` | 915 | No registered operator. |
+| `not_in_rust` | 914 | No registered operator. |
 
-The raw lookup result (145 hits: 144 exact, 1 by four letters) is kept per
+The raw lookup result (146 hits: 145 exact, 1 by four letters) is kept per
 notice in `raw_rust_lookup_kind` and `raw_rust_lookup_target` as a diagnostic.
 `exact_match` is a name match only and says nothing about behaviour. Separately,
 108 of the 207 v1 baseline items have an exact notice-stem match.
@@ -97,6 +97,20 @@ the points where the notice left a choice:
   and `ERRE` are read in full or by their first four letters: `ITERBOGUS` is
   refused.
 
+## Done in Wave 11-B
+
+The matrix above records the engine before this wave. Since then:
+
+- `THET` exists. `EPTH` also takes a `MCHAML` temperature, and both take the
+  reference from `TALP`, else `TREF`. `TINF`/`TSUP` of shells are refused, and
+  `PASAPAS` refuses a material `TREF`.
+- `MODE`: `ELASTIQUE ISOTROPE` is the default of `MECANIQUE`, and
+  `LIQUIDE MECANIQUE` is read.
+- `POREUX` takes `VISC`; `VISQ` is still read there.
+- Mazars takes the two negative-`ATRA` laws.
+- `MANU CHML` and `MANU RIGI` (from `LISTREEL`) exist. `ANTI`/`QUEL` matrices that
+  are not symmetric are built but refused by the linear solvers.
+
 ## Wave 11 alignment queue
 
 1. **Stop wrong dispatch first.** Split `PREC` from `PRECONT`: a script that calls
@@ -106,13 +120,13 @@ the points where the notice left a choice:
    `PSUI`/`FSUI`, `DYN_NL`, `GIBI`, and `POROUS VISQ` must not masquerade as
    2026 names. Rename or explicitly mark them as engine extensions; make the
    notice spelling take priority.
-3. **Align existing operator contracts.** `POD`, `DYNE`, `PRES`, `EPTH`,
+3. **Align existing operator contracts.** `POD`, `DYNE`, `PRES`,
    `SORT`, `LIRE` and `CHAR` already have real work behind them; add their
    notice keywords/result shapes and remove extra operands that conflict.
-4. **Align model/material vocabulary.** Fix `MODE` coupled-formulation order,
-   official fluid/porous element aliases, `LIQUIDE`/`POREUX` parameter names
-   (`VISC`, missing keys), and Mazars negative-`ATRA` regimes.
-5. **Then widen coverage.** Implement `THET`, `DECONV`, mesh `RACCORD` and the
+4. **Align model/material vocabulary.** Add the official fluid/porous element
+   aliases and the missing `LIQUIDE`/`POREUX` keys. The coupled-formulation order,
+   porous `VISC` and the negative-`ATRA` regimes are done.
+5. **Then widen coverage.** Implement `DECONV`, mesh `RACCORD` and the
    notice-listed `RIGI`/`OPTI` branches, then the remaining `SORT`/`LIRE`
    formats and `PASAPAS` keys as separate verified units. Keep every new
    syntax case analytical or oracle-gated; do not award compatibility credit

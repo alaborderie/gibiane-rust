@@ -496,7 +496,7 @@ def negatives():
     yield "neg_fl_crushed_segment", held([(0.0, 0.0)], (0.0, 0.0, 1e5)), "no_equilibrium", [*collapse, "est ecrase"]
     full = mazars()
     for name, old, new in (("ktr0_zero", f"'KTR0' {num(K0)}", "'KTR0' 0."), ("ktr0_negative", f"'KTR0' {num(K0)}", "'KTR0' -1.E-4"),
-                           ("atra_negative", f"'ATRA' {num(cf.AT)}", "'ATRA' -0.1"),
+                           ("atra_minus10", f"'ATRA' {num(cf.AT)}", "'ATRA' -10."),
                            ("btra_negative", f"'BTRA' {num(cf.BT)}", "'BTRA' -1."),
                            ("acom_negative", f"'ACOM' {num(cf.AC)}", "'ACOM' -1."),
                            ("bcom_negative", f"'BCOM' {num(cf.BC)}", "'BCOM' -1.")):
@@ -534,6 +534,13 @@ def negatives():
            ["VALEUR", "entre t ="])
 
 
+def accepted():
+    """Inputs once refused that Cast3M 2026 allows: they only have to run."""
+    # -10 < ATRA < 0 is the exponential law of `mate.notice`. The bytes are those
+    # of the former refusal case; `dg` cases check no value of this law.
+    yield "neg_dg_atra_negative", bar(1, mazars().replace(f"'ATRA' {num(cf.AT)}", "'ATRA' -0.1"))
+
+
 def build():
     files, entries = {}, []
 
@@ -547,6 +554,8 @@ def build():
     for name, case in cases():
         add(name, case, {"kind": "damage_follower", "parameters": {"case": {"value": name}}, "references": case.refs,
                          "expected_markers": [f"GBM {k} =" for k in case.refs] + ["GBM_END"]})
+    for name, case in accepted():
+        add(name, case, {"expected_acceptance": True, "expected_markers": ["GBM_END"]})
     for name, case, category, contains in negatives():
         add(name, case, {"expected_error": True, "error_category": category,
                          "engine_diagnostic": {"contains": contains, "demonstrates_category": True}})

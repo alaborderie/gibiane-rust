@@ -260,7 +260,7 @@ fn wrong_laws_are_refused() {
     for (from, to) in [
         ("KTR0 0.0001", "KTR0 0."),
         ("KTR0 0.0001", "EPSD0 -1.E-4"),
-        ("ATRA 0.9", "ATRA -0.1"),
+        ("ATRA 0.9", "ATRA -10."),
         ("BTRA 12000.0", "BTRA -1."),
         ("ACOM 1.2", "ACOM -1."),
         ("BCOM 2000.", "BCOM -1."),
@@ -280,7 +280,7 @@ fn wrong_laws_are_refused() {
         "OPTI DIME 2 MODE PLAN CONT ELEM SEG2 ; L = DROI 1 (0. 0.) (1. 0.) ; MO = MODE L MECANIQUE ELASTIQUE";
     assert!(fails(&format!("{line} ENDOMMAGEMENT ;"), ErrorKind::Model).message.contains("MAZARS"));
     fails(&format!("{line} ENDOMMAGEMENT MAZARS POUT ;"), ErrorKind::Unsupported);
-    fails(&format!("{line} PLASTIQUE ENDOMMAGEMENT MAZARS BARR ;"), ErrorKind::Unsupported);
+    fails(&format!("{line} PLASTIQUE ENDOMMAGEMENT MAZARS BARR ;"), ErrorKind::Model);
     fails(&format!("{line} MAZARS BARR ;"), ErrorKind::Unsupported);
 }
 

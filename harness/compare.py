@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run unmodified .dgibi cases on Cast3M and gibiane and compare.
 
-Exit status: 0 every comparison PASS, 1 any FAIL, 2 none failed but some are
+Exit status: 0 every case met what it expects, 1 any FAIL, 2 none failed but some are
 BLOCKED (e.g. no real Cast3M run). A BLOCKED case never counts as compatible.
 
 Each case also reports five separate stages (see STAGES). A case that merely
@@ -30,6 +30,8 @@ from parse_output import find_errors, parse_output
 
 REPO = Path(__file__).resolve().parent.parent
 PASS, FAIL, BLOCKED = "PASS", "FAIL", "BLOCKED"
+# Verdicts met without a number compared, so not a numerical PASS.
+ACCEPTANCE_ONLY, REJECTION_ONLY = "ACCEPTANCE_ONLY", "REJECTION_ONLY"
 RUNNER_NAME = "run_cast3m_oracle.sh"
 # The only program whose JSON may claim a verified oracle.
 TRUSTED_RUNNER = (REPO / "scripts" / RUNNER_NAME).resolve()
@@ -462,14 +464,17 @@ def compare_case(case, engine, oracle, blocked, broken):
     """Build the three comparisons for every reference metric.
 
     A negative case has no metric: its comparisons pass when the runs they
-    need are neither blocked nor broken.
+    need are neither blocked nor broken. A case marked `expected_acceptance`
+    only claims that the input runs cleanly: its comparisons are then
+    ACCEPTANCE_ONLY, never PASS.
 
     engine/oracle are run results, or None with the reason in `blocked`.
     A run listed in `broken` fails its checks even if its numbers match.
     """
     checks = []
-    references = ({"expected_error": None} if case.get("expected_error")
-                  else case["references"])
+    verdict = next((k for k in ("expected_error", "expected_acceptance")
+                    if case.get(k)), None)
+    references = {verdict: None} if verdict else case["references"]
     for metric, ref in references.items():
         pairs = (
             ("engine_vs_analytical", ("engine",)),
@@ -486,8 +491,10 @@ def compare_case(case, engine, oracle, blocked, broken):
                                "status": status, "reason": "; ".join(why)})
                 continue
             if ref is None:
+                met = (ACCEPTANCE_ONLY if verdict == "expected_acceptance"
+                       else PASS)
                 checks.append({"check": kind, "metric": metric,
-                               "status": PASS})
+                               "status": met})
                 continue
             values = [{"engine": engine, "oracle": oracle}[n]["metrics"]
                       .get(metric) for n in needed]
@@ -499,10 +506,16 @@ def compare_case(case, engine, oracle, blocked, broken):
 
 def worst(statuses):
     statuses = list(statuses)
-    for s in (FAIL, BLOCKED):
+    for s in (FAIL, BLOCKED, ACCEPTANCE_ONLY):
         if s in statuses:
             return s
     return PASS if statuses else BLOCKED
+
+
+def case_status(checks):
+    """PASS, FAIL or BLOCKED: whether the case met what it expects."""
+    status = worst(c["status"] for c in checks)
+    return PASS if status == ACCEPTANCE_ONLY else status
 
 
 def reference_problems(case):
@@ -534,7 +547,7 @@ def compare_repeats(case, runs, unavailable):
         checks = compare_case(case, pair.get("engine"), pair.get("oracle"),
                               blocked, broken)
         results.append({"repeat": i + 1,
-                        "status": worst(c["status"] for c in checks),
+                        "status": case_status(checks),
                         "runs": pair, "checks": checks})
     return results
 
@@ -569,9 +582,11 @@ def stages_of(case, runs, checks):
     if oracle is None or all(r.get("status") == "blocked" for r in oracle):
         stages["oracle_numeric_compare"] = BLOCKED
     else:
-        stages["oracle_numeric_compare"] = worst(
-            c["status"] for c in checks
-            if c["check"] != "engine_vs_analytical")
+        compared = worst(c["status"] for c in checks
+                         if c["check"] != "engine_vs_analytical")
+        if negative and compared == PASS:
+            compared = REJECTION_ONLY
+        stages["oracle_numeric_compare"] = compared
     return stages
 
 
@@ -591,7 +606,7 @@ def run_case(case, corpus, engines, out_dir, timeout, repeats,
         problems.append(f"SHA256 mismatch for {path.name}")
     if problems:
         stages["inventory"] = FAIL
-    if not case.get("expected_error"):
+    if not (case.get("expected_error") or case.get("expected_acceptance")):
         wrong = reference_problems(case)
         if wrong:
             stages["internal_assertions"] = FAIL
@@ -658,7 +673,7 @@ def run_case(case, corpus, engines, out_dir, timeout, repeats,
         shown = {n: next((r for r in runs[n] if not satisfies(case, r)),
                          runs[n][0]) if n in runs else None
                  for n in engines}
-        status = worst(c["status"] for c in checks)
+        status = case_status(checks)
         record.update(status=FAIL if parse_failed else status, runs=shown,
                       timing=timing, checks=checks, repeat_results=results)
     record.update(stages=stages,

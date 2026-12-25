@@ -2,8 +2,8 @@ use crate::args::{Args, Item, as_geometry, exact_number, number, short};
 use crate::eval::Interp;
 use gibiane_core::matrix::{MULTIPLIER, dual_of, primal_name, primal_of};
 use gibiane_core::{
-    Behaviour, Curve, ElemField, ElemKind, Error, ErrorKind, Key, Mesh, Model, ModelZone, NodeId, Physics,
-    Real, Result, Sense, Space, Stiffness, StiffnessKind, Table, Value,
+    Behaviour, Curve, ElemField, ElemKind, Error, ErrorKind, Key, Mesh, Model, ModelZone, NodeField, NodeId,
+    Physics, Real, Result, Sense, Space, Stiffness, StiffnessKind, Table, Value,
 };
 use gibiane_fem as gf;
 use std::cell::RefCell;
@@ -32,11 +32,13 @@ pub fn model(it: &mut Interp, args: &mut Args) -> Out {
         Some(other) => return Err(Error::unsupported(format!("formulation {other}"))),
         None => return Err(args.missing("MOT (formulation)")),
     };
-    if !thermal && words.next_if_eq(&"ELAS").is_none() {
-        return Err(model_error("une formulation MECANIQUE commence par ELASTIQUE"));
+    // ELASTIQUE (ISOTROPE) is the default linear behaviour.
+    if !thermal {
+        words.next_if_eq(&"ELAS");
     }
     let mut behaviour = Behaviour::Isotropic;
     let mut damage_named = false;
+    let mut isotropic_named = false;
     let mut line = None;
     let mut shells: Vec<Physics> = Vec::new();
     let mut exchange = None;
@@ -44,11 +46,15 @@ pub fn model(it: &mut Interp, args: &mut Args) -> Out {
     for w in words {
         let plastic = behaviour.is_plastic();
         match (w, ElemKind::from_name(w)) {
+            // Elasticity, damage law or hardening, after the word before it.
             ("ISOT", _) if behaviour != Behaviour::Orthotropic => {
+                isotropic_named |= behaviour == Behaviour::Isotropic;
                 damage_named |= behaviour == Behaviour::Damage;
             }
-            ("ORTH", _) if !plastic && behaviour != Behaviour::PhaseChange => {
-                behaviour = Behaviour::Orthotropic
+            ("ORTH", _)
+                if matches!(behaviour, Behaviour::Isotropic | Behaviour::Orthotropic) && !isotropic_named =>
+            {
+                behaviour = Behaviour::Orthotropic;
             }
             ("PLAS", _) if !thermal && behaviour == Behaviour::Isotropic => {
                 behaviour = Behaviour::PlasticIsotropic;
@@ -65,6 +71,11 @@ pub fn model(it: &mut Interp, args: &mut Args) -> Out {
             ("ENDO", _) if !thermal && behaviour == Behaviour::Isotropic => behaviour = Behaviour::Damage,
             ("MAZA", _) if behaviour == Behaviour::Damage => damage_named = true,
             ("COND", _) if thermal => {}
+            // A behaviour word that none of the arms above could take.
+            ("ISOT" | "ORTH", _) if !thermal => return Err(contradiction(w)),
+            ("PLAS" | "ENDO", _) if !thermal && behaviour != Behaviour::Isotropic => {
+                return Err(contradiction(w));
+            }
             ("PHAS", _) if thermal && behaviour == Behaviour::Isotropic => behaviour = Behaviour::PhaseChange,
             ("CONV", _) if thermal && exchange.is_none() => exchange = Some(Physics::Convection),
             ("RAYO", _) if thermal && exchange.is_none() => exchange = Some(Physics::Radiation),
@@ -158,8 +169,13 @@ pub fn model(it: &mut Interp, args: &mut Args) -> Out {
     Ok(vec![Value::Model(Rc::new(out))])
 }
 
+fn contradiction(word: &str) -> Error {
+    model_error(format!("MODE : {word} contredit un comportement deja donne"))
+}
+
 /// The formulations with a pressure, and the element names that follow:
-/// `LIQUIDE`, `(MECANIQUE) LIQUIDE RACCORD`, `POREUX (ELASTIQUE (ISOTROPE))`.
+/// `LIQUIDE`, `LIQUIDE RACCORD`, `POREUX (ELASTIQUE (ISOTROPE))`. `LIQUIDE` also
+/// takes `MECANIQUE` on either side.
 fn pressure_formulation(words: &[String]) -> Result<Option<(Physics, &[String])>> {
     let words = match words {
         [first, rest @ ..]
@@ -169,6 +185,17 @@ fn pressure_formulation(words: &[String]) -> Result<Option<(Physics, &[String])>
         }
         _ => words,
     };
+    // In `LIQUIDE MECANIQUE`, the order of the notice, the second word says nothing
+    // more: the rest is read as after `LIQUIDE`.
+    if let [first, second, rest @ ..] = words
+        && first == "LIQU"
+        && second == "MECA"
+    {
+        return Ok(Some(match rest {
+            [third, rest @ ..] if third == "RACC" => (Physics::Interface, rest),
+            _ => (Physics::Liquid, rest),
+        }));
+    }
     let after =
         |rest: &'_ [String], optional: &[&str]| rest.iter().zip(optional).take_while(|(w, o)| w == o).count();
     Ok(match words {
@@ -677,13 +704,62 @@ pub fn strain(it: &mut Interp, args: &mut Args) -> Out {
     Ok(vec![Value::ElemField(Rc::new(e))])
 }
 
-/// `EPTH MOD MAT CHPO (TREF)`
+/// The temperature of `EPTH` and `THET`: a `CHPOINT`, or a `MCHAML` with the
+/// component `T`, told apart from the materials by its components.
+enum Heat {
+    Nodes(Rc<NodeField>),
+    Elements(Rc<ElemField>),
+}
+
+impl Heat {
+    fn get(&self) -> gf::Temperature<'_> {
+        match self {
+            Self::Nodes(f) => gf::Temperature::Nodes(f),
+            Self::Elements(f) => gf::Temperature::Elements(f),
+        }
+    }
+}
+
+/// Model, material and temperature, in any order.
+fn thermal_operands(args: &mut Args) -> Result<(Rc<Model>, ElemField, Heat)> {
+    let model = args.need_model()?;
+    let is_temperature = |f: &Rc<ElemField>| {
+        let names = f.component_names();
+        !names.is_empty() && names.iter().all(|n| matches!(n.as_str(), "T" | "TINF" | "TSUP"))
+    };
+    let (mut temperatures, materials): (Vec<_>, Vec<_>) =
+        args.elem_fields().into_iter().partition(is_temperature);
+    if materials.is_empty() {
+        return Err(args.missing("MCHAML"));
+    }
+    let heat = match temperatures.pop() {
+        Some(field) if temperatures.is_empty() => Heat::Elements(field),
+        Some(_) => return Err(Error::operand("plusieurs MCHAML de temperature")),
+        None => Heat::Nodes(args.need_node_field()?),
+    };
+    Ok((model, gf::merge(&materials)?, heat))
+}
+
+/// `EPTH MOD MAT TEMP (TREF)`. The number `TREF` is an extension of this engine:
+/// Cast3M takes the reference from the material (`TALP`).
 pub fn thermal_strain(_: &mut Interp, args: &mut Args) -> Out {
-    let (model, material) = model_and_material(args)?;
-    let temperature = args.need_node_field()?;
-    let reference = args.real().unwrap_or(0.0);
-    let e = gf::thermal_strain(&model, &material, &temperature, reference)?;
+    let (model, material, heat) = thermal_operands(args)?;
+    let reference = args.real();
+    let in_material = |n: &str| material.zones.iter().any(|z| z.comp(n).is_some());
+    if reference.is_some() && (in_material("TALP") || in_material("TREF")) {
+        return Err(Error::operand(
+            "EPTH : temperature de reference donnee deux fois (operande et TALP / TREF)",
+        ));
+    }
+    let e = gf::thermal_strain(&model, &material, heat.get(), reference)?;
     Ok(vec![Value::ElemField(Rc::new(e))])
+}
+
+/// `THET MOD MAT TEMP`
+pub fn thermal_stress(_: &mut Interp, args: &mut Args) -> Out {
+    let (model, material, heat) = thermal_operands(args)?;
+    let s = gf::thermal_stress(&model, &material, heat.get())?;
+    Ok(vec![Value::ElemField(Rc::new(s))])
 }
 
 /// Model, strain or stress field, and the other fields merged, in any order.

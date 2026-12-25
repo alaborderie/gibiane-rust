@@ -18,8 +18,8 @@ Each metric gets three checks: engine vs closed form, Cast3M vs closed form,
 and engine vs Cast3M, with `|a-b| <= atol + rtol*max(|a|,|b|)`. Without a
 usable real Cast3M run the last two are `BLOCKED`. Only a run that
 this repository's `scripts/run_cast3m_oracle.sh` marks `oracle_verified` can
-make them `PASS`. Exit status is 0 (all
-PASS), 1 (FAIL) or 2 (BLOCKED). Evidence goes to `evidence/<run>/`.
+make them `PASS`. Exit status is 0 (every
+case met what it expects), 1 (FAIL) or 2 (BLOCKED). Evidence goes to `evidence/<run>/`.
 
 Interfaces:
 
@@ -64,8 +64,15 @@ on its own in `stage_counts`.
 | `inventory` | input exists and matches its SHA256 |
 | `parse` | with `--engine-parse-only-flag`: `PASS` or `FAIL` from `<engine> --parse-only <case>`. Without it: `INFERRED_FROM_EXEC` after a clean positive run, else `NOT_RUN` |
 | `execute` | positive case: clean run. Negative case: the process exited by itself |
-| `internal_assertions` | closed forms within tolerance, or the expected error |
-| `oracle_numeric_compare` | `PASS` only against verified Cast3M, else `FAIL` or `BLOCKED` |
+| `internal_assertions` | closed forms within tolerance, or the expected error. `ACCEPTANCE_ONLY` for a clean `expected_acceptance` case |
+| `oracle_numeric_compare` | `PASS` only for numbers compared with verified Cast3M, else `FAIL`, `BLOCKED`, or one of the two below |
+
+A case with no metric never reaches a numerical `PASS`. When the runs behave as
+expected, `oracle_numeric_compare`, and so `oracle_compatibility`, is
+`ACCEPTANCE_ONLY` (`expected_acceptance`: the input ran cleanly on both sides)
+or `REJECTION_ONLY` (`expected_error`: both sides rejected it). The case
+`status` is still `PASS`. The three checks of an `expected_acceptance` case are
+`ACCEPTANCE_ONLY` too.
 
 A parse `PASS` never makes a case `PASS`. A parse `FAIL` fails the case, except
 a clean rejection of a syntax negative case (`error_category: "syntax"` or

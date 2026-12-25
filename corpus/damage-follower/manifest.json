@@ -6662,6 +6662,15 @@
    ]
   },
   {
+   "id": "neg_dg_atra_negative",
+   "path": "neg_dg_atra_negative.dgibi",
+   "sha256": "2c0268545ef7a54adf9340f2f1ebc46318f0496698eb32c148e5971ed640781f",
+   "expected_acceptance": true,
+   "expected_markers": [
+    "GBM_END"
+   ]
+  },
+  {
    "id": "neg_dg_over_threshold",
    "path": "neg_dg_over_threshold.dgibi",
    "sha256": "7483955f8d3ea375127d1fe297ef8c5bf752d48a85475a0ead65d7efc2a6894a",
@@ -6819,9 +6828,9 @@
    }
   },
   {
-   "id": "neg_dg_atra_negative",
-   "path": "neg_dg_atra_negative.dgibi",
-   "sha256": "2c0268545ef7a54adf9340f2f1ebc46318f0496698eb32c148e5971ed640781f",
+   "id": "neg_dg_atra_minus10",
+   "path": "neg_dg_atra_minus10.dgibi",
+   "sha256": "727d51f5c3b652bde2af29f85eea7d45a3d4041dc87dd512fe0446f879af8b7d",
    "expected_error": true,
    "error_category": "invalid_parameter",
    "engine_diagnostic": {

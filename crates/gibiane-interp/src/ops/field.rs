@@ -1,11 +1,12 @@
-use crate::args::{Args, Item, number, short};
+use crate::args::{Args, Item, exact_number, number, short};
 use crate::eval::Interp;
+use gibiane_core::matrix::{MULTIPLIER, dual_of, primal_name};
 use gibiane_core::mesh::{add, cross, dot, norm as mesh_norm, scale, sub};
 use gibiane_core::{
-    ElemField, ElemKind, Error, FieldZone, Mesh, Model, ModelZone, Nature, NodeField, NodeId, Physics,
-    Points, Result, Space, Value, Zone,
+    ElemField, ElemKind, ElementBlock, Error, FieldZone, Mesh, Model, ModelZone, Nature, NodeField, NodeId,
+    Physics, Points, Real, Result, Space, StiffBlock, Stiffness, StiffnessKind, Value, Zone,
 };
-use gibiane_fem::Location;
+use gibiane_fem::{self as gf, Location};
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, HashSet};
 use std::rc::Rc;
@@ -13,10 +14,17 @@ use std::rc::Rc;
 type Out = Result<Vec<Value>>;
 
 pub fn manual(it: &mut Interp, args: &mut Args) -> Out {
+    // `CHML` first: `RIGIDITE` also names one of its supports.
+    if args.keyword(&["CHML"]).is_some() {
+        return manual_element_field(args);
+    }
     if args.keyword(&["CHPO"]).is_some() {
         return manual_field(args);
     }
-    if let Some(other) = args.keyword(&["RIGI", "MCHA", "CHML", "MODE", "SOLU"]) {
+    if args.keyword(&["RIGI"]).is_some() {
+        return manual_stiffness(args);
+    }
+    if let Some(other) = args.keyword(&["MCHA", "MODE", "SOLU"]) {
         return Err(Error::unsupported(format!("MANU {other}")));
     }
     let name = short(&args.need_word()?);
@@ -35,6 +43,284 @@ pub fn manual(it: &mut Interp, args: &mut Args) -> Out {
     }
     let color = args.word().map_or(it.options.color.clone(), |w| short(&w));
     Ok(vec![Value::Mesh(Rc::new(Mesh::single(Zone::new(kind, &color, nodes))))])
+}
+
+/// Where the values of `MANU CHML` stand.
+#[derive(Clone, Copy, PartialEq)]
+enum Support {
+    Nodes,
+    Centre,
+    Stiffness,
+}
+
+enum Given {
+    Uniform(Real),
+    /// One value per element in turn (`REPA`), starting again at its end.
+    Spread(Rc<Vec<f64>>),
+}
+
+/// `MANU CHML GEO1 (REPA) NAME1 V1 ... (TYPE MOT) (NOEUD | GRAVITE | RIGIDITE |
+/// STRESSES)`, `GEO1` being a model or a mesh.
+fn manual_element_field(args: &mut Args) -> Out {
+    let model = args.model();
+    let zones: Vec<(Rc<Zone>, Option<ModelZone>)> = match &model {
+        Some(model) => model.zones.iter().map(|z| (z.support.clone(), Some(z.clone()))).collect(),
+        None => {
+            let mesh = args.need_geometry()?;
+            mesh.zones.iter().filter(|z| !z.is_empty()).map(|z| (Rc::new(z.clone()), None)).collect()
+        }
+    };
+    let mut rest = args.take_all().into_iter().peekable();
+    let (mut given, mut subtype): (Vec<(String, Given)>, _) = (Vec::new(), None);
+    let (mut support, mut spread) = (None, false);
+    while let Some(item) = rest.next() {
+        let name = item.as_word().map(|w| w.trim_end().to_owned()).ok_or_else(|| {
+            Error::operand(format!("MANU CHML : on attend un mot, pas {}", item.describe()))
+        })?;
+        // A word followed by a value names a component; any other one is an option.
+        let value = rest.next_if(|v| !matches!(v.value, Value::Word(_)));
+        let Some(value) = value else {
+            let option = match short(&name).as_str() {
+                "TYPE" => {
+                    let word = rest.next().and_then(|i| i.as_word().map(str::to_owned));
+                    let word = word.ok_or_else(|| Error::operand("MANU CHML : TYPE sans sous-type"))?;
+                    if subtype.replace(word.trim_end().to_owned()).is_some() {
+                        return Err(Error::operand("MANU CHML : TYPE donne deux fois"));
+                    }
+                    continue;
+                }
+                "REPA" => {
+                    spread = true;
+                    continue;
+                }
+                "NOEU" => Support::Nodes,
+                "GRAV" => Support::Centre,
+                "RIGI" | "STRE" => Support::Stiffness,
+                "MASS" | "CONS" => {
+                    return Err(Error::unsupported(format!("MANU CHML {name}")));
+                }
+                _ => return Err(Error::operand(format!("MANU CHML : composante {name} sans valeur"))),
+            };
+            if support.replace(option).is_some() {
+                return Err(Error::operand("MANU CHML : deux supports donnes"));
+            }
+            continue;
+        };
+        if name.is_empty() || name.chars().count() > 4 {
+            return Err(Error::value(format!(
+                "MANU CHML : nom de composante '{name}' (4 caracteres au plus)"
+            )));
+        }
+        if given.iter().any(|g| g.0 == name) {
+            return Err(Error::operand(format!("MANU CHML : composante {name} donnee deux fois")));
+        }
+        let finite = |v: f64| {
+            if v.is_finite() {
+                Ok(v)
+            } else {
+                Err(Error::value(format!("MANU CHML : valeur non finie pour {name}")))
+            }
+        };
+        let values = match &value.value {
+            Value::Bool(b) => Given::Uniform(if *b { 1.0 } else { 2.0 }.into()),
+            Value::Reals(list) if spread => {
+                list.iter().try_for_each(|&v| finite(v).map(drop))?;
+                Given::Spread(list.clone())
+            }
+            Value::Reals(_) => {
+                return Err(Error::unsupported("MANU CHML : LISTREEL comme valeur sans REPA"));
+            }
+            other => {
+                let v = exact_number(other).ok_or_else(|| {
+                    Error::unsupported(format!("MANU CHML : {name} de type {}", other.type_name()))
+                })?;
+                finite(v.value())?;
+                Given::Uniform(v)
+            }
+        };
+        given.push((name, values));
+    }
+    if given.is_empty() {
+        return Err(Error::operand("MANU CHML sans composante"));
+    }
+    if model.is_none() && support.is_some_and(|s| s != Support::Nodes) {
+        return Err(Error::operand("MANU CHML : un champ sur un MAILLAGE est exprime aux noeuds"));
+    }
+    let elements: usize = zones.iter().map(|z| z.0.len()).sum();
+    for (name, values) in &given {
+        if let Given::Spread(list) = values
+            && (list.is_empty() || list.len() > elements)
+        {
+            return Err(Error::value(format!(
+                "MANU CHML REPA : {} valeur(s) de {name} pour {elements} element(s)",
+                list.len()
+            )));
+        }
+    }
+    if zones.is_empty() {
+        return Err(Error::operand("MANU CHML sur un support vide"));
+    }
+    let support = support.unwrap_or(Support::Nodes);
+    let mut first = 0;
+    let mut out = ElemField { zones: Vec::new(), subtype: subtype.unwrap_or_default() };
+    for (zone, model_zone) in zones {
+        let (points, per_elem) = match (support, &model_zone) {
+            (Support::Centre, _) => (Points::Centre, 1),
+            (Support::Stiffness, Some(z)) => (Points::Gauss, gf::stiffness_points(z)),
+            _ => (Points::Nodes, zone.kind.nodes()),
+        };
+        let count = zone.len();
+        let mut field = FieldZone::new(zone, points, per_elem);
+        for (name, values) in &given {
+            let all = match values {
+                Given::Uniform(v) => {
+                    field.given.push((name.clone(), *v));
+                    vec![v.value(); count * per_elem]
+                }
+                Given::Spread(list) => (first..first + count)
+                    .flat_map(|e| std::iter::repeat_n(list[e % list.len()], per_elem))
+                    .collect(),
+            };
+            field.comps.push((name.clone(), all));
+        }
+        first += count;
+        out.zones.push(field);
+    }
+    Ok(vec![Value::ElemField(Rc::new(out))])
+}
+
+/// `MANU RIGI (TYPE MOT) GEO1 LMOT1 ... (DUAL LMOT2 ...) (ANTI | QUEL) LREEL1 ...`:
+/// the same element matrix on every element of `GEO1`.
+fn manual_stiffness(args: &mut Args) -> Out {
+    #[derive(Clone, Copy, PartialEq)]
+    enum Symmetry {
+        Symmetric,
+        Anti,
+        Any,
+    }
+    let kind = match args.after("TYPE")? {
+        None => StiffnessKind::Stiffness,
+        Some(item) => match item.as_word().map(short).as_deref() {
+            Some("RIGI") => StiffnessKind::Stiffness,
+            Some("MASS") => StiffnessKind::Mass,
+            Some("AMOR") => StiffnessKind::Damping,
+            Some("COND") => StiffnessKind::Conductivity,
+            Some("CAPA") => StiffnessKind::Capacity,
+            _ => return Err(Error::unsupported(format!("MANU RIGI TYPE {}", item.describe()))),
+        },
+    };
+    if args.items.iter().any(|i| matches!(i.value, Value::NodeField(_))) {
+        return Err(Error::unsupported("MANU RIGI a partir d'un CHPOINT"));
+    }
+    let mesh = args.need_geometry()?;
+    let mut symmetry = None;
+    let mut dual = false;
+    let (mut names, mut duals, mut rows) = (Vec::new(), Vec::new(), Vec::new());
+    for item in args.take_all() {
+        match &item.value {
+            Value::Words(w) if dual => duals.push(w.clone()),
+            Value::Words(w) => names.push(w.clone()),
+            Value::Reals(r) => rows.push(r.clone()),
+            _ => match item.as_word().map(short).as_deref() {
+                Some("DUAL") if !dual => dual = true,
+                Some("ANTI") if symmetry.is_none() => symmetry = Some(Symmetry::Anti),
+                Some("QUEL") if symmetry.is_none() => symmetry = Some(Symmetry::Any),
+                _ => {
+                    return Err(Error::operand(format!(
+                        "MANU RIGI : operande inattendu {}",
+                        item.describe()
+                    )));
+                }
+            },
+        }
+    }
+    let symmetry = symmetry.unwrap_or(Symmetry::Symmetric);
+    if names.is_empty() || rows.is_empty() {
+        return Err(Error::operand("MANU RIGI : donner les LISTMOTS des composantes et les LISTREEL"));
+    }
+    if dual && duals.len() != names.len() {
+        return Err(Error::operand("MANU RIGI : autant de LISTMOTS apres DUAL que de composantes"));
+    }
+    let mut out = Stiffness { blocks: Vec::new(), kind };
+    for zone in mesh.zones.iter().filter(|z| !z.is_empty()) {
+        let nodes = zone.kind.nodes();
+        if names.len() != 1 && names.len() != nodes {
+            return Err(Error::value(format!("MANU RIGI : {} LISTMOTS pour {nodes} noeud(s)", names.len())));
+        }
+        let mut dofs: Vec<(usize, &'static str)> = Vec::new();
+        for node in 0..nodes {
+            let list = if names.len() == 1 { 0 } else { node };
+            let own = &names[list];
+            if dual && duals[list].len() != own.len() {
+                return Err(Error::value("MANU RIGI : composantes duales et primales en nombres differents"));
+            }
+            for (at, name) in own.iter().enumerate() {
+                let primal = primal_name(name.trim_end())
+                    .filter(|p| *p != MULTIPLIER)
+                    .ok_or_else(|| Error::unsupported(format!("MANU RIGI : inconnue {name}")))?;
+                // The matrix only stores the unknowns: their duals are fixed.
+                if dual && dual_of(primal) != Some(duals[list][at].trim_end()) {
+                    return Err(Error::unsupported(format!(
+                        "MANU RIGI : dual {} pour {primal}",
+                        duals[list][at]
+                    )));
+                }
+                if dofs.contains(&(node, primal)) {
+                    return Err(Error::operand(format!("MANU RIGI : composante {primal} donnee deux fois")));
+                }
+                dofs.push((node, primal));
+            }
+        }
+        let size = dofs.len();
+        if size == 0 {
+            return Err(Error::operand("MANU RIGI sans composante"));
+        }
+        let matrix = element_matrix(&rows, size, symmetry == Symmetry::Any, symmetry == Symmetry::Anti)?;
+        let data = matrix.repeat(zone.len());
+        let block = ElementBlock::given(Rc::new(zone.clone()), dofs, data);
+        out.blocks.push(Rc::new(StiffBlock::Elements(block)));
+    }
+    if out.blocks.is_empty() {
+        return Err(Error::operand("MANU RIGI sur un maillage vide"));
+    }
+    Ok(vec![Value::Stiffness(Rc::new(out))])
+}
+
+/// The row-major square matrix of size `n` that one `LISTREEL`, or one per row,
+/// describes: all its terms, or for a symmetric or antisymmetric one those of the
+/// lower triangle.
+fn element_matrix(rows: &[Rc<Vec<f64>>], n: usize, any: bool, anti: bool) -> Result<Vec<f64>> {
+    let count: usize = rows.iter().map(|r| r.len()).sum();
+    let one = rows.len() == 1;
+    let full = count == n * n && (one || rows.iter().all(|r| r.len() == n));
+    let lower =
+        !any && count == n * (n + 1) / 2 && (one || rows.iter().enumerate().all(|(i, r)| r.len() == i + 1));
+    if !(one || rows.len() == n) || !(full || lower) {
+        return Err(Error::value(format!("MANU RIGI : {count} terme(s) pour une matrice d'ordre {n}")));
+    }
+    let terms: Vec<f64> = rows.iter().flat_map(|r| r.iter().copied()).collect();
+    if !terms.iter().all(|v| v.is_finite()) {
+        return Err(Error::value("MANU RIGI : terme non fini"));
+    }
+    let sign = if anti { -1.0 } else { 1.0 };
+    let mut out = vec![0.0; n * n];
+    if full {
+        out.copy_from_slice(&terms);
+    } else {
+        let places = (0..n).flat_map(|i| (0..=i).map(move |j| (i, j)));
+        for ((i, j), v) in places.zip(terms) {
+            out[i * n + j] = v;
+            if i != j {
+                out[j * n + i] = sign * v;
+            }
+        }
+    }
+    let declared = |i: usize, j: usize| any || out[i * n + j] == sign * out[j * n + i];
+    if !(0..n).all(|i| (0..=i).all(|j| declared(i, j))) {
+        let kind = if anti { "antisymetrique" } else { "symetrique (preciser QUEL)" };
+        return Err(Error::value(format!("MANU RIGI : la matrice n'est pas {kind}")));
+    }
+    Ok(out)
 }
 
 fn manual_field(args: &mut Args) -> Out {
@@ -892,4 +1178,34 @@ pub fn divergence(it: &mut Interp, args: &mut Args) -> Out {
         zone.comps = vec![("SCAL".to_owned(), sum)];
     }
     Ok(vec![Value::ElemField(Rc::new(out))])
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn element_matrices_from_lists() {
+        let list = |v: &[f64]| Rc::new(v.to_vec());
+        let build = |rows: &[&[f64]], any, anti| {
+            element_matrix(&rows.iter().map(|r| list(r)).collect::<Vec<_>>(), 3, any, anti)
+        };
+        // A D E G H I: the lower triangle, row by row.
+        let symmetric = [1.0, 4.0, 5.0, 7.0, 8.0, 9.0];
+        let full = vec![1.0, 4.0, 7.0, 4.0, 5.0, 8.0, 7.0, 8.0, 9.0];
+        assert_eq!(build(&[&symmetric], false, false).unwrap(), full);
+        assert_eq!(build(&[&[1.0], &[4.0, 5.0], &[7.0, 8.0, 9.0]], false, false).unwrap(), full);
+        assert_eq!(build(&[&full], false, false).unwrap(), full);
+        let turned = [0.0, 1.0, 0.0, 2.0, 3.0, 0.0];
+        assert_eq!(build(&[&turned], false, true).unwrap(), [0.0, -1.0, -2.0, 1.0, 0.0, -3.0, 2.0, 3.0, 0.0]);
+        let any: Vec<f64> = (1..=9).map(f64::from).collect();
+        assert_eq!(build(&[&any], true, false).unwrap(), any);
+        assert_eq!(build(&[&any[..3], &any[3..6], &any[6..]], true, false).unwrap(), any);
+        assert!(build(&[&any], false, false).is_err());
+        assert!(build(&[&symmetric], true, false).is_err());
+        assert!(build(&[&symmetric], false, true).is_err(), "nonzero diagonal");
+        assert!(build(&[&any[..4], &any[4..6], &any[6..]], true, false).is_err());
+        assert!(build(&[&[f64::NAN; 6]], false, false).is_err());
+        assert!(build(&[&[f64::INFINITY; 9]], true, false).is_err());
+    }
 }

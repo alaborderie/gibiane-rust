@@ -14,14 +14,16 @@ use std::rc::Rc;
 
 const THERMAL: &[&str] = &["K", "C", "RHO"];
 const PHASE: &[&str] = &["K", "C", "RHO", "TPHA", "QLAT"];
-const ELASTIC: &[&str] = &["YOUN", "NU", "RHO", "ALPH", "VISQ"];
-const ORTHOTROPIC: &[&str] =
-    &["YG1", "YG2", "YG3", "NU12", "NU23", "NU13", "G12", "G23", "G13", "ALP1", "ALP2", "ALP3", "RHO"];
+const ELASTIC: &[&str] = &["YOUN", "NU", "RHO", "ALPH", "TREF", "TALP", "VISQ"];
+const ORTHOTROPIC: &[&str] = &[
+    "YG1", "YG2", "YG3", "NU12", "NU23", "NU13", "G12", "G23", "G13", "ALP1", "ALP2", "ALP3", "TREF", "TALP",
+    "RHO",
+];
 const ORTHOTROPIC_THERMAL: &[&str] = &["K1", "K2", "K3", "C", "RHO"];
 /// Material axes 1 and 2; the global axes without them.
 const DIRECTIONS: [&str; 6] = ["V1X", "V1Y", "V1Z", "V2X", "V2Y", "V2Z"];
 const LIQUID: &[&str] = &["RHO", "CSON", "RORF", "CREF"];
-const POROUS: &[&str] = &["YOUN", "NU", "COB", "MOB", "PERM", "VISQ"];
+const POROUS: &[&str] = &["YOUN", "NU", "COB", "MOB", "PERM", "VISC", "VISQ"];
 const PLASTIC: &[&str] = &["SIGY", "H", "TRAC"];
 const BEAM: &[&str] =
     &["SECT", "INRY", "INRZ", "TORS", "SECY", "SECZ", "VX", "VY", "VZ", "DX", "DY", "DZ", "OMEG"];

@@ -185,6 +185,7 @@ const OPERATORS: &[Operator] = &[
     op("EPSI", fem::strain),
     op("GRAD", fem::gradient),
     op("EPTH", fem::thermal_strain),
+    op("THET", fem::thermal_stress),
     op("ELAS", fem::hooke_law),
     op("BSIG", fem::internal_forces),
     op("PRES", nonlinear::pressure),
@@ -213,7 +214,7 @@ const OPERATORS: &[Operator] = &[
 
 /// Real Cast3M operators this engine lacks. Naming them gives a clear refusal
 /// instead of a confusing operand error.
-const MISSING: &[&str] = &["ACCR", "CAPI", "COMP", "ELFE", "FILT", "INCL", "SUIT", "SYMT", "THET", "VARI"];
+const MISSING: &[&str] = &["ACCR", "CAPI", "COMP", "ELFE", "FILT", "INCL", "SUIT", "SYMT", "VARI"];
 
 /// Cast3M 2026 names whose first four letters are those of an unrelated operator
 /// above. `CONTINU` is not `CONT`: without this list it would run as such.

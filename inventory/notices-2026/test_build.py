@@ -100,17 +100,17 @@ class Reconciliation(unittest.TestCase):
         self.assertEqual(
             denominators["dispatch_status"],
             {
-                "exact_match": 142,
+                "exact_match": 143,
                 "exact_name_semantic_conflict": 2,
                 "intended_four_letter_alias": 1,
                 "refused_prefix_collision": 39,
                 "four_letter_prefix_collision": 0,
-                "not_in_rust": 915,
+                "not_in_rust": 914,
             },
         )
         self.assertEqual(sum(denominators["dispatch_status"].values()), 1099)
-        self.assertEqual(denominators["intended_name_dispatch"], 143)
-        self.assertEqual(denominators["raw_lookup_hits"], 145)
+        self.assertEqual(denominators["intended_name_dispatch"], 144)
+        self.assertEqual(denominators["raw_lookup_hits"], 146)
         self.assertEqual(
             denominators["v1_items_with_notice"],
             sum(bool(row["notices"]) for row in document["v1_reconciliation"]),
@@ -145,14 +145,16 @@ class Reconciliation(unittest.TestCase):
         self.assertIn("DIAG", registered)
         self.assertIn("PREC", registered)
         self.assertIn("PASA", registered)
-        self.assertIn("THET", unavailable)
+        self.assertIn("THET", registered)
+        self.assertIn("VARI", unavailable)
         self.assertNotIn("NON DISPONIBLE", registered)
         def lookup(name):
             return build.dispatch(name, registered, unavailable, refused)
 
         self.assertEqual(lookup("POD"), ("exact_match", "exact", "POD"))
         self.assertEqual(lookup("PRECISION"), ("not_in_rust", "none", None))
-        self.assertEqual(lookup("THET"), ("not_in_rust", "unavailable", "THET"))
+        self.assertEqual(lookup("THET"), ("exact_match", "exact", "THET"))
+        self.assertEqual(lookup("VARI"), ("not_in_rust", "unavailable", "VARI"))
         self.assertEqual(lookup("DECONV"), ("not_in_rust", "none", None))
         for entry in self.document["notices"]:
             self.assertEqual(

@@ -13,6 +13,7 @@
 //! symmetric matrices only, so `solve` negates the imaginary equations, which
 //! makes this system symmetric without changing its solution.
 
+use crate::solve::refuse_unsymmetric;
 use crate::wide::Wide;
 use gibiane_core::matrix::{ElementBlock, imaginary_of};
 use gibiane_core::{Constraint, Error, NodeStore, Result, StiffBlock, Stiffness, StiffnessKind};
@@ -47,6 +48,8 @@ pub fn impedance(nodes: &mut NodeStore, matrix: &Stiffness, part: Part, omega: f
     let mut blocks = Vec::new();
     for block in matrix.elements() {
         block.check()?;
+        // Here, as the scaled terms below no longer tell what was given.
+        refuse_unsymmetric(block, "IMPE")?;
         let given = block.data();
         if given.iter().any(|v| !v.is_finite()) {
             return Err(Error::value("IMPE : la matrice contient des termes non finis"));

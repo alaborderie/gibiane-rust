@@ -155,53 +155,126 @@ pub fn strain(
     Ok((strains, complete))
 }
 
-/// `EPTH`: free expansion `ALPH (T - TREF)` at the integration points.
+/// Temperatures of `EPTH` and `THET`: nodal values, or an element field with a
+/// component `T`.
+#[derive(Clone, Copy)]
+pub enum Temperature<'a> {
+    Nodes(&'a NodeField),
+    Elements(&'a ElemField),
+}
+
+/// `EPTH`: free expansion `ALPH (T - reference)` at the integration points of the
+/// mechanical zones. Without an explicit `reference`, it is the parameter `TALP`
+/// of the material, else `TREF`, else 0.
 pub fn thermal_strain(
     model: &Model,
     material: &ElemField,
-    temperature: &NodeField,
-    reference: f64,
+    temperature: Temperature,
+    reference: Option<f64>,
 ) -> Result<ElemField> {
-    let values = temperature
-        .comp("T")
-        .or_else(|| temperature.comp("SCAL"))
-        .ok_or_else(|| Error::operand("EPTH : le CHPOINT n'a pas de composante T"))?;
-    let mechanical =
-        Model { zones: model.zones.iter().filter(|z| !z.physics.is_thermal()).cloned().collect() };
+    let nodal = match temperature {
+        Temperature::Nodes(field) => Some(
+            field
+                .comp("T")
+                .or_else(|| field.comp("SCAL"))
+                .ok_or_else(|| Error::operand("EPTH : le CHPOINT n'a pas de composante T"))?,
+        ),
+        Temperature::Elements(_) => None,
+    };
+    let layered = |name: &str| match temperature {
+        Temperature::Nodes(field) => field.comp(name).is_some(),
+        Temperature::Elements(field) => field.zones.iter().any(|z| z.comp(name).is_some()),
+    };
+    if reference.is_some_and(|r| !r.is_finite()) {
+        return Err(Error::value("temperature de reference non finie"));
+    }
+    let mechanical = mechanical_part(model);
     per_zone(&mechanical, "DEFORMATIONS", |zone| {
         let shell = zone.physics.is_shell();
+        if shell && ["TINF", "TSUP"].iter().any(|n| layered(n)) {
+            return Err(Error::unsupported(
+                "temperature TINF / TSUP d'une coque (seule T est prise en compte)",
+            ));
+        }
         let names: Vec<&str> = if shell {
             shell::components(zone).iter().map(|c| c.1).collect()
         } else {
             tensor_names(zone)?[0].to_vec()
         };
         let rule = stiffness_rule(zone);
-        let alpha = Conduction::expansion(zone, &Properties::new(material, zone), &rule)?;
+        let props = Properties::new(material, zone);
+        let alpha = Conduction::expansion(zone, &props, &rule)?;
+        let material_reference = match reference {
+            Some(_) => None,
+            None => props.first(&["TALP", "TREF"], &rule)?,
+        };
+        let element = match temperature {
+            Temperature::Elements(field) => {
+                Some(Properties::new(field, zone).get("T", &rule)?.ok_or_else(|| {
+                    Error::operand("EPTH : le MCHAML de temperature ne couvre pas le modele")
+                })?)
+            }
+            Temperature::Nodes(_) => None,
+        };
         let shapes: Vec<Vec<f64>> =
             rule.iter().map(|p| Ok(shape(zone.support.kind, p.0)?.0)).collect::<Result<_>>()?;
         let mut out = FieldZone::new(zone.support.clone(), Points::Gauss, rule.len());
         out.comps = names.iter().map(|n| ((*n).to_owned(), Vec::new())).collect();
         for (e, elem) in zone.support.elements().enumerate() {
-            let at: Vec<f64> = elem
-                .iter()
-                .map(|n| values.get(n).copied())
-                .collect::<Option<_>>()
-                .ok_or_else(|| Error::operand("EPTH : temperature absente de noeuds du modele"))?;
+            let at: Option<Vec<f64>> = match nodal {
+                Some(values) => Some(
+                    elem.iter()
+                        .map(|n| values.get(n).copied())
+                        .collect::<Option<_>>()
+                        .ok_or_else(|| Error::operand("EPTH : temperature absente de noeuds du modele"))?,
+                ),
+                None => None,
+            };
             for (g, n) in shapes.iter().enumerate() {
-                let t: f64 = n.iter().zip(&at).map(|(n, t)| n * t).sum();
+                let t: f64 = match (&at, &element) {
+                    (Some(at), _) => n.iter().zip(at).map(|(n, t)| n * t).sum(),
+                    (None, Some(field)) => field.at(e, g),
+                    (None, None) => return Err(Error::operand("EPTH : temperature absente")),
+                };
                 let a = alpha.at(e, g)?;
+                let from =
+                    reference.unwrap_or_else(|| material_reference.as_ref().map_or(0.0, |r| r.at(e, g)));
+                let rise = t - from;
+                if !rise.is_finite() || a.iter().flatten().any(|v| !v.is_finite()) {
+                    return Err(Error::value("EPTH : temperature, reference ou dilatation non finie"));
+                }
                 let unit = if shell {
                     shell::components(zone).iter().map(|c| shell::expansion(a[0][0])[c.0]).collect()
                 } else {
                     vec![a[0][0], a[1][1], a[2][2], 2.0 * a[0][1], 2.0 * a[0][2], 2.0 * a[1][2]]
                 };
                 for (comp, a) in out.comps.iter_mut().zip(unit) {
-                    comp.1.push(a * (t - reference));
+                    comp.1.push(finite(a * rise, "EPTH : deformation")?);
                 }
             }
         }
         Ok(out)
     })
+}
+
+fn mechanical_part(model: &Model) -> Model {
+    Model { zones: model.zones.iter().filter(|z| !z.physics.is_thermal()).cloned().collect() }
+}
+
+/// `THET`: stresses `D ALPH (T - reference)` of the thermal strain, with the
+/// reference of [`thermal_strain`]. Positive for a heated material that expands.
+pub fn thermal_stress(model: &Model, material: &ElemField, temperature: Temperature) -> Result<ElemField> {
+    let strains = thermal_strain(model, material, temperature, None)?;
+    let stresses = hooke_law(&mechanical_part(model), &strains, material)?;
+    for &v in stresses.zones.iter().flat_map(|z| &z.comps).flat_map(|c| &c.1) {
+        finite(v, "THET : contrainte")?;
+    }
+    Ok(stresses)
+}
+
+/// `v`, or the error of a thermal result that left the range of the reals.
+fn finite(v: f64, what: &str) -> Result<f64> {
+    if v.is_finite() { Ok(v) } else { Err(Error::value(format!("{what} thermique non finie"))) }
 }
 
 /// Whether a field holds strains or stresses that `ELAS` and `BSIG` can read.

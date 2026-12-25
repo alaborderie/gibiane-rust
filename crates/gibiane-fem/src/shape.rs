@@ -296,6 +296,11 @@ pub fn centre(kind: ElemKind) -> [f64; 3] {
     }
 }
 
+/// Number of stiffness integration points of the elements of a zone.
+pub fn stiffness_points(zone: &ModelZone) -> usize {
+    stiffness_rule(zone).len()
+}
+
 /// Points carrying the strains and stresses of a zone of a model.
 pub fn stiffness_rule(zone: &ModelZone) -> Vec<RulePoint> {
     match (zone.physics, zone.support.kind) {

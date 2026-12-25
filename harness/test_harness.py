@@ -397,6 +397,38 @@ class Wave2Tests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertEqual(self.stages(records, "execute"), {"FAIL"})
 
+    def test_acceptance_case_needs_a_clean_run(self):
+        case = json.loads(
+            (NEGATIVE / "manifest.json").read_text())["cases"][0]
+        shutil.copy(NEGATIVE / case["path"], self.tmp)
+        (Path(self.tmp) / "manifest.json").write_text(json.dumps({
+            "corpus_version": "acceptance", "cases": [{
+                "id": case["id"], "path": case["path"],
+                "sha256": case["sha256"], "expected_acceptance": True}]}))
+        for mode, verdict in (("silent_exit", "FAIL"), ("exit", "FAIL"),
+                              ("generic", "FAIL"),
+                              ("clean", "ACCEPTANCE_ONLY")):
+            _, _, records = self.run_manifest(Path(self.tmp), mode)
+            self.assertEqual(
+                self.stages(records, "internal_assertions"), {verdict}, mode)
+
+    def test_acceptance_never_claims_a_numerical_result(self):
+        case = {"expected_acceptance": True}
+        clean = [{"ok": True, "metrics": {}}]
+        for runs, unavailable, compared in (
+                ({"engine": clean, "oracle": clean}, {}, "ACCEPTANCE_ONLY"),
+                ({"engine": clean}, {"oracle": "no Cast3M"}, "BLOCKED")):
+            [result] = compare.compare_repeats(case, runs, unavailable)
+            checks = compare.merge_checks([result])
+            stages = compare.stages_of(case, runs, checks)
+            self.assertNotIn("PASS", {c["status"] for c in checks})
+            self.assertEqual(
+                stages["internal_assertions"], "ACCEPTANCE_ONLY")
+            self.assertEqual(stages["oracle_numeric_compare"], compared)
+            self.assertEqual(
+                result["status"],
+                "BLOCKED" if unavailable else "PASS")
+
     def test_panics_and_crashes_never_satisfy_a_negative_case(self):
         for mode in ("status101", "status139", "status134", "status126",
                      "panic", "fatal"):
@@ -971,7 +1003,8 @@ class RealRunnerTests(unittest.TestCase):
         engine.write_text("#!/bin/sh\necho ' ***** ERREUR ***** ARITHMETIQUE'\n"
                           "echo ' division par zero'\nexit 1\n")
         engine.chmod(0o755)
-        for castem_errors, expected in (("1", "PASS"), ("", "FAIL")):
+        for castem_errors, expected in (("1", "REJECTION_ONLY"),
+                                        ("", "FAIL")):
             argv = ["--manifest", manifest, "--case", "neg_div_by_zero",
                     "--engine-cmd", str(engine), "--repeats", "2",
                     "--evidence-dir", str(self.tmp / "evidence")]

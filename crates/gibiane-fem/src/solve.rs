@@ -110,6 +110,7 @@ impl System {
         let mut unknowns = Unknowns::default();
         for block in matrices.iter().flat_map(|m| m.elements()) {
             block.check()?;
+            refuse_unsymmetric(block, "resolution")?;
         }
         let harmonic = matrices.iter().any(|m| is_harmonic(m)) || is_harmonic(blocked);
         if harmonic && blocked.is_unilateral() {
@@ -567,6 +568,19 @@ fn element_triplets<'a>(
         }
     }
     out
+}
+
+/// Refuses given terms that are not symmetric: the factorisation would keep their
+/// symmetric part only. It reads them before the scale of the block, which may
+/// round them all to zero. A computed tangent may be unsymmetric on purpose, and
+/// its caller restores the part that is dropped. `block` has passed its `check`.
+pub(crate) fn refuse_unsymmetric(block: &ElementBlock, operator: &str) -> Result<()> {
+    if block.error == 0.0 && !block.is_symmetric(equation_sign) {
+        return Err(Error::unsupported(format!(
+            "{operator} d'une matrice non symetrique (MANU RIGI ANTI ou QUEL)"
+        )));
+    }
+    Ok(())
 }
 
 /// The imaginary equations of a harmonic system are negated: see `harmonic`.

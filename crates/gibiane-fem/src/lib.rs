@@ -67,10 +67,10 @@ pub use modal::{Mode, Wanted, modes};
 pub use phase::Latent;
 pub use porous::{Consolidation, PorousState};
 pub use post::{
-    Location, gradient, hooke_law, internal_forces, is_strain_or_stress, relocate, strain, stress,
-    thermal_strain, to_elements, to_nodes,
+    Location, Temperature, gradient, hooke_law, internal_forces, is_strain_or_stress, relocate, strain,
+    stress, thermal_strain, thermal_stress, to_elements, to_nodes,
 };
-pub use shape::volume_weights;
+pub use shape::{stiffness_points, volume_weights};
 pub use solve::{Solver, solve};
 pub use spectral::{Dense, Pod, Spectrum, assemble_symmetric, diagonalize, pod};
 pub use stability::check_step;

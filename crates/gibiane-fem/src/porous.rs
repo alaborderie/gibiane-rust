@@ -88,13 +88,18 @@ pub struct Porous<'a> {
 
 type Mobility<'a> = (Option<Property<'a>>, Option<Property<'a>>);
 
-/// `PERM` and `VISQ`, refused when they are given wrong.
+/// `PERM` and the viscosity of the fluid, refused when they are given wrong. The
+/// viscosity is `VISC`; `VISQ`, its former name here, is still read.
 fn mobility<'a>(zone: &ModelZone, props: &Properties<'a>, rule: &[RulePoint]) -> Result<Mobility<'a>> {
     let permeability = (props.get("PERM", rule)?)
         .map(|p| checked(zone, p, ("PERM", rule), (|v| v >= 0.0, "positif ou nul")))
         .transpose()?;
-    let viscosity = (props.get("VISQ", rule)?)
-        .map(|p| checked(zone, p, ("VISQ", rule), (|v| v > 0.0, "strictement positif")))
+    if props.has("VISC") && props.has("VISQ") {
+        return Err(model_error("POREUX : VISC et VISQ designent la meme viscosite, donner VISC"));
+    }
+    let name = if props.has("VISQ") { "VISQ" } else { "VISC" };
+    let viscosity = (props.get(name, rule)?)
+        .map(|p| checked(zone, p, (name, rule), (|v| v > 0.0, "strictement positif")))
         .transpose()?;
     Ok((permeability, viscosity))
 }

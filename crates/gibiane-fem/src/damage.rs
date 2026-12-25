@@ -53,7 +53,9 @@ pub struct Damaged {
 pub fn check(name: &str, value: f64) -> Result<()> {
     let (valid, range) = match name {
         "KTR0" | "EPSD0" | "YOUN" => (value > 0.0, "strictement positif"),
-        "ATRA" | "BTRA" | "ACOM" | "BCOM" => (value >= 0.0, "positif ou nul"),
+        // Negative values choose the regularised laws of tension.
+        "ATRA" => (value != -10.0, "different de -10"),
+        "BTRA" | "ACOM" | "BCOM" => (value >= 0.0, "positif ou nul"),
         "BETA" => (value >= 1.0, "superieur ou egal a 1"),
         _ => return Ok(()),
     };
@@ -105,6 +107,14 @@ impl<'a> Mazars<'a> {
         // Refuses a coefficient that only plane stress admits.
         let solid = isotropic(Space::Solid, young, nu)?;
         let [[at, bt], [ac, bc]] = &self.softening;
+        let start = read("KTR0", &self.start)?;
+        let tension = [read("ATRA", at)?, read("BTRA", bt)?];
+        if tension[0] < -10.0 && tension[1] <= start {
+            return Err(model_error(format!(
+                "ENDOMMAGEMENT : avec ATRA < -10, BTRA = {:E} est la deformation de rupture et doit depasser KTR0",
+                tension[1]
+            )));
+        }
         Ok(Law {
             space: self.space,
             bar: self.bar,
@@ -116,8 +126,8 @@ impl<'a> Mazars<'a> {
             } else {
                 isotropic(self.space, young, nu)?
             },
-            start: read("KTR0", &self.start)?,
-            tension: [read("ATRA", at)?, read("BTRA", bt)?],
+            start,
+            tension,
             compression: [read("ACOM", ac)?, read("BCOM", bc)?],
             beta: self.beta.as_ref().map_or(Ok(1.0), |b| read("BETA", b))?,
         })
@@ -181,8 +191,21 @@ fn measure(nu: f64, e: [f64; 3]) -> Measure {
 }
 
 impl Law {
-    /// `1 - D_i(y)` and its slope.
+    /// `1 - D_i(y)` and its slope. A negative `ATRA` selects, in tension, the
+    /// exponential law (`-10 < a < 0`) or the linear one (`a < -10`, `b` being the
+    /// strain at which damage reaches one).
     fn softened(&self, [a, b]: [f64; 2], y: f64) -> (f64, f64) {
+        if a < -10.0 {
+            if y >= b {
+                return (0.0, 0.0);
+            }
+            let share = self.start / (b - self.start);
+            return (share * (b - y) / y, -share * b / (y * y));
+        }
+        if a < 0.0 {
+            let left = self.start / y * (-b * (y - self.start)).exp();
+            return (left, -left * (1.0 / y + b));
+        }
         let decay = a * (-b * (y - self.start)).exp();
         let rest = self.start * (1.0 - a) / y;
         (rest + decay, -rest / y - b * decay)
@@ -301,31 +324,34 @@ mod tests {
         for space in [Space::Solid, Space::PlaneStress, Space::PlaneStrain] {
             for (nu, beta) in [(0.2, 1.0), (0.2, 1.06), (0.0, 1.0), (-0.2, 1.3)] {
                 for large in [false, true] {
-                    let law = Law { large, ..law(space, nu, beta) };
-                    for mut strain in strains {
-                        if space != Space::Solid {
-                            strain = [strain[0], strain[1], 0.0, strain[3], 0.0, 0.0];
-                        }
-                        let own: &[usize] =
-                            if space == Space::Solid { &[0, 1, 2, 3, 4, 5] } else { &[0, 1, 3] };
-                        let at = law.update(&strain, &Damage::default());
-                        assert!(at.state.intact > 0.0 && at.state.intact < 1.0);
-                        let [a, b] = at.growth.unwrap();
-                        for &j in own {
-                            let h = 1e-10;
-                            let moved = |s: f64| {
-                                let mut e = strain;
-                                e[j] += s;
-                                law.update(&e, &Damage::default()).stress
-                            };
-                            let (up, down) = (moved(h), moved(-h));
-                            for &i in own {
-                                let got = at.state.intact * at.elastic.stiffness[i][j] + a[i] * b[j];
-                                let want = (up[i] - down[i]) / (2.0 * h);
-                                assert!(
-                                    (got - want).abs() < 1e-5 * 30e9,
-                                    "{space:?} {nu} {i}{j} {got:e} {want:e}"
-                                );
+                    // Given, exponential and linear laws of tension.
+                    for tension in [[0.9, 1e4], [-0.5, 5e3], [-20.0, 2e-2]] {
+                        let law = Law { large, tension, ..law(space, nu, beta) };
+                        for mut strain in strains {
+                            if space != Space::Solid {
+                                strain = [strain[0], strain[1], 0.0, strain[3], 0.0, 0.0];
+                            }
+                            let own: &[usize] =
+                                if space == Space::Solid { &[0, 1, 2, 3, 4, 5] } else { &[0, 1, 3] };
+                            let at = law.update(&strain, &Damage::default());
+                            assert!(at.state.intact > 0.0 && at.state.intact < 1.0);
+                            let [a, b] = at.growth.unwrap();
+                            for &j in own {
+                                let h = 1e-10;
+                                let moved = |s: f64| {
+                                    let mut e = strain;
+                                    e[j] += s;
+                                    law.update(&e, &Damage::default()).stress
+                                };
+                                let (up, down) = (moved(h), moved(-h));
+                                for &i in own {
+                                    let got = at.state.intact * at.elastic.stiffness[i][j] + a[i] * b[j];
+                                    let want = (up[i] - down[i]) / (2.0 * h);
+                                    assert!(
+                                        (got - want).abs() < 1e-5 * 30e9,
+                                        "{space:?} {nu} {i}{j} {got:e} {want:e}"
+                                    );
+                                }
                             }
                         }
                     }
@@ -377,7 +403,7 @@ mod tests {
 
     #[test]
     fn values_out_of_range_are_refused() {
-        for (name, bad) in [("KTR0", 0.0), ("EPSD0", -1e-4), ("ATRA", -0.1), ("BCOM", -1.0), ("BETA", 0.9)] {
+        for (name, bad) in [("KTR0", 0.0), ("EPSD0", -1e-4), ("ATRA", -10.0), ("BCOM", -1.0), ("BETA", 0.9)] {
             assert!(check(name, bad).is_err() && check(name, f64::NAN).is_err());
             assert!(check(name, f64::INFINITY).is_err());
             assert!(check(name, 1.0).is_ok());

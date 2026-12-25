@@ -298,6 +298,13 @@ impl Expansion {
             !z.physics.is_thermal() && own.into_iter().any(|f| f.comps.iter().any(|c| c.0.starts_with("ALP")))
         };
         let model = Model { zones: model.zones.iter().filter(expands).cloned().collect() };
+        // `TALP` cancels out between two temperatures for a constant expansion;
+        // `TREF` would move the stress-free state.
+        if !model.zones.is_empty() && material.zones.iter().any(|z| z.comp("TREF").is_some()) {
+            return Err(Error::unsupported(
+                "PASAPAS : TREF du materiau (donner la temperature de reference par TALPHA_REFERENCE)",
+            ));
+        }
         if let Reference::Field(f) = &reference {
             covers(f, &model, "la temperature de reference")?;
         }
@@ -306,10 +313,14 @@ impl Expansion {
 
     fn strain(&self, temperature: &NodeField) -> Result<ElemField> {
         match &self.reference {
-            Reference::Uniform(t) => gf::thermal_strain(&self.model, &self.material, temperature, *t),
+            Reference::Uniform(t) => {
+                let temperature = gf::Temperature::Nodes(temperature);
+                gf::thermal_strain(&self.model, &self.material, temperature, Some(*t))
+            }
             Reference::Field(f) => {
                 covers(temperature, &self.model, "la temperature")?;
-                gf::thermal_strain(&self.model, &self.material, &temperature.add_scaled(f, -1.0), 0.0)
+                let rise = temperature.add_scaled(f, -1.0);
+                gf::thermal_strain(&self.model, &self.material, gf::Temperature::Nodes(&rise), Some(0.0))
             }
         }
     }
