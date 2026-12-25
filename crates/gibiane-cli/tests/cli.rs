@@ -1128,3 +1128,25 @@ fn volu_refuses_curved_walls_that_cross() {
         volu(&format!("u_apart_{k}.dgibi"), &u_block(0.05, shift), "TE10", true);
     }
 }
+
+/// A `COQ2` cantilever, its stiffness reduced to its mesh and a `DEFO` that
+/// carries two `VECTEUR`, run by the command.
+#[test]
+fn reduced_stiffnesses_and_vectors_of_shapes() {
+    let source = b"OPTI ECHO 0 ; OPTI DIME 2 ELEM SEG2 MODE PLAN CONT ;
+A = 0. 0. ; B = 1. 0. ; C = 2. 0. ; L1 = DROI 2 A B ; L2 = DROI 2 B C ; L = L1 ET L2 ;
+MO = MODE L MECANIQUE ELASTIQUE COQ2 ; MA = MATE MO YOUN 2.E11 NU 0.3 EPAI 0.5 ;
+K = (RIGI MO MA) ET (BLOQ UX UY RZ A) ; R = REDU K L1 ;
+U = RESO R (FORC FY 2. B) ; W = EXTR U UY B ;
+F = MANU CHPO L1 2 'FX' 1. 'FY' 2. ; V = (VECT F 0.1 FX FY ROUG) ET (VECT F 0.2 FX FY BLEU) ;
+D = DEFO L1 U 1. V VERT ; N = DIME V ; KIND = TYPE R ; TRAC (D ET (DEFO L1 U 0.)) ;
+FIN ;\n";
+    let out = gibiane(&[&program("wave17b.dgibi", source), "--json-summary"]);
+    let json = text(&out.stdout);
+    assert!(out.status.success(), "{json}");
+    // P L^3 / (3 E I) over the part that is kept: a thin shell.
+    let exact = 2.0 / (3.0 * 2e11 * 0.125 / 12.0);
+    assert!((scalar_of(&json, "W") / exact - 1.0).abs() < 1e-9, "{json}");
+    assert_eq!(scalar_of(&json, "N"), 2.0);
+    assert!(json.contains("\"KIND\":\"RIGIDITE"), "{json}");
+}

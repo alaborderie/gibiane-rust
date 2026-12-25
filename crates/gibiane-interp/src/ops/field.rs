@@ -650,6 +650,10 @@ pub fn restrict(_: &mut Interp, args: &mut Args) -> Out {
         }
         return Ok(vec![Value::ElemField(Rc::new(out))]);
     }
+    if let Some(k) = args.stiffness() {
+        let mesh = args.need_mesh()?;
+        return Ok(vec![Value::Stiffness(Rc::new(restrict_stiffness(&k, &mesh)?))]);
+    }
     let model = args.need_model()?;
     let mesh = args.need_mesh()?;
     let mut out = (*model).clone();
@@ -670,6 +674,52 @@ pub fn restrict(_: &mut Interp, args: &mut Args) -> Out {
         return Err(Error::value("REDU : supports disjoints"));
     }
     Ok(vec![Value::Model(Rc::new(out))])
+}
+
+/// `REDU RIG MAIL`: the element matrices of the elements of `mesh`, and the
+/// conditions (`BLOQ`, `RELA`) whose unknowns all sit on its nodes. A condition
+/// that reaches outside the mesh is left out whole. The subtype, the senses of
+/// the conditions and the values of the terms are kept as they are.
+fn restrict_stiffness(k: &Stiffness, mesh: &Mesh) -> Result<Stiffness> {
+    let nodes: HashSet<NodeId> = mesh.zones.iter().flat_map(|z| z.conn.iter().copied()).collect();
+    let mut blocks = Vec::new();
+    for block in &k.blocks {
+        match &**block {
+            StiffBlock::Constraints(list) => {
+                let inside =
+                    |c: &&gibiane_core::matrix::Constraint| c.terms.iter().all(|t| nodes.contains(&t.0));
+                let kept: Vec<_> = list.iter().filter(inside).cloned().collect();
+                if !kept.is_empty() {
+                    blocks.push(Rc::new(StiffBlock::Constraints(kept)));
+                }
+            }
+            StiffBlock::Elements(b) => {
+                let known: HashSet<&[NodeId]> = mesh
+                    .zones
+                    .iter()
+                    .filter(|z| z.kind == b.support.kind)
+                    .flat_map(|z| z.elements())
+                    .collect();
+                let size = b.dofs.len() * b.dofs.len();
+                let (picked, conn): (Vec<usize>, Vec<&[NodeId]>) =
+                    b.support.elements().enumerate().filter(|(_, e)| known.contains(e)).unzip();
+                if picked.len() == b.support.len() {
+                    blocks.push(block.clone());
+                } else if !picked.is_empty() {
+                    let unit = picked.iter().flat_map(|&e| b.unit[e * size..(e + 1) * size].iter().copied());
+                    blocks.push(Rc::new(StiffBlock::Elements(ElementBlock {
+                        support: Rc::new(Zone { conn: conn.concat(), ..(*b.support).clone() }),
+                        unit: Rc::new(unit.collect()),
+                        ..b.clone()
+                    })));
+                }
+            }
+        }
+    }
+    if blocks.is_empty() {
+        return Err(Error::value("REDU : supports disjoints"));
+    }
+    Ok(Stiffness { blocks, kind: k.kind })
 }
 
 /// Values of `zone` on the elements it shares with `support`, or `None` when they
@@ -1338,5 +1388,53 @@ mod tests {
         assert!(build(&[&any[..4], &any[4..6], &any[6..]], true, false).is_err());
         assert!(build(&[&[f64::NAN; 6]], false, false).is_err());
         assert!(build(&[&[f64::INFINITY; 9]], true, false).is_err());
+    }
+
+    /// `REDU` of the stiffness of two elements onto one gives, bit for bit, the
+    /// stiffness assembled on it, and keeps the condition on it alone.
+    #[test]
+    fn a_reduced_stiffness_is_that_of_the_part() {
+        let mut nodes = gibiane_core::NodeStore::default();
+        let ids: Vec<NodeId> = [[0.0, 0.0], [1.0, 0.0], [2.0, 0.3], [0.0, 1.0], [1.0, 1.0], [2.0, 1.4]]
+            .iter()
+            .map(|p| nodes.add([p[0], p[1], 0.0], 0.0).unwrap())
+            .collect();
+        let quad = |e: [usize; 4]| e.map(|i| ids[i]).to_vec();
+        let zone =
+            |conn: Vec<NodeId>| Zone { kind: ElemKind::Qua4, color: String::new(), conn, loose: false };
+        let (first, second) = (quad([0, 1, 4, 3]), quad([1, 2, 5, 4]));
+        let assemble = |conn: Vec<NodeId>| {
+            let model = Model {
+                zones: vec![ModelZone {
+                    support: Rc::new(zone(conn)),
+                    physics: Physics::Elastic,
+                    space: Space::PlaneStrain,
+                    behaviour: gibiane_core::Behaviour::Isotropic,
+                }],
+            };
+            let mut material = ElemField::default();
+            for z in &model.zones {
+                let mut field = FieldZone::new(z.support.clone(), Points::Nodes, 1);
+                let values = |v: f64| vec![v; z.support.len()];
+                field.comps = vec![("YOUN".into(), values(3.0)), ("NU".into(), values(0.3))];
+                material.zones.push(field);
+            }
+            gf::stiffness(&nodes, &model, &material).unwrap()
+        };
+        let condition = |node: usize, multiplier: usize| gibiane_core::matrix::Constraint {
+            sense: gibiane_core::matrix::Sense::Equal,
+            multiplier: ids[multiplier],
+            terms: vec![(ids[node], "UX", 1.0)],
+        };
+        let mut whole = assemble([first.clone(), second].concat());
+        whole.blocks.push(Rc::new(StiffBlock::Constraints(vec![condition(0, 3), condition(2, 5)])));
+        let mesh = Mesh { zones: vec![zone(first.clone())], ..Mesh::default() };
+        let reduced = restrict_stiffness(&whole, &mesh).unwrap();
+        let part = assemble(first);
+        let data = |k: &Stiffness| k.elements().map(|e| e.data().into_owned()).collect::<Vec<_>>();
+        assert_eq!(data(&reduced), data(&part));
+        let kept: Vec<NodeId> = reduced.constraints().map(|c| c.terms[0].0).collect();
+        assert_eq!(kept, vec![ids[0]]);
+        assert_eq!(reduced.kind, part.kind);
     }
 }

@@ -242,6 +242,17 @@ impl Writer {
         m.sides.iter().for_each(|s| self.mesh(s));
     }
 
+    fn arrows(&mut self, arrows: &[Arrows]) {
+        self.token(arrows.len());
+        for a in arrows {
+            self.node_field(&a.field);
+            self.real(a.factor);
+            self.token(a.comps.len());
+            a.comps.iter().for_each(|c| self.word(c));
+            self.word(&a.color);
+        }
+    }
+
     fn node_field(&mut self, f: &NodeField) {
         self.token(f.nature.code());
         self.word(&f.title);
@@ -519,7 +530,10 @@ impl Writer {
                 }
             }
             Value::Deformed(shapes) => {
-                self.token("DF");
+                // `DV` adds the arrows of each shape; a `DEFORME` without any is
+                // written as before.
+                let arrows = shapes.iter().any(|s| !s.arrows.is_empty());
+                self.token(if arrows { "DV" } else { "DF" });
                 self.token(shapes.len());
                 for s in shapes.iter() {
                     self.mesh(&s.mesh);
@@ -529,18 +543,14 @@ impl Writer {
                     }
                     self.real(s.factor);
                     self.word(&s.color);
+                    if arrows {
+                        self.arrows(&s.arrows);
+                    }
                 }
             }
             Value::Vectors(arrows) => {
                 self.token("VE");
-                self.token(arrows.len());
-                for a in arrows.iter() {
-                    self.node_field(&a.field);
-                    self.real(a.factor);
-                    self.token(a.comps.len());
-                    a.comps.iter().for_each(|c| self.word(c));
-                    self.word(&a.color);
-                }
+                self.arrows(arrows);
             }
             Value::Cloud(columns) => {
                 self.token("NU");
@@ -727,6 +737,14 @@ impl<'a> Reader<'a> {
             }
         }
         Ok(Mesh { zones, sides })
+    }
+
+    fn arrows(&mut self) -> Result<Vec<Arrows>> {
+        self.many(|r| {
+            let field = Rc::new(r.node_field()?);
+            let factor = r.parse()?;
+            Ok(Arrows { field, factor, comps: r.many(Self::word)?, color: r.word()? })
+        })
     }
 
     fn node_field(&mut self) -> Result<NodeField> {
@@ -970,19 +988,20 @@ impl<'a> Reader<'a> {
                     Ok(Load { name, field, evolution, follows, libre })
                 })?))
             }
-            "DF" => Value::Deformed(Rc::new(self.many(|r| {
-                let mesh = Rc::new(r.mesh()?);
-                let field = match r.parse::<u8>()? {
-                    0 => None,
-                    _ => Some(Rc::new(r.node_field()?)),
-                };
-                Ok(Shape { mesh, field, factor: r.parse()?, color: r.word()? })
-            })?)),
-            "VE" => Value::Vectors(Rc::new(self.many(|r| {
-                let field = Rc::new(r.node_field()?);
-                let factor = r.parse()?;
-                Ok(Arrows { field, factor, comps: r.many(Self::word)?, color: r.word()? })
-            })?)),
+            tag @ ("DF" | "DV") => {
+                let arrows = tag == "DV";
+                Value::Deformed(Rc::new(self.many(|r| {
+                    let mesh = Rc::new(r.mesh()?);
+                    let field = match r.parse::<u8>()? {
+                        0 => None,
+                        _ => Some(Rc::new(r.node_field()?)),
+                    };
+                    let (factor, color) = (r.parse()?, r.word()?);
+                    let arrows = if arrows { r.arrows()? } else { Vec::new() };
+                    Ok(Shape { mesh, field, factor, color, arrows })
+                })?))
+            }
+            "VE" => Value::Vectors(Rc::new(self.arrows()?)),
             "CG" => Value::Configur(Rc::new(self.options()?)),
             "GF" => Value::Positions(Rc::new(self.many(|r| {
                 let place = (r.node()?, [r.parse::<f64>()?, r.parse()?, r.parse()?]);

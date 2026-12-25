@@ -109,7 +109,7 @@ remaining difference.
 - **`G_THETA`:** plane, isotropic, linear, straight crack without traction, no body or
   thermal load. It gives G, never K_I and K_II apart.
 - **`@EXCEL1`:** delimited text only, no `.xls` nor `.xlsx`.
-- **`REDU`:** no RIGIDITE (refused) nor NUAGE. Elements match by their nodes in order,
+- **`REDU`:** no NUAGE. A `RIGIDITE` is reduced to a mesh only (Wave 17-B). Elements match by their nodes in order,
   so a reversed element is another one. A CHPOINT without a common node gives an
   empty field.
 - **`CHAN`:** no QUA4 to TRI6 in one step, no `SOMM` nor `MASSE`.

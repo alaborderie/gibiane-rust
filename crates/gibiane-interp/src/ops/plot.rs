@@ -8,7 +8,7 @@ use crate::eval::Interp;
 use crate::ops::io::element_values;
 use crate::ops::objects::offsets;
 use gibiane_core::mesh::{add, scale};
-use gibiane_core::{ElemField, Error, ErrorKind, NodeField, PlotDevice, Result, Shape, Value};
+use gibiane_core::{Arrows, ElemField, Error, ErrorKind, NodeField, PlotDevice, Result, Shape, Value};
 use std::collections::HashMap;
 use std::fmt::Write as _;
 use std::rc::Rc;
@@ -361,6 +361,28 @@ fn shape_lines(it: &Interp, shape: &Shape, out: &mut Vec<Line>) {
     }
 }
 
+/// The arrows of a `VECTEUR`, from the nodes where `shape` puts them.
+fn arrow_lines(it: &mut Interp, vectors: &[Arrows], shape: Option<&Shape>, out: &mut Vec<Line>) {
+    for arrows in vectors {
+        if !arrows.comps.iter().any(|c| arrows.field.comp(c).is_some()) {
+            it.warn("TRAC : le champ n'a aucune des composantes du VECTEUR");
+        }
+        for n in arrows.field.nodes() {
+            let from = shape.map_or_else(|| it.nodes.xyz(n), |s| position(it, s, n));
+            // Components along r and z are the two axes of the plane.
+            let to = add(from, scale(offsets(&arrows.field, &arrows.comps, n), arrows.factor));
+            // A negative factor makes the arrow end at the node instead.
+            let (from, to) = if arrows.factor < 0.0 { (to, from) } else { (from, to) };
+            let (a, b) = (view(it.options.dim, from), view(it.options.dim, to));
+            let (dx, dy) = (b[0] - a[0], b[1] - a[1]);
+            let barb = |side: f64| [b[0] - 0.2 * dx - side * 0.1 * dy, b[1] - 0.2 * dy + side * 0.1 * dx];
+            let color = rgb(css(&arrows.color));
+            out.push(Line { points: vec![a, b, barb(1.0)], color });
+            out.push(Line { points: vec![b, barb(-1.0)], color });
+        }
+    }
+}
+
 /// The field that colours a plot: the first component of a `CHPOINT` or a
 /// `MCHAML`.
 enum Paint {
@@ -472,33 +494,18 @@ pub fn draw(it: &mut Interp, args: &mut Args) -> Out {
         match &item.value {
             Value::Mesh(mesh) => {
                 // No colour of its own: each zone keeps its colour.
-                shapes.push(Shape { mesh: mesh.clone(), field: None, factor: 0.0, color: String::new() });
+                let (mesh, color) = (mesh.clone(), String::new());
+                shapes.push(Shape { mesh, field: None, factor: 0.0, color, arrows: Vec::new() });
             }
-            Value::Deformed(list) => shapes.extend(list.iter().cloned()),
-            Value::NodeField(f) => painted = Some(Paint::Nodes(f.clone())),
-            Value::ElemField(f) => painted = Some(Paint::Elements(f.clone())),
-            Value::Vectors(vectors) => {
-                for arrows in vectors.iter() {
-                    if !arrows.comps.iter().any(|c| arrows.field.comp(c).is_some()) {
-                        it.warn("TRAC : le champ n'a aucune des composantes du VECTEUR");
-                    }
-                    for n in arrows.field.nodes() {
-                        let from = it.nodes.xyz(n);
-                        // Components along r and z are the two axes of the plane.
-                        let to = add(from, scale(offsets(&arrows.field, &arrows.comps, n), arrows.factor));
-                        // A negative factor makes the arrow end at the node instead.
-                        let (from, to) = if arrows.factor < 0.0 { (to, from) } else { (from, to) };
-                        let (a, b) = (view(it.options.dim, from), view(it.options.dim, to));
-                        let (dx, dy) = (b[0] - a[0], b[1] - a[1]);
-                        let barb = |side: f64| {
-                            [b[0] - 0.2 * dx - side * 0.1 * dy, b[1] - 0.2 * dy + side * 0.1 * dx]
-                        };
-                        let color = rgb(css(&arrows.color));
-                        figure.lines.push(Line { points: vec![a, b, barb(1.0)], color });
-                        figure.lines.push(Line { points: vec![b, barb(-1.0)], color });
-                    }
+            Value::Deformed(list) => {
+                for shape in list.iter() {
+                    arrow_lines(it, &shape.arrows, Some(shape), &mut figure.lines);
+                    shapes.push(shape.clone());
                 }
             }
+            Value::NodeField(f) => painted = Some(Paint::Nodes(f.clone())),
+            Value::ElemField(f) => painted = Some(Paint::Elements(f.clone())),
+            Value::Vectors(vectors) => arrow_lines(it, vectors, None, &mut figure.lines),
             // Titles; models and viewpoints are not drawn.
             Value::Word(w) if w.contains(char::is_whitespace) => figure.title = w.trim_end().to_owned(),
             _ => {}

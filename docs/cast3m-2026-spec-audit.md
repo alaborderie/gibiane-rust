@@ -379,6 +379,24 @@ notices and analytically; nothing was compared with a run of Cast3M.
   refused as `NON DISPONIBLE`. It still gives triangles only (`QUA4` gives TRI3,
   `QUA8` gives TRI6), which the notice allows as part of a mixed mesh.
 
+## Done in Wave 17-B
+
+- **`REDU` of a `RIGIDITE`** keeps the element matrices of the elements of the
+  mesh (matched by nodes in order), with their multiplier and subtype, and the
+  `BLOQ`/`RELA` conditions whose unknowns all lie on its nodes. A condition
+  reaching outside is left out whole. Unsymmetric terms stay, so the solvers
+  still refuse them. Other second operands and a mesh sharing nothing are refused.
+  `corpus/wave8-ops-procs/neg_redu_rigidite.dgibi` predates this and is unchanged:
+  its case now claims acceptance only.
+- **`DEFO` with `VECTEUR`**: `ET` of two vectors, several vector operands of
+  `TRAC` and `SAUV`/`REST` already worked. What was missing is `DEFO` taking
+  `VECTEUR` operands: the arrows start at the moved nodes, and `SAUV`/`REST`
+  keeps them (a `DEFORME` without arrows is written as before).
+- **`COQ2`** is unchanged: a thin shell (`MINCE`), as `mode.notice` classes it,
+  without transverse shear.
+
+None of it is checked against Cast3M: the oracle is still `BLOCKED`.
+
 ## Wave 11 alignment queue
 
 1. **Stop wrong dispatch first.** Done: `PREC` is split from `PRECONT` (15-A),

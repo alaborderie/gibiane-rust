@@ -24,7 +24,8 @@ There is no XML VTK (`.vtu`), binary VTK or binary UCD.
 or `.png`. The page is 800 x 600.
 
 - `TRAC mesh`: edges, each zone in its colour. Points are dots.
-- `TRAC deforme`, `TRAC (VECT ...)`: displaced shapes and arrows. In
+- `TRAC deforme`, `TRAC (VECT ...)`: displaced shapes and arrows, those given to
+  `DEFO` from the moved nodes (Wave 17-B). In
   axisymmetric mode `UR`/`UZ` and `FR`/`FZ` are the two plane components.
 - `TRAC champ mesh` (either order, a `DEFORME` also): each face takes one flat
   colour from the first component of a `CHPOINT` (mean of the nodes of the face)

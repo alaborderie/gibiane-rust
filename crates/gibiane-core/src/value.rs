@@ -118,6 +118,8 @@ pub struct Shape {
     pub field: Option<Rc<NodeField>>,
     pub factor: f64,
     pub color: String,
+    /// The `VECTEUR` given to `DEFO`, drawn from the moved nodes.
+    pub arrows: Vec<Arrows>,
 }
 
 /// `VECTEUR`: arrows of length `factor` times some components of a field. When
@@ -245,6 +247,9 @@ impl Value {
                     if let Some(f) = &shape.field {
                         shape.field = Some(Rc::new(f.canonical(nodes)?));
                     }
+                    for a in &mut shape.arrows {
+                        a.field = Rc::new(a.field.canonical(nodes)?);
+                    }
                 }
                 Self::Deformed(Rc::new(shapes))
             }
@@ -321,6 +326,7 @@ impl Value {
                 for shape in shapes.iter() {
                     mesh(&shape.mesh, see);
                     shape.field.iter().for_each(|f| field(f, see));
+                    shape.arrows.iter().for_each(|a| field(&a.field, see));
                 }
             }
             Self::Vectors(arrows) => arrows.iter().for_each(|a| field(&a.field, see)),

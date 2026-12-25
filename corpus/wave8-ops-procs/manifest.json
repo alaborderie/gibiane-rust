@@ -1393,13 +1393,12 @@
       "items": [
         "operators_fields.REDU"
       ],
-      "justification": "RIGIDITE are not reduced here.",
+      "justification": "Historical refusal kept byte for byte. Since Wave 17-B a RIGIDITE is reduced to a mesh, so the script runs: only its acceptance is claimed.",
       "unit": "1",
-      "expected_error": {
-        "category": "OPERANDE",
-        "operator": "REDU",
-        "forbidden_label": "APRES"
-      }
+      "expected_acceptance": true,
+      "expected_markers": [
+        "APRES"
+      ]
     },
     {
       "id": "chan_quadratic_field",

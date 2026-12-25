@@ -64,6 +64,8 @@ def judge(case, work, stdout, stderr, code):
         return
     if code != 0 or banners:
         raise ValueError(f"exit {code}: {banners}")
+    for label in case.get("expected_markers", []):
+        labelled(stdout, label)
     for check in case.get("checks", []):
         label, wanted = check["label"], check["values"]
         got = [float(t) for t in labelled(stdout, label)]
@@ -95,7 +97,8 @@ def run_case(binary, case):
         run = subprocess.run([str(binary), copy.name], cwd=work, capture_output=True, text=True, timeout=60)
         try:
             judge(case, work, run.stdout, run.stderr, run.returncode)
-            verdict, reason = "PASS", ""
+            # Such a case only claims that its input runs: never a PASS.
+            verdict, reason = "ACCEPTANCE_ONLY" if case.get("expected_acceptance") else "PASS", ""
         except (ValueError, OSError) as failure:
             verdict, reason = "FAIL", str(failure)
     oracle_word = "BLOCKED" if oracle.returncode == 77 else f"UNCHECKED exit {oracle.returncode}"
@@ -111,9 +114,11 @@ def main():
         results = list(pool.map(lambda case: run_case(binary, case), manifest["cases"]))
     for r in results:
         print(f"{r['id']:28} oracle={r['oracle']['verdict']:8} engine={r['engine']['verdict']} {r['engine']['reason']}")
-    failed = sum(r["engine"]["verdict"] != "PASS" for r in results)
+    failed = sum(r["engine"]["verdict"] == "FAIL" for r in results)
+    accepted = sum(r["engine"]["verdict"] == "ACCEPTANCE_ONLY" for r in results)
     blocked = sum(r["oracle"]["verdict"] == "BLOCKED" for r in results)
-    print(f"engine {len(results) - failed}/{len(results)} PASS, oracle {blocked} BLOCKED, 0 compared")
+    print(f"engine {len(results) - failed - accepted}/{len(results)} PASS, {accepted} ACCEPTANCE_ONLY, "
+          f"{failed} FAIL, oracle {blocked} BLOCKED, 0 compared")
     if "--write" in sys.argv:
         (HERE / "evidence").mkdir(exist_ok=True)
         record = {"binary_sha256": sha(binary.read_bytes()),

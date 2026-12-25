@@ -5,7 +5,8 @@
 //! operator name.
 
 use gibiane_core::{
-    ElemField, Error, Evolution, Load, Mesh, Model, NodeField, NodeId, Real, Result, Stiffness, Table, Value,
+    Arrows, ElemField, Error, Evolution, Load, Mesh, Model, NodeField, NodeId, Real, Result, Stiffness,
+    Table, Value,
 };
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -104,6 +105,7 @@ impl Args {
         table need_table Table "TABLE" Rc<RefCell<Table>>;
         evolution need_evolution Evolution "EVOLUTIO" Rc<Evolution>;
         loading need_loading Loading "CHARGEMENT" Rc<Vec<Load>>;
+        vectors need_vectors Vectors "VECTEUR" Rc<Vec<Arrows>>;
     }
 
     /// The missing-operand message, naming what is there instead.

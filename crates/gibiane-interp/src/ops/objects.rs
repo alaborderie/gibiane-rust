@@ -198,8 +198,9 @@ pub fn deformed(it: &mut Interp, args: &mut Args) -> Out {
         let moves = field.iter().flat_map(|f| f.comps.iter().filter(|c| c.0.starts_with('U')));
         visible(it, &mesh.nodes(), moves.flat_map(|c| c.1.values()).map(|v| v.abs()))
     });
+    let arrows = std::iter::from_fn(|| args.vectors()).flat_map(|v| (*v).clone()).collect();
     let color = color_operand(it, args)?;
-    Ok(vec![Value::Deformed(Rc::new(vec![Shape { mesh, field, factor, color }]))])
+    Ok(vec![Value::Deformed(Rc::new(vec![Shape { mesh, field, factor, color, arrows }]))])
 }
 
 /// The field with `comps` divided by the largest absolute value they hold.

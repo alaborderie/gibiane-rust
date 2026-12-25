@@ -408,8 +408,11 @@ refuse("neg_redu_disjoint", REDU, [*plate("QUA4"), "R = REDU (CHAN 'CHAM' X M1) 
        "No common element.")
 refuse("neg_redu_modele", REDU, [*plate("QUA4"), "R = REDU M1 S2 ;"], "VALEUR", "REDU", "No common element.")
 refuse("neg_redu_composante", REDU, [*plate("QUA4"), "R = REDU X (MOTS 'QQ') ;"], "VALEUR", "REDU", "Unknown component.")
-refuse("neg_redu_rigidite", REDU, [*plate("QUA4"), "R = REDU (COND MO ('MATE' MO 'K' 1.)) S1 ;"], "OPERANDE", "REDU",
-       "RIGIDITE are not reduced here.")
+# A refusal until Wave 17-B: the deck keeps its bytes, the case now claims acceptance only.
+case("neg_redu_rigidite", REDU, [*plate("QUA4"), "R = REDU (COND MO ('MATE' MO 'K' 1.)) S1 ;", "MESS 'APRES' 1 ;"],
+     "Historical refusal kept byte for byte. Since Wave 17-B a RIGIDITE is reduced to a mesh, so the script runs: "
+     "only its acceptance is claimed.")
+CASES[-1].update(expected_acceptance=True, expected_markers=["APRES"])
 
 case("chan_quadratic_field", CHAN, [
     *plate("QUA8", 4, 2), "MM = 'MODE' S 'MECANIQUE' 'ELASTIQUE' ; F = 'NOMC' 'UX' (X * X) ;",
