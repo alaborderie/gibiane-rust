@@ -447,6 +447,32 @@ fn mazars_regularised_tension() {
     }
 }
 
+/// What needs symmetry refuses given terms that lack it, names where they come from,
+/// and does not blame `SORET`.
+#[test]
+fn unsymmetric_matrices_have_no_modes() {
+    let start = "OPTI DIME 2 ELEM SEG2 ; A = 0. 0. ; B = 1. 0. ; L = MANU SEG2 A B ; H = BLOQ UX A ;
+                 S = MANU 'RIGI' L (MOTS 'UX') (PROG 4. 1. 3.) ; F = MANU CHPO B 1 'FX' 1. ;";
+    for given in ["'QUEL' (PROG 4. 1. 2. 3.)", "'ANTI' (PROG 0. 7. 0.)"] {
+        for used in [
+            "T = VIBR PROCHE 0.1 K S ;",
+            "T = VIBR PROCHE 0.1 S K ;",
+            "T = VIBR PROCHE 0.1 (2. * K) S ;",
+            "U = KRES (K ET H) F 'CG' ;",
+            "KI = IMPE K RAIDEUR ;",
+            "C = BLOQ MAXI UX B ; U = RESO (K ET H ET C) (F ET (DEPI C 1.)) ;",
+        ] {
+            let e = fails(
+                &format!("{start} K = MANU 'RIGI' L (MOTS 'UX') {given} ; {used}"),
+                ErrorKind::Unsupported,
+            );
+            assert!(e.message.contains("non symetrique (MANU RIGI ANTI ou QUEL)"), "{used}: {e}");
+        }
+    }
+    // The same operators take the sound one.
+    ok(&format!("{start} T = VIBR PROCHE 0.1 S S ; U = KRES (S ET H) F 'CG' ; KI = IMPE S RAIDEUR ;"));
+}
+
 /// `REST` and `IMPE` build new matrices: an unsymmetric one stays refused, and a
 /// symmetric one is still solved.
 #[test]

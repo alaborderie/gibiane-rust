@@ -492,8 +492,10 @@ pub fn geometric_beam(nodes: &NodeStore, zone: &ModelZone, force: impl Fn(usize)
     Ok(out)
 }
 
-/// Appends the kept rows of a local beam matrix seen from the global axes.
+/// Appends the kept rows of a symmetric local beam matrix seen from the global axes,
+/// where the rounding of the products would differ between both halves.
 fn turn(r: &[[f64; 3]; 3], k: &[[f64; 12]; 12], rows: &[usize], out: &mut Vec<f64>) {
+    let start = out.len();
     for &i in rows {
         for &j in rows {
             let (bi, bj) = (i - i % 3, j - j % 3);
@@ -506,6 +508,7 @@ fn turn(r: &[[f64; 3]; 3], k: &[[f64; 12]; 12], rows: &[usize], out: &mut Vec<f6
             out.push(v);
         }
     }
+    mirror(&mut out[start..], rows.len());
 }
 
 /// Strain of each unknown of an element, in the order of [`zone_dofs`]: `XX YY ZZ XY (XZ YZ)`
@@ -622,6 +625,7 @@ fn conduction(nodes: &NodeStore, zone: &ModelZone, props: &Properties) -> Result
                 }
             }
         }
+        mirror(&mut matrix, size);
         out.extend(matrix);
     }
     Ok(out)
@@ -679,6 +683,7 @@ fn consistent(
                 }
             }
         }
+        mirror(m, size);
     }
     Ok(out)
 }

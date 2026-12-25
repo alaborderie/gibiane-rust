@@ -61,7 +61,7 @@ pub fn solve_iterative(
             Method::Automatic => options.method = Method::Gmres,
             Method::ConjugateGradient => {
                 return Err(Error::unsupported(
-                    "gradient conjugue d'une matrice non symetrique (SORET) : essayer GMRES",
+                    "gradient conjugue d'une matrice non symetrique (comme celle de SORET) : essayer GMRES",
                 ));
             }
             _ => {}

@@ -115,7 +115,7 @@ impl System {
     /// The system of `matrix` with every coefficient as it is, for the solvers that
     /// do without symmetry.
     pub(crate) fn unsymmetric(matrix: &Stiffness) -> Result<(Self, Vec<Triplet>)> {
-        let what = "d'une matrice non symetrique (SORET)";
+        let what = "d'une matrice non symetrique (comme celle de SORET)";
         if matrix.is_unilateral() {
             return Err(Error::unsupported(format!("BLOQ MAXI ou MINI : resolution {what}")));
         }
@@ -407,7 +407,9 @@ pub(crate) fn is_unsymmetric(matrix: &Stiffness, operator: &str) -> Result<bool>
 /// Refuses the matrices of `SORET` where only the symmetric part would be kept.
 pub(crate) fn need_symmetric(matrix: &Stiffness, operator: &str) -> Result<()> {
     if is_unsymmetric(matrix, operator)? {
-        return Err(Error::unsupported(format!("{operator} d'une matrice non symetrique (SORET)")));
+        return Err(Error::unsupported(format!(
+            "{operator} d'une matrice non symetrique (comme celle de SORET)"
+        )));
     }
     Ok(())
 }

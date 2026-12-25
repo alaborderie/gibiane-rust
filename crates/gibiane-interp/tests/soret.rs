@@ -73,9 +73,10 @@ fn operators_for_symmetric_matrices_refuse_it() {
         "K = (COND MO MA) ET S ; B1 = VIBR PROC (PROG 1.) K (CAPA MO MA) ;",
         "CL = BLOQ MAXI 'T' A ; U = RESO ((COND MO MA) ET S ET CL) (DEPI CL 1.) ;",
         "CL = BLOQ 'T' A ; U = KRES ((COND MO MA) ET S ET CL) (DEPI CL 1.) 'CG' ;",
+        "KI = IMPE ((COND MO MA) ET S) RAIDEUR ;",
     ] {
         let e = fails(&format!("{start} {used}"), Unsupported);
-        assert!(e.message.contains("non symetrique"), "{used}: {e}");
+        assert!(e.message.contains("non symetrique (comme celle de SORET)"), "{used}: {e}");
     }
     let e = fails(&format!("{start} N = DIAGNEG ((COND MO MA) ET S) ;"), Model);
     assert!(e.message.contains("non symetrique"), "{e}");

@@ -286,6 +286,28 @@ fn euler_buckling() {
     close(critical, PI * PI * 2e11 * (0.1f64.powi(3) / 12.0) / 64.0, 3e-3);
 }
 
+/// The buckling loads of `DKT` plates and columns, whose `KSIG` holds rows of mere
+/// rounding: `VIBR` must not take it for an unsymmetric matrix.
+#[test]
+fn dkt_buckling() {
+    let column = PI * PI * 2e11 * (0.1 * 0.02f64.powi(3) / 12.0) / 4.0;
+    let plate = 4.0 * PI * PI * 2e11 * 0.01f64.powi(3) / (12.0 * (1.0 - 0.09));
+    for (source, name, critical, rtol) in [
+        (include_str!("../../../corpus/wave8-fem-verify/ksig_dkt_plate.dgibi"), "NC", plate, 4e-3),
+        (
+            include_str!("../../../corpus/wave8-fem-verify/ksig_dkt_column_cantilever.dgibi"),
+            "PC",
+            column / 4.0,
+            3e-3,
+        ),
+        (include_str!("../../../corpus/wave8-fem-verify/ksig_dkt_column_pinned.dgibi"), "PC", column, 3e-3),
+    ] {
+        // A comment starts its line, where `ok` puts an option.
+        let (_, program) = source.split_once('\n').unwrap();
+        close(ok(program).real(name), critical, rtol);
+    }
+}
+
 /// A tight string gets the transverse stiffness `4 N / L` at its middle.
 #[test]
 fn tension_stiffens() {

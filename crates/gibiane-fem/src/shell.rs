@@ -4,7 +4,7 @@
 //! A shell point `z` along the normal moves by `u + theta x z n`. Bending
 //! strains are those of the outer side `z > 0`, and moments work with them.
 
-use crate::element::zone_dofs;
+use crate::element::{mirror, zone_dofs};
 use crate::material::{Properties, Property, isotropic};
 use crate::model_error;
 use crate::shape::{RulePoint, map_point, shape, stiffness_rule};
@@ -358,7 +358,9 @@ fn product(a: &Strains, b: &Strains) -> f64 {
 }
 
 /// Fills one symmetric matrix per element from a function of the integration
-/// point and two unknowns.
+/// point and two unknowns. Both halves only agree to their rounding, which is all
+/// that is left where resultants given in the axes of the facet cancel out: a
+/// column under `KSIG` has such rows. The upper half is kept for both.
 fn matrices(
     nodes: &NodeStore,
     zone: &ModelZone,
@@ -370,6 +372,7 @@ fn matrices(
         for (g, p) in points(nodes, zone, elem)?.iter().enumerate() {
             entries(e, g, p, k)?;
         }
+        mirror(k, size);
     }
     Ok(out)
 }

@@ -494,6 +494,79 @@ fn shell_patch_tests() {
     }
 }
 
+/// `KSIG`, `RIGI` and `MASS` of every mechanical element are symmetric to the last
+/// bit. The stress leaves some rows of `KSIG` with nothing but rounding: a pull along
+/// an axis that the facets, whose own axes are oblique, do not follow.
+#[test]
+fn element_matrices_are_exactly_symmetric() {
+    let square = [[0.0, 0.0, 0.0], [0.083, 0.0, 0.0], [0.083, 0.1, 0.0], [0.0, 0.1, 0.0]];
+    let top = square.map(|[x, y, _]| [x, y, 0.07]);
+    let triangles = vec![0, 1, 2, 0, 2, 3, 1, 2, 3, 2, 0, 1];
+    let sides = vec![0, 1, 1, 2, 0, 2, 3, 1];
+    let round = Space::Axisymmetric;
+    let cases = [
+        (ElemKind::Tri3, triangles.clone(), Physics::Dkt, Space::Solid),
+        (ElemKind::Qua4, vec![0, 1, 2, 3], Physics::Coq4, Space::Solid),
+        (ElemKind::Seg2, sides.clone(), Physics::Coq2, round),
+        (ElemKind::Seg2, sides.clone(), Physics::Coq2, Space::PlaneStrain),
+        (ElemKind::Seg2, sides.clone(), Physics::Beam, Space::Solid),
+        (ElemKind::Seg2, sides.clone(), Physics::Beam, Space::PlaneStress),
+        (ElemKind::Seg2, sides.clone(), Physics::Timoshenko, Space::Solid),
+        (ElemKind::Seg2, sides.clone(), Physics::Timoshenko, Space::PlaneStress),
+        (ElemKind::Seg2, sides, Physics::Bar, Space::Solid),
+        (ElemKind::Tri3, triangles, Physics::Elastic, Space::PlaneStress),
+        (ElemKind::Qua4, vec![0, 1, 2, 3], Physics::Elastic, round),
+        (ElemKind::Cub8, (0..8).collect(), Physics::Elastic, Space::Solid),
+    ];
+    // As they are, then turned about every axis of space, or in the plane.
+    for turn in [0.0, 0.7] {
+        for (kind, conn, physics, space) in &cases {
+            let (s, c) = f64::sin_cos(turn);
+            let flat = space.dim() == 2;
+            let mut nodes = NodeStore::default();
+            for [x, y, z] in square.into_iter().chain(top) {
+                let [x, y] = [c * x - s * y, s * x + c * y];
+                let [y, z] = if flat { [y, 0.0] } else { [c * y - s * z, s * y + c * z] };
+                // Away from the axis of revolution.
+                nodes.add([x + 0.5, y, z], 0.0).unwrap();
+            }
+            let m = model(*kind, conn.clone(), *physics, *space);
+            let list = [("YOUN", 2e11), ("NU", 0.3), ("RHO", 7800.0), ("EPAI", 0.02), ("SECT", 1e-2)];
+            let inertias = [("INRY", 3e-6), ("INRZ", 8e-6), ("TORS", 5e-6)];
+            let mat = params(&m, &[&list[..], &inertias[..]].concat());
+            let mut u = NodeField::new(Nature::Diffuse);
+            for (n, name) in m.zones[0]
+                .support
+                .conn
+                .iter()
+                .flat_map(|n| ["UX", "UY", "UZ", "UR", "RX", "RY", "RZ", "RT"].map(|name| (*n, name)))
+            {
+                let [x, y, _] = nodes.xyz(n);
+                let pull = 1e-6 * (c * (x - 0.5) + s * y);
+                let value = match name {
+                    "UX" | "UR" => c * pull,
+                    "UY" => s * c * pull,
+                    "UZ" if flat => s * pull,
+                    "UZ" => s * s * pull,
+                    _ => 0.0,
+                };
+                u.comp_mut(name).insert(n, value);
+            }
+            let state = stress(&nodes, &m, &mat, &u).unwrap();
+            for (what, k) in [
+                ("KSIG", geometric_stiffness(&nodes, &m, &state, &mat)),
+                ("RIGI", stiffness(&nodes, &m, &mat)),
+                ("MASS", mass(&nodes, &m, &mat)),
+            ] {
+                let k = k.unwrap();
+                assert!(element_data(&k).iter().any(|v| *v != 0.0), "{what} {physics:?} {space:?}");
+                let symmetric = k.elements().all(|b| b.is_symmetric(|_| 1.0));
+                assert!(symmetric, "{what} {physics:?} {space:?} {turn}");
+            }
+        }
+    }
+}
+
 /// One TE10 or CU20 under an affine map of the reference element.
 fn quadratic_solid(kind: ElemKind) -> (NodeStore, Vec<NodeId>, f64) {
     let corners: Vec<[f64; 3]> = if kind == ElemKind::Te10 {
