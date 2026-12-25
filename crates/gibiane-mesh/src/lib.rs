@@ -1,12 +1,14 @@
 //! Mesh construction, selection and transformation.
 
 mod build;
+mod envelope;
 mod generate;
 mod join;
 mod measure;
 mod overlap;
 mod select;
 mod sharp;
+mod skin;
 mod star;
 mod topology;
 mod transform;
@@ -14,6 +16,7 @@ mod transform;
 pub use build::{
     Grading, Style, arc, arc_about, arc_through, close_or_extend, line, ruled, surface, translate_line,
 };
+pub use envelope::fill;
 pub use generate::{
     Path, face, revolve_line, rotation, ruled_volume, sweep_surface, swept_elements, transition, triangulate,
 };

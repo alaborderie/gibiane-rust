@@ -144,8 +144,8 @@ checked against Cast3M: the oracle is still `BLOCKED`.
   1e14 the last digit is 1/64: for elements of size 1, a wedge 0.075 wide and 0.04
   deep may pass, or 0.1 wide and 0.05 deep with three large coordinates. There too, a
   ring closed by three sweeps or more, each of which rounds anew, is refused at times.
-  Not done: the inside of an envelope, thickness, `GENE`, `PROG`, grids given with
-  their corners.
+  Not done: the inside of an envelope (done since, in Wave 16-A), thickness, `GENE`,
+  `PROG`, grids given with their corners.
 - **`FACE`**: 1 is the surface `VOLU` started from, 2 the one it ended on, 3 all the
   others in one mesh, outward. Without a number it gives the three. The faces
   belong to the result of `VOLU`: they follow a move, not an `ET` or a `CHAN`.
@@ -327,6 +327,57 @@ None of it is checked against Cast3M: the oracle is still `BLOCKED`.
   longest arrow is a tenth of the box of the points (our choice; it was 1 before).
   The `MCHAML` forms are refused.
 - The 31 colours of the 2026 palette are known to every operator that takes one.
+
+## Done in Wave 16-A
+
+`VOLU` of one closed surface, and an audit of `SURF`. Checked against the two
+notices and analytically; nothing was compared with a run of Cast3M.
+
+- **Syntax.** `GEO = SURF1 VOLU ('VERB') ;` (either word order). The notice gives
+  no element keyword and no density there: `'TET4'`, `'TE10'`, numbers, points,
+  `GENE` and `PROG` are refused by name. `OPTI ELEM` chooses the result: `TE10`
+  gives TE10, `TET4` or a surface element gives TET4 (TE10 from a TRI6 envelope),
+  and any other solid element is refused. `'VERB'` reports the counts.
+- **Envelope.** TRI3, QUA4 or TRI6 in `OPTI DIME 3`. It must be closed, manifold
+  (two faces at each edge, one fan at each node), orientable, in one piece, free
+  of self-intersection and of coincident nodes, and enclose a volume. Faces need
+  not be oriented alike. Quadrangles must be flat, to 1e-9 of the size of the
+  envelope and never more than 1e-6 of their shortest side, wherever the mesh is;
+  so far from the origin that the spacing of the stored coordinates exceeds a
+  sixteenth of that side, they are refused (`MAILLAGE`). They are cut by their
+  shorter inner diagonal, so `ENVE` of the result then gives twice as many
+  triangles.
+- **Algorithm.** An advancing front: each face takes the node that a Delaunay
+  mesh would give it, among the surface nodes and a jittered centred cubic lattice
+  spaced like the surface; a part that one point sees is closed on that point; a
+  node is added where a face finds none. On failure other lattices are tried. The
+  result is then proved: every tetrahedron of positive volume, and faces that
+  cancel in pairs except those of the envelope. That implies no overlap and no
+  hole, so a bad choice can only end in a refusal.
+- **TE10** shares its mid-side nodes between neighbours and keeps those of a TRI6
+  envelope; an element turned back by the curvature is refused, and so is a curved
+  envelope that crosses itself. With positive Jacobians, two TE10 can only share
+  volume where the curved boundary crosses itself, so the TE10 that carry the
+  boundary are compared two by two by the quadratic test of the volume
+  continuation, on the nodes as stored. A pair whose curved boundary faces are
+  proven apart is not cut: they lie on either side of a plane, or, across a common
+  edge, both project one to one. A pair the test cannot settle within its budget
+  is `NON DISPONIBLE`, not reported as a crossing.
+- **Limits.** At most 5,000 triangles; a mesh near that size takes tens of
+  seconds. Success is not guaranteed for every valid polyhedron: the filling may
+  give up (`NON DISPONIBLE`). No refinement or size control: interior nodes follow
+  the surface spacing and elements may be thin. Shells with cavities (two
+  surfaces) are refused. Curved TRI6 walls that only touch, or enter each other
+  by about 1e-6 of an element or less, may pass, and two faces of one TE10 are not
+  compared with each other. A coarse, strongly curved envelope whose faces are
+  not proven apart can take some seconds to check, or be `NON DISPONIBLE`. The corner triangles of a TRI6 envelope must not cross either,
+  even where the curved faces do not. The mesh is not that of Cast3M.
+- **`SURF`.** Fixed: a contour with a straight side cut in several segments, not
+  parallel to an axis, could be refused as crossed because of rounding (a tilted
+  triangle was enough). Holes, `SPHERIQUE`, `CYLINDRIQUE`, `CONIQUE`, `TORIQUE`,
+  `POLYNOME`, a `CHPOINT` of sizes and the planeity criterion of `'PLAN'` are now
+  refused as `NON DISPONIBLE`. It still gives triangles only (`QUA4` gives TRI3,
+  `QUA8` gives TRI6), which the notice allows as part of a mixed mesh.
 
 ## Wave 11 alignment queue
 

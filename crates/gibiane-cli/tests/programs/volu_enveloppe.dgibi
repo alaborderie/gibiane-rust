@@ -1,0 +1,20 @@
+* VOLU d'une enveloppe fermee : un cadre carre (aucun point n'en voit toutes
+* les faces) rempli de TETRA, puis mis en traction uniforme suivant z.
+OPTI ECHO 0 DIME 3 ELEM QUA4 ;
+P1 = 0. 0. 0. ; P2 = 3. 0. 0. ; P3 = 3. 3. 0. ; P4 = 0. 3. 0. ;
+Q1 = 1. 1. 0. ; Q2 = 2. 1. 0. ; Q3 = 2. 2. 0. ; Q4 = 1. 2. 0. ;
+S = (REGL 1 (DROI 1 P1 P2) (DROI 1 Q1 Q2)) ET (REGL 1 (DROI 1 P2 P3) (DROI 1 Q2 Q3))
+    ET (REGL 1 (DROI 1 P3 P4) (DROI 1 Q3 Q4)) ET (REGL 1 (DROI 1 P4 P1) (DROI 1 Q4 Q1)) ;
+ELIM 1.E-6 S ;
+OPTI ELEM CUB8 ; V = S VOLU 2 TRAN (0. 0. 2.) ; E = ENVE V ;
+OPTI ELEM TET4 ; W = VOLU E ;
+MW = MESU W ; MF = MESU (ENVE W) ;
+MO = MODE W MECANIQUE ELASTIQUE ; MA = MATE MO YOUN 100. NU 0.25 ;
+BAS = POIN W PLAN P1 P2 P3 1.E-6 ; HAUT = POIN W PLAN (0. 0. 2.) (3. 0. 2.) (0. 3. 2.) 1.E-6 ;
+CB = BLOQ UZ BAS ; CH = BLOQ UZ HAUT ;
+C1 = BLOQ UX UY P1 ; C2 = BLOQ UY P2 ;
+U = RESO ((RIGI MO MA) ET CB ET CH ET C1 ET C2) (DEPI CH 0.02) ;
+SG = SIGM MO MA U ;
+SZMAX = MAXI (EXCO SG SMZZ) ; SZMIN = MINI (EXCO SG SMZZ) ;
+FZ = MAXI (EXCO (RESU (REAC CH U)) FZ) ;
+FIN ;

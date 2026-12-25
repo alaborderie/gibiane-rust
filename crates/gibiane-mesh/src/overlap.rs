@@ -1,5 +1,6 @@
 //! Checks that a volume goes on outside another one.
 
+use crate::skin;
 use crate::topology::{signed_volume, sorted};
 use crate::{area_vector, mesh_error, simplices};
 use gibiane_core::mesh::{add, cross, dot, norm, scale, sub, unit};
@@ -10,6 +11,16 @@ use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
 type P3 = [f64; 3];
+
+/// What cutting two solids, or looking at many, tells of a shared volume.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum OverlapResult {
+    Disjoint,
+    /// Proven: a point of one is inside the other.
+    Overlap,
+    /// Not settled within the budget: nothing is known.
+    Inconclusive,
+}
 
 struct Solid<'a> {
     kind: ElemKind,
@@ -116,10 +127,53 @@ pub(crate) fn check_continuation(nodes: &NodeStore, a: &Mesh, b: &Mesh) -> Resul
     // Neighbours too: curved ones may meet again away from their common face.
     let meet = &mut |i: usize, j: usize| {
         let [p, q] = [(&solids_a[i], &shapes_a[i]), (&solids_b[j], &shapes_b[j])]
-            .map(|(solid, shape)| shape.get_or_init(|| cuts[&solid.kind].shape(nodes, solid)));
-        solids_meet((&cuts[&solids_a[i].kind].basis, p), (&cuts[&solids_b[j].kind].basis, q))
+            .map(|(solid, shape)| shape.get_or_init(|| cuts[&solid.kind].shape(nodes, solid, false)));
+        let met =
+            solids_meet((&cuts[&solids_a[i].kind].basis, p), (&cuts[&solids_b[j].kind].basis, q), BUDGET);
+        // Too close to tell is refused here, like an overlap.
+        met != OverlapResult::Disjoint
     };
     if any_pair((&solids_a, &mut left), (&solids_b, &mut right), meet) { Err(overlap()) } else { Ok(()) }
+}
+
+/// Do two of the solids `chosen` of `mesh`, all of one kind, share some volume? Only
+/// pairs where one of the two is `bent` are looked at: the nodes are taken as they are
+/// stored, and these solids are not made smaller by their rounding.
+///
+/// `skin` has, for each solid, its faces on the curved surface. The caller makes sure
+/// that solids overlap only where that surface crosses itself: a pair whose faces are
+/// proven apart is not cut.
+pub(crate) fn overlaps_itself(
+    nodes: &NodeStore,
+    mesh: &Mesh,
+    chosen: &[usize],
+    bent: &[bool],
+    skin: &[Vec<skin::Face>],
+) -> Result<OverlapResult> {
+    let solids = solids(nodes, mesh);
+    let Some(kind) = chosen.first().map(|&i| solids[i].kind) else { return Ok(OverlapResult::Disjoint) };
+    let cut = Cut::new(kind)?;
+    let shapes: Vec<OnceCell<Shape>> = solids.iter().map(|_| OnceCell::new()).collect();
+    let shape = |i: usize| shapes[i].get_or_init(|| cut.shape(nodes, &solids[i], true));
+    let mut unsettled = false;
+    // The search goes on past a pair that is not settled: another may be proven.
+    let meet = &mut |i: usize, j: usize| {
+        if i >= j
+            || !(bent[i] || bent[j])
+            || skin[i].iter().all(|f| skin[j].iter().all(|g| skin::apart(nodes, f, g)))
+        {
+            return false;
+        }
+        let met = solids_meet((&cut.basis, shape(i)), (&cut.basis, shape(j)), BUDGET);
+        unsettled |= met == OverlapResult::Inconclusive;
+        met == OverlapResult::Overlap
+    };
+    let found = any_pair((&solids, &mut chosen.to_vec()), (&solids, &mut chosen.to_vec()), meet);
+    Ok(match (found, unsettled) {
+        (true, _) => OverlapResult::Overlap,
+        (false, true) => OverlapResult::Inconclusive,
+        (false, false) => OverlapResult::Disjoint,
+    })
 }
 
 /// Does `meet` hold for a solid of each list whose boxes overlap? The longer list is
@@ -370,7 +424,8 @@ impl Cut {
         corners.iter().zip(&self.edges).map(step).collect()
     }
 
-    fn shape(&self, nodes: &NodeStore, solid: &Solid) -> Shape {
+    /// `exact` when the nodes are where the solid is meant to be, however far.
+    fn shape(&self, nodes: &NodeStore, solid: &Solid, exact: bool) -> Shape {
         let origin = nodes.xyz(solid.nodes[0]);
         let points: Vec<P3> = solid.nodes.iter().map(|&n| sub(nodes.xyz(n), origin)).collect();
         let (low, high) = bounds(&points);
@@ -384,8 +439,8 @@ impl Cut {
         });
         let size = norm(sub(high, low));
         // Not when that is lost in the slack of `solids_meet`.
-        let steps =
-            (norm(rounding) > 1e-11 * size).then(|| self.steps(solid.kind, &points, rounding, size / 256.0));
+        let steps = (!exact && norm(rounding) > 1e-11 * size)
+            .then(|| self.steps(solid.kind, &points, rounding, size / 256.0));
         // The image of a smaller element of reference, that is within this one whatever
         // the shape.
         let piece = |piece: &Piece| {
@@ -710,16 +765,21 @@ fn plane_between(tetrahedron: &[P3; 4], points: &[P3], slack: f64) -> Option<(P3
     })
 }
 
+/// Pairs of cells looked at before two solids are given up as too close to tell.
+const BUDGET: usize = 200_000;
+
 /// Do two solids share some volume?
 ///
 /// Both are cut until each pair of cells is seen to overlap or not. Cells that only
 /// touch, but not along a face or an edge of the elements, are left when they are
 /// `FINEST` times smaller than the elements: curved faces that enter each other by some
 /// 1e-6 of the size may pass.
-fn solids_meet((basis_p, p): (&Rc<Basis>, &Shape), (basis_q, q): (&Rc<Basis>, &Shape)) -> bool {
+fn solids_meet(
+    (basis_p, p): (&Rc<Basis>, &Shape),
+    (basis_q, q): (&Rc<Basis>, &Shape),
+    budget: usize,
+) -> OverlapResult {
     const FINEST: f64 = 1.0 / 4096.0;
-    /// Pairs of cells looked at before two solids are refused as too close to tell.
-    const BUDGET: usize = 200_000;
     // All is measured from the first node of `p`. The coordinates were rounded when they
     // were stored, though: at 1e14 the two ends of a closed ring are 0.016 off each other.
     // The shapes were made smaller for that. It must have no part in the slack: cells are
@@ -740,7 +800,7 @@ fn solids_meet((basis_p, p): (&Rc<Basis>, &Shape), (basis_q, q): (&Rc<Basis>, &S
         let ((a, b), (c, d)) = (range(&p.pieces, n), range(&shifted, n));
         b.min(d) - a.max(c) <= slack
     }) {
-        return false;
+        return OverlapResult::Disjoint;
     }
     let cells = |basis: &Rc<Basis>, pieces: &[Vec<P3>]| -> Vec<Rc<Cell>> {
         pieces.iter().map(|c| Cell::new(basis.clone(), c.clone())).collect()
@@ -751,14 +811,14 @@ fn solids_meet((basis_p, p): (&Rc<Basis>, &Shape), (basis_q, q): (&Rc<Basis>, &S
     let mut seen = 0;
     while let Some((c, d)) = pairs.pop() {
         seen += 1;
-        if seen > BUDGET {
-            return true;
+        if seen > budget {
+            return OverlapResult::Inconclusive;
         }
         if c.clear_of(&d, slack) {
             continue;
         }
         match c.enters(&d, slack) {
-            Some(true) => return true,
+            Some(true) => return OverlapResult::Overlap,
             Some(false) => continue,
             None => {}
         }
@@ -772,7 +832,7 @@ fn solids_meet((basis_p, p): (&Rc<Basis>, &Shape), (basis_q, q): (&Rc<Basis>, &S
             pairs.extend(d.halves().iter().map(|half| (c.clone(), half.clone())));
         }
     }
-    false
+    OverlapResult::Disjoint
 }
 
 #[cfg(test)]
@@ -793,7 +853,7 @@ mod tests {
                 (0..kind.nodes()).map(|i| nodes.add([0, 1, 2].map(|k| place(i, k)), 0.0).unwrap()).collect();
             let cut = Cut::new(kind).unwrap();
             let solid = Solid { kind, nodes: &element, low: [0.0; 3], high: [0.0; 3] };
-            let shape = cut.shape(&nodes, &solid);
+            let shape = cut.shape(&nodes, &solid, false);
             let mut found: HashSet<NodeId> = HashSet::new();
             for piece in &shape.pieces {
                 let cell = Cell::new(cut.basis.clone(), piece.clone());
@@ -853,7 +913,8 @@ mod tests {
                 let element: Vec<NodeId> =
                     points.iter().map(|p| nodes.add([p[0], p[1], p[2] + far], 0.0).unwrap()).collect();
                 let solid = Solid { kind, nodes: &element, low: [0.0; 3], high: [0.0; 3] };
-                let (low, high) = bounds(&Cut::new(kind).unwrap().shape(&nodes, &solid).pieces.concat());
+                let (low, high) =
+                    bounds(&Cut::new(kind).unwrap().shape(&nodes, &solid, false).pieces.concat());
                 // Four times that is left, but for what is more than 1/256 of the size.
                 for (k, once) in [side, side, top].map(|once| more * once).into_iter().enumerate() {
                     let off = f64::min(4.0 * once, 3.0_f64.sqrt() / 256.0).max(once);
@@ -881,6 +942,24 @@ mod tests {
         let element: Vec<NodeId> = points.into_iter().map(|p| nodes.add(p, 0.0).unwrap()).collect();
         let mesh = Mesh::single(gibiane_core::Zone::new(ElemKind::Cu20, "DEFA", element));
         assert!(solids(&nodes, &mesh)[0].high[0] >= 1.125);
+    }
+
+    /// Running out of budget is not a proof of overlap.
+    #[test]
+    fn a_spent_budget_proves_nothing() {
+        let mut nodes = NodeStore::default();
+        let cut = Cut::new(ElemKind::Tet4).unwrap();
+        let shapes = [0.0, 0.2].map(|by| {
+            let element: Vec<NodeId> = [[0.0; 3], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
+                .iter()
+                .map(|&p| nodes.add(add(p, [by; 3]), 0.0).unwrap())
+                .collect();
+            let solid = Solid { kind: ElemKind::Tet4, nodes: &element, low: [0.0; 3], high: [0.0; 3] };
+            cut.shape(&nodes, &solid, true)
+        });
+        let [p, q] = [&shapes[0], &shapes[1]].map(|s| (&cut.basis, s));
+        assert_eq!(solids_meet(p, q, 0), OverlapResult::Inconclusive);
+        assert_eq!(solids_meet(p, q, BUDGET), OverlapResult::Overlap);
     }
 
     #[test]

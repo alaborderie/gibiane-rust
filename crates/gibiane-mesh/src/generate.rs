@@ -3,7 +3,7 @@
 use crate::build::{CROSSED, Grading, Style, check_unfolded, line_mesh, side_chain, sweep};
 use crate::overlap::check_continuation;
 use crate::topology::{SolidCheck, area_vector, signed_volume, turns_back};
-use crate::{change_kind, mesh_error, polyline, reverse};
+use crate::{change_kind, mesh_error, polyline, polylines, reverse};
 use gibiane_core::mesh::{
     MAX_NODES, add, check_connectivity, connectivity, cross, dot, norm, scale, sub, unit,
 };
@@ -655,6 +655,8 @@ struct Triangulation {
     triangles: Vec<[usize; 3]>,
     edges: HashMap<(usize, usize), Vec<usize>>,
     fixed: HashSet<(usize, usize)>,
+    /// Twice the area under which three points count as aligned.
+    flat: f64,
 }
 
 fn edge(a: usize, b: usize) -> (usize, usize) {
@@ -703,8 +705,8 @@ impl Triangulation {
             let Some(d) = self.triangles[t].into_iter().find(|&d| d != a && d != b) else { continue };
             let p = |i: usize| self.points[i];
             if !in_circle(p(a), p(b), p(c), p(d))
-                || turn(p(c), p(a), p(d)) <= 0.0
-                || turn(p(d), p(b), p(c)) <= 0.0
+                || turn(p(c), p(a), p(d)) <= self.flat
+                || turn(p(d), p(b), p(c)) <= self.flat
             {
                 continue;
             }
@@ -738,8 +740,10 @@ impl Triangulation {
     }
 }
 
-/// Ear clipping of a counterclockwise simple polygon.
-fn ears(points: &[P2]) -> Result<Vec<[usize; 3]>> {
+/// Ear clipping of a counterclockwise simple polygon. Points aligned within rounding,
+/// as those of a straight side cut in several segments, make no ear: `flat` is
+/// twice the area of the smallest triangle.
+fn ears(points: &[P2], flat: f64) -> Result<Vec<[usize; 3]>> {
     let mut left: Vec<usize> = (0..points.len()).collect();
     let mut out = Vec::with_capacity(points.len().saturating_sub(2));
     let mut i = 0;
@@ -748,10 +752,10 @@ fn ears(points: &[P2]) -> Result<Vec<[usize; 3]>> {
         let n = left.len();
         let (a, b, c) = (left[(i + n - 1) % n], left[i % n], left[(i + 1) % n]);
         let (pa, pb, pc) = (points[a], points[b], points[c]);
-        let ear = turn(pa, pb, pc) > 0.0
+        let ear = turn(pa, pb, pc) > flat
             && left.iter().filter(|&&v| v != a && v != b && v != c).all(|&v| {
                 let p = points[v];
-                turn(pa, pb, p) < 0.0 || turn(pb, pc, p) < 0.0 || turn(pc, pa, p) < 0.0
+                turn(pa, pb, p) < -flat || turn(pb, pc, p) < -flat || turn(pc, pa, p) < -flat
             });
         if ear {
             out.push([a, b, c]);
@@ -766,7 +770,7 @@ fn ears(points: &[P2]) -> Result<Vec<[usize; 3]>> {
         }
         i %= left.len();
     }
-    if turn(points[left[0]], points[left[1]], points[left[2]]) <= 0.0 {
+    if turn(points[left[0]], points[left[1]], points[left[2]]) <= flat {
         return Err(mesh_error("SURF : contour croise ou degenere"));
     }
     out.push([left[0], left[1], left[2]]);
@@ -826,11 +830,15 @@ fn neighbours_meet(a: Side, b: Side, depth: usize) -> bool {
 /// `SURF`: triangles filling a closed planar contour, with interior points
 /// spaced like the contour. A contour of three-node segments gives TRI6 that
 /// keep its middles; it is refused where it bends too much for its elements.
-/// Holes are not handled.
+/// Holes are refused.
 pub fn triangulate(nodes: &mut NodeStore, contour: &Mesh, style: &Style) -> Result<Mesh> {
     let linear = Style { elem: Some(ElemKind::Tri3), color: style.color.clone() };
     let quadratic = style.elem.is_some_and(ElemKind::is_quadratic);
     let curved = quadratic && contour.filled().all(|z| z.kind == ElemKind::Seg3);
+    let parts = polylines(contour)?;
+    if parts.len() > 1 && parts.iter().all(|p| p.len() > 1 && p.first() == p.last()) {
+        return Err(Error::unsupported("SURF de plusieurs contours (trous)"));
+    }
     let (mut chain, mut middles): (Vec<NodeId>, Vec<NodeId>) = if curved {
         let line = polyline(contour)?;
         (line.iter().copied().step_by(2).collect(), line.into_iter().skip(1).step_by(2).collect())
@@ -879,6 +887,7 @@ pub fn triangulate(nodes: &mut NodeStore, contour: &Mesh, style: &Style) -> Resu
         })
         .collect();
     let mut mesh = Triangulation {
+        flat: 1e-10 * size * size,
         triangles: Vec::new(),
         edges: HashMap::new(),
         fixed: (0..count).map(|i| edge(i, (i + 1) % count)).collect(),
@@ -895,7 +904,7 @@ pub fn triangulate(nodes: &mut NodeStore, contour: &Mesh, style: &Style) -> Resu
             return Err(mesh_error("SURF : contour croise ou degenere"));
         }
     }
-    for t in ears(&mesh.points)? {
+    for t in ears(&mesh.points, mesh.flat)? {
         mesh.push(t);
     }
     // In a fixed order: that of a HashMap would change the mesh at every run.

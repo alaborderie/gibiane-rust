@@ -291,7 +291,8 @@ fn swept_rotation(it: &Interp, args: &mut Args) -> Result<gm::Path> {
 }
 
 /// `VOLU surface (n) ('DINI' d) ('DFIN' d) 'TRAN' vector | 'ROTA' angle axis |
-/// surface`: the volume swept by a surface, or between two.
+/// surface`: the volume swept by a surface, or between two. `VOLU surface
+/// ('VERB')`: the inside of a closed surface.
 pub fn volume(it: &mut Interp, args: &mut Args) -> Out {
     // These keywords are also operators: they go before the operands end.
     let mode = args.keyword(&["TRAN", "ROTA"]);
@@ -299,10 +300,18 @@ pub fn volume(it: &mut Interp, args: &mut Args) -> Out {
 }
 
 fn sweep(it: &mut Interp, args: &mut Args, mode: Option<&str>) -> Out {
-    if let Some(word) = args.keyword(&["GENE", "PROG", "VERB"]) {
+    if let Some(word) = args.keyword(&["GENE", "PROG"]) {
         return Err(Error::unsupported(format!("VOLU '{word}'")));
     }
+    let verbose = args.keyword(&["VERB"]).is_some();
     let base = args.need_mesh()?;
+    let top = if mode.is_none() { args.mesh() } else { None };
+    if mode.is_none() && top.is_none() {
+        return fill_envelope(it, args, &base, verbose);
+    }
+    if verbose {
+        return Err(Error::unsupported("VOLU 'VERB' hors de l'interieur d'une enveloppe"));
+    }
     let first = |m: &Mesh| m.nodes().first().copied();
     // A volume goes on from its second face.
     let solid = |m: &Mesh| m.filled().any(|z| z.kind.dim() == 3);
@@ -323,11 +332,7 @@ fn sweep(it: &mut Interp, args: &mut Args, mode: Option<&str>) -> Out {
             (g, Way::Path(swept_rotation(it, args)?))
         }
         None => {
-            let Some(top) = args.mesh() else {
-                return Err(Error::unsupported(
-                    "VOLU d'une seule surface sans TRAN ni ROTA (interieur d'une enveloppe, epaisseur)",
-                ));
-            };
+            let Some(top) = top else { unreachable!("an envelope is filled above") };
             if args.point().is_some() {
                 return Err(Error::unsupported("VOLU entre deux grilles donnees avec leurs coins"));
             }
@@ -354,6 +359,46 @@ fn sweep(it: &mut Interp, args: &mut Args, mode: Option<&str>) -> Out {
         Way::Path(path) => gm::sweep_surface(&mut it.nodes, &base, path, grading, tetrahedra, &color)?,
         Way::To(top) => gm::ruled_volume(&mut it.nodes, &base, &top, grading, tetrahedra, &color)?,
     })
+}
+
+/// The single-surface form of `VOLU`: tetrahedra inside a closed surface.
+fn fill_envelope(it: &mut Interp, args: &mut Args, surface: &Mesh, verbose: bool) -> Out {
+    if args.number().is_some() || args.point().is_some() {
+        return Err(Error::unsupported("VOLU d'une seule surface avec epaisseur, couches ou densites"));
+    }
+    if let Some(word) = args.word() {
+        return Err(Error::unsupported(format!("VOLU '{word}' d'une enveloppe")));
+    }
+    if it.options.dim != 3 {
+        return Err(Error::operand("VOLU d'une enveloppe demande OPTI DIME 3"));
+    }
+    let curved = surface.filled().any(|z| z.kind.is_quadratic());
+    let quadratic = match it.options.elem {
+        Some(ElemKind::Te10) => true,
+        Some(ElemKind::Tet4) if curved => {
+            return Err(Error::operand(
+                "VOLU : surface quadratique alors que OPTI ELEM vaut TET4 (convertir avec CHAN)",
+            ));
+        }
+        Some(k) if k != ElemKind::Tet4 && (k.dim() == 3 || k.has_centres() || k.is_interface()) => {
+            return Err(Error::unsupported(format!(
+                "VOLU d'une enveloppe en {} (OPTI ELEM TET4 ou TE10)",
+                k.name()
+            )));
+        }
+        _ => curved,
+    };
+    let color = it.options.color.clone();
+    let filled = gm::fill(&mut it.nodes, surface, quadratic, &color)?;
+    if verbose {
+        it.warn(format!(
+            "VOLU : {} elements {}, {} noeuds",
+            filled.element_count(),
+            filled.zones[0].kind.name(),
+            filled.nodes().len()
+        ));
+    }
+    mesh_value(filled)
 }
 
 /// `FACE (n) volume`: a face of a volume built by `VOLU`, or all three.
@@ -511,6 +556,19 @@ pub fn intersection(_: &mut Interp, args: &mut Args) -> Out {
 /// `SURF contour ['PLAN']`, the contour in one or several lines.
 pub fn triangulate(it: &mut Interp, args: &mut Args) -> Out {
     args.keyword(&["PLAN"]);
+    chained(it, args, triangulate_alone)
+}
+
+fn triangulate_alone(it: &mut Interp, args: &mut Args) -> Out {
+    if let Some(word) = args.keyword(&["SPHE", "CYLI", "CONI", "TORI", "POLY"]) {
+        return Err(Error::unsupported(format!("SURF '{word}'")));
+    }
+    if args.node_field().is_some() {
+        return Err(Error::unsupported("SURF avec un CHPOINT de tailles de maille"));
+    }
+    if args.number().is_some() {
+        return Err(Error::unsupported("SURF 'PLAN' avec un critere de planeite"));
+    }
     let style = surface_style(it)?;
     let mut contour = (*args.need_mesh()?).clone();
     while let Some(line) = args.mesh() {

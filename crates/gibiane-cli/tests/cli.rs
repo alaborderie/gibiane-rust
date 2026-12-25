@@ -262,6 +262,17 @@ fn quadratic_solid_programs() {
     near(scalar(&slab, "QTOT"), -500.0 * 0.4);
 }
 
+#[test]
+fn volu_fills_a_closed_envelope() {
+    let programs = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/programs");
+    let out = succeeds(programs.join("volu_enveloppe.dgibi").to_str().unwrap());
+    // A square tube of side 3 with a hole of side 1, 2 high.
+    for (name, expected) in [("MW", 16.0), ("MF", 48.0), ("SZMAX", 1.0), ("SZMIN", 1.0), ("FZ", 8.0)] {
+        let got = scalar(&out, name);
+        assert!((got / expected - 1.0).abs() < 1e-10, "{name}: {got} for {expected}");
+    }
+}
+
 /// Mesh, model, material, matrix and stresses saved by one process and used by
 /// another; the exports keep every node or say so.
 #[test]
@@ -1000,5 +1011,120 @@ PASAPAS TAB ;\n";
         let stdout = text(&out.stdout);
         assert_eq!(out.status.code(), Some(1), "{name}: {stdout}");
         assert!(stdout.contains(part), "{name}: {stdout}");
+    }
+}
+
+/// `P{i}` points, then `S`, the elements of kind `kind` on them.
+fn envelope_program(points: &[[f64; 3]], kind: &str, elements: &[Vec<usize>]) -> String {
+    let mut source = "OPTI ECHO 0 DIME 3 ;\n".to_owned();
+    for (i, p) in points.iter().enumerate() {
+        source += &format!("P{i} = {:.6} {:.6} {:.6} ;\n", p[0], p[1], p[2]);
+    }
+    for (k, element) in elements.iter().enumerate() {
+        let nodes: Vec<String> = element.iter().map(|i| format!("P{i}")).collect();
+        source += &format!("E = MANU '{kind}' {} ;\n", nodes.join(" "));
+        source += if k == 0 { "S = E ;\n" } else { "S = S ET E ;\n" };
+    }
+    source
+}
+
+/// `VOLU` of `S`, to be refused or to give the volume of `S`.
+fn volu(name: &str, source: &str, elem: &str, sound: bool) {
+    let source =
+        format!("{source} OPTI ELEM {elem} ; W = VOLU S ; MW = MESU W ; MS = MESU S 'VOLU' ;\nFIN ;\n");
+    let out = gibiane(&[&program(name, source.as_bytes()), "--json-summary"]);
+    let stdout = text(&out.stdout);
+    if sound {
+        assert!(out.status.success(), "{name}: {stdout}");
+        assert!((scalar(&stdout, "MW") / scalar(&stdout, "MS") - 1.0).abs() < 1e-12, "{name}: {stdout}");
+    } else {
+        assert_eq!(out.status.code(), Some(1), "{name}: {stdout}");
+        assert!(stdout.contains("MAILLAGE"), "{name}: {stdout}");
+    }
+}
+
+#[test]
+fn volu_judges_warped_quadrangles_far_from_the_origin() {
+    let quads = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7];
+    let quads: Vec<Vec<usize>> = quads.chunks(4).map(<[usize]>::to_vec).collect();
+    let cube = |top: f64, shift: [f64; 3]| -> Vec<[f64; 3]> {
+        (0..8)
+            .map(|i| {
+                let z = if i == 6 { top } else { f64::from(i / 4) };
+                [f64::from((i + 1) / 2 % 2) + shift[0], f64::from(i / 2 % 2) + shift[1], z + shift[2]]
+            })
+            .collect()
+    };
+    for (k, shift) in [[0.0; 3], [1e6, 0.0, 0.0], [1e14, 0.0, 0.0], [1e14; 3]].into_iter().enumerate() {
+        let source = envelope_program(&cube(1.5, shift), "QUA4", &quads);
+        for elem in ["TET4", "TE10"] {
+            volu(&format!("warped_{k}_{elem}.dgibi"), &source, elem, false);
+        }
+    }
+    let source = envelope_program(&cube(1.0, [1e6, 0.0, 0.0]), "QUA4", &quads);
+    volu("planar_far.dgibi", &source, "TET4", true);
+}
+
+/// A U of two walls 2 high around a slot 0.125 wide, in TRI6; the middles of one
+/// diagonal on each wall of the slot are moved `bulge` towards the other one.
+fn u_block(bulge: f64, shift: f64) -> String {
+    let cells = [[0, 0], [1, 0], [2, 0], [0, 1], [2, 1]];
+    let mut points: Vec<[f64; 3]> = Vec::new();
+    let mut point = |p: [f64; 3]| {
+        points.iter().position(|&q| q == p).unwrap_or_else(|| {
+            points.push(p);
+            points.len() - 1
+        })
+    };
+    let mut elements = Vec::new();
+    for [i, j] in cells {
+        let x = [0.0, 1.0, 1.125, 2.125];
+        let (low, high) = ([x[i], j as f64, 0.0], [x[i + 1], (j + 1) as f64, 2.0]);
+        for axis in 0..3 {
+            for side in 0..2 {
+                let mut next = [i as i32, j as i32, 0];
+                next[axis] += 2 * side - 1;
+                if next[2] == 0 && cells.contains(&[next[0] as usize, next[1] as usize]) {
+                    continue;
+                }
+                let (u, v) = ((axis + 1) % 3, (axis + 2) % 3);
+                let corner = |du: bool, dv: bool| {
+                    let mut p = low;
+                    p[axis] = if side == 1 { high[axis] } else { low[axis] };
+                    p[u] = if du { high[u] } else { low[u] };
+                    p[v] = if dv { high[v] } else { low[v] };
+                    p
+                };
+                let [a, b, c, d] =
+                    [corner(false, false), corner(true, false), corner(true, true), corner(false, true)];
+                for t in [[a, b, c], [a, c, d]] {
+                    let mut nodes = Vec::new();
+                    for k in 0..3 {
+                        let (p, q) = (t[k], t[(k + 1) % 3]);
+                        let mut middle = [0, 1, 2].map(|d| 0.5 * (p[d] + q[d]));
+                        // A diagonal of a wall of the slot, above the bottom of the U.
+                        if p[0] == q[0] && p[1] != q[1] && p[2] != q[2] && middle[1] == 1.5 {
+                            if middle[0] == 1.0 {
+                                middle[0] += bulge;
+                            } else if middle[0] == 1.125 {
+                                middle[0] -= bulge;
+                            }
+                        }
+                        nodes.extend([point(p), point(middle)]);
+                    }
+                    elements.push(nodes);
+                }
+            }
+        }
+    }
+    let points: Vec<[f64; 3]> = points.iter().map(|p| [p[0] + shift, p[1], p[2]]).collect();
+    envelope_program(&points, "TRI6", &elements)
+}
+
+#[test]
+fn volu_refuses_curved_walls_that_cross() {
+    for (k, shift) in [0.0, 1e6, 1e14].into_iter().enumerate() {
+        volu(&format!("u_crossing_{k}.dgibi"), &u_block(0.075, shift), "TE10", false);
+        volu(&format!("u_apart_{k}.dgibi"), &u_block(0.05, shift), "TE10", true);
     }
 }
