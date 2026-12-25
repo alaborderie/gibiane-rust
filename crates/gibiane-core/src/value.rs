@@ -155,6 +155,9 @@ pub enum Value {
     Cloud(Rc<Vec<(String, Value)>>),
     /// `CONFIGUR`: the `OPTI` settings at the time of `OPTI CONF`.
     Configur(Rc<Options>),
+    /// `CONFIGURATION` of `FORME`: the nodes and where they were. Cast3M calls it
+    /// `CONFIGUR` too; the settings above are an extension of this engine.
+    Positions(Rc<Vec<(NodeId, [f64; 3])>>),
 }
 
 impl Value {
@@ -191,7 +194,7 @@ impl Value {
             Self::Deformed(_) => "DEFORME",
             Self::Vectors(_) => "VECTEUR",
             Self::Cloud(_) => "NUAGE",
-            Self::Configur(_) => "CONFIGUR",
+            Self::Configur(_) | Self::Positions(_) => "CONFIGUR",
         }
     }
 
@@ -247,7 +250,76 @@ impl Value {
                 }
                 Self::Vectors(Rc::new(arrows))
             }
+            // The survivor of a merge keeps its own place.
+            Self::Positions(places) => Self::Positions(Rc::new(
+                places.iter().filter(|p| nodes.canonical(p.0) == p.0).copied().collect(),
+            )),
             other => other.clone(),
         })
+    }
+
+    /// Calls `see` with every node the value holds, those of its tables included.
+    /// `tables` tells the tables already gone through, which may hold themselves.
+    pub fn visit_nodes(&self, tables: &mut Vec<Rc<RefCell<Table>>>, see: &mut impl FnMut(NodeId)) {
+        fn mesh(m: &Mesh, see: &mut impl FnMut(NodeId)) {
+            m.zones.iter().flat_map(|z| &z.conn).for_each(|&n| see(n));
+        }
+        fn field(f: &NodeField, see: &mut impl FnMut(NodeId)) {
+            f.comps.iter().flat_map(|c| c.1.keys()).for_each(|&n| see(n));
+        }
+        // No wildcard: a new type must say which nodes it holds.
+        match self {
+            Self::Null
+            | Self::Int(_)
+            | Self::Real(_)
+            | Self::Word(_)
+            | Self::Bool(_)
+            | Self::Reals(_)
+            | Self::Ints(_)
+            | Self::Words(_)
+            | Self::Evolution(_)
+            | Self::Procedure(_)
+            | Self::Configur(_) => {}
+            // It remembers where nodes were and does not keep them in use.
+            Self::Positions(_) => {}
+            Self::Point(p) => see(*p),
+            Self::Mesh(m) => mesh(m, see),
+            Self::NodeField(f) => field(f, see),
+            Self::NodeFields(list) => list.iter().for_each(|f| field(f, see)),
+            Self::ElemField(f) => f.zones.iter().flat_map(|z| &z.support.conn).for_each(|&n| see(n)),
+            Self::Model(m) => m.zones.iter().flat_map(|z| &z.support.conn).for_each(|&n| see(n)),
+            Self::Stiffness(k) => {
+                k.elements().flat_map(|e| &e.support.conn).for_each(|&n| see(n));
+                for c in k.constraints() {
+                    see(c.multiplier);
+                    c.terms.iter().for_each(|t| see(t.0));
+                }
+            }
+            Self::Table(t) => {
+                if !tables.iter().any(|known| Rc::ptr_eq(known, t)) {
+                    tables.push(t.clone());
+                    for (key, value) in t.borrow().iter() {
+                        if let Key::Point(p) = key {
+                            see(*p);
+                        }
+                        value.visit_nodes(tables, see);
+                    }
+                }
+            }
+            Self::Loading(loads) => {
+                for load in loads.iter() {
+                    field(&load.field, see);
+                    load.follows.iter().for_each(|m| mesh(m, see));
+                }
+            }
+            Self::Deformed(shapes) => {
+                for shape in shapes.iter() {
+                    mesh(&shape.mesh, see);
+                    shape.field.iter().for_each(|f| field(f, see));
+                }
+            }
+            Self::Vectors(arrows) => arrows.iter().for_each(|a| field(&a.field, see)),
+            Self::Cloud(columns) => columns.iter().for_each(|c| c.1.visit_nodes(tables, see)),
+        }
     }
 }

@@ -31,6 +31,22 @@ fn successful_run_with_summary() {
 }
 
 #[test]
+fn laws_are_interpolated_without_rounding_errors() {
+    let source = b"OPTI ECHO 0 ;
+EV = EVOL MANU (PROG 0. 8.) (PROG -8444249301319684. 14073748835532804.) ; A = VARI 3. EV ;
+E2 = EVOL MANU (PROG 0. 2.) (PROG 5.E-324 2.5E-323) ; B = VARI 1. E2 ;
+E3 = EVOL MANU (PROG -1.E308 1.E308) (PROG -1.E308 1.E308) ;
+C = VARI 1.E-100 E3 ; D = VARI 1.E100 E3 ;
+FIN ;\n";
+    let out = gibiane(&[&program("laws.dgibi", source), "--json-summary"]);
+    assert!(out.status.success());
+    let json = text(&out.stdout);
+    for value in ["\"A\":-1e0", "\"B\":1.5e-323", "\"C\":1e-100", "\"D\":1e100"] {
+        assert!(json.contains(value), "{value} in {json}");
+    }
+}
+
+#[test]
 fn failure_is_printed_and_changes_the_exit_code() {
     let file = program("bad.dgibi", b"OPTI ECHO 0 ;\nMESS 'debut' ;\nX = 1 + ZZ ;\nMESS 'jamais' ;\nFIN ;\n");
     let out = gibiane(&[&file, "--json-summary"]);

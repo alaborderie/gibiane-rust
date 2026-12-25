@@ -903,7 +903,7 @@ fn prog_sine_and_geometric_progressions() {
     fails("S = PROG 'SINU' 1. ;", ErrorKind::Operand);
     fails("S = PROG 'SINU' 1. 3. (PROG 1. 2.) ;", ErrorKind::Operand);
     fails("G = PROG -1. 'LOGA' 1. 'NPAS' 2 ;", ErrorKind::Value);
-    fails("G = PROG 1. 'LINE' 2. ;", ErrorKind::Unsupported);
+    fails("G = PROG 1. 'LINE' 2. ;", ErrorKind::Operand);
 }
 
 #[test]

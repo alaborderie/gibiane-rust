@@ -100,17 +100,17 @@ class Reconciliation(unittest.TestCase):
         self.assertEqual(
             denominators["dispatch_status"],
             {
-                "exact_match": 150,
+                "exact_match": 157,
                 "exact_name_semantic_conflict": 2,
                 "intended_four_letter_alias": 1,
-                "refused_prefix_collision": 39,
+                "refused_prefix_collision": 41,
                 "four_letter_prefix_collision": 0,
-                "not_in_rust": 907,
+                "not_in_rust": 898,
             },
         )
         self.assertEqual(sum(denominators["dispatch_status"].values()), 1099)
-        self.assertEqual(denominators["intended_name_dispatch"], 151)
-        self.assertEqual(denominators["raw_lookup_hits"], 153)
+        self.assertEqual(denominators["intended_name_dispatch"], 158)
+        self.assertEqual(denominators["raw_lookup_hits"], 160)
         self.assertEqual(
             denominators["v1_items_with_notice"],
             sum(bool(row["notices"]) for row in document["v1_reconciliation"]),
@@ -148,7 +148,21 @@ class Reconciliation(unittest.TestCase):
         self.assertIn("THET", registered)
         for name in ("FACE", "RACC", "LIAI"):
             self.assertIn(name, registered)
-        self.assertIn("VARI", unavailable)
+        self.assertIn("ACCR", unavailable)
+        for name in ("VARI", "VIDE", "MESU", "DEPL", "FORM", "TASS", "BRUI"):
+            self.assertIn(name, registered)
+            self.assertNotIn(name, unavailable)
+            self.assertEqual(
+                build.dispatch(name, registered, unavailable, refused),
+                ("exact_match", "exact", name),
+            )
+        # Two notices that the four letters of `VARI` would have caught.
+        for name in ("VARIHC", "VARIHCSU"):
+            self.assertIn(name, refused)
+            self.assertEqual(
+                build.dispatch(name, registered, unavailable, refused)[0],
+                "refused_prefix_collision",
+            )
         self.assertNotIn("NON DISPONIBLE", registered)
         def lookup(name):
             return build.dispatch(name, registered, unavailable, refused)
@@ -156,7 +170,7 @@ class Reconciliation(unittest.TestCase):
         self.assertEqual(lookup("POD"), ("exact_match", "exact", "POD"))
         self.assertEqual(lookup("PRECISION"), ("not_in_rust", "none", None))
         self.assertEqual(lookup("THET"), ("exact_match", "exact", "THET"))
-        self.assertEqual(lookup("VARI"), ("not_in_rust", "unavailable", "VARI"))
+        self.assertEqual(lookup("ACCR"), ("not_in_rust", "unavailable", "ACCR"))
         self.assertEqual(lookup("DECONV"), ("exact_match", "exact", "DECONV"))
         self.assertEqual(lookup("SPO"), ("exact_match", "exact", "SPO"))
         self.assertEqual(lookup("DECONV3D"), ("not_in_rust", "none", None))

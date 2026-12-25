@@ -44,6 +44,11 @@ pub fn options(it: &mut Interp, args: &mut Args) -> Out {
                     };
                     restore_options(it, &saved);
                 }
+                Some(Value::Positions(_)) => {
+                    return Err(Error::operand(
+                        "OPTI CONF attend les options de OPTI CONF, pas la configuration de FORME",
+                    ));
+                }
                 _ => results.push(Value::Configur(Rc::new(it.options.clone()))),
             }
             continue;
@@ -501,13 +506,13 @@ fn columns(values: impl Iterator<Item = String>) -> Vec<String> {
     all.chunks(6).map(|row| format!("  {}", row.join(" "))).collect()
 }
 
-fn key_text(key: &Key) -> String {
+fn key_text(it: &Interp, key: &Key) -> String {
     match key {
         Key::Int(v) => v.to_string(),
         Key::Real(v) => scientific(*v, 5),
         Key::Word(w) => w.clone(),
         Key::Bool(b) => logical(*b).into(),
-        Key::Point(p) => format!("POINT {}", p + 1),
+        Key::Point(p) => format!("POINT {}", it.nodes.number(*p)),
     }
 }
 
@@ -543,6 +548,7 @@ pub fn list(it: &mut Interp, args: &mut Args) -> Out {
                 .flatten(),
             );
         }
+        Value::Positions(places) => head.push_str(&format!(" : coordonnees de {} noeud(s)", places.len())),
         Value::Int(v) => head.push_str(&format!(" valant : {v}")),
         Value::Real(v) => head.push_str(&format!(" valant : {}", default_real(v.value()))),
         Value::Word(v) => head.push_str(&format!(" valant : {v}")),
@@ -552,7 +558,7 @@ pub fn list(it: &mut Interp, args: &mut Args) -> Out {
             let xyz: Vec<String> = xyz[..it.options.dim.max(1)].iter().map(|c| default_real(*c)).collect();
             head.push_str(&format!(
                 " numero {} : {} densite {}",
-                p + 1,
+                it.nodes.number(*p),
                 xyz.join(" "),
                 default_real(it.nodes.density(*p))
             ));
@@ -575,7 +581,7 @@ pub fn list(it: &mut Interp, args: &mut Args) -> Out {
                 lines.push(format!("  {} {} : {} element(s)", z.kind.name(), z.color, z.len()));
                 if !summary {
                     lines.extend(z.elements().map(|e| {
-                        let ids: Vec<String> = e.iter().map(|n| (n + 1).to_string()).collect();
+                        let ids: Vec<String> = e.iter().map(|&n| it.nodes.number(n).to_string()).collect();
                         format!("   {}", ids.join(" "))
                     }));
                 }
@@ -586,7 +592,10 @@ pub fn list(it: &mut Interp, args: &mut Args) -> Out {
             for (name, values) in &f.comps {
                 lines.push(format!("  composante {name}"));
                 if !summary {
-                    lines.extend(values.iter().map(|(n, v)| format!("   {:>8} {}", n + 1, default_real(*v))));
+                    let line = |(n, v): (&usize, &f64)| {
+                        format!("   {:>8} {}", it.nodes.number(*n), default_real(*v))
+                    };
+                    lines.extend(values.iter().map(line));
                 }
             }
         }
@@ -639,7 +648,7 @@ pub fn list(it: &mut Interp, args: &mut Args) -> Out {
         }
         Value::Table(t) => {
             for (key, value) in t.borrow().iter() {
-                lines.push(format!("  {} : {}", key_text(key), Item::computed(value.clone()).describe()));
+                lines.push(format!("  {} : {}", key_text(it, key), Item::computed(value.clone()).describe()));
             }
         }
         Value::Evolution(e) => {

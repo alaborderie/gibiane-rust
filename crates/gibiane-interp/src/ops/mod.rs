@@ -1,8 +1,10 @@
 //! Operator registry. A new operator is one function and one row.
 
 mod arithmetic;
+mod empty;
 mod fem;
 mod field;
+mod geometry;
 mod harmonic;
 mod io;
 mod list;
@@ -12,6 +14,7 @@ mod objects;
 mod plot;
 mod precont;
 mod procedures;
+mod random;
 mod seismic;
 mod spectral;
 mod text;
@@ -218,11 +221,20 @@ const OPERATORS: &[Operator] = &[
     op("EXCO", field::component),
     op("NOMC", field::rename),
     op("REDU", field::restrict),
+    // Wave 13-A: laws applied to fields, empty objects, random values and the
+    // coordinates that every object shares.
+    op("VARI", field::vary),
+    op("VIDE", empty::empty),
+    op("BRUI", random::noise),
+    op("MESU", geometry::measure),
+    op("DEPL", geometry::displace),
+    op("FORM", geometry::configuration),
+    op("TASS", geometry::compact),
 ];
 
 /// Real Cast3M operators this engine lacks. Naming them gives a clear refusal
 /// instead of a confusing operand error.
-const MISSING: &[&str] = &["ACCR", "CAPI", "COMP", "ELFE", "FILT", "INCL", "SYMT", "VARI"];
+const MISSING: &[&str] = &["ACCR", "CAPI", "COMP", "ELFE", "FILT", "INCL", "SYMT"];
 
 /// Cast3M 2026 names whose first four letters are those of an unrelated operator
 /// above. `CONTINU` is not `CONT`: without this list it would run as such.
@@ -232,7 +244,7 @@ const COLLISIONS: &[&str] = &[
     "DEDUADAP", "DEFO_IMP", "DIFFANIS", "KRESP", "LIREFLOT", "NORMALIM", "ORDOVIBC", "POINTCYL", "POINTSPH",
     "PROJGRIL", "RESO_ASY", "ROTA_IMP", "TABLO2D", "TABLO3D", "TRAC3D", "TRAC3D_2", "TRACHIS", "TRACHIT",
     "TRACMECA", "TRACPART", "TRACTUFI", "TRANGEOL", "TRANSFER", "TRANSGEN", "TRANSIT0", "TRANSIT1",
-    "TRANSIT2", "TRANSIT3", "TRANSLIN", "TRANSNON",
+    "TRANSIT2", "TRANSIT3", "TRANSLIN", "TRANSNON", "VARIHC", "VARIHCSU",
 ];
 
 pub const UNAVAILABLE: Operator =
@@ -298,6 +310,13 @@ mod tests {
             ("DIAG", "DIAG"),
             ("DIAGONAL", "DIAG"),
             ("DIAGNEG", "DIAGNEG"),
+            ("VARI", "VARI"),
+            ("VIDE", "VIDE"),
+            ("BRUIT", "BRUI"),
+            ("MESURE", "MESU"),
+            ("DEPLACER", "DEPL"),
+            ("FORME", "FORM"),
+            ("TASSER", "TASS"),
         ] {
             assert_eq!(find(word).map(|o| o.name), Some(name), "{word}");
         }

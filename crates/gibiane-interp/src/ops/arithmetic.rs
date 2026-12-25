@@ -466,7 +466,19 @@ pub fn and(_: &mut Interp, args: &mut Args) -> Out {
     let (a, b) = pair(args)?;
     let joined = match (&a.value, &b.value) {
         (Value::Bool(x), Value::Bool(y)) => Value::Bool(*x && *y),
+        // An empty object says nothing of the nature or of the subtype of the union.
+        (Value::NodeField(x), Value::NodeField(y))
+            if x.comps.is_empty() && x.nature == Nature::Undetermined =>
+        {
+            Value::NodeField(y.clone())
+        }
+        (Value::NodeField(x), Value::NodeField(y))
+            if y.comps.is_empty() && y.nature == Nature::Undetermined =>
+        {
+            Value::NodeField(x.clone())
+        }
         (Value::NodeField(x), Value::NodeField(y)) => Value::NodeField(Rc::new(x.union(y)?)),
+        (Value::ElemField(x), Value::ElemField(y)) if x.zones.is_empty() => Value::ElemField(y.clone()),
         (Value::ElemField(x), Value::ElemField(y)) => Value::ElemField(Rc::new(x.union(y)?)),
         (Value::Reals(x), Value::Reals(y)) => Value::Reals(Rc::new([x.as_slice(), y].concat())),
         (Value::Ints(x), Value::Ints(y)) => Value::Ints(Rc::new([x.as_slice(), y].concat())),
@@ -502,7 +514,12 @@ pub fn and(_: &mut Interp, args: &mut Args) -> Out {
 }
 
 fn unite(a: &Stiffness, b: &Stiffness) -> Stiffness {
-    Stiffness { blocks: a.blocks.iter().chain(&b.blocks).cloned().collect(), kind: a.kind.join(b.kind) }
+    let kind = match (a.blocks.is_empty(), b.blocks.is_empty()) {
+        (true, false) => b.kind,
+        (false, true) => a.kind,
+        _ => a.kind.join(b.kind),
+    };
+    Stiffness { blocks: a.blocks.iter().chain(&b.blocks).cloned().collect(), kind }
 }
 
 pub fn or(_: &mut Interp, args: &mut Args) -> Out {

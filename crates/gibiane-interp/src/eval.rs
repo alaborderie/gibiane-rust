@@ -3,7 +3,7 @@
 use crate::args::{Args, Item, Origin, number};
 use crate::ops;
 use gibiane_core::ast::{Expr, Param, Procedure, Stmt, StmtKind, Target};
-use gibiane_core::{Error, ErrorKind, Key, NodeStore, Options, Result, Table, Value};
+use gibiane_core::{Error, ErrorKind, Key, NodeId, NodeStore, Options, Result, Table, Value};
 use gibiane_parser::Parser;
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -90,6 +90,8 @@ pub struct Interp<'a> {
     max_steps: u64,
     pub warnings: Vec<String>,
     pub finished: bool,
+    /// Terms already drawn from the random generator of `BRUI`.
+    pub drawn: u64,
     /// Origin of the times given by `TEMPS`.
     pub started: std::time::Instant,
     /// Processor time already used then, in milliseconds.
@@ -121,6 +123,7 @@ impl<'a> Interp<'a> {
             max_steps,
             warnings: Vec::new(),
             finished: false,
+            drawn: 0,
             started: std::time::Instant::now(),
             processor_start: ops::processor_millis(),
             calls: 0,
@@ -406,6 +409,18 @@ impl<'a> Interp<'a> {
     /// Every variable visible from here, the innermost definition first.
     pub fn visible_names(&self) -> std::collections::BTreeSet<String> {
         self.scopes.iter().flat_map(|s| s.vars.keys().cloned()).collect()
+    }
+
+    /// Every node that a variable, or an operand or a result of a procedure under
+    /// way, holds.
+    pub(crate) fn visit_nodes(&self, see: &mut impl FnMut(NodeId)) {
+        let mut tables = Vec::new();
+        for scope in &self.scopes {
+            let operands = scope.args.items.iter().map(|i| &i.value);
+            for value in scope.vars.values().chain(operands).chain(&scope.responses) {
+                value.visit_nodes(&mut tables, see);
+            }
+        }
     }
 
     pub(crate) fn set(&mut self, name: &str, value: Value) {

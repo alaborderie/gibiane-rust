@@ -134,8 +134,9 @@ blank file name. Older `.sauv` files are read as before; an older engine
 refuses a file that holds a `CONFIGUR`.
 
 This is **not** a geometric configuration. As far as we know, Cast3M's
-`CONFIGURATION` object holds node coordinates and is driven by `FORM`. Nothing
-here snapshots coordinates, and `FORM` is not implemented.
+`CONFIGURATION` object holds node coordinates and is driven by `FORM`. Since Wave
+13-A `FORME` has its own object for them. `TYPE` gives both the same name, but
+neither operator takes the object of the other, and `SAUV` keeps them apart.
 
 ## Proof
 

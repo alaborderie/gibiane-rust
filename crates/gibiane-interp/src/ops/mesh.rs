@@ -263,7 +263,7 @@ fn translation_alone(it: &mut Interp, args: &mut Args) -> Out {
 }
 
 /// The centre (2D) or the axis (3D) that follows a rotation angle.
-fn rotation_axis(it: &Interp, args: &mut Args) -> Result<([f64; 3], [f64; 3])> {
+pub(super) fn rotation_axis(it: &Interp, args: &mut Args) -> Result<([f64; 3], [f64; 3])> {
     let count = if it.options.dim == 3 { 2 } else { 1 };
     let mut points = Vec::new();
     for _ in 0..count {
@@ -433,7 +433,10 @@ pub fn orient(it: &mut Interp, args: &mut Args) -> Out {
 }
 
 /// `SYME geometry 'POINT' p | 'DROI' p1 p2 | 'PLAN' p1 p2 p3`
-pub fn symmetry(it: &mut Interp, args: &mut Args) -> Out {
+pub(super) fn reflection(
+    it: &Interp,
+    args: &mut Args,
+) -> Result<(impl Fn([f64; 3]) -> [f64; 3] + use<>, bool)> {
     let at = args
         .items
         .iter()
@@ -475,6 +478,11 @@ pub fn symmetry(it: &mut Interp, args: &mut Args) -> Out {
         };
         add(origin, image)
     };
+    Ok((map, mirrors))
+}
+
+pub fn symmetry(it: &mut Interp, args: &mut Args) -> Out {
+    let (map, mirrors) = reflection(it, args)?;
     let mut out = move_all(it, args, map)?;
     for value in &mut out {
         if let Value::Mesh(m) = value
@@ -672,7 +680,7 @@ pub fn color(it: &mut Interp, args: &mut Args) -> Out {
     }])
 }
 
-fn is_color(name: &str) -> bool {
+pub(super) fn is_color(name: &str) -> bool {
     const COLORS: [&str; 16] = [
         "DEFA", "BLEU", "ROUG", "ROSE", "VERT", "TURQ", "JAUN", "BLAN", "NOIR", "VIOL", "ORAN", "AZUR",
         "OCEA", "CYAN", "OLIV", "GRIS",
@@ -729,13 +737,13 @@ pub fn coordinates(it: &mut Interp, args: &mut Args) -> Out {
 
 pub fn node_number(it: &mut Interp, args: &mut Args) -> Out {
     if let Some(p) = args.point() {
-        return Ok(vec![Value::Int(p as i64 + 1)]);
+        return Ok(vec![Value::Int(it.nodes.number(p) as i64)]);
     }
     let n = args.need_int()?;
-    usize::try_from(n - 1)
+    usize::try_from(n)
         .ok()
-        .filter(|&i| i < it.nodes.len())
-        .map(|i| vec![Value::Point(it.nodes.canonical(i))])
+        .and_then(|n| it.nodes.numbered(n))
+        .map(|p| vec![Value::Point(p)])
         .ok_or_else(|| Error::value(format!("noeud {n} inconnu")))
 }
 
@@ -1103,29 +1111,41 @@ pub fn project_geometry(it: &mut Interp, args: &mut Args) -> Out {
     }])
 }
 
+/// Reads the displacement of a node in the current axes from `UX UY UZ` or `UR UZ`.
+/// Every component of the field must be known at the node.
+pub(super) fn displacement<'f>(
+    it: &Interp,
+    who: &'f str,
+    field: &'f NodeField,
+) -> Result<impl Fn(NodeId) -> Result<[f64; 3]> + use<'f>> {
+    let names: &[(&str, usize)] =
+        if field.comp("UR").is_some() { &[("UR", 0), ("UZ", 1)] } else { &[("UX", 0), ("UY", 1), ("UZ", 2)] };
+    let used: Vec<_> = names.iter().filter_map(|&(n, axis)| Some((n, axis, field.comp(n)?))).collect();
+    if used.is_empty() {
+        return Err(Error::value(format!(
+            "{who} : le CHPOINT ne contient aucun deplacement (UX UY UZ ou UR UZ)"
+        )));
+    }
+    if used.iter().any(|(_, axis, _)| *axis >= it.options.dim) {
+        return Err(Error::value(format!("{who} : composante de deplacement hors de la dimension courante")));
+    }
+    Ok(move |n| {
+        let mut out = [0.0; 3];
+        for (name, axis, values) in &used {
+            out[*axis] = *values
+                .get(&n)
+                .ok_or_else(|| Error::value(format!("{who} : pas de valeur de {name} au noeud {}", n + 1)))?;
+        }
+        Ok(out)
+    })
+}
+
 /// `DEDU mesh displacement [factor]`: the mesh moved by a nodal field.
 pub fn deduce(it: &mut Interp, args: &mut Args) -> Out {
     let mesh = args.need_geometry()?;
     let field = args.need_node_field()?;
     let factor = args.real().unwrap_or(1.0);
-    let names: &[(&str, usize)] =
-        if field.comp("UR").is_some() { &[("UR", 0), ("UZ", 1)] } else { &[("UX", 0), ("UY", 1), ("UZ", 2)] };
-    let used: Vec<_> = names.iter().filter(|(n, _)| field.comp(n).is_some()).collect();
-    if used.is_empty() {
-        return Err(Error::value("DEDU : le CHPOINT ne contient aucun deplacement (UX UY UZ ou UR UZ)"));
-    }
-    if used.iter().any(|(_, axis)| *axis >= it.options.dim) {
-        return Err(Error::value("DEDU : composante de deplacement hors de la dimension courante"));
-    }
-    let moved = gm::mapped(&mut it.nodes, &mesh, |n, mut p| {
-        for &&(name, axis) in &used {
-            let value = field
-                .comp(name)
-                .and_then(|v| v.get(&n))
-                .ok_or_else(|| Error::value(format!("DEDU : pas de valeur de {name} au noeud {}", n + 1)))?;
-            p[axis] += factor * value;
-        }
-        Ok(p)
-    })?;
+    let by = displacement(it, "DEDU", &field)?;
+    let moved = gm::mapped(&mut it.nodes, &mesh, |n, p| Ok(add(p, scale(by(n)?, factor))))?;
     mesh_value(moved)
 }

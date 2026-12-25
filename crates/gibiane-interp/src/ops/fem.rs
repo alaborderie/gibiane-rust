@@ -302,6 +302,12 @@ fn pressure_model(it: &Interp, mesh: &Mesh, physics: Physics, elements: &[String
     Ok(vec![Value::Model(Rc::new(out))])
 }
 
+/// Longer names that scripts give to parameters of `MATE`, whose notice has the names
+/// of four letters. No other spelling stands for a parameter: cutting any word at four
+/// letters would take `YOUNBOGUS` for a modulus.
+const FULL_NAMES: &[(&str, &str)] =
+    &[("YOUNG", "YOUN"), ("ALPHA", "ALPH"), ("VISCO", "VISC"), ("DIRECTION", "DIRE")];
+
 /// `MATE` and `CARA`: `name value` pairs over a model.
 pub fn material(it: &mut Interp, args: &mut Args) -> Out {
     let model = args.need_model()?;
@@ -312,6 +318,10 @@ pub fn material(it: &mut Interp, args: &mut Args) -> Out {
         let name = name.as_word().map(|w| w.trim_end().to_uppercase()).ok_or_else(|| {
             Error::operand(format!("on attend un nom de parametre, pas {}", name.describe()))
         })?;
+        let name = match FULL_NAMES.iter().find(|n| n.0 == name) {
+            Some((_, parameter)) => (*parameter).to_owned(),
+            None => name,
+        };
         let value = args.pop().ok_or_else(|| Error::operand(format!("parametre {name} sans valeur")))?;
         if name == "VECT" {
             let Value::Point(p) = value.value else {
@@ -322,7 +332,7 @@ pub fn material(it: &mut Interp, args: &mut Args) -> Out {
             uniform.extend(["VX", "VY", "VZ"].iter().zip(v).map(|(n, v)| ((*n).to_owned(), v.into())));
             continue;
         }
-        if short(&name) == "DIRE" {
+        if name == "DIRE" {
             uniform.extend(directions(it, args, &value)?.into_iter().map(|(n, v)| (n, v.into())));
             gf::check_parameter(&model, "V1X")?;
             continue;

@@ -45,6 +45,38 @@ fn saved_models_keep_their_creep_law() {
     }
 }
 
+/// One file with a configuration (`GF`), a list of fields (`LC`), an empty one and
+/// both creep laws: each comes back as it was.
+#[test]
+fn one_file_keeps_configurations_field_lists_and_creep_laws() {
+    let file = std::env::temp_dir().join(format!("gibiane-visco-{}-waves.sauv", std::process::id()));
+    let path = file.display();
+    let keep = |x: &str| format!("M{x} = MO ; C{x} = MA ; L{x} = CL ; B{x} = B ; V{x} = V ;");
+    let run = |x: &str| format!("MO = M{x} ; MA = C{x} ; CL = L{x} ; B = B{x} ; {}", creep(4.0, 4));
+    let save = format!(
+        "{} {} {} {} F = FORME ; FS = SUIT (COOR 1 VX) (COOR 2 VX) ; E = VIDE 'LISTCHPO' ;
+         OPTI SAUV '{path}' ; SAUV F FS E MX CX LX BX VX MK CK LK BK ;",
+        bar("MAXWELL", MAXWELL),
+        keep("X"),
+        bar("KELVIN", KELVIN),
+        keep("K"),
+    );
+    let maxwell = ok(&format!("{save} {}", run("X"))).real("U");
+    let kelvin = ok(&format!("{save} {}", run("K"))).real("U");
+    assert!((maxwell - kelvin).abs() > 1e-5, "the two laws must differ: {maxwell} {kelvin}");
+    let load = format!("OPTI DIME 3 ; OPTI REST '{path}' ; REST ;");
+    let got = ok(&format!(
+        "{load} N = DIME FS ; S = EXTR (EXTR FS 1) 'SCAL' BX ; Z = VIDE E ; T = TYPE F ;
+         DEPL BX 'PLUS' (2. 0. 0.) ; FORME F ; P = COOR 1 BX ; {}",
+        run("X")
+    ));
+    assert_eq!((got.int("N"), got.logical("Z"), got.word("T")), (2, true, "CONFIGUR"));
+    assert_eq!((got.real("S"), got.real("P")), (1.0, 1.0));
+    close(got.real("U"), maxwell, 1e-12);
+    close(ok(&format!("{load} {}", run("K"))).real("U"), kelvin, 1e-12);
+    std::fs::remove_file(file).unwrap();
+}
+
 /// A step stress is not a linear strain history: the Maxwell recurrence then
 /// converges on the standard linear solid at second order.
 #[test]

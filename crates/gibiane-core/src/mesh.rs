@@ -472,6 +472,17 @@ pub struct NodeStore {
     density: Vec<f64>,
     alias: Vec<NodeId>,
     merged: bool,
+    numbering: Option<Numbering>,
+}
+
+/// Numbers `TASS` gave to the nodes, apart from their ids so that no object has
+/// to change.
+#[derive(Clone, Debug, Default)]
+struct Numbering {
+    /// Number of each node known then, 0 for one that had merged into another.
+    number: Vec<usize>,
+    /// Node of each number, from 1.
+    node: Vec<NodeId>,
 }
 
 impl NodeStore {
@@ -529,6 +540,59 @@ impl NodeStore {
 
     pub fn xyz(&self, id: NodeId) -> [f64; 3] {
         self.coords[self.canonical(id)]
+    }
+
+    /// Moves a node, and with it every object that holds it.
+    pub fn set_xyz(&mut self, id: NodeId, xyz: [f64; 3]) -> Result<()> {
+        if !xyz.iter().all(|x| x.is_finite()) {
+            return Err(Error::new(ErrorKind::Mesh, "coordonnees infinies ou indefinies"));
+        }
+        let id = self.canonical(id);
+        self.coords[id] = xyz;
+        Ok(())
+    }
+
+    /// The number the user knows a node by, from 1: its rank of creation, until
+    /// [`Self::renumber`]. Nodes created since then follow.
+    pub fn number(&self, id: NodeId) -> usize {
+        let Some(Numbering { number, node }) = &self.numbering else { return id + 1 };
+        let id = self.canonical(id);
+        number.get(id).copied().unwrap_or_else(|| node.len() + id - number.len() + 1)
+    }
+
+    /// The node of that number.
+    pub fn numbered(&self, n: usize) -> Option<NodeId> {
+        let rank = n.checked_sub(1)?;
+        let id = match &self.numbering {
+            None => rank,
+            Some(Numbering { number, node }) => match node.get(rank) {
+                Some(&id) => id,
+                None => number.len() + rank - node.len(),
+            },
+        };
+        (id < self.len()).then(|| self.canonical(id))
+    }
+
+    /// Every node that did not merge into another, in the order of the numbers.
+    pub fn in_order(&self) -> Vec<NodeId> {
+        let numbered = self.numbering.as_ref().map_or(0, |n| n.number.len());
+        let known = self.numbering.iter().flat_map(|n| n.node.iter().copied());
+        known.chain(numbered..self.len()).filter(|&id| self.alias[id] == id).collect()
+    }
+
+    /// Numbers from 1 the nodes of `first` as they come, then the others in their
+    /// former order. Coordinates and connectivities do not change.
+    pub fn renumber(&mut self, first: &[NodeId]) {
+        let former = self.in_order();
+        let mut number = vec![0; self.len()];
+        let mut node = Vec::with_capacity(former.len());
+        for id in first.iter().map(|&id| self.canonical(id)).chain(former) {
+            if number[id] == 0 {
+                node.push(id);
+                number[id] = node.len();
+            }
+        }
+        self.numbering = Some(Numbering { number, node });
     }
 
     pub fn density(&self, id: NodeId) -> f64 {

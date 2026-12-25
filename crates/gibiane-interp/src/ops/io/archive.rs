@@ -481,6 +481,14 @@ impl Writer {
                 self.token("CG");
                 self.options(o);
             }
+            Value::Positions(places) => {
+                self.token("GF");
+                self.token(places.len());
+                for &(n, xyz) in places.iter() {
+                    self.node(n);
+                    xyz.into_iter().for_each(|x| self.real(x));
+                }
+            }
             Value::Procedure(p) => {
                 return Err(Error::unsupported(format!("SAUV d'une procedure ({})", p.name)));
             }
@@ -884,6 +892,10 @@ impl<'a> Reader<'a> {
                 Ok(Arrows { field, factor, comps: r.many(Self::word)?, color: r.word()? })
             })?)),
             "CG" => Value::Configur(Rc::new(self.options()?)),
+            "GF" => Value::Positions(Rc::new(self.many(|r| {
+                let place = (r.node()?, [r.parse::<f64>()?, r.parse()?, r.parse()?]);
+                if place.1.iter().all(|x| x.is_finite()) { Ok(place) } else { Err(corrupt()) }
+            })?)),
             "NU" => Value::Cloud(Rc::new(self.many(|r| Ok((r.word()?, r.value()?)))?)),
             _ => return Err(corrupt()),
         };

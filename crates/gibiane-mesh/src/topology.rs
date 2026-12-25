@@ -74,13 +74,13 @@ pub fn area_vector(points: &[[f64; 3]]) -> [f64; 3] {
 /// A surface element as a function of the square `u, v`, one side of which a triangle
 /// shrinks to a corner: its corners, and how far each middle node stands from the
 /// middle of its straight side.
-struct Patch {
+pub(crate) struct Patch {
     corners: Vec<[f64; 3]>,
     bulges: Vec<[f64; 3]>,
 }
 
 impl Patch {
-    fn new(kind: ElemKind, points: &[[f64; 3]]) -> Self {
+    pub(crate) fn new(kind: ElemKind, points: &[[f64; 3]]) -> Self {
         let corners: Vec<[f64; 3]> = kind.corners().iter().map(|&i| points[i]).collect();
         let n = corners.len();
         let bulge = |i: usize| match kind.is_quadratic() {
@@ -95,7 +95,7 @@ impl Patch {
         self.bulges.iter().zip(weights).fold(straight, |sum, (&b, w)| add(sum, scale(b, 4.0 * w)))
     }
 
-    fn at(&self, u: f64, v: f64) -> [f64; 3] {
+    pub(crate) fn at(&self, u: f64, v: f64) -> [f64; 3] {
         let straight = |weights: &[f64]| {
             self.corners.iter().zip(weights).fold([0.0; 3], |sum, (&c, &w)| add(sum, scale(c, w)))
         };
@@ -110,7 +110,7 @@ impl Patch {
     }
 
     /// Derivatives along the two axes of the reference element.
-    fn tangents(&self, u: f64, v: f64) -> ([f64; 3], [f64; 3]) {
+    pub(crate) fn tangents(&self, u: f64, v: f64) -> ([f64; 3], [f64; 3]) {
         let mixed = |a: [f64; 3], b: [f64; 3], t: f64| add(scale(a, 1.0 - t), scale(b, t));
         let (a, b, c) = (self.corners[0], self.corners[1], self.corners[2]);
         if let Some(&d) = self.corners.get(3) {

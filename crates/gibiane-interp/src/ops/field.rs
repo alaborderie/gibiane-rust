@@ -7,6 +7,7 @@ use gibiane_core::{
     Physics, Points, Real, Result, Space, StiffBlock, Stiffness, StiffnessKind, Value, Zone,
 };
 use gibiane_fem::{self as gf, Location};
+use std::cell::Cell;
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, HashSet};
 use std::rc::Rc;
@@ -439,6 +440,134 @@ pub fn component(_: &mut Interp, args: &mut Args) -> Out {
     Ok(vec![Value::ElemField(Rc::new(out))])
 }
 
+/// Tables of water and steam, which `VARI` knows by name.
+const WATER: &[&str] = &[
+    "CPLI", "HLS", "HVS", "LATE", "PSAT", "TSAT", "PVAP", "ROLI", "ROVA", "TLIQ", "ZVAP", "DHVD", "DHLD",
+    "DPSA", "DZVD", "DRVD", "MULI", "LBDA",
+];
+
+/// `VARI (model) field law (support | name)`: the law `y(x)` of an EVOLUTION at each
+/// value `x` of a field. A CHPOINT alone gives a CHPOINT; with a model, the field is
+/// first taken to the points of `support`. As an extension of this engine, `x` may
+/// also be a number or a LISTREEL, and a MCHAML come without its model.
+///
+/// The notice does not say what happens outside the law: the value at its nearest end
+/// is taken, as `IPOL` does, and a warning tells it.
+pub fn vary(it: &mut Interp, args: &mut Args) -> Out {
+    let Some(law) = args.evolution() else {
+        if let Some(option) = args.keyword(&["NUAG", "LEXT"]).or_else(|| args.keyword(WATER)) {
+            return Err(Error::unsupported(format!("VARI {option}")));
+        }
+        return Err(args.missing("EVOLUTIO"));
+    };
+    if args.keyword(&["NUAG", "LEXT"]).is_some() {
+        return Err(Error::unsupported("VARI NUAG ou LEXT"));
+    }
+    let [curve] = law.curves.as_slice() else {
+        return Err(Error::operand(format!("VARI attend une loi d'une courbe, pas de {}", law.curves.len())));
+    };
+    if curve.x.iter().chain(&curve.y).any(|v| !v.is_finite()) {
+        return Err(Error::value("VARI : la loi contient une valeur infinie ou indefinie"));
+    }
+    let at = super::list::interpolation(&curve.x, &curve.y)
+        .map_err(|e| Error::new(e.kind, e.message.replace("IPOL", "VARI")))?;
+    let ends = curve.x.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), &x| (a.min(x), b.max(x)));
+    let outside = Cell::new(false);
+    let value = |x: f64| -> Result<f64> {
+        if !x.is_finite() {
+            return Err(Error::value("VARI : le champ contient une valeur infinie ou indefinie"));
+        }
+        outside.set(outside.get() || x < ends.0 || x > ends.1);
+        let y = at(x);
+        if y.is_finite() { Ok(y) } else { Err(Error::value("VARI : resultat infini ou indefini")) }
+    };
+    // The only component, or the one the law has in abscissa.
+    let chosen = |names: Vec<String>| -> Result<String> {
+        match names.as_slice() {
+            [] => Err(Error::value("VARI : champ vide")),
+            [only] => Ok(only.clone()),
+            _ => names.iter().find(|n| **n == curve.x_name.trim_end()).cloned().ok_or_else(|| {
+                Error::value(format!(
+                    "VARI : le champ a les composantes {}, aucune n'est l'abscisse {} de la loi",
+                    names.join(" "),
+                    curve.x_name
+                ))
+            }),
+        }
+    };
+    let model = args.model();
+    let out = if let Some(field) = args.node_field() {
+        let name = chosen(field.comps.iter().map(|c| c.0.clone()).collect())?;
+        let values = field.comp(&name).cloned().unwrap_or_default();
+        match model {
+            None => {
+                let new = args.word().unwrap_or_else(|| curve.y_name.trim_end().to_owned());
+                let new = if new.is_empty() { "SCAL".to_owned() } else { new };
+                let values = values.into_iter().map(|(n, x)| Ok((n, value(x)?))).collect::<Result<_>>()?;
+                Value::NodeField(Rc::new(NodeField::scalar(&new, values, field.nature)))
+            }
+            Some(model) => {
+                let location = support(args)?.unwrap_or(Location::Gauss);
+                let given = NodeField::scalar(&name, values, field.nature);
+                Value::ElemField(Rc::new(varied(&gf::to_elements(&given, &model, location)?, &name, value)?))
+            }
+        }
+    } else if let Some(field) = args.elem_field() {
+        let name = chosen(field.component_names())?;
+        let mut given = field.computed();
+        given.zones.iter_mut().for_each(|z| {
+            z.comps.retain(|c| c.0 == name);
+            z.curves.clear();
+        });
+        given.zones.retain(|z| !z.comps.is_empty());
+        let given = match (model, support(args)?) {
+            (Some(model), location) => gf::relocate(&given, &model, location.unwrap_or(Location::Gauss))?,
+            (None, None) => given,
+            (None, Some(_)) => return Err(args.missing("MMODEL (pour changer de support)")),
+        };
+        Value::ElemField(Rc::new(varied(&given, &name, value)?))
+    } else if model.is_some() {
+        return Err(args.missing("CHPOINT ou MCHAML"));
+    } else if let Some(list) = args.reals() {
+        Value::Reals(Rc::new(list.iter().map(|&x| value(x)).collect::<Result<_>>()?))
+    } else {
+        let x = args.real().ok_or_else(|| args.missing("CHPOINT, MCHAML, FLOTTANT ou LISTREEL"))?;
+        Value::real(value(x)?)
+    };
+    if outside.get() {
+        it.warn(format!(
+            "VARI : valeurs hors de la loi [{:E}, {:E}], prolongee par ses valeurs extremes",
+            ends.0, ends.1
+        ));
+    }
+    Ok(vec![out])
+}
+
+/// The points of a MCHAML by the names that `VARI` gives them.
+fn support(args: &mut Args) -> Result<Option<Location>> {
+    let Some(word) = args.word() else { return Ok(None) };
+    match word.to_uppercase().as_str() {
+        "NOEUD" | "NOEU" => Ok(Some(Location::Nodes)),
+        "GRAVITE" | "GRAV" => Ok(Some(Location::Centre)),
+        // The stresses are computed at the points of the stiffness here.
+        "RIGIDITE" | "RIGI" | "STRESSES" | "STRE" => Ok(Some(Location::Gauss)),
+        "MASSE" | "MASS" => Err(Error::unsupported("VARI aux points de MASSE")),
+        _ => Err(Error::operand(format!("VARI : support inconnu : {word}"))),
+    }
+}
+
+/// Applies `law` to the component `name` of a field.
+fn varied(field: &ElemField, name: &str, law: impl Fn(f64) -> Result<f64>) -> Result<ElemField> {
+    let mut out = ElemField { zones: Vec::new(), subtype: "SCALAIRE".into() };
+    for zone in &field.zones {
+        let Some(values) = zone.comp(name) else { continue };
+        let mut new = FieldZone::new(zone.support.clone(), zone.points, zone.per_elem);
+        new.comps.push(("SCAL".into(), values.iter().map(|&x| law(x)).collect::<Result<_>>()?));
+        out.zones.push(new);
+    }
+    Ok(out)
+}
+
 /// `NOMC`: renames components.
 pub fn rename(_: &mut Interp, args: &mut Args) -> Out {
     let nature = match args.after("NATU")? {
@@ -465,6 +594,8 @@ pub fn rename(_: &mut Interp, args: &mut Args) -> Out {
                 }
                 Ok(())
             }
+            // An empty field has nothing to rename.
+            (None, Some(_)) if names.is_empty() => Ok(()),
             (None, Some(new)) if names.len() == 1 => {
                 *names[0] = new;
                 Ok(())

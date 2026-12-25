@@ -12,8 +12,8 @@
   "sha256sums_sha256": "9e8b95ddf0920a1ef89315c94b62bb270850cc4e18f5639b6a08dca9f0591955",
   "rust_dispatch": {
    "file": "crates/gibiane-interp/src/ops/mod.rs",
-   "sha256": "11e4cbd058e616cea3dc7bc407daecd441cfab3fa278778b7a46db6eba1e313c",
-   "registered_operators": 171
+   "sha256": "9a00c2b89c91922c5f130ad756174fa9325139b7c842aea1ac1ccb2d8551e1d3",
+   "registered_operators": 178
   },
   "coverage": {
    "file": "inventory/coverage-v1.json",
@@ -26,15 +26,15 @@
   "notice_files": 1099,
   "v1_items": 207,
   "dispatch_status": {
-   "exact_match": 150,
+   "exact_match": 157,
    "exact_name_semantic_conflict": 2,
    "intended_four_letter_alias": 1,
-   "refused_prefix_collision": 39,
+   "refused_prefix_collision": 41,
    "four_letter_prefix_collision": 0,
-   "not_in_rust": 907
+   "not_in_rust": 898
   },
-  "intended_name_dispatch": 151,
-  "raw_lookup_hits": 153,
+  "intended_name_dispatch": 158,
+  "raw_lookup_hits": 160,
   "v1_items_with_notice": 108,
   "v1_items_by_match": {
    "name_match": 106,
@@ -1930,9 +1930,9 @@
    "name": "brui",
    "file": "brui.notice",
    "sha256": "bd563717ed8be17001d90c3903c75eaa0dda61cddd86662239d8585fb3799760",
-   "dispatch_status": "not_in_rust",
-   "raw_rust_lookup_kind": "none",
-   "raw_rust_lookup_target": null,
+   "dispatch_status": "exact_match",
+   "raw_rust_lookup_kind": "exact",
+   "raw_rust_lookup_target": "BRUI",
    "v1_ids": []
   },
   {
@@ -3183,9 +3183,9 @@
    "name": "depl",
    "file": "depl.notice",
    "sha256": "c1b80bf68e53a1d562b734f44e9b183f9af0b0027c332c75166b924f40991b24",
-   "dispatch_status": "not_in_rust",
-   "raw_rust_lookup_kind": "none",
-   "raw_rust_lookup_target": null,
+   "dispatch_status": "exact_match",
+   "raw_rust_lookup_kind": "exact",
+   "raw_rust_lookup_target": "DEPL",
    "v1_ids": []
   },
   {
@@ -4298,9 +4298,9 @@
    "name": "form",
    "file": "form.notice",
    "sha256": "3803e83560596700defd9708a044dcc0ad50fee55b22e8f979dd484fbeeb9c3f",
-   "dispatch_status": "not_in_rust",
-   "raw_rust_lookup_kind": "none",
-   "raw_rust_lookup_target": null,
+   "dispatch_status": "exact_match",
+   "raw_rust_lookup_kind": "exact",
+   "raw_rust_lookup_target": "FORM",
    "v1_ids": []
   },
   {
@@ -6384,9 +6384,9 @@
    "name": "mesu",
    "file": "mesu.notice",
    "sha256": "7b9388eed6d58aa836a80564fcaf534421d8f3dbe7f1a90dc67ed9122f014697",
-   "dispatch_status": "not_in_rust",
-   "raw_rust_lookup_kind": "none",
-   "raw_rust_lookup_target": null,
+   "dispatch_status": "exact_match",
+   "raw_rust_lookup_kind": "exact",
+   "raw_rust_lookup_target": "MESU",
    "v1_ids": []
   },
   {
@@ -8944,9 +8944,9 @@
    "name": "tass",
    "file": "tass.notice",
    "sha256": "c4301e2ebcf9bf342c25b641e47b1f066446f5c0a8e058846a31107d99da730e",
-   "dispatch_status": "not_in_rust",
-   "raw_rust_lookup_kind": "none",
-   "raw_rust_lookup_target": null,
+   "dispatch_status": "exact_match",
+   "raw_rust_lookup_kind": "exact",
+   "raw_rust_lookup_target": "TASS",
    "v1_ids": []
   },
   {
@@ -9814,8 +9814,8 @@
    "name": "vari",
    "file": "vari.notice",
    "sha256": "7e835a79bf764d64d4962743a5fe601bcaad10f8e9418f2d98831e759282577e",
-   "dispatch_status": "not_in_rust",
-   "raw_rust_lookup_kind": "unavailable",
+   "dispatch_status": "exact_match",
+   "raw_rust_lookup_kind": "exact",
    "raw_rust_lookup_target": "VARI",
    "v1_ids": []
   },
@@ -9823,8 +9823,8 @@
    "name": "varihc",
    "file": "varihc.notice",
    "sha256": "6d2b01b60ea290a705f4f1d2e6a10c3f585cb542ef62dda9518ce2b794f6a7e6",
-   "dispatch_status": "not_in_rust",
-   "raw_rust_lookup_kind": "unavailable",
+   "dispatch_status": "refused_prefix_collision",
+   "raw_rust_lookup_kind": "refused",
    "raw_rust_lookup_target": "VARI",
    "v1_ids": []
   },
@@ -9832,8 +9832,8 @@
    "name": "varihcsu",
    "file": "varihcsu.notice",
    "sha256": "407e46456362885035c0cbfa66ebdb9f05bd1c64332a8bf813492fe43745edda",
-   "dispatch_status": "not_in_rust",
-   "raw_rust_lookup_kind": "unavailable",
+   "dispatch_status": "refused_prefix_collision",
+   "raw_rust_lookup_kind": "refused",
    "raw_rust_lookup_target": "VARI",
    "v1_ids": []
   },
@@ -9918,9 +9918,9 @@
    "name": "vide",
    "file": "vide.notice",
    "sha256": "045f4eb9e1986908d4fb9f8583d70b86451cf568aaceea7541016e89b6f1b80c",
-   "dispatch_status": "not_in_rust",
-   "raw_rust_lookup_kind": "none",
-   "raw_rust_lookup_target": null,
+   "dispatch_status": "exact_match",
+   "raw_rust_lookup_kind": "exact",
+   "raw_rust_lookup_target": "VIDE",
    "v1_ids": []
   },
   {

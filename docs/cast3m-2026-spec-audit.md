@@ -5,20 +5,20 @@ Cast3M 2026 macOS arm64 notices (`dd882fe9…`). `inventory/notices-2026/build.p
 verifies all 1,099 `.notice` files against `SHA256SUMS` and `inventory.json`.
 The metadata reconciliation is in
 [`reconciliation.json`](../inventory/notices-2026/reconciliation.json). Of the
-1,099 notice names, **151 reach the Rust operator of the same name**: 150 by an
+1,099 notice names, **158 reach the Rust operator of the same name**: 157 by an
 exact name and one, `PASAPAS`, by its intended four-letter form `PASA`. The
 others are not coverage:
 
 | `dispatch_status` | Notices | Meaning |
 | --- | ---: | --- |
-| `exact_match` | 150 | Same name as a registered operator. |
+| `exact_match` | 157 | Same name as a registered operator. |
 | `intended_four_letter_alias` | 1 | `PASAPAS` to `PASA`. |
 | `exact_name_semantic_conflict` | 2 | `PREC` and `DIAG`: same name, different operation. |
-| `refused_prefix_collision` | 39 | An unrelated name that the four-letter rule would send to another operator, e.g. `CONTINU` to `CONT`, `LIREFLOT` to `LIRE`, `TABLO2D` to `TABL`, `TRANSFER` to `TRAN`. Since Wave 11-A the dispatch refuses each by name as unavailable. |
+| `refused_prefix_collision` | 41 | An unrelated name that the four-letter rule would send to another operator, e.g. `CONTINU` to `CONT`, `LIREFLOT` to `LIRE`, `TABLO2D` to `TABL`, `TRANSFER` to `TRAN`. Since Wave 11-A the dispatch refuses each by name as unavailable. |
 | `four_letter_prefix_collision` | 0 | The same, not refused. The tests require zero. |
-| `not_in_rust` | 907 | No registered operator. |
+| `not_in_rust` | 898 | No registered operator. |
 
-The raw lookup result (153 hits: 152 exact, 1 by four letters) is kept per
+The raw lookup result (160 hits: 159 exact, 1 by four letters) is kept per
 notice in `raw_rust_lookup_kind` and `raw_rust_lookup_target` as a diagnostic.
 `exact_match` is a name match only and says nothing about behaviour. Separately,
 108 of the 207 v1 baseline items have an exact notice-stem match.
@@ -180,11 +180,69 @@ checked against Cast3M: the oracle is still `BLOCKED`.
 On the 1,545 external scripts, one more runs to its end (`ortho-cu20`) and none
 fewer. The others stop further on, mostly at models, not at these operators.
 
+## Done in Wave 13-A
+
+Seven operators, checked against their notices, and forms of three others. Nothing
+here was compared with a run of Cast3M: the tests are analytical.
+
+- **`VARI`** gives a law `y(x)` at each value of a `CHPOINT`, or of a `CHPOINT` or
+  `MCHAML` with its model at the points of `NOEUD`, `GRAVITE`, `RIGIDITE` (the default)
+  or `STRESSES`. A number, a `LISTREEL` and a `MCHAML` without its model are extensions
+  of ours. The notice is silent about what lies outside the law: the value at the
+  nearest end is taken, as `IPOL` does, with a warning. It is silent too about the order
+  of the abscissas: a strictly decreasing law is accepted because `ipol.notice` allows
+  increasing or decreasing abscissas for the same interpolation. Abscissas that do neither, laws of several curves and values that are not finite are refused.
+  `NUAG`, `LEXT`, the water tables and the points of `MASSE` are refused by name.
+  `VARIHC` and `VARIHCSU`, which `VARI` would have caught, are in the refused list.
+- **`MATE`**: its notice has the parameters by their short names only. `YOUNG`, `ALPHA`
+  and `VISCO`, which scripts write, stand for `YOUN`, `ALPH` and `VISC` through a closed
+  list; any other spelling (`YOUNBOGUS`) is refused, and `DIRE` no longer takes any word
+  that starts so. `VISC` itself is still unknown to every model but the porous ones.
+- **`VIDE`** creates the empty types of the notice, with subtypes, counts and `'TABU'`,
+  and tests an object. `ANNOTATI`, `LISTOBJE`, complex evolutions and the
+  subtypes of `RIGIDITE` this engine lacks are refused. `ET` with an empty object of no
+  nature keeps that of the other operand. A test runs nearly every operator on every empty
+  type.
+- **`MESU`** measures along the true shape of the elements, middle nodes included, and
+  gives the area in a closed line, the volume in a closed surface and the map of
+  `'DENS'`. Points, mixed dimensions, null measures, open or multiple outlines and
+  shells are refused. Curved surfaces are cut until the Gauss rule changes by less than
+  1e-10 of the area, ten times at most. A line that crosses itself is not detected.
+- **`DEPL`** moves the nodes in place by `PLUS`, `MOIN`, `TOUR` (vector, angle or
+  `CHPOINT`), `HOMO`, `AFFI`, `SYME`, `PROJ`, `COOR`, `MILI` and `DEDU`. Every new place
+  is known and finite before a node moves. A node that the `CHPOINT` leaves out stays,
+  as four external scripts need. `PROJ` takes the nearest intersection; `TORI`
+  and `BARS` are refused, and so is `DEDU` on 2 to `DIME` points, for which the affine map
+  is not unique. A reflection turns the elements inside out, as connectivities do not
+  change: a warning says so. Assigned, as scripts do, it gives its object.
+- **`FORME`** saves, updates and restores the coordinates, and always gives the resulting
+  configuration. Nodes created after a snapshot, or that the field does not hold, stay.
+  Refreshing local frames (`MODELE` and `MCHAML`) is refused. The object has the type
+  name of Cast3M, `CONFIGUR`, which our `OPTI 'CONF'` snapshot had already taken: they
+  are two kinds of object, saved under different tags, and each operator refuses the
+  other's.
+- **`TASS`** gives new numbers to the nodes in use, those of its mesh first, and the
+  mesh of points that brings the former numbers back. Only the numbers of `NOEU` and
+  `LIST` change: no memory is freed, the numbering is not optimised as the notice says,
+  and messages of the solvers keep the rank of creation.
+- **`BRUI`** draws `GAUS`, `UNIF`, `EXPO` and `POIS` values into a `LISTREEL`, an
+  `EVOLUTIO`, a `CHPOINT` or a `LISTENTI`. The last integer skips that many terms from
+  the start of the generator, as in the notice. The generator is ours, so the values are
+  not those of Cast3M. The notice has no `MCHAML` result: one is refused. The amplitude
+  of `UNIF` is read as the largest distance to the mean.
+- **`NOMC`** already had its form with one name. The scripts that failed there had an
+  unknown `BRUI` as operand.
+- **`PROG`** takes the sign of a repetition between quotes, `PAS ... GEOM`, `LINE`, `EXPO`,
+  `LOGA`, `TABL`, and an inner `PROG` for the values of a function. With `GEOM`, a step
+  that is null, too long or the wrong way gives the two bounds, as `prog.notice` says of an
+  incoherent `PAS`. Stricter than that text, steps that shrink too fast to reach the last
+  value are refused, and so are values that are not finite.
+
 ## Wave 11 alignment queue
 
 1. **Stop wrong dispatch first.** Split `PREC` from `PRECONT`: a script that calls
    the `PREC` of the notice still reaches our tendon operator. `DIAGNEG` and the
-   39 colliding names are done.
+   41 colliding names are done.
 2. **Quarantine house names and extensions.** `CONFIGUR`/`OPTI CONF`,
    `PSUI`/`FSUI`, `DYN_NL`, `GIBI`, and `POROUS VISQ` must not masquerade as
    2026 names. Rename or explicitly mark them as engine extensions; make the

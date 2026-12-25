@@ -1,7 +1,11 @@
+mod exact;
+
 use crate::args::{Args, Item, Origin, number, short};
 use crate::eval::Interp;
+use exact::{Dyadic, quotient};
 use gibiane_core::{Curve, Error, Evolution, Key, Mesh, NodeField, Result, Value};
 use std::cell::RefCell;
+use std::cmp::Ordering;
 use std::collections::HashSet;
 use std::f64::consts::{LOG2_E, SQRT_2};
 use std::iter::{Peekable, repeat_n};
@@ -26,7 +30,12 @@ fn repeated<T>(
     rest: &mut Peekable<IntoIter<Item>>,
     read: impl Fn(&Item) -> Option<T>,
 ) -> Result<(usize, T)> {
-    let (count, item) = if rest.next_if(|i| i.is_symbol("*")).is_some() {
+    // Scripts also write the sign between quotes. After a word, it is another word.
+    let counted = number(&item).is_some();
+    let times = |i: &Item| {
+        i.is_symbol("*") || (counted && i.origin == Origin::Source && i.as_word().is_some_and(|w| w == "*"))
+    };
+    let (count, item) = if rest.next_if(times).is_some() {
         let count = number(&item)
             .filter(|n| *n >= 0.0 && n.fract() == 0.0)
             .ok_or_else(|| Error::operand("la repetition s'ecrit nombre entier * valeur"))?;
@@ -39,12 +48,130 @@ fn repeated<T>(
     Ok((count, value))
 }
 
-/// Expands `PAS`, `NPAS` and `n * value` shared by PROG and LECT.
+/// Where a progression stops: after so many steps, or at a value.
+enum Last<T> {
+    Count(usize),
+    Value(T),
+}
+
+/// `x PAS p GEOM r ...`: what follows `x` when each step is `r` times the one before.
+/// The first step grows until a whole number of them leads to the last value. A step
+/// that is null, too long or the wrong way leaves that value alone, as the notice
+/// says; steps that shrink too fast to get there are refused.
+fn weighted(start: f64, step: f64, ratio: f64, last: Last<f64>) -> Result<Vec<f64>> {
+    let finite = |value: f64| {
+        if value.is_finite() {
+            Ok(value)
+        } else {
+            Err(Error::value("PROG GEOM : valeur infinie ou indefinie"))
+        }
+    };
+    finite(start)?;
+    if !(ratio > 0.0 && ratio.is_finite() && step.is_finite()) {
+        return Err(Error::value("PROG GEOM : raison ou pas refuse"));
+    }
+    let end = match last {
+        Last::Count(count) => {
+            let (mut sum, mut term) = (0.0, 1.0);
+            return (0..count)
+                .map(|_| {
+                    sum += term;
+                    term *= ratio;
+                    finite(start + step * sum)
+                })
+                .collect();
+        }
+        Last::Value(end) => finite(end)?,
+    };
+    let gap = finite(end - start)?;
+    let steps = if step == 0.0 { 0.0 } else { finite(gap / step)? };
+    let unreachable =
+        || Error::value("PROG GEOM : les pas diminuent trop vite pour atteindre la valeur finale");
+    if ratio < 1.0 && steps > 0.0 && beyond_all_steps(start, step, ratio, end) {
+        return Err(unreachable());
+    }
+    // Sums of 1, r, r^2... up to the last that fits.
+    let (mut sums, mut sum, mut term) = (vec![1.0], 1.0, ratio);
+    while sum < steps {
+        // Below the rounding of `steps`, terms can no longer be counted.
+        if ratio < 1.0 && term <= f64::EPSILON * steps {
+            return Err(unreachable());
+        }
+        // Rounding may hide a fit, but never by as much as a whole term.
+        if sum + term - steps > (1e-10 * steps).min(0.5 * term) {
+            break;
+        }
+        check_length(sums.len(), 1)?;
+        sum += term;
+        term *= ratio;
+        sums.push(sum);
+    }
+    let mut out = sums.iter().map(|s| finite(start + gap * (s / sum))).collect::<Result<Vec<f64>>>()?;
+    out.pop();
+    out.push(end);
+    Ok(out)
+}
+
+/// Whether shrinking steps, however many, stay short of `end`: together they tend to
+/// `step / (1 - ratio)` without ever making it, which rounded sums would hide. Told
+/// exactly, both for the doubles and for the decimal numbers that they stand for: the
+/// doubles nearest to 0.2 and 0.8 put the limit of `PAS 0.2 GEOM 0.8` just above 1.
+fn beyond_all_steps(start: f64, step: f64, ratio: f64, end: f64) -> bool {
+    let beyond = |base: i128, whole: fn(f64) -> (i128, i32)| {
+        let [start, step, ratio, end] = [start, step, ratio, end].map(whole);
+        let less = |a: (i128, i32)| (-a.0, a.1);
+        let times = |a: (i128, i32), b: (i128, i32)| (a.0 * b.0, a.1 + b.1);
+        // (end - start) * (1 - ratio) - step
+        let excess = [end, less(start), less(times(end, ratio)), times(start, ratio), less(step)];
+        let sign = sign_of_sum(base, &excess);
+        sign == Ordering::Equal || (sign == Ordering::Greater) == (step.0 > 0)
+    };
+    beyond(2, binary) || beyond(10, decimal)
+}
+
+/// `x` as `(n, e)`, a whole number `n` times 2^`e`.
+fn binary(x: f64) -> (i128, i32) {
+    if x == 0.0 {
+        return (0, 0);
+    }
+    let (mantissa, exponent) = split(x);
+    ((mantissa * power_of_two(52)).copysign(x) as i128, exponent - 52)
+}
+
+/// The shortest decimal number that reads as `x`, as `(n, e)`: `n` times 10^`e`.
+fn decimal(x: f64) -> (i128, i32) {
+    let text = format!("{x:e}");
+    let (digits, exponent) = text.split_once('e').expect("an exponent is always written");
+    let places = digits.split_once('.').map_or(0, |(_, after)| after.len());
+    let whole = digits.replace('.', "").parse().expect("a double has at most 17 digits");
+    (whole, exponent.parse::<i32>().expect("the exponent is a number") - places as i32)
+}
+
+/// Exact sign of the sum of the `n * base^e`.
+fn sign_of_sum(base: i128, terms: &[(i128, i32)]) -> Ordering {
+    let powers = || terms.iter().map(|t| t.1);
+    let (low, high) = (powers().min().unwrap_or(0), powers().max().unwrap_or(0));
+    let mut digits = vec![0; (high - low) as usize + 1];
+    for (n, e) in terms {
+        digits[(e - low) as usize] += n;
+    }
+    // What is left below each carry is positive.
+    let (mut carry, mut left) = (0_i128, false);
+    for digit in digits {
+        let sum = digit + carry;
+        carry = sum.div_euclid(base);
+        left |= sum.rem_euclid(base) != 0;
+    }
+    if carry == 0 && left { Ordering::Greater } else { carry.cmp(&0) }
+}
+
+/// Expands `PAS`, `NPAS`, `GEOM` and `n * value` shared by PROG and LECT.
 fn progression<T: Copy>(
     args: &mut Args,
     read: impl Fn(&Item) -> Option<T>,
     span: impl Fn(T, T, T) -> Result<usize>,
     at: impl Fn(T, T, usize) -> Result<T>,
+    weighted: impl Fn(T, T, T, Last<T>) -> Result<Vec<T>>,
     snap_last: bool,
 ) -> Result<Vec<T>> {
     let mut items = args.take_all().into_iter().peekable();
@@ -59,13 +186,23 @@ fn progression<T: Copy>(
         let start = *out.last().ok_or_else(|| Error::operand("PAS sans valeur de depart"))?;
         let step =
             items.next().and_then(|i| read(&i)).ok_or_else(|| Error::operand("PAS attend un nombre"))?;
-        let next = items.next().ok_or_else(|| Error::operand("PAS attend une valeur finale ou NPAS"))?;
+        let mut next = items.next().ok_or_else(|| Error::operand("PAS attend une valeur finale ou NPAS"))?;
+        let mut ratio = None;
+        if next.as_word().is_some_and(|w| short(w) == "GEOM") {
+            let given = items.next().and_then(|i| read(&i));
+            ratio = Some(given.ok_or_else(|| Error::operand("GEOM attend une raison"))?);
+            next = items.next().ok_or_else(|| Error::operand("GEOM attend une valeur finale ou NPAS"))?;
+        }
         if next.as_word().is_some_and(|w| short(w) == "NPAS") {
             let count = match items.next().map(|i| i.value) {
                 Some(Value::Int(n)) if n >= 0 => n as usize,
                 _ => return Err(Error::operand("NPAS attend un ENTIER positif ou nul")),
             };
             check_length(out.len(), count)?;
+            if let Some(ratio) = ratio {
+                out.extend(weighted(start, step, ratio, Last::Count(count))?);
+                continue;
+            }
             for i in 1..=count {
                 out.push(at(start, step, i)?);
             }
@@ -73,6 +210,13 @@ fn progression<T: Copy>(
         }
         // The final value may itself be repeated: `9. PAS 2. 3 * 13.`
         let (repeats, end) = repeated(next, &mut items, &read)?;
+        if let Some(ratio) = ratio {
+            let values = weighted(start, step, ratio, Last::Value(end))?;
+            check_length(out.len(), values.len().saturating_add(repeats))?;
+            out.extend(values);
+            out.extend(repeat_n(end, repeats.saturating_sub(1)));
+            continue;
+        }
         let count = span(start, step, end)?;
         check_length(out.len(), count.saturating_add(repeats))?;
         for i in 1..=count {
@@ -161,14 +305,75 @@ fn join(mantissa: f64, exponent: i32) -> f64 {
     mantissa * power_of_two(half) * power_of_two(exponent - half)
 }
 
-pub fn reals(_: &mut Interp, args: &mut Args) -> Out {
-    match args.keyword(&["SINU", "LINE", "EXPO", "LOGA"]) {
-        None => {}
-        Some("SINU") => return Ok(vec![Value::Reals(Rc::new(sine(args)?))]),
-        Some("LOGA") => return Ok(vec![Value::Reals(Rc::new(geometric(args)?))]),
-        Some(option) => return Err(Error::unsupported(format!("option {option} de PROG"))),
+/// `PROG 'LINE' | 'EXPO' | 'LOGA' ('A' a) ('B' b) values`: `a x + b`, its exponential
+/// or its natural logarithm at each value.
+fn affine(args: &mut Args, option: &str) -> Result<Vec<f64>> {
+    let (a, b) = (args.real_after("A")?.unwrap_or(1.0), args.real_after("B")?.unwrap_or(0.0));
+    let values = args.need_reals()?;
+    if let Some(extra) = args.items.first() {
+        return Err(Error::operand(format!("operande en trop : {}", extra.describe())));
     }
-    let list = progression(
+    values
+        .iter()
+        .map(|x| {
+            let y = a * x + b;
+            let y = match option {
+                "LINE" => y,
+                "EXPO" => y.exp(),
+                _ => y.ln(),
+            };
+            if y.is_finite() {
+                Ok(y)
+            } else {
+                Err(Error::value(format!("PROG {option} : valeur infinie ou indefinie en {x}")))
+            }
+        })
+        .collect()
+}
+
+/// `PROG 'TABL' table`: the numbers at the ENTIER indices, in their order.
+fn of_table(args: &mut Args) -> Result<Vec<f64>> {
+    let table = args.need_table()?;
+    let table = table.borrow();
+    let numbered = table.iter().filter(|(key, _)| matches!(key, Key::Int(_)));
+    numbered
+        .map(|(_, value)| {
+            let item = Item::computed(value.clone());
+            number(&item).ok_or_else(|| Error::operand(format!("PROG TABL refuse {}", item.describe())))
+        })
+        .collect()
+}
+
+pub fn reals(_: &mut Interp, args: &mut Args) -> Out {
+    Ok(vec![Value::Reals(Rc::new(real_list(args)?))])
+}
+
+fn real_list(args: &mut Args) -> Result<Vec<f64>> {
+    let option = args.keyword(&["SINU", "LINE", "EXPO", "LOGA", "TABL"]);
+    if option.is_some() {
+        // The values of the function may be a `PROG` of their own.
+        let inner = args.items.iter().position(|i| {
+            matches!(i.origin, Origin::Source | Origin::Unset)
+                && i.as_word().is_some_and(|w| short(w) == "PROG")
+        });
+        if let Some(at) = inner {
+            let mut own = Args { items: args.items.split_off(at + 1), split: 0 };
+            args.items.pop();
+            let values = real_list(&mut own)?;
+            args.items.push(Item::computed(Value::Reals(Rc::new(values))));
+        }
+    }
+    match option {
+        None => {}
+        Some("SINU") => return sine(args),
+        Some("TABL") => return of_table(args),
+        // Between two bounds, `LOGA` is a geometric progression.
+        Some("LOGA") if !args.items.iter().any(|i| matches!(i.value, Value::Reals(_))) => {
+            return geometric(args);
+        }
+        Some(option) => return affine(args, option),
+    }
+    progression(
         args,
         number,
         |start, step, end| {
@@ -177,9 +382,9 @@ pub fn reals(_: &mut Interp, args: &mut Args) -> Out {
             Ok(if ratio.is_finite() && ratio > 0.0 { (ratio.round() as usize).max(1) } else { 1 })
         },
         |start, step, i| Ok(start + step * i as f64),
+        weighted,
         true,
-    )?;
-    Ok(vec![Value::Reals(Rc::new(list))])
+    )
 }
 
 pub fn ints(_: &mut Interp, args: &mut Args) -> Out {
@@ -201,6 +406,7 @@ pub fn ints(_: &mut Interp, args: &mut Args) -> Out {
                 .and_then(|d| start.checked_add(d))
                 .ok_or_else(|| Error::value("debordement d'ENTIER"))
         },
+        |_, _, _, _| Err(Error::operand("GEOM n'existe que pour PROG")),
         false,
     )?;
     Ok(vec![Value::Ints(Rc::new(list))])
@@ -432,6 +638,7 @@ pub fn dimension(_: &mut Interp, args: &mut Args) -> Out {
         Value::Evolution(e) => e.curves.len(),
         Value::Loading(l) => l.len(),
         Value::Deformed(d) => d.len(),
+        Value::Vectors(v) => v.len(),
         Value::Cloud(c) => c.len(),
         _ => return Err(Error::operand(format!("pas de dimension pour {}", item.describe()))),
     };
@@ -723,10 +930,31 @@ pub fn interpolate(_: &mut Interp, args: &mut Args) -> Out {
     Ok(vec![Value::real(at(args.need_real()?))])
 }
 
-/// Piecewise linear function through the points, constant beyond its ends.
+/// Ordinate at `v`, strictly between the abscissas of `a` and `b`, `a` being the lower:
+/// `((b.0 - v) a.1 + (v - a.0) b.1) / (b.0 - a.0)`, rounded once from its exact value.
+/// Hence it neither leaves the segment nor loses the digits of ordinates that cancel.
+fn between(a: (f64, f64), b: (f64, f64), v: f64) -> f64 {
+    if a.1 == b.1 {
+        return a.1;
+    }
+    if !(a.1.is_finite() && b.1.is_finite()) {
+        return a.1 + b.1;
+    }
+    let [xa, ya, xb, yb, v] = [a.0, a.1, b.0, b.1, v].map(binary);
+    let less = |a: Dyadic| (-a.0, a.1);
+    let times = |a: Dyadic, b: Dyadic| (a.0 * b.0, a.1 + b.1);
+    let numerator = [times(xb, ya), less(times(v, ya)), times(v, yb), less(times(xa, yb))];
+    quotient(&numerator, &[xb, less(xa)])
+}
+
+/// Piecewise linear function through the points, constant beyond its ends. Abscissas
+/// may grow or decrease.
 pub fn interpolation(x: &[f64], y: &[f64]) -> Result<impl Fn(f64) -> f64 + use<>> {
     if x.len() != y.len() || x.is_empty() {
         return Err(Error::value("IPOL : listes vides ou de longueurs differentes"));
+    }
+    if x.iter().any(|v| !v.is_finite()) {
+        return Err(Error::value("IPOL : abscisse infinie ou indefinie"));
     }
     let mut points: Vec<(f64, f64)> = x.iter().copied().zip(y.iter().copied()).collect();
     if points[0].0 > points[points.len() - 1].0 {
@@ -738,7 +966,9 @@ pub fn interpolation(x: &[f64], y: &[f64]) -> Result<impl Fn(f64) -> f64 + use<>
     Ok(move |v: f64| {
         let i = points.partition_point(|p| p.0 < v);
         match (i.checked_sub(1).map(|i| points[i]), points.get(i)) {
-            (Some(a), Some(&b)) => a.1 + (b.1 - a.1) * (v - a.0) / (b.0 - a.0),
+            // Exactly the ordinate given there.
+            (_, Some(&b)) if b.0 == v => b.1,
+            (Some(a), Some(&b)) => between(a, b, v),
             (None, Some(&b)) => b.1,
             (Some(a), None) => a.1,
             (None, None) => f64::NAN,
@@ -762,4 +992,235 @@ pub fn integrate(_: &mut Interp, args: &mut Args) -> Out {
         })
         .collect();
     Ok(vec![Value::Reals(Rc::new(sums))])
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use gibiane_core::ErrorKind;
+
+    // Scripts seldom get hold of such values, but the operators must not spread them.
+    #[test]
+    fn values_that_are_not_finite_are_refused() {
+        for bad in [f64::INFINITY, f64::NEG_INFINITY, f64::NAN] {
+            for at in 0..4 {
+                let mut given = [0.0, 1.0, 2.0, 7.0];
+                given[at] = bad;
+                let [start, step, ratio, end] = given;
+                let to_end = weighted(start, step, ratio, Last::Value(end));
+                assert_eq!(to_end.unwrap_err().kind, ErrorKind::Value, "{given:?}");
+                if at < 3 {
+                    let counted = weighted(start, step, ratio, Last::Count(0));
+                    assert_eq!(counted.unwrap_err().kind, ErrorKind::Value, "{given:?}");
+                }
+            }
+            assert!(weighted(0.0, 0.0, 2.0, Last::Value(bad)).is_err());
+            assert!(interpolation(&[0.0, bad], &[0.0, 1.0]).is_err());
+            assert!(!interpolation(&[0.0, 1.0], &[0.0, bad]).unwrap()(0.5).is_finite());
+        }
+    }
+
+    #[test]
+    fn interpolation_neither_vanishes_nor_overflows() {
+        const MAX: f64 = f64::MAX;
+        const TINY: f64 = f64::from_bits(1);
+        let at = |x: [f64; 2], y: [f64; 2], v: f64| interpolation(&x, &y).unwrap()(v);
+        let up = [0.0, 1e300];
+        assert_eq!(at(up, up, 1e-100), 1e-100);
+        assert_eq!(at([-1e300, 0.0], [1e300, 0.0], -1e-100), 1e-100);
+        assert_eq!(at(up, [1e300, 0.0], 1e300 - 1e-100), 0.0);
+        let before = 1e300_f64.next_down();
+        assert_eq!(at(up, [1e300, 0.0], before), 1e300 - before);
+        assert_eq!(at([0.0, 1e-200], [0.0, 1e-200], 5e-201), 5e-201);
+        assert_eq!(at([0.0, 1e-200], [0.0, 1e300], 5e-201), 5e299);
+        assert_eq!(at(up, [0.0, 1e-200], 5e299), 5e-201);
+        assert_eq!(at([0.0, MAX], [0.0, TINY], 1.0), 0.0);
+        let wide = [-1e308, 1e308];
+        assert_eq!(at(wide, [0.0, 1.0], 0.0), 0.5);
+        assert_eq!(at(wide, wide, 0.0), 0.0);
+        assert_eq!(at([-MAX, MAX], [-MAX, MAX], 0.0), 0.0);
+        assert_eq!(at([-MAX, MAX], [MAX, -MAX], MAX / 2.0), -MAX / 2.0);
+        assert_eq!(at([-MAX, MAX], [-MAX, MAX], -MAX / 2.0), -MAX / 2.0);
+        for v in [1e-100, 1e100, -1e-100, 0.0, TINY, -TINY, 1.0, 1e308_f64.next_down()] {
+            assert_eq!(at(wide, wide, v), v);
+            assert_eq!(at([-MAX, MAX], [-MAX, MAX], v), v);
+            assert_eq!(at(wide, [1e308, -1e308], v), -v);
+        }
+        // The widest gaps between exponents.
+        assert_eq!(at([-1e308, 2.0 * TINY], [0.0, 1.0], TINY), 1.0);
+        assert_eq!(at([-1e308, 2.0 * TINY], [-1e308, 2.0 * TINY], TINY), TINY);
+        assert_eq!(at([0.0, MAX], [-TINY, MAX], TINY), 0.0);
+        assert_eq!(at([0.0, 2.0 * TINY], [-MAX, MAX], TINY), 0.0);
+        assert_eq!(at([0.0, 4.0 * TINY], [0.0, 1.0], TINY), 0.25);
+        assert_eq!(at(wide, [0.1, 0.1], 1e-300), 0.1);
+    }
+
+    #[test]
+    fn interpolation_keeps_the_digits_of_ordinates_that_cancel() {
+        let at = |x: [f64; 2], y: [f64; 2], v: f64| interpolation(&x, &y).unwrap()(v);
+        let x = [0.0, 2.0];
+        assert_eq!(at(x, [-1e16, 10000000000000002.0], 1.0), 1.0);
+        assert_eq!(at(x, [10000000000000002.0, -1e16], 1.0), 1.0);
+        // 1e16 + 1 is halfway between two doubles: the even one.
+        assert_eq!(at(x, [1e16, 10000000000000002.0], 1.0), 1e16);
+        // Rounding must not leave the segment, however close its ends.
+        for (low, high) in [(1.0, 2.0), (1e16, 1e16 + 2.0), (0.1, 0.1_f64.next_up()), (-0.3, 0.7)] {
+            for v in [1e-20, 1e-17, 0.1, 1.0 / 3.0, 0.5, 0.7, 1.0_f64.next_down()] {
+                for y in [[low, high], [high, low]] {
+                    assert!((low..=high).contains(&at([0.0, 1.0], y, v)), "{y:?} {v}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn interpolation_rounds_once_to_the_nearest_even() {
+        const LEAST: f64 = f64::MIN_POSITIVE;
+        let at = |x: [f64; 2], y: [f64; 2], v: f64| interpolation(&x, &y).unwrap()(v);
+        let tiny = f64::from_bits;
+        let law = [-8444249301319684.0, 14073748835532804.0];
+        assert_eq!(at([0.0, 8.0], law, 3.0), -1.0);
+        assert_eq!(at([8.0, 0.0], [law[1], law[0]], 3.0), -1.0);
+        assert_eq!(at([-8.0, 0.0], [law[1], law[0]], -3.0), -1.0);
+        let middle = |a: f64, b: f64| {
+            let y = at([0.0, 2.0], [a, b], 1.0);
+            assert_eq!(at([2.0, 0.0], [a, b], 1.0), y);
+            assert_eq!(at([0.0, 2.0], [-a, -b], 1.0), -y);
+            y
+        };
+        assert_eq!(middle(5e-324, 2.5e-323), 1.5e-323);
+        // Ties, whose even neighbour is below then above.
+        for base in [1.0, power_of_two(-900), power_of_two(900)] {
+            let unit = base * f64::EPSILON;
+            assert_eq!(middle(base, base + unit), base);
+            assert_eq!(middle(base + unit, base + 2.0 * unit), base + 2.0 * unit);
+        }
+        assert_eq!(middle(tiny(2), tiny(3)), tiny(2));
+        assert_eq!(middle(tiny(3), tiny(4)), tiny(4));
+        assert_eq!(middle(0.0, tiny(1)), 0.0);
+        // Just off a tie, and below half the smallest double.
+        assert_eq!(at([0.0, 2.0], [0.0, tiny(1)], 1.0_f64.next_up()), tiny(1));
+        assert_eq!(at([0.0, 2.0], [0.0, tiny(1)], 1.0_f64.next_down()), 0.0);
+        assert_eq!(at([0.0, 5.0], [0.0, tiny(1)], 1.0), 0.0);
+        // From the largest subnormal to the smallest normal number.
+        assert_eq!(middle(LEAST.next_down(), LEAST), LEAST);
+        assert_eq!(middle(LEAST.next_down(), LEAST.next_down().next_down()), LEAST.next_down().next_down());
+        // A carry through all the digits.
+        assert_eq!(middle(2.0_f64.next_down(), 2.0), 2.0);
+        assert_eq!(middle(f64::MAX.next_down(), f64::MAX), f64::MAX.next_down());
+    }
+
+    /// Checks results against the exact sign of their distance to the midpoints with
+    /// their neighbours, which `sign_of_sum` tells without any division.
+    #[test]
+    fn interpolation_is_nearest_over_all_doubles() {
+        let mut state = 1_u64;
+        let mut random = move || {
+            // splitmix64
+            state = state.wrapping_add(0x9e37_79b9_7f4a_7c15);
+            let z = (state ^ (state >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+            let z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+            z ^ (z >> 31)
+        };
+        let mut checked = 0;
+        for round in 0..6000 {
+            // Any doubles, then ones of close exponents, then subnormal ones.
+            let mut double = || match round % 3 {
+                0 => f64::from_bits(random()),
+                1 => (random() as i64 >> (random() % 64)) as f64,
+                _ => f64::from_bits(random() >> 12).copysign(random() as i64 as f64),
+            };
+            let mut x = [double(), double(), double()];
+            let y = [double(), double()];
+            x.sort_by(f64::total_cmp);
+            if x.iter().chain(&y).any(|v| !v.is_finite()) || x[0] == x[1] || x[1] == x[2] || y[0] == y[1] {
+                continue;
+            }
+            let got = interpolation(&[x[0], x[2]], &y).unwrap()(x[1]);
+            assert_eq!(interpolation(&[x[2], x[0]], &[y[1], y[0]]).unwrap()(x[1]), got);
+            assert!(y[0].min(y[1]) <= got && got <= y[0].max(y[1]), "{x:?} {y:?} {got}");
+            let [xa, v, xb] = x.map(binary);
+            let [ya, yb] = y.map(binary);
+            // `factor * a * b`
+            let term = |factor: i128, a: Dyadic, b: Dyadic| (factor * a.0 * b.0, a.1 + b.1);
+            for (other, side) in [(got.next_down(), Ordering::Less), (got.next_up(), Ordering::Greater)] {
+                if !other.is_finite() {
+                    continue;
+                }
+                let (mine, other) = (binary(got), binary(other));
+                // Twice the numerator, less the denominator times `got + other`.
+                let past = sign_of_sum(
+                    2,
+                    &[
+                        term(2, xb, ya),
+                        term(-2, v, ya),
+                        term(2, v, yb),
+                        term(-2, xa, yb),
+                        term(-1, xb, mine),
+                        term(1, xa, mine),
+                        term(-1, xb, other),
+                        term(1, xa, other),
+                    ],
+                );
+                let even = got.to_bits().is_multiple_of(2);
+                assert!(past == side.reverse() || (past == Ordering::Equal && even), "{x:?} {y:?} {got}");
+            }
+            checked += 1;
+        }
+        assert!(checked > 4000, "{checked}");
+    }
+
+    // No number of steps makes the whole of their limit, whatever the rounding.
+    #[test]
+    fn shrinking_steps_never_make_their_limit() {
+        let to = |start: f64, step: f64, ratio: f64, end: f64| weighted(start, step, ratio, Last::Value(end));
+        for (start, step, ratio, end) in [
+            (0.0, 0.875, 0.125, 1.0),
+            (0.0, 0.5, 0.5, 1.0),
+            (0.0, 1.0, 0.5, 2.0),
+            (0.0, 1.0, 0.5, 3.0),
+            (0.0, 1.0, 0.5, 2.0_f64.next_up()),
+            (0.0, -0.875, 0.125, -1.0),
+            (3.0, -0.5, 0.5, 2.0),
+            (0.0, 8.75e299, 0.125, 1e300),
+            (0.0, 8.75e-301, 0.125, 1e-300),
+            // Exact as written only: the nearest doubles fall on either side.
+            (0.0, 0.2, 0.8, 1.0),
+            (0.0, 0.9, 0.1, 1.0),
+            (0.0, 0.3, 0.7, 1.0),
+            (100.1, 0.5, 0.5, 101.1),
+            // Exact as doubles.
+            (0.0, 1.0 - 1.0 / 3.0, 1.0 / 3.0, 1.0),
+        ] {
+            let refused = to(start, step, ratio, end).unwrap_err();
+            assert_eq!(refused.kind, ErrorKind::Value, "{start} {step} {ratio} {end}");
+        }
+        for (start, step, ratio, end, steps) in [
+            (0.0, 1.0, 0.5, 1.75, 3),
+            (0.0, 0.875, 0.125, 1.0 - 0.125_f64.powi(5), 5),
+            (0.0, 0.5, 0.5, 1.0 - 0.5_f64.powi(40), 40),
+            (0.0, -0.5, 0.5, -0.75, 2),
+            (0.0, 1.0, 0.1, 1.1111111111, 11),
+            // The wrong way, or no way to go.
+            (0.0, -0.5, 0.5, 1.0, 1),
+            (1.0, 0.5, 0.5, 1.0, 1),
+        ] {
+            let values = to(start, step, ratio, end).unwrap();
+            assert_eq!((values.len(), values.last()), (steps, Some(&end)), "{start} {step} {ratio} {end}");
+        }
+    }
+
+    #[test]
+    fn sums_are_compared_exactly() {
+        for x in [0.0, 1.0, -0.1, 1e300, -1e-300, f64::MAX, f64::MIN_POSITIVE, f64::from_bits(1)] {
+            let (n, e) = binary(x);
+            assert_eq!(sign_of_sum(2, &[(n, e), (-n, e)]), Ordering::Equal);
+            assert_eq!(sign_of_sum(2, &[(n, e)]), x.partial_cmp(&0.0).unwrap(), "{x}");
+            let (n, e) = decimal(x);
+            assert_eq!(format!("{n}e{e}").parse(), Ok(x));
+        }
+        assert_eq!(sign_of_sum(10, &[(1, 300), (-1, -300)]), Ordering::Greater);
+        assert_eq!(sign_of_sum(10, &[(-1, 300), (1, -300)]), Ordering::Less);
+        assert_eq!(sign_of_sum(10, &[(1, 2), (-100, 0)]), Ordering::Equal);
+    }
 }
