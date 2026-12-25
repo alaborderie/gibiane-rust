@@ -103,7 +103,8 @@ remaining difference.
   language. `ET` and `OU` evaluate both sides. Without a tolerance, `ENTIER EGA FLOTTANT`
   truncates the real, as before. With one, the distance to the real itself counts:
   `2 EGA 2.9 0.5` is false.
-- **`TEMPS`:** no table, nothing on memory. Outside Linux `'CPU'` is the elapsed time.
+- **`TEMPS`:** nothing on memory (see Wave 17-C in the spec audit). Outside Linux
+  `'CPU'` is the elapsed time.
 - **`VECTEUR`:** a drawing object. No linear algebra on it.
 - **`CHARTHER`:** one curve a field. A point flux is a power `Q`: `FLUX` refuses POI1.
 - **`G_THETA`:** plane, isotropic, linear, straight crack without traction, no body or

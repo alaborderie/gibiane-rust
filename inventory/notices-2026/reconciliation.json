@@ -12,7 +12,7 @@
   "sha256sums_sha256": "9e8b95ddf0920a1ef89315c94b62bb270850cc4e18f5639b6a08dca9f0591955",
   "rust_dispatch": {
    "file": "crates/gibiane-interp/src/ops/mod.rs",
-   "sha256": "92eaaef8505803bd21fb118672f591a7a22c8736e2514c366f537f427b41668f",
+   "sha256": "a0e534fc8b723b1334ae7bcecf615bdf95172656fb6ae192b3c3b2b881c7fadb",
    "registered_operators": 178
   },
   "coverage": {

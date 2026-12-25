@@ -92,10 +92,8 @@ pub struct Interp<'a> {
     pub finished: bool,
     /// Terms already drawn from the random generator of `BRUI`.
     pub drawn: u64,
-    /// Origin of the times given by `TEMPS`.
-    pub started: std::time::Instant,
-    /// Processor time already used then, in milliseconds.
-    pub processor_start: Option<i64>,
+    /// What `TEMPS` measures.
+    pub timers: ops::Timers,
     /// Calls made so far, to tell their results apart.
     calls: u64,
     /// What `ACQU` has not yet read of the file of `OPTI ACQU`.
@@ -124,8 +122,7 @@ impl<'a> Interp<'a> {
             warnings: Vec::new(),
             finished: false,
             drawn: 0,
-            started: std::time::Instant::now(),
-            processor_start: ops::processor_millis(),
+            timers: ops::Timers::new(),
             calls: 0,
             input: None,
             scopes: vec![global],
@@ -474,11 +471,16 @@ impl<'a> Interp<'a> {
             let called = items.remove(at);
             let mut args = Args { items, split: at };
             let results = match &callable {
-                Callable::Builtin(op) => (op.run)(self, &mut args).map_err(|e| {
-                    let missing = op.name == ops::UNAVAILABLE.name;
-                    let written = called.as_word().filter(|_| missing);
-                    e.in_operator(written.unwrap_or(op.name))
-                })?,
+                Callable::Builtin(op) => {
+                    let start = std::time::Instant::now();
+                    let results = (op.run)(self, &mut args).map_err(|e| {
+                        let missing = op.name == ops::UNAVAILABLE.name;
+                        let written = called.as_word().filter(|_| missing);
+                        e.in_operator(written.unwrap_or(op.name))
+                    })?;
+                    self.timers.record(op.name, start.elapsed());
+                    results
+                }
                 Callable::Procedure(p) => self.call(p, &mut args)?,
             };
             if self.finished {

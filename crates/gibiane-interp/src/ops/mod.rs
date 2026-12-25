@@ -1,6 +1,7 @@
 //! Operator registry. A new operator is one function and one row.
 
 mod arithmetic;
+mod clock;
 mod empty;
 mod fem;
 mod field;
@@ -26,8 +27,8 @@ use gibiane_core::{Error, Result, Value};
 
 type Run = fn(&mut Interp, &mut Args) -> Result<Vec<Value>>;
 
+pub use clock::Timers;
 pub use io::{Input, acquire, restore, save};
-pub use text::processor_millis;
 
 pub struct Operator {
     /// Up to four significant letters.
@@ -155,7 +156,7 @@ const OPERATORS: &[Operator] = &[
     op("SORT", io::output),
     op("TRAC", plot::draw),
     op("DESS", plot::graph),
-    op("TEMP", text::time),
+    op("TEMP", clock::time),
     // Wave 3B: fields, geometry, files and standard procedures.
     op("MASQ", field::mask),
     op("COLI", field::combination),

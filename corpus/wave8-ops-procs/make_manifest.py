@@ -697,7 +697,7 @@ for name, lines, category, why in [
         ("croise", contour(CROSSED, 3), "MAILLAGE", "A crossed contour that used to give overlapping triangles."),
         ("trou", ["A = 0. 0. ; B = 4. 0. ; C = 0. 4. ; D = 1. 1. ; E = 2. 1. ; F = 1. 2. ;",
                   "S = SURF (DROI 4 A B) (DROI 4 B C) (DROI 4 C A) (DROI 2 D E) (DROI 2 E F) (DROI 2 F D) ;"],
-         "MAILLAGE", "Holes are not handled.")]:
+         "NON DISPONIBLE", "Holes are not handled.")]:
     refuse(f"neg_surf_{name}", SURF, ["OPTI DIME 2 ELEM TRI3 ;", *lines], category, "SURF", why)
 refuse("neg_surf_gauche", SURF, [
     "OPTI DIME 3 ELEM TRI3 ; A = 0. 0. 0. ; B = 1. 0. 0. ; C = 1. 1. 1. ; D = 0. 1. 0. ;",

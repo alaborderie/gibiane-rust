@@ -461,45 +461,6 @@ pub fn raise(_: &mut Interp, args: &mut Args) -> Out {
     Err(Error::new(ErrorKind::User, message))
 }
 
-/// Processor time this process has used, in milliseconds, where the system tells
-/// it: Linux counts it in hundredths of a second.
-pub fn processor_millis() -> Option<i64> {
-    let stat = std::fs::read_to_string("/proc/self/stat").ok()?;
-    // The command name, in parentheses, may hold blanks.
-    let mut fields = stat.rsplit_once(')')?.1.split_whitespace().skip(11);
-    let (user, system): (i64, i64) = (fields.next()?.parse().ok()?, fields.next()?.parse().ok()?);
-    Some(10 * (user + system))
-}
-
-/// `TEMPS`: prints the elapsed time. `'HORL'` gives seconds since 1970, `'CPU'`
-/// milliseconds of processor time since the start (elapsed ones where the system
-/// does not count them), and `'ZERO'` restarts both clocks.
-pub fn time(it: &mut Interp, args: &mut Args) -> Out {
-    let millis = |it: &Interp| i64::try_from(it.started.elapsed().as_millis()).unwrap_or(i64::MAX);
-    Ok(match args.keyword(&["HORL", "CPU", "ZERO", "PLAC", "SPLA", "NOEC"]) {
-        Some("HORL") => {
-            let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH);
-            vec![Value::Int(now.map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(i64::MAX)))]
-        }
-        Some("CPU") => vec![Value::Int(match (processor_millis(), it.processor_start) {
-            (Some(now), Some(start)) => (now - start).max(0),
-            _ => millis(it),
-        })],
-        Some("ZERO") => {
-            it.started = std::time::Instant::now();
-            it.processor_start = processor_millis();
-            Vec::new()
-        }
-        Some("NOEC") => Vec::new(),
-        Some(other) => return Err(Error::unsupported(format!("TEMPS {other}"))),
-        None => {
-            let line = format!(" temps ecoule : {} ms", millis(it));
-            it.print(&line);
-            Vec::new()
-        }
-    })
-}
-
 /// Six values per line.
 fn columns(values: impl Iterator<Item = String>) -> Vec<String> {
     let all: Vec<String> = values.map(|v| format!("{v:>13}")).collect();

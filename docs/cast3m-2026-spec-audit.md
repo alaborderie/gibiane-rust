@@ -397,6 +397,27 @@ notices and analytically; nothing was compared with a run of Cast3M.
 
 None of it is checked against Cast3M: the oracle is still `BLOCKED`.
 
+## Done in Wave 17-C
+
+- **`TEMPS 'NOEC'`** gives a TABLE: `DEPART` and `APPEL` (`HORL`, `CPU`, integer
+  milliseconds since the start or the last `'ZERO'`, and since the last `TEMPS`
+  call, both up to the same reading of the clocks) and `OPERATEURS`,
+  indexed by operator, with `APPE` (integer calls) and `HORL` (real
+  milliseconds) since `'ZERO'`. These index names are ours.
+- **`TEMPS 'IMPR'`** prints calls and elapsed time by operator; `'HORL'` or
+  `'APPE'` keeps one column, in increasing order. `TEMPS` alone now prints the
+  processor time after the elapsed time, where the system counts it.
+- **Refused as `NON DISPONIBLE`:** `'PLAC'` and `'SGAC'` (memory segments),
+  and, under `'IMPR'`, `'CPU'`, `'PROC'`, `'BOUC'`, `'MAXI'`, `'SOMM'` and
+  `'EFFI'` (not measured). So is any other word, `'ELAP'` included: the notice
+  has no such option.
+- **Known gaps:** `TEMPS 'HORL'` still gives seconds since 1970, where
+  `temp.notice` asks for milliseconds since `'ZERO'`, because the pinned case
+  `temps_monotone` requires the date. `TEMPS` alone counts from `'ZERO'`, not
+  from the previous call.
+- **`SURF` with holes:** the manifest of `corpus/wave8-ops-procs` now expects
+  `NON DISPONIBLE` for `neg_surf_trou`, as Wave 16-A made it.
+
 ## Wave 11 alignment queue
 
 1. **Stop wrong dispatch first.** Done: `PREC` is split from `PRECONT` (15-A),

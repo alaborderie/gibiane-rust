@@ -2949,7 +2949,7 @@
       "justification": "Holes are not handled.",
       "unit": "1",
       "expected_error": {
-        "category": "MAILLAGE",
+        "category": "NON DISPONIBLE",
         "operator": "SURF",
         "forbidden_label": "APRES"
       }

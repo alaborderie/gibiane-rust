@@ -123,6 +123,23 @@ fn scalar_of(json: &str, name: &str) -> f64 {
 }
 
 #[test]
+fn temps_prints_returns_a_table_and_refuses() {
+    let source = b"OPTI ECHO 0 ; TEMPS 'ZERO' ; X = 1 + 2 ; TEMPS ; TEMPS 'IMPR' 'APPE' ;
+T = TEMPS 'NOEC' ; N = T . 'OPERATEURS' . '+' . 'APPE' ; S = TEMPS 'CPU' ; FIN ;\n";
+    let out = gibiane(&[&program("temps.dgibi", source), "--json-summary"]);
+    assert!(out.status.success(), "{}", text(&out.stderr));
+    let stdout = text(&out.stdout);
+    for expected in [" temps ecoule : ", "OPERATEUR    APPELS", "\"N\":1"] {
+        assert!(stdout.contains(expected), "{expected} in {stdout}");
+    }
+    for (name, source) in [("temps_place.dgibi", "TEMPS 'PLAC' ;"), ("temps_elap.dgibi", "TEMPS 'ELAP' ;")] {
+        let out = gibiane(&[&program(name, source.as_bytes())]);
+        let all = text(&out.stdout) + &text(&out.stderr);
+        assert!(!out.status.success() && all.contains("NON DISPONIBLE"), "{all}");
+    }
+}
+
+#[test]
 fn failure_is_printed_and_changes_the_exit_code() {
     let file = program("bad.dgibi", b"OPTI ECHO 0 ;\nMESS 'debut' ;\nX = 1 + ZZ ;\nMESS 'jamais' ;\nFIN ;\n");
     let out = gibiane(&[&file, "--json-summary"]);
