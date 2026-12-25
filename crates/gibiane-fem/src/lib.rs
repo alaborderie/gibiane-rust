@@ -37,6 +37,7 @@ mod plan_gene;
 mod plastic;
 mod porous;
 mod post;
+mod property_law;
 mod resonance;
 mod shape;
 mod shell;
@@ -83,6 +84,7 @@ pub use post::{
     Location, Temperature, gradient, hooke_law, internal_forces, is_strain_or_stress, relocate, strain,
     stress, thermal_strain, thermal_stress, to_elements, to_nodes,
 };
+pub use property_law::{at_temperature, follows_temperature, initial_temperature, law_follows};
 pub use shape::{stiffness_points, volume_weights};
 pub use solve::{Solver, solve};
 pub use soret::soret;

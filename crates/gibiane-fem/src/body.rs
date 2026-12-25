@@ -165,7 +165,9 @@ impl Body {
 
     /// Internal forces for the displacement `u`, from the state `memory` left
     /// by the last converged step. `free` holds the stress-free strains, and
-    /// `lapse` the time elapsed since that step.
+    /// `lapse` the time elapsed since that step. `material` replaces that of the
+    /// body where it follows the temperature.
+    #[allow(clippy::too_many_arguments)]
     pub fn respond(
         &self,
         nodes: &NodeStore,
@@ -174,7 +176,9 @@ impl Body {
         free: Option<&ElemField>,
         tangent: Option<Tangent>,
         lapse: f64,
+        material: Option<&ElemField>,
     ) -> Result<Response> {
+        let material = material.unwrap_or(&self.material);
         let mut total = Total {
             forces: NodeField::new(Nature::Discrete),
             tangent: tangent.map(|_| Stiffness::default()),
@@ -188,7 +192,7 @@ impl Body {
         let mut ranks = 0..;
         let stress = per_zone(&self.model, "CONTRAINTES", |zone| {
             let rank = ranks.next().unwrap_or(0);
-            let props = Properties::new(&self.material, zone);
+            let props = Properties::new(material, zone);
             match zone.physics {
                 Physics::Bar | Physics::Elastic => {
                     let states =
@@ -197,7 +201,7 @@ impl Body {
                 }
                 Physics::Beam | Physics::Timoshenko => {
                     let one = Model { zones: vec![zone.clone()] };
-                    let k = stiffness(nodes, &one, &self.material)?;
+                    let k = stiffness(nodes, &one, material)?;
                     let dofs = zone_dofs(zone);
                     let data: Vec<f64> = k.elements().flat_map(|b| b.data().into_owned()).collect();
                     let matrices = data.chunks_exact(dofs.len() * dofs.len());
@@ -212,7 +216,7 @@ impl Body {
                     if let Some(t) = &mut total.tangent {
                         t.blocks.extend(k.blocks);
                     }
-                    let mut stress = stress(nodes, &one, &self.material, u)?;
+                    let mut stress = stress(nodes, &one, material, u)?;
                     Ok(stress.zones.remove(0))
                 }
                 _ => shell_response(nodes, zone, &props, u, free, &mut total),

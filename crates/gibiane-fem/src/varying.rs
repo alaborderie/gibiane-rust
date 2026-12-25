@@ -12,22 +12,27 @@
 
 use crate::algebra::{lump, read};
 use crate::element::{conductivity, storage_points, zone_dofs};
+use crate::property_law;
 use gibiane_core::field::NodeValues;
 use gibiane_core::{
     Behaviour, Curve, ElemField, ElementBlock, Error, FieldZone, Model, ModelZone, Nature, NodeField, NodeId,
     NodeStore, Physics, Points, Result, StiffBlock, Stiffness, StiffnessKind,
 };
 
-/// Parameters that may be curves of the temperature.
+/// Thermal parameters that may be curves of the temperature.
 const NAMES: [&str; 2] = ["K", "RHO"];
 
 /// Whether a parameter of the field follows the temperature.
 pub fn varies(field: &ElemField) -> bool {
-    field.zones.iter().flat_map(|z| &z.curves).any(|c| NAMES.contains(&c.0.as_str()))
+    let follows = |name: &str| NAMES.contains(&name) || property_law::NAMES.contains(&name);
+    field.zones.iter().flat_map(|z| &z.curves).any(|c| follows(&c.0))
 }
 
 /// Refuses a curve that `MATE` cannot take for the parameter `name` of a model.
 pub fn check_temperature_law(model: &Model, name: &str, curve: &Curve) -> Result<()> {
+    if property_law::NAMES.contains(&name) {
+        return property_law::check(model, name, curve);
+    }
     let accepts = |z: &ModelZone| z.physics.is_thermal() && z.behaviour != Behaviour::Orthotropic;
     let conducts = model.zones.iter().any(|z| z.physics == Physics::Conduction);
     if !NAMES.contains(&name) || !conducts || !model.zones.iter().all(accepts) {

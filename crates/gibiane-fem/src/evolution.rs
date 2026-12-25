@@ -133,6 +133,8 @@ pub struct Action {
     pub load: NodeField,
     /// Thermal strains.
     pub free_strain: Option<ElemField>,
+    /// Material at the temperature of that time, where it follows it.
+    pub material: Option<Rc<ElemField>>,
     /// Loads that follow the structure, and their factors.
     pub following: Vec<(Rc<Follower>, f64)>,
     /// Speed of the imposed values just after that time, for the impacts.
@@ -393,6 +395,8 @@ impl Mechanics {
         }
     }
 
+    // The state of a Newton iteration, passed on to `Body::respond`.
+    #[allow(clippy::too_many_arguments)]
     fn respond(
         &self,
         nodes: &NodeStore,
@@ -401,9 +405,10 @@ impl Mechanics {
         free: Option<&ElemField>,
         tangent: Option<Tangent>,
         lapse: f64,
+        material: Option<&ElemField>,
     ) -> Result<Response> {
         match &self.structure {
-            Structure::Body(body) => body.respond(nodes, u, memory, free, tangent, lapse),
+            Structure::Body(body) => body.respond(nodes, u, memory, free, tangent, lapse, material),
             Structure::Matrix(k) => {
                 let forces = multiply_elements(k, u)?;
                 Ok(Response {
@@ -473,7 +478,8 @@ impl Mechanics {
         };
         let u = completed(displacement, model, &matrices);
         let v = completed(velocity, model, &matrices);
-        let r = self.respond(nodes, &u, &memory, action.free_strain.as_ref(), None, 0.0)?;
+        let material = action.material.as_deref();
+        let r = self.respond(nodes, &u, &memory, action.free_strain.as_ref(), None, 0.0, material)?;
         if r.inverted {
             return Err(Error::value(format!("deplacements initiaux : {INVERTED}")));
         }
@@ -540,6 +546,7 @@ impl Mechanics {
             Ok(Action {
                 load: action.load.map(|v| v * s),
                 free_strain: action.free_strain.as_ref().map(|f| f.map(|v| v * s)),
+                material: action.material.clone(),
                 following: action.following.iter().map(|(f, factor)| (f.clone(), factor * s)).collect(),
                 rate: NodeField::default(),
             })
@@ -646,9 +653,11 @@ impl Mechanics {
         } else {
             0.0
         };
-        if self.reusable.is_some_and(|k| !same_step(k, key)) {
+        // A matrix of a material that follows the temperature holds for one step.
+        if action.material.is_some() || self.reusable.is_some_and(|k| !same_step(k, key)) {
             self.reusable = None;
         }
+        let material = action.material.as_deref();
         let (mut u, mut multipliers) = (from.displacement.clone(), from.multipliers.clone());
         // Kept apart from `u`, whose rounding a short step would amplify.
         let mut moved = u.map(|_| 0.0);
@@ -673,9 +682,10 @@ impl Mechanics {
                 free,
                 self.reusable.is_none().then_some(wanted),
                 lapse,
+                material,
             )?;
             if !r.linear && self.reusable.take().is_some() {
-                r = self.respond(nodes, &u, &from.memory, free, Some(wanted), lapse)?;
+                r = self.respond(nodes, &u, &from.memory, free, Some(wanted), lapse, material)?;
             }
             let following = match self.follow(nodes, &u, action, r.tangent.as_mut()) {
                 // An iteration may go too far: a shorter step may not.
@@ -796,8 +806,15 @@ impl Mechanics {
                     if share > 0.0 && meets(&self.blocked, &imposed, &u, rounding) {
                         let share = reach(
                             |s| {
-                                let r =
-                                    self.respond(nodes, &plus(&u, &du, s), &from.memory, free, None, lapse)?;
+                                let r = self.respond(
+                                    nodes,
+                                    &plus(&u, &du, s),
+                                    &from.memory,
+                                    free,
+                                    None,
+                                    lapse,
+                                    material,
+                                )?;
                                 Ok(work(&du, &plus(&applied, &r.forces, -1.0)))
                             },
                             self.only_flows_in_time(),
@@ -935,7 +952,7 @@ mod tests {
                 for (n, x) in ids.iter().zip(&corners) {
                     (0..dim).for_each(|i| u.accumulate(AXES[i], *n, of(*x)[i]));
                 }
-                body.respond(&nodes, &u, &body.initial(), None, None, 1.0).unwrap().rounding
+                body.respond(&nodes, &u, &body.initial(), None, None, 1.0, None).unwrap().rounding
             };
             let strained = rounding(&|x| [1e-3 * x[0], 0.0, 0.0]);
             assert!(strained > 1e-7, "{space:?}: {strained:e}");

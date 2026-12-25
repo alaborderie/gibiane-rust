@@ -194,7 +194,7 @@ fn node_fields(op: Op, a: &NodeField, b: &NodeField) -> Result<NodeField> {
 /// The curves of a material would not follow an operation on its components.
 fn check_constant(field: &ElemField) -> Result<()> {
     if gibiane_fem::varies(field) {
-        return Err(Error::unsupported("operation sur un MCHAML dont K ou RHO est une EVOLUTIO"));
+        return Err(Error::unsupported("operation sur un MCHAML dont des parametres sont des EVOLUTIO"));
     }
     Ok(())
 }

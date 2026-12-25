@@ -483,6 +483,8 @@ fn pressure_model(it: &Interp, mesh: &Mesh, physics: Physics, elements: &[String
 /// Longer names that scripts give to parameters of `MATE`, whose notice has the names
 /// of four letters. No other spelling stands for a parameter: cutting any word at four
 /// letters would take `YOUNBOGUS` for a modulus.
+const HARDENING: [&str; 2] = ["TRAC", "ECRO"];
+
 const FULL_NAMES: &[(&str, &str)] =
     &[("YOUNG", "YOUN"), ("ALPHA", "ALPH"), ("VISCO", "VISC"), ("DIRECTION", "DIRE")];
 
@@ -516,8 +518,12 @@ pub fn material(it: &mut Interp, args: &mut Args) -> Out {
             continue;
         }
         gf::check_parameter(&model, &name)?;
+        // A hardening curve is never a number nor a field.
+        if HARDENING.contains(&name.as_str()) && !matches!(value.value, Value::Evolution(_)) {
+            return Err(Error::operand(format!("{name} attend une EVOLUTIO, pas {}", value.describe())));
+        }
         match (&value.value, exact_number(&value.value)) {
-            (_, Some(v)) if name != "TRAC" => {
+            (_, Some(v)) => {
                 gf::check_value(&model, &name, v.value())?;
                 uniform.push((name, v));
             }
@@ -529,11 +535,10 @@ pub fn material(it: &mut Interp, args: &mut Args) -> Out {
                 }
                 varying = varying.union(&field)?;
             }
-            (Value::Evolution(e), _) if name == "TRAC" => match e.curves.as_slice() {
+            (Value::Evolution(e), _) if HARDENING.contains(&name.as_str()) => match e.curves.as_slice() {
                 [curve] => curves.push((name, Rc::new(curve.clone()))),
-                _ => return Err(Error::operand("TRAC attend une EVOLUTIO d'une seule courbe")),
+                _ => return Err(Error::operand(format!("{name} attend une EVOLUTIO d'une seule courbe"))),
             },
-            (_, Some(_)) if name == "TRAC" => return Err(Error::operand("TRAC attend une EVOLUTIO")),
             (Value::Evolution(e), _) => match e.curves.as_slice() {
                 [curve] => {
                     gf::check_temperature_law(&model, &name, curve)?;
@@ -554,9 +559,11 @@ pub fn material(it: &mut Interp, args: &mut Args) -> Out {
     }
     let mut out = gf::characteristics(&model, &uniform);
     for (field, zone) in out.zones.iter_mut().zip(&model.zones) {
-        // `TRAC` for plastic zones, laws of the temperature for those that conduct.
+        // Hardening curves for plastic zones; laws of the temperature for those
+        // that conduct, or those that deform.
         let own = |c: &&(String, Rc<Curve>)| match c.0.as_str() {
-            "TRAC" => zone.behaviour.is_plastic(),
+            "TRAC" | "ECRO" => zone.behaviour.is_plastic(),
+            "YOUN" | "NU" | "ALPH" => !zone.physics.is_scalar(),
             _ => zone.physics == Physics::Conduction,
         };
         field.curves = curves.iter().filter(own).cloned().collect();

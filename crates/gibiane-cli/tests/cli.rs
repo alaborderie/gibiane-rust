@@ -1706,3 +1706,60 @@ V = PAVE S1 S2 S3 S4 S5 S6 ; N = NBEL V ;\n",
         }
     }
 }
+
+/// At T = 50, `E` = 150000 and `a` = 1.5e-5: the strain less the expansion,
+/// 0.00975, splits into `s / E + p` on the second segment of `ECRO`, whose
+/// plastic strains come from the cold traction curve: (0, 200), (0.0097, 260).
+#[test]
+fn a_heated_plate_follows_its_variable_material() {
+    let programs = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/programs");
+    let out = succeeds(programs.join("materiau_variable.dgibi").to_str().unwrap());
+    let slope = 60.0 / 0.0097;
+    let total = 0.0105 - 1.5e-5 * 50.0;
+    let plastic = (total - 200.0 / 150000.0) / (1.0 + slope / 150000.0);
+    let expected = 200.0 + slope * plastic;
+    let got = scalar(&out, "SIG");
+    assert!((got - expected).abs() < 1e-6 * expected, "{got} != {expected}");
+}
+
+#[test]
+fn initial_temperatures_expand_and_steep_hardening_yields() {
+    let programs = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/programs");
+    let out = succeeds(programs.join("temperature_initiale_ecro_raide.dgibi").to_str().unwrap());
+    for (name, expected) in [("U", 0.00204), ("S1", 2.5), ("S2", 3.0)] {
+        let got = scalar(&out, name);
+        assert!((got - expected).abs() < 1e-9 * expected, "{name}: {got} != {expected}");
+    }
+}
+
+/// The same program with a curve that ends near the largest double, `H = 1`:
+/// `s = (E 0.002 + E e) / (E + 1)`.
+#[test]
+fn hardening_curves_up_to_the_largest_double_yield() {
+    let source = include_str!("programs/temperature_initiale_ecro_raide.dgibi")
+        .replace("1.E-310", "1.E308")
+        .replace("PROG 2. 3.", "PROG 0.002 1.E308");
+    for young in [1.0, 1000.0] {
+        let source = source.replace("MATE MO 'YOUN' 1000.", &format!("MATE MO 'YOUN' {young:.1}"));
+        let out = succeeds(&program(&format!("ecro_immense_{young}.dgibi"), source.as_bytes()));
+        for (name, strain) in [("S1", 0.0025), ("S2", 0.02)] {
+            let got = scalar(&out, name);
+            let expected = young * (0.002 + strain) / (young + 1.0);
+            assert!((got - expected).abs() < 1e-9 * expected, "E = {young}, {name}: {got} != {expected}");
+        }
+    }
+}
+
+#[test]
+fn a_hardening_field_is_refused() {
+    for name in ["ECRO", "TRAC"] {
+        let source = format!(
+            "OPTI DIME 2 ELEM SEG2 ; A = 0. 0. ; B = 1. 0. ; L = DROI 1 A B ;
+             MO = MODE L MECANIQUE ELASTIQUE PLASTIQUE ISOTROPE BARR ;
+             MA = MATE MO 'YOUN' 1000. 'SECT' 1. '{name}' (MANU CHML MO 'X' 2.) 'SIGY' 5. ;"
+        );
+        let out = gibiane(&[&program(&format!("champ_{name}.dgibi"), source.as_bytes())]);
+        let all = text(&out.stdout) + &text(&out.stderr);
+        assert!(!out.status.success() && all.contains("attend une EVOLUTIO, pas MCHAML"), "{all}");
+    }
+}

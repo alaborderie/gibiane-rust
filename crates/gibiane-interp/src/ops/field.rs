@@ -454,6 +454,11 @@ const WATER: &[&str] = &[
 /// The notice does not say what happens outside the law: the value at its nearest end
 /// is taken, as `IPOL` does, and a warning tells it.
 pub fn vary(it: &mut Interp, args: &mut Args) -> Out {
+    // With a model, `NUAG` reads the laws of a material.
+    let modelled = args.items.iter().any(|i| matches!(i.value, Value::Model(_)));
+    if modelled && args.keyword(&["NUAG"]).is_some() {
+        return vary_material(args);
+    }
     let Some(law) = args.evolution() else {
         if let Some(option) = args.keyword(&["NUAG", "LEXT"]).or_else(|| args.keyword(WATER)) {
             return Err(Error::unsupported(format!("VARI {option}")));
@@ -541,6 +546,30 @@ pub fn vary(it: &mut Interp, args: &mut Args) -> Out {
         ));
     }
     Ok(vec![out])
+}
+
+/// `VARI 'NUAG' model temperature material`: the material with its `YOUN`, `NU`
+/// and `ALPH` tables read at the temperature, a CHPOINT or a MCHAML of `T`.
+/// The tables of `K` and `RHO` are kept. `NUAGE` laws are not taken.
+fn vary_material(args: &mut Args) -> Out {
+    let model = args.need_model()?;
+    let is_temperature = |f: &Rc<ElemField>| f.component_names() == ["T"];
+    let (temperatures, materials): (Vec<_>, Vec<_>) =
+        args.elem_fields().into_iter().partition(is_temperature);
+    let material = gf::merge(&materials)?;
+    let tables = |z: &gibiane_core::FieldZone| ["YOUN", "NU", "ALPH"].iter().any(|n| z.curve(n).is_some());
+    if !material.zones.iter().any(tables) {
+        return Err(Error::operand("VARI 'NUAG' : un materiau dont YOUN, NU ou ALPH est une EVOLUTIO"));
+    }
+    let nodal = args.node_field();
+    let temperature = match (&nodal, temperatures.as_slice()) {
+        (Some(f), []) => gf::Temperature::Nodes(f),
+        (None, [f]) => gf::Temperature::Elements(f),
+        _ => return Err(args.missing("un CHPOINT ou un MCHAML de temperature T")),
+    };
+    let mut out = gf::at_temperature(&model, &material, temperature, true)?;
+    out.zones.iter_mut().for_each(|z| z.given.clear());
+    Ok(vec![Value::ElemField(Rc::new(out))])
 }
 
 /// The points of a MCHAML by the names that `VARI` gives them.

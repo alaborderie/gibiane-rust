@@ -372,6 +372,11 @@ struct Analysis {
     diffusion: Option<Diffusion>,
     mechanics: Option<(gf::Mechanics, gf::State)>,
     expansion: Option<Expansion>,
+    /// `TEMPERATURES . 0` of a structure without thermal model: its temperature
+    /// at every time unless `CHARGEMENT 'T'` gives one.
+    constant: Option<NodeField>,
+    /// The mechanical material, when its tables follow the temperature.
+    variable: Option<Variable>,
     porous: Option<(gf::Consolidation, gf::PorousState)>,
     /// Restitution of `DYN_NL`.
     restitution: Option<f64>,
@@ -402,11 +407,32 @@ enum Reference {
     Field(NodeField),
 }
 
+/// A material whose tables are read at the temperature of each time.
+struct Variable {
+    model: Model,
+    material: ElemField,
+}
+
+impl Variable {
+    fn at(&self, temperature: Option<&NodeField>) -> Result<ElemField> {
+        let t = temperature.ok_or_else(|| absent("TEMPERATURES . 0"))?;
+        covers(t, "T", &self.mechanical(), "la temperature")?;
+        gf::at_temperature(&self.model, &self.material, gf::Temperature::Nodes(t), false)
+    }
+
+    fn mechanical(&self) -> Model {
+        Model { zones: self.model.zones.iter().filter(|z| !z.physics.is_scalar()).cloned().collect() }
+    }
+}
+
 impl Expansion {
     fn new(model: &Model, material: &ElemField, reference: Reference) -> Result<Option<Self>> {
         let expands = |z: &&gibiane_core::ModelZone| {
             let own = material.zones.iter().filter(|f| f.support.same_support(&z.support));
-            !z.physics.is_scalar() && own.into_iter().any(|f| f.comps.iter().any(|c| c.0.starts_with("ALP")))
+            let expanding = |f: &gibiane_core::FieldZone| {
+                f.comps.iter().any(|c| c.0.starts_with("ALP")) || f.curve("ALPH").is_some()
+            };
+            !z.physics.is_scalar() && own.into_iter().any(expanding)
         };
         let model = Model { zones: model.zones.iter().filter(expands).cloned().collect() };
         // `TALP` cancels out between two temperatures for a constant expansion;
@@ -423,6 +449,9 @@ impl Expansion {
     }
 
     fn strain(&self, temperature: &NodeField) -> Result<ElemField> {
+        if gf::law_follows(&self.model, &self.material, "ALPH") {
+            return self.secant_strain(temperature);
+        }
         match &self.reference {
             Reference::Uniform(t) => {
                 let temperature = gf::Temperature::Nodes(temperature);
@@ -434,6 +463,45 @@ impl Expansion {
                 gf::thermal_strain(&self.model, &self.material, gf::Temperature::Nodes(&rise), Some(0.0))
             }
         }
+    }
+}
+
+impl Expansion {
+    /// Secant coefficients from `TALP`, or from the stress-free temperature
+    /// without it: `a(T) (T - TALP) - a(TREF) (TREF - TALP)`.
+    fn secant_strain(&self, temperature: &NodeField) -> Result<ElemField> {
+        covers(temperature, "T", &self.model, "la temperature")?;
+        let free = match &self.reference {
+            Reference::Field(f) => f.clone(),
+            Reference::Uniform(t) => {
+                let nodes = self.model.zones.iter().flat_map(|z| z.support.conn.iter());
+                NodeField::scalar("T", nodes.map(|&n| (n, *t)).collect(), temperature.nature)
+            }
+        };
+        let at =
+            |t: &NodeField| gf::at_temperature(&self.model, &self.material, gf::Temperature::Nodes(t), false);
+        let (now, then) = (at(temperature)?, at(&free)?);
+        let mut out = ElemField { zones: Vec::new(), subtype: "DEFORMATIONS".into() };
+        for zone in &self.model.zones {
+            let one = Model { zones: vec![zone.clone()] };
+            let strain = |material: &ElemField, t: &NodeField, from: Option<f64>| {
+                gf::thermal_strain(&one, material, gf::Temperature::Nodes(t), from)
+            };
+            let given = self
+                .material
+                .zones
+                .iter()
+                .any(|f| f.support.same_support(&zone.support) && f.comp("TALP").is_some());
+            let part = if given {
+                let before = strain(&then, &free, None)?;
+                strain(&now, temperature, None)?.combine(&before, |a, b| Ok(a - b), |b| -b)?
+            } else {
+                let rise = temperature.add_scaled(&free, -1.0);
+                strain(&now, &rise, Some(0.0))?
+            };
+            out.zones.extend(part.zones);
+        }
+        Ok(out)
     }
 }
 
@@ -496,10 +564,16 @@ impl Analysis {
             diffusion: None,
             mechanics: None,
             expansion: None,
+            constant: None,
+            variable: None,
             porous: None,
             restitution,
         };
-        let temperature = settings.initial_field(it, "TEMPERATURES")?;
+        let mut temperature = settings.initial_field(it, "TEMPERATURES")?;
+        // `TEMPERATURES . 0` wins over `TINI` of the thermal materials.
+        if thermal && temperature.is_none() {
+            temperature = gf::initial_temperature(&model, &material)?.map(Rc::new);
+        }
         if thermal {
             out.heat = Some(out.new_heat(it, settings, &model, &material, temperature.as_deref(), start)?);
         }
@@ -507,7 +581,19 @@ impl Analysis {
             out.diffusion = Some(out.new_diffusion(it, settings, &model, &material, species, start)?);
         }
         if mechanical {
+            if !thermal {
+                out.constant = temperature.as_deref().cloned();
+            }
             let first = out.temperature(start, None);
+            if gf::follows_temperature(&model, &material) {
+                if first.is_none() {
+                    return Err(Error::operand(
+                        "PASAPAS : materiau variable avec la temperature, mais aucune temperature \
+                         (MODELE THERMIQUE, CHARGEMENT 'T' ou TEMPERATURES . 0)",
+                    ));
+                }
+                out.variable = Some(Variable { model: (*model).clone(), material: (*material).clone() });
+            }
             let given = settings.read(it, "TALPHA_REFERENCE", "FLOTTANT ou CHPOINT", |v| match v {
                 Value::Int(t) => Some(Reference::Uniform(*t as f64)),
                 Value::Real(t) => Some(Reference::Uniform(t.value())),
@@ -556,6 +642,8 @@ impl Analysis {
             diffusion: None,
             mechanics: None,
             expansion: None,
+            constant: None,
+            variable: None,
             porous,
             restitution: None,
         })
@@ -729,7 +817,9 @@ impl Analysis {
     /// Temperature at a time, between those of `from` and the current ones when
     /// they are computed.
     fn temperature(&self, time: f64, from: Option<&gf::HeatState>) -> Option<NodeField> {
-        let Some(Conduction { state: now, .. }) = &self.heat else { return self.loads.at(&["T"], time) };
+        let Some(Conduction { state: now, .. }) = &self.heat else {
+            return self.loads.at(&["T"], time).or_else(|| self.constant.clone());
+        };
         Some(match from {
             Some(from) if time < now.time => {
                 let share = (time - from.time) / (now.time - from.time);
@@ -748,6 +838,10 @@ impl Analysis {
     }
 
     fn action(&self, time: f64, temperature: Option<NodeField>) -> Result<gf::Action> {
+        let material = match &self.variable {
+            Some(v) => Some(Rc::new(v.at(temperature.as_ref())?)),
+            None => None,
+        };
         let free_strain = match (&self.expansion, temperature) {
             (Some(e), Some(t)) => Some(e.strain(&t)?),
             _ => None,
@@ -755,6 +849,7 @@ impl Analysis {
         Ok(gf::Action {
             load: self.loads.at(MECHANICAL, time).unwrap_or_default(),
             free_strain,
+            material,
             following: self.loads.following(time),
             rate: self.loads.rate(MECHANICAL, time).unwrap_or_default(),
         })

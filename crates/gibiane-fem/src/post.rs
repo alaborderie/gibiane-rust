@@ -6,6 +6,7 @@ use crate::material::{
 };
 use crate::model_error;
 use crate::porous::{Porous, displacements};
+use crate::property_law::{at_temperature, follows_temperature, law_follows};
 use crate::shape::{GaussPoint, TETRAHEDRON, centre, gauss_points, quadrature, shape, stiffness_rule};
 use crate::shell::{self, ShellLaw, Strains};
 use gibiane_core::matrix::dual_of;
@@ -193,6 +194,13 @@ pub fn thermal_strain(
         return Err(Error::value("temperature de reference non finie"));
     }
     let mechanical = mechanical_part(model);
+    let evaluated;
+    let material = if law_follows(model, material, "ALPH") {
+        evaluated = at_temperature(model, material, temperature, false)?;
+        &evaluated
+    } else {
+        material
+    };
     per_zone(&mechanical, "DEFORMATIONS", |zone| {
         let shell = zone.physics.is_shell();
         if shell && ["TINF", "TSUP"].iter().any(|n| layered(n)) {
@@ -274,6 +282,13 @@ fn mechanical_part(model: &Model) -> Model {
 /// `THET`: stresses `D ALPH (T - reference)` of the thermal strain, with the
 /// reference of [`thermal_strain`]. Positive for a heated material that expands.
 pub fn thermal_stress(model: &Model, material: &ElemField, temperature: Temperature) -> Result<ElemField> {
+    let evaluated;
+    let material = if follows_temperature(model, material) {
+        evaluated = at_temperature(model, material, temperature, false)?;
+        &evaluated
+    } else {
+        material
+    };
     let strains = thermal_strain(model, material, temperature, None)?;
     let stresses = hooke_law(&mechanical_part(model), &strains, material)?;
     for &v in stresses.zones.iter().flat_map(|z| &z.comps).flat_map(|c| &c.1) {

@@ -1,6 +1,7 @@
 //! Material and section parameters (`MATE`, `CARA`).
 
 use crate::model_error;
+use crate::property_law;
 use crate::shape::{RulePoint, shape, stiffness_rule};
 use gibiane_core::mesh::{cross, unit};
 use gibiane_core::{
@@ -12,21 +13,21 @@ use std::cell::RefCell;
 use std::collections::BTreeSet;
 use std::rc::Rc;
 
-const THERMAL: &[&str] = &["K", "C", "RHO"];
-const PHASE: &[&str] = &["K", "C", "RHO", "TPHA", "QLAT"];
+const THERMAL: &[&str] = &["K", "C", "RHO", "TINI"];
+const PHASE: &[&str] = &["K", "C", "RHO", "TINI", "TPHA", "QLAT"];
 const ELASTIC: &[&str] = &["YOUN", "NU", "RHO", "ALPH", "TREF", "TALP", "VISQ"];
 const ORTHOTROPIC: &[&str] = &[
     "YG1", "YG2", "YG3", "NU12", "NU23", "NU13", "G12", "G23", "G13", "ALP1", "ALP2", "ALP3", "TREF", "TALP",
     "RHO",
 ];
-const ORTHOTROPIC_THERMAL: &[&str] = &["K1", "K2", "K3", "C", "RHO"];
+const ORTHOTROPIC_THERMAL: &[&str] = &["K1", "K2", "K3", "C", "RHO", "TINI"];
 const DIFFUSION: &[&str] = &["KD", "CDIF"];
 const ORTHOTROPIC_DIFFUSION: &[&str] = &["KD1", "KD2", "KD3", "CDIF"];
 /// Material axes 1 and 2; the global axes without them.
 const DIRECTIONS: [&str; 6] = ["V1X", "V1Y", "V1Z", "V2X", "V2Y", "V2Z"];
 const LIQUID: &[&str] = &["RHO", "CSON", "RORF", "CREF"];
 const POROUS: &[&str] = &["YOUN", "NU", "COB", "MOB", "PERM", "VISC", "VISQ"];
-const PLASTIC: &[&str] = &["SIGY", "H", "TRAC"];
+const PLASTIC: &[&str] = &["SIGY", "H", "TRAC", "ECRO"];
 const BEAM: &[&str] =
     &["SECT", "INRY", "INRZ", "TORS", "SECY", "SECZ", "VX", "VY", "VZ", "DX", "DY", "DZ", "OMEG"];
 
@@ -88,6 +89,9 @@ pub fn check_parameter(model: &Model, name: &str) -> Result<()> {
 /// Refuses a uniform value that a law of the model cannot use.
 pub fn check_value(model: &Model, name: &str, value: f64) -> Result<()> {
     let damaged = |z: &ModelZone| z.behaviour == Behaviour::Damage;
+    if name == "TINI" && !value.is_finite() {
+        return Err(Error::value(format!("TINI = {value:E} : la temperature initiale doit etre finie")));
+    }
     if model.zones.iter().any(damaged) {
         crate::damage::check(name, value)?;
     }
@@ -211,10 +215,19 @@ impl<'a> Properties<'a> {
             let values = Cow::Owned(vec![*value; self.zone.support.len()]);
             return Ok(Some(Property { values, per_elem: 1 }));
         }
-        if self.curve(name).is_some() {
-            return Err(Error::unsupported(format!(
-                "parametre {name} variable (EVOLUTIO) hors de la thermique de PASAPAS"
-            )));
+        if let Some(curve) = self.curve(name) {
+            let constant = property_law::constant(curve).filter(|_| property_law::NAMES.contains(&name));
+            let Some(value) = constant else {
+                return Err(Error::unsupported(format!(
+                    "parametre {name} variable (EVOLUTIO) sans temperature : utiliser PASAPAS, \
+                     ou VARI 'NUAG' modele materiau temperature"
+                )));
+            };
+            if self.fields.iter().any(|z| z.comp(name).is_some()) {
+                return Err(model_error(format!("parametre {name} donne deux fois")));
+            }
+            let values = Cow::Owned(vec![value; self.zone.support.len()]);
+            return Ok(Some(Property { values, per_elem: 1 }));
         }
         let found = self.fields.iter().find_map(|z| z.comp(name).map(|v| (z, v)));
         let Some((field, values)) = found else {
@@ -647,5 +660,15 @@ mod tests {
             }
         }
         assert!(check_diffusion("V1X", -1.0).is_ok() && check_diffusion("V1X", f64::NAN).is_err());
+    }
+
+    #[test]
+    fn an_initial_temperature_is_finite() {
+        let model = Model::default();
+        assert!(check_value(&model, "TINI", -273.15).is_ok());
+        for value in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            let error = check_value(&model, "TINI", value).unwrap_err();
+            assert_eq!(error.kind, gibiane_core::ErrorKind::Value, "{value}");
+        }
     }
 }

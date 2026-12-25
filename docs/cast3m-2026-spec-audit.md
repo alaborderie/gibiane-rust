@@ -590,3 +590,41 @@ It is checked by closed forms in `corpus/plan-gene/` and
 | `UZ`, `RX`, `RY` at `P1` | `BLOQ`, `DEPI`, `RELA`, `RESO`, `REAC`; duals `FZ`, `MX`, `MY` by `FORC` and `MOME`. | `EPZZ = UZ + (y - y0) RX - (x - x0) RY`. **The notices do not give the signs of `RX` and `RY`**: these follow the right-hand rule, so that `MX` and `MY` are moments about X and Y. |
 | `RIGI`, `KTAN`, `EPSI`, `SIGM`, `BSIG`, `EPTH`, `THET`, `PASAPAS` | Small displacements, quasi-static, with thermal strains. | `MASS`, `AMOR` of a model, `KSIG`, `GRAD`, `GRANDS_DEPLACEMENTS`, damage, creep, viscoplasticity and porous media are refused. The `mass` notice lists no unknown for this mode. |
 | `SAUV`, `REST` | Models, matrices and options keep their support point. | Files that do not use the mode are written as before. |
+
+## Done in Wave 20-C (2026-12-25)
+
+Checked by `crates/gibiane-interp/tests/wave20c.rs`, unit tests in `gibiane-fem`
+and one CLI program, against closed forms or the same run with constants. Nothing
+is compared with Cast3M.
+
+- **`YOUN`, `NU`, `ALPH` as `EVOLUTIO` of `T`** (`mate.notice` allows an
+  `EVOLUTION` value) on bars and isotropic solids, elastic, plastic,
+  viscoplastic and `FLUAGE NORTON`. Each table is read at the temperature of
+  every stiffness point, linear between its points (rounded once) and flat
+  outside them. A constant table is a number, anywhere.
+- **Where the temperature comes from:** `PASAPAS` takes it at each time from the
+  thermal model, else from `CHARGEMENT 'T'`, else from `TEMPERATURES . 0`.
+  `EPTH` and `THET` use their own. `RIGI`, `SIGM` and the others take no
+  temperature and refuse a table that is not constant: build the material first
+  with `VARI 'NUAG' model temperature material`.
+- **Secant expansion:** `a(T) (T - TALP) - a(Tref) (Tref - TALP)`. Without
+  `TALP`, `PASAPAS` takes `TALP = Tref`; `EPTH` keeps its reference (`TALP`,
+  else `TREF`, else 0). This default is our choice, not the notice's.
+- **`TINI`** (thermal models, as `mate.notice` lists it) starts `PASAPAS` when
+  `TEMPERATURES . 0` is absent, and is then also the stress-free temperature
+  without `TALPHA_REFERENCE`. `TEMPERATURES . 0` wins. Two values at one node,
+  or thermal nodes without one, are refused. It is read per element or per node.
+- **`ECRO`** is the keyword `mate.notice` gives for isotropic hardening: yield
+  stress against cumulated plastic strain, from the elastic limit, flat past the
+  last point. It takes the curve of the `ECRO` procedure. `TRAC` (total strain
+  against stress, already accepted before) is kept.
+- **Limits of the variable material:** refused on beams, shells, orthotropic,
+  damaged, Maxwell, Kelvin and porous matter; `SIGY`, `H`, `C`, the parameters of
+  the flow laws and the hardening curves do not vary; `VARI 'NUAG'` does not take
+  `NUAGE` laws. The whole table is validated, so a bad value that no
+  temperature reaches is refused too, and `NU < 0.5` also holds in plane stress.
+  Outside a table no warning is given, unlike `VARI`; `K(T)` and `RHO(T)` still
+  refuse a solution outside theirs. `PASAPAS` factorises again at every step.
+  `DYNAMIQUE` and `GRANDS_DEPLACEMENTS` run but have no test.
+- **Limits of the hardening curves:** `TRAC` needs its first slope to be `YOUN`
+  everywhere, so a variable `YOUN` needs `ECRO`; `CINEMATIQUE` refuses `ECRO`.
