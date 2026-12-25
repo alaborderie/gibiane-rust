@@ -15,7 +15,10 @@ Stages, kept apart for every case:
   4 internal_check  what the run itself reported  never a PASS
   5 oracle_cast3m   BLOCKED (Mach-O arm64 binary, Linux x86_64 host)
 
-Usage: python3 -B scripts/run_cast3m_2026_blackbox.py [--jobs 3] [--out DIR] [--archive DIR]
+Usage: python3 -B scripts/run_cast3m_2026_blackbox.py [--jobs 3] [--binary FILE --out DIR] [--archive DIR]
+
+Without --binary the campaign is the pinned 29d3268 one. With --binary it measures HEAD:
+FILE must be the locked release build of HEAD, and --out must be another directory.
 """
 
 import argparse
@@ -497,7 +500,7 @@ def leaked_lines(suite, cases, documents, minimum=16):
 
 PROVENANCE = """# Provenance: Cast3M 2026 black-box campaign
 
-- Command: `python3 -B scripts/run_cast3m_2026_blackbox.py --jobs {jobs}`
+- Command: `python3 -B scripts/run_cast3m_2026_blackbox.py --jobs {jobs}{options}`
 - Run date (UTC): {date}
 - Engine sources: `{commit}` (`git diff {commit} -- crates Cargo.toml Cargo.lock` empty)
 - Binary SHA-256: `{binary}`
@@ -516,7 +519,7 @@ PROVENANCE = """# Provenance: Cast3M 2026 black-box campaign
 - Stage 5: **BLOCKED, 0/{cases}**. The distributed Cast3M binary is Mach-O arm64 and does not
   run here. Nothing in this directory shows agreement with Cast3M.
 
-Verify from the repository root: `sha256sum -c report/evidence/cast3m-2026-blackbox/SHA256SUMS`
+Verify from the repository root: `sha256sum -c {out}/SHA256SUMS`
 """
 
 
@@ -529,10 +532,12 @@ def check_destination(out, archive):
     return target
 
 
-def check_outputs(out, archive):
+def check_outputs(out, archive, baseline=None):
     """Refuse every planned output path that is a symlink, a directory, or lies
-    in the benchmark store or the archive."""
-    roots = tuple(root.resolve() for root in (BENCHMARK, archive))
+    in the benchmark store, the archive or the pinned evidence baseline."""
+    roots = [root.resolve() for root in (BENCHMARK, archive)]
+    if baseline is not None:
+        roots.append(Path(baseline).resolve())
     for name in OUTPUT_FILES:
         path = out / name
         if path.is_symlink() or path.is_dir():
@@ -553,15 +558,19 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--jobs", type=int, default=3, choices=range(1, 5))
     parser.add_argument("--out", type=Path, default=EVIDENCE)
+    parser.add_argument("--binary", type=Path, help="release build of HEAD to measure instead of the pinned one")
     parser.add_argument("--audit", nargs="*", type=Path, metavar="DOC",
                         help="only check that no script line is in the evidence or in DOC")
     parser.add_argument("--archive", type=Path, default=SUITE, help="extracted suite, read-only")
     args = parser.parse_args(argv)
+    baseline_root = EVIDENCE.resolve()
     try:
         args.out = check_destination(args.out, args.archive)
+        if args.binary and args.out.is_relative_to(baseline_root):
+            raise SuiteError(f"--binary needs another --out than the {ENGINE_COMMIT} evidence")
         suite = args.archive.resolve()
         if args.audit is None:
-            check_outputs(args.out, suite)
+            check_outputs(args.out, suite, baseline_root if args.binary else None)
     except SuiteError as refusal:
         parser.error(str(refusal))
     cases, meta = inventory(suite)
@@ -572,11 +581,14 @@ def main(argv=None):
         print(f"{hits} script lines found in {len(documents)} documents")
         return 1 if hits else 0
 
-    if git("diff", ENGINE_COMMIT, "--", "crates", "Cargo.toml", "Cargo.lock"):
-        raise SuiteError(f"engine sources differ from {ENGINE_COMMIT}")
+    commit, expected = ENGINE_COMMIT, BINARY_SHA256
+    if args.binary:
+        commit, expected = git("rev-parse", "--short=7", "HEAD"), sha256(args.binary)
+    if git("diff", commit, "--", "crates", "Cargo.toml", "Cargo.lock"):
+        raise SuiteError(f"engine sources differ from {commit}")
     built = build()
-    if sha256(built) != BINARY_SHA256:
-        raise SuiteError(f"binary hash {sha256(built)} is not {BINARY_SHA256}")
+    if sha256(built) != expected:
+        raise SuiteError(f"binary hash {sha256(built)} is not {expected}")
 
     with tempfile.TemporaryDirectory(prefix="c3m-bin-") as directory:
         # A private copy: a rebuild in the worktree cannot change it mid-run.
@@ -595,11 +607,12 @@ def main(argv=None):
                     print(f"{len(rows)}/{len(cases)}", flush=True)
 
     groups = {g: [r for r in rows if r["group"] == g] for g in EXPECTED}
+    prefix = args.out.relative_to(ROOT) if args.out.is_relative_to(ROOT) else args.out
     args.out.mkdir(parents=True, exist_ok=True)
     summary = {
         "campaign": "cast3m-2026-blackbox",
-        "engine_commit": ENGINE_COMMIT,
-        "binary_sha256": BINARY_SHA256,
+        "engine_commit": commit,
+        "binary_sha256": expected,
         "archive_sha256": meta["sha256"],
         "suite_sha256sums_sha256": sha256(suite / "SHA256SUMS"),
         "limits": {"jobs": args.jobs, "parse_timeout_s": PARSE_TIMEOUT, "execute_timeout_s": EXEC_TIMEOUT,
@@ -616,19 +629,20 @@ def main(argv=None):
         "dgibi_results.tsv": tsv(groups["dgibi"], implemented),
         "verification_results.tsv": tsv(groups["verification_Cast3M"], implemented),
         "PROVENANCE.md": PROVENANCE.format(
-            jobs=args.jobs, date=time.strftime("%Y-%m-%d %H:%M", time.gmtime()), commit=ENGINE_COMMIT,
-            binary=BINARY_SHA256, archive=meta["sha256"], cases=len(rows),
+            jobs=args.jobs, date=time.strftime("%Y-%m-%d %H:%M", time.gmtime()), commit=commit,
+            binary=expected, out=prefix,
+            options=f" --binary {args.binary} --out {prefix}" if args.binary else "",
+            archive=meta["sha256"], cases=len(rows),
             host=f"{platform.system()} {platform.release()} {platform.machine()}",
             parse=PARSE_TIMEOUT, execute=EXEC_TIMEOUT, memory=MEMORY_LIMIT // 1024**3,
             output=OUTPUT_LIMIT // 1024**2),
     }
     try:
-        check_outputs(args.out, suite)
+        check_outputs(args.out, suite, baseline_root if args.binary else None)
     except SuiteError as refusal:
         parser.error(str(refusal))
     args.out.mkdir(parents=True, exist_ok=True)
     contents = {name: text.encode("utf-8") for name, text in files.items()}
-    prefix = args.out.relative_to(ROOT) if args.out.is_relative_to(ROOT) else args.out
     contents["SHA256SUMS"] = "".join(
         f"{hashlib.sha256(contents[n]).hexdigest()}  {prefix / n}\n" for n in sorted(files)
     ).encode("utf-8")

@@ -9,6 +9,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("runner", ROOT / "scripts" / "run_cast3m_2026_blackbox.py")
@@ -188,6 +189,105 @@ class OutputFiles(unittest.TestCase):
                 self.assertEqual(stop.exception.code, 2)
                 self.assertIn("directory", stderr.getvalue())
             self.assertEqual([p.name for p in out.iterdir()], ["summary.json"])
+
+
+class BinaryDestination(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.base = Path(directory.name)
+        self.archive = self.base / "archive"
+        self.archive.mkdir()
+        self.baseline = self.base / "baseline"
+        self.baseline.mkdir()
+        self.marker = self.baseline / "summary.json"
+        self.marker.write_bytes(b"original\n")
+        patcher = mock.patch.object(runner, "EVIDENCE", self.baseline)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.binary = self.base / "gibiane"
+        self.binary.write_text("#!/bin/sh\nexit 0\n", encoding="ascii")
+        self.binary.chmod(0o755)
+
+    def entries(self):
+        return sorted((p.relative_to(self.baseline).as_posix(), p.read_bytes() if p.is_file() else None)
+                      for p in self.baseline.rglob("*"))
+
+    def refuse(self, out):
+        before = self.entries()
+        with contextlib.redirect_stderr(io.StringIO()) as stderr:
+            with self.assertRaises(SystemExit) as stop:
+                runner.main(["--archive", str(self.archive), "--binary", str(self.binary),
+                             "--out", str(out)])
+        self.assertEqual(stop.exception.code, 2)
+        self.assertEqual(self.entries(), before)
+        return stderr.getvalue()
+
+    def test_binary_refuses_baseline_nested_descendants_and_traversal(self):
+        (self.base / "other").mkdir()
+        for out in (self.baseline, self.baseline / "sub", self.baseline / "a" / "b",
+                    self.baseline / "sub" / "..", self.base / "other" / ".." / "baseline"):
+            with self.subTest(out=out):
+                self.assertIn("evidence", self.refuse(out))
+        self.assertEqual(self.entries(), [("summary.json", b"original\n")])
+
+    def test_binary_refuses_symlink_aliases_and_a_symlinked_baseline(self):
+        alias = self.base / "alias"
+        alias.symlink_to(self.baseline)
+        for out in (alias, alias / "sub"):
+            with self.subTest(out=out):
+                self.assertIn("evidence", self.refuse(out))
+        link = self.base / "evidence-link"
+        link.symlink_to(self.baseline)
+        with mock.patch.object(runner, "EVIDENCE", link):
+            for out in (self.baseline, link, link / "sub"):
+                with self.subTest(evidence_symlink=True, out=out):
+                    self.assertIn("evidence", self.refuse(out))
+        self.assertEqual(self.entries(), [("summary.json", b"original\n")])
+
+    def test_binary_refuses_output_file_symlink_into_baseline(self):
+        out = self.base / "alternate"
+        out.mkdir()
+        (out / "summary.json").symlink_to(self.marker)
+        self.assertIn("symlink", self.refuse(out))
+        self.assertTrue((out / "summary.json").is_symlink())
+        self.assertEqual([p.name for p in out.iterdir()], ["summary.json"])
+
+    def test_binary_writes_to_an_alternate_destination(self):
+        suite = self.base / "suite"
+        (suite / "divers").mkdir(parents=True)
+        (suite / "notice").mkdir()
+        (suite / "dgibi").mkdir()
+        case = "FIN ;\n"
+        (suite / "dgibi" / "a.dgibi").write_text(case, encoding="ascii")
+        digest = hashlib.sha256(case.encode("ascii")).hexdigest()
+        (suite / "SHA256SUMS").write_text(f"{digest}  dgibi/a.dgibi\n", encoding="ascii")
+        cases = [("dgibi", "dgibi/a.dgibi", digest)]
+        meta = {"sha256": "archive-hash", "counts": {"dgibi": 1}}
+        out = self.base / "alternate"
+
+        def fake_git(*args):
+            return "abc1234" if args[0] == "rev-parse" else ""
+
+        def fake_run_once(command, timeout, divers, wrap=runner.sandbox):
+            if "--parse-only" in command:
+                return 0, "", "", 0.01
+            report = {"status": "ok", "error": None, "finished": True, "warnings": []}
+            return 0, " echoed source\n" + json.dumps(report) + "\n", "", 0.02
+
+        with mock.patch.object(runner, "inventory", lambda suite: (cases, meta)), \
+                mock.patch.object(runner, "git", fake_git), \
+                mock.patch.object(runner, "build", lambda: self.binary), \
+                mock.patch.object(runner, "run_once", fake_run_once), \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(runner.main(["--archive", str(suite), "--jobs", "1",
+                                          "--binary", str(self.binary), "--out", str(out)]), 0)
+        self.assertEqual(sorted(p.name for p in out.iterdir()), sorted(runner.OUTPUT_FILES))
+        summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
+        self.assertEqual(summary["engine_commit"], "abc1234")
+        self.assertEqual(summary["binary_sha256"], hashlib.sha256(self.binary.read_bytes()).hexdigest())
+        self.assertIn("--binary", (out / "PROVENANCE.md").read_text(encoding="utf-8"))
+        self.assertEqual(self.entries(), [("summary.json", b"original\n")])
 
 
 class Stages(unittest.TestCase):
