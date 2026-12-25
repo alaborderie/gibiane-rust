@@ -13,6 +13,7 @@ mod io;
 mod list;
 mod mesh;
 mod mesh_pave;
+mod mesh_tria;
 mod nonlinear;
 mod objects;
 mod plot;
@@ -145,6 +146,7 @@ const OPERATORS: &[Operator] = &[
     op("DIFF", mesh::difference),
     op("INTE", mesh::intersection),
     op("SURF", mesh::triangulate),
+    op("TRIA", mesh_tria::triangulate),
     op("COUT", mesh::transition),
     op("ARET", mesh::sharp_edges),
     op("DENS", mesh::density),

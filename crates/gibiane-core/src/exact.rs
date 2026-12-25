@@ -439,6 +439,71 @@ pub fn coincide(a: [f64; 3], b: [f64; 3], size: f64) -> bool {
     between(a, b).into_iter().all(|gap| gap.abs() <= limit)
 }
 
+/// Whether every number is zero or has a size from 1 / `most` to `most`. The bounds on
+/// the rounding of a determinant are relative: they hold only while no product, at any
+/// step, overflows or loses digits below the smallest normal double.
+fn within(numbers: &[[f64; 2]], most: f64) -> bool {
+    numbers.iter().flatten().all(|x| *x == 0.0 || (1.0 / most..=most).contains(&x.abs()))
+}
+
+/// Which way `a`, `b`, `c` of a plane turn: `Greater` when counterclockwise. Exact for
+/// all finite coordinates: doubles decide when they are sure to, whole numbers otherwise.
+pub fn orient2d(a: [f64; 2], b: [f64; 2], c: [f64; 2]) -> Ordering {
+    let [p, q] = [a, b].map(|p| [p[0] - c[0], p[1] - c[1]]);
+    // Products of two: from 1e-280 to 1e280.
+    if within(&[p, q], 1e140) {
+        let (left, right) = (p[0] * q[1], p[1] * q[0]);
+        let det = left - right;
+        // Shewchuk's bound is (3 + 16 u) u, where u is half of EPSILON.
+        if det.abs() > 4.0 * f64::EPSILON * (left.abs() + right.abs()) {
+            return sign_of(det);
+        }
+    }
+    let gap = |p: [f64; 2]| [0, 1].map(|i| Exact::from(p[i]) - Exact::from(c[i]));
+    let (a, b) = (gap(a), gap(b));
+    sign(&a[0] * &b[1] - &a[1] * &b[0])
+}
+
+/// `Greater` when `d` is inside the circle through the counterclockwise triangle
+/// `abc`, `Equal` when on it. Exact for all finite coordinates, as [`orient2d`].
+pub fn incircle(a: [f64; 2], b: [f64; 2], c: [f64; 2], d: [f64; 2]) -> Ordering {
+    let [p, q, r] = [a, b, c].map(|p| [p[0] - d[0], p[1] - d[1]]);
+    // Products of two are from 1e-136 to 1e136. A minor that is not zero is at least the
+    // last digit of one, above 1e-152, and its product by a lift above 1e-288.
+    if within(&[p, q, r], 1e68) {
+        let lift = |v: [f64; 2]| v[0] * v[0] + v[1] * v[1];
+        let minor = |u: [f64; 2], v: [f64; 2]| {
+            let (left, right) = (u[0] * v[1], u[1] * v[0]);
+            (left - right, left.abs() + right.abs())
+        };
+        let terms = [(p, minor(q, r)), (q, minor(r, p)), (r, minor(p, q))];
+        let det: f64 = terms.iter().map(|&(v, (m, _))| lift(v) * m).sum();
+        let size: f64 = terms.iter().map(|&(v, (_, m))| lift(v) * m).sum();
+        // Shewchuk's bound is (10 + 96 u) u, where u is half of EPSILON.
+        if det.abs() > 16.0 * f64::EPSILON * size {
+            return sign_of(det);
+        }
+    }
+    let gap = |p: [f64; 2]| [0, 1].map(|i| Exact::from(p[i]) - Exact::from(d[i]));
+    let [p, q, r] = [a, b, c].map(gap);
+    let lift = |v: &[Exact; 2]| &v[0] * &v[0] + &v[1] * &v[1];
+    let minor = |u: &[Exact; 2], v: &[Exact; 2]| &u[0] * &v[1] - &u[1] * &v[0];
+    sign(&lift(&p) * &minor(&q, &r) + &lift(&q) * &minor(&r, &p) + &lift(&r) * &minor(&p, &q))
+}
+
+/// The sign of a double that is not zero.
+fn sign_of(x: f64) -> Ordering {
+    if x > 0.0 { Ordering::Greater } else { Ordering::Less }
+}
+
+fn sign(x: Exact) -> Ordering {
+    match (x.is_zero(), x.is_negative()) {
+        (true, _) => Ordering::Equal,
+        (_, true) => Ordering::Less,
+        _ => Ordering::Greater,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -540,5 +605,117 @@ mod tests {
         assert!(!flat([[-1e308, 0.0, 0.0], [1e308, 0.0, 0.0], [0.0, 1e308, 0.0]]));
         assert!(coincide([1.0, 0.0, 0.0], [1.0 + f64::EPSILON, 0.0, 0.0], 1.0));
         assert!(!coincide([1e12, 0.0, 0.0], [1e12, 1.0, 0.0], 1e12));
+    }
+
+    #[test]
+    fn predicates_are_exact_far_from_the_origin_and_on_degenerate_points() {
+        let far = |x: f64, y: f64| [1e12 + x, -1e12 + y];
+        let (a, b, c) = (far(0.0, 0.0), far(1.0, 0.0), far(0.0, 1.0));
+        assert_eq!(orient2d(a, b, c), Ordering::Greater);
+        assert_eq!(orient2d(a, c, b), Ordering::Less);
+        assert_eq!(orient2d(a, far(0.5, 0.5), far(1.0, 1.0)), Ordering::Equal);
+        // The fourth corner of a square is on the circle of the three others.
+        assert_eq!(incircle(a, b, c, far(1.0, 1.0)), Ordering::Equal);
+        assert_eq!(incircle(a, b, c, far(0.5, 0.5)), Ordering::Greater);
+        assert_eq!(incircle(a, b, c, far(2.0, 2.0)), Ordering::Less);
+        let up = f64::from_bits(1.0_f64.to_bits() + 1);
+        assert_eq!(incircle([0.0, 0.0], [1.0, 0.0], [0.0, 1.0], [up, 1.0]), Ordering::Less);
+        assert_eq!(orient2d([0.0, 0.0], [TINY, 0.0], [0.0, TINY]), Ordering::Greater);
+    }
+
+    /// Every order of the points, whose parity gives the sign, must agree.
+    #[track_caller]
+    fn check_orient(points: [[f64; 2]; 3], expected: Ordering) {
+        let [a, b, c] = points;
+        for [p, q, r] in [[a, b, c], [b, c, a], [c, a, b]] {
+            assert_eq!(orient2d(p, q, r), expected, "{p:?} {q:?} {r:?}");
+            assert_eq!(orient2d(q, p, r), expected.reverse(), "{q:?} {p:?} {r:?}");
+        }
+    }
+
+    /// `expected` is the sign of the determinant, whichever way `abc` turns.
+    #[track_caller]
+    fn check_circle([a, b, c, d]: [[f64; 2]; 4], expected: Ordering) {
+        // Each point takes the last place in turn, by an odd number of exchanges.
+        for ([p, q, r, s], sign) in [
+            ([a, b, c, d], expected),
+            ([a, b, d, c], expected.reverse()),
+            ([a, d, c, b], expected.reverse()),
+            ([d, b, c, a], expected.reverse()),
+        ] {
+            for [p, q, r] in [[p, q, r], [q, r, p], [r, p, q]] {
+                assert_eq!(incircle(p, q, r, s), sign, "{p:?} {q:?} {r:?} {s:?}");
+                assert_eq!(incircle(q, p, r, s), sign.reverse(), "{q:?} {p:?} {r:?} {s:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn predicates_are_exact_when_a_product_overflows_or_underflows() {
+        use Ordering::{Equal, Greater, Less};
+        const MAX: f64 = f64::MAX;
+        // A minor that vanished in doubles rules the determinant, about -1e-30.
+        check_circle([[1e-70, 0.0], [1e150, 0.0], [0.0, 1e-260], [0.0, 0.0]], Less);
+        check_circle([[1e-70, -0.0], [1e150, 0.0], [-0.0, 1e-260], [0.0, -0.0]], Less);
+        check_circle([[1e150, 0.0], [1e-70, 0.0], [0.0, 1e-260], [0.0, 0.0]], Greater);
+        check_circle([[TINY, 0.0], [1e308, 0.0], [0.0, TINY], [0.0, 0.0]], Less);
+        check_circle([[TINY, 0.0], [0.0, TINY], [-TINY, 0.0], [0.0, 0.0]], Greater);
+        // Squares, whose corners are cocircular, and their neighbours one digit away.
+        for s in [TINY, 1e-310, 1e-260, 1e-162, 1e-70, 1e-68, 1.0, 1e68, 1e70, 1e150, 1e308, MAX] {
+            let square = [[-s, -s], [s, -s], [s, s], [-s, s]];
+            check_circle(square, Equal);
+            let near = f64::from_bits(s.to_bits() - 1);
+            let [a, b, c, _] = square;
+            check_circle([a, b, c, [-near, s]], Greater);
+            check_circle([a, b, c, [-s, near]], Greater);
+            if near > 0.0 {
+                check_circle([[-near, -near], [near, -near], [near, near], [-near, s]], Less);
+            }
+            check_orient([a, b, c], Greater);
+            check_orient([a, [0.0, -0.0], c], Equal);
+            check_orient([a, [-0.0, TINY], c], Less);
+            check_orient([a, [TINY, 0.0], c], Greater);
+        }
+        // Differences that overflow, and products of the two ends of the doubles.
+        check_orient([[-MAX, -MAX], [MAX, -MAX], [MAX, MAX]], Greater);
+        check_orient([[-MAX, 0.0], [MAX, 0.0], [0.0, TINY]], Greater);
+        check_orient([[-MAX, 0.0], [MAX, -0.0], [0.0, -TINY]], Less);
+        check_orient([[-MAX, 0.0], [MAX, 0.0], [1.0, -0.0]], Equal);
+        check_orient([[1e-260, 0.0], [0.0, 1e-70], [0.0, 0.0]], Greater);
+        check_orient([[1e308, 1e-260], [1e150, TINY], [0.0, 0.0]], Greater);
+        check_orient([[1e-70, 1e-260], [2e-70, 2e-260], [0.0, 0.0]], Equal);
+        check_orient([[1e-260, 1e308], [TINY, 1e150], [0.0, 0.0]], Less);
+    }
+
+    #[test]
+    fn predicates_agree_with_whole_numbers_at_every_scale() {
+        let mut state = 5_u64;
+        let mut whole = || {
+            state = state.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+            // Small enough for many alignments and cocircular points.
+            (state >> 40) as i128 % 17 - 8
+        };
+        // Doubles from 2^-1074 to 2^1023, through the edges of both fast paths.
+        let scales =
+            [-1074, -1022, -900, -540, -466, -465, -227, -226, 0, 222, 225, 226, 464, 465, 900, 1019];
+        for _ in 0..400 {
+            let points = [(); 4].map(|()| [whole(), whole()]);
+            let gap = |i: usize, o: usize| [0, 1].map(|k| points[i][k] - points[o][k]);
+            let minor = |u: [i128; 2], v: [i128; 2]| u[0] * v[1] - u[1] * v[0];
+            let lift = |u: [i128; 2]| u[0] * u[0] + u[1] * u[1];
+            let turn = minor(gap(0, 2), gap(1, 2)).cmp(&0);
+            let [p, q, r] = [0, 1, 2].map(|i| gap(i, 3));
+            let circle = (lift(p) * minor(q, r) + lift(q) * minor(r, p) + lift(r) * minor(p, q)).cmp(&0);
+            for i in scales {
+                let at = |n: i128, by: i32| Exact::from(n as f64).shifted(by).value();
+                let placed = points.map(|p| p.map(|n| at(n, i)));
+                check_circle(placed, circle);
+                // The turn keeps its sign when each axis has its own scale.
+                for j in scales {
+                    let [a, b, c, _] = points.map(|p| [at(p[0], i), at(p[1], j)]);
+                    check_orient([a, b, c], turn);
+                }
+            }
+        }
     }
 }

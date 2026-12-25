@@ -1,11 +1,13 @@
 //! Mesh construction, selection and transformation.
 
 mod build;
+mod convert;
 mod envelope;
 mod generate;
 mod homothety;
 mod join;
 mod measure;
+mod meridian;
 mod overlap;
 mod pave;
 mod select;
@@ -14,6 +16,7 @@ mod skin;
 mod star;
 mod topology;
 mod transform;
+mod tria;
 
 pub use build::{
     Grading, Style, arc, arc_about, arc_through, close_or_extend, line, ruled, surface, translate_line,
@@ -37,6 +40,7 @@ pub use transform::{
     change_kind, eliminate, mapped, points_of, reverse, to_faces, to_lines, to_points, transformed, unite,
     with_color,
 };
+pub use tria::{Tria, triangulate_contour, triangulate_points};
 
 use gibiane_core::{Error, ErrorKind};
 

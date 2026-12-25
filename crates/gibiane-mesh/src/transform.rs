@@ -483,6 +483,10 @@ pub fn change_kind(nodes: &mut NodeStore, mesh: &Mesh, target: &str) -> Result<M
             (ElemKind::Qua4, ElemKind::Tri3) => {
                 zone.elements().flat_map(|e| [e[0], e[1], e[2], e[0], e[2], e[3]]).collect()
             }
+            (ElemKind::Cub8 | ElemKind::Pri6 | ElemKind::Pyr5 | ElemKind::Cu27, ElemKind::Tet4) => {
+                crate::convert::tetrahedra(nodes, zone)?
+            }
+            (ElemKind::Qua8, ElemKind::Tri6) => crate::convert::halved(nodes, zone)?,
             (_, to) if to == from.linear() => {
                 zone.elements().flat_map(|e| from.corners().iter().map(|&i| e[i])).collect()
             }

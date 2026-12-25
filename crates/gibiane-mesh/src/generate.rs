@@ -1,6 +1,7 @@
 //! Sweeps, transition meshes and free triangulation.
 
 use crate::build::{CROSSED, Grading, Style, check_unfolded, line_mesh, side_chain, sweep};
+use crate::meridian::crosses_axis;
 use crate::overlap::check_continuation;
 use crate::topology::{SolidCheck, area_vector, signed_volume, turns_back};
 use crate::{change_kind, mesh_error, polyline, polylines, reverse};
@@ -57,16 +58,178 @@ impl Path {
                     return Err(mesh_error("angle de rotation nul ou superieur a 360 degres"));
                 }
                 let k = unit(axis)?;
-                let radii: Vec<f64> =
-                    base.iter().map(|&n| norm(cross(sub(nodes.xyz(n), centre), k))).collect();
-                let far = radii.iter().copied().fold(0.0, f64::max);
-                if radii.iter().any(|&r| r <= 1e-9 * far) {
-                    return Err(Error::unsupported("balayage d'un noeud situe sur l'axe de rotation"));
-                }
+                let far = base.iter().map(|&n| norm(cross(sub(nodes.xyz(n), centre), k))).fold(0.0, f64::max);
                 Ok(far * angle.abs().to_radians())
             }
         }
     }
+}
+
+/// The nodes that a rotation leaves in place: those on its axis, within rounding.
+fn on_axis(nodes: &NodeStore, base: &[NodeId], path: Path) -> Result<HashSet<NodeId>> {
+    let Path::Rotation { centre, axis, .. } = path else { return Ok(HashSet::new()) };
+    let k = unit(axis)?;
+    let radii: Vec<f64> = base.iter().map(|&n| norm(cross(sub(nodes.xyz(n), centre), k))).collect();
+    let far = radii.iter().copied().fold(0.0, f64::max);
+    let size = base.iter().flat_map(|&n| nodes.xyz(n)).fold(0.0_f64, |m, x| m.max(x.abs()));
+    let near = (1e-9 * far).max(16.0 * f64::EPSILON * size);
+    Ok(base.iter().zip(radii).filter(|&(_, r)| r <= near).map(|(&n, _)| n).collect())
+}
+
+/// Refuses a surface swept around an axis from both of its sides. One that reaches
+/// the axis must lie in a half plane bounded by it: only then are the volumes it
+/// sweeps known to be sound.
+fn check_profile(nodes: &NodeStore, base: &Mesh, path: Path, still: &HashSet<NodeId>) -> Result<()> {
+    let Path::Rotation { centre, axis, .. } = path else { return Ok(()) };
+    let k = unit(axis)?;
+    let radial = |n: NodeId| {
+        let r = sub(nodes.xyz(n), centre);
+        sub(r, scale(k, dot(k, r)))
+    };
+    let all = base.nodes();
+    let far = all.iter().map(|&n| radial(n)).max_by(|&a, &b| norm(a).total_cmp(&norm(b)));
+    let size = far.map_or(0.0, norm);
+    if size <= 0.0 || still.len() == all.len() {
+        return Err(mesh_error("VOLU ROTA : surface sur l'axe de rotation, volume nul"));
+    }
+    let side = scale(far.unwrap_or_default(), 1.0 / size);
+    let across = cross(k, side);
+    let meridian = |list: &[NodeId]| list.iter().all(|&n| dot(radial(n), across).abs() <= 1e-6 * size);
+    // Signed distances of nodes from the axis along each of two directions across it, and
+    // the largest distance. Taken element by element: separate parts of a profile need
+    // not share a half plane, and rounding far from the origin may move nodes out of one.
+    // Positive all over an element along either direction, they keep it off the axis.
+    // The first direction is that of its farthest node. The second is the one square to
+    // the axis in the plane of the element, whatever its skew. A flat element beside the
+    // axis that changes sign along it is refused: it would sweep back over itself.
+    let signed = |list: &[NodeId]| {
+        let at: Vec<_> =
+            list.iter().map(|&n| if still.contains(&n) { [0.0; 3] } else { radial(n) }).collect();
+        let far = at.iter().copied().max_by(|&a, &b| norm(a).total_cmp(&norm(b))).unwrap_or_default();
+        let size = norm(far);
+        let outline: Vec<_> = list.iter().map(|&n| sub(nodes.xyz(n), nodes.xyz(list[0]))).collect();
+        let across = cross(k, area_vector(&outline));
+        let outward = dot(across, at.iter().copied().fold([0.0; 3], add)).signum();
+        let mut directions = vec![scale(far, 1.0 / size)];
+        // Rounding alone would choose it for an element without area seen this way.
+        if norm(across) > 1e-9 * size * size {
+            directions.push(scale(across, outward / norm(across)));
+        }
+        let view = |d: [f64; 3]| at.iter().map(|&r| dot(r, d)).collect::<Vec<_>>();
+        (directions.into_iter().map(view).collect::<Vec<_>>(), size)
+    };
+    let both_sides =
+        |at: &[f64], size: f64| at.iter().any(|&x| x < -1e-9 * size) && at.iter().any(|&x| x > 1e-9 * size);
+    let crossed = |e: &[NodeId]| {
+        let (views, size) = signed(e);
+        views.iter().all(|at| both_sides(at, size))
+    };
+    if base
+        .zones
+        .iter()
+        .any(|z| z.elements().any(|e| z.kind.corners().iter().all(|&i| still.contains(&e[i]))))
+    {
+        return Err(mesh_error("VOLU ROTA : element plat sur l'axe de rotation"));
+    }
+    let torn = || mesh_error("VOLU ROTA : la surface passe d'un cote a l'autre de l'axe");
+    if base.zones.iter().any(|z| z.elements().any(crossed)) {
+        return Err(torn());
+    }
+    if !still.is_empty() {
+        if !meridian(&all) {
+            return Err(Error::unsupported(
+                "VOLU ROTA d'une surface qui touche l'axe sans etre dans un demi-plan meridien",
+            ));
+        }
+        // Apart from the axis, separate parts of a profile may face each other. All its
+        // nodes outline no element: only the first direction has a meaning.
+        let (views, size) = signed(&all);
+        if both_sides(&views[0], size) {
+            return Err(torn());
+        }
+    }
+    // The middle of a side stays in place just when both its ends do: otherwise the
+    // solids on each side of a layer would have different nodes there, or the same twice.
+    for zone in base.zones.iter().filter(|z| z.kind.is_quadratic()) {
+        let bent = |e: &[NodeId]| {
+            let on = |i: usize| still.contains(&e[i % e.len()]);
+            (0..e.len()).step_by(2).any(|i| on(i + 1) != (on(i) && on(i + 2)))
+        };
+        if zone.elements().any(bent) {
+            return Err(Error::unsupported("VOLU ROTA : cote courbe contre l'axe de rotation"));
+        }
+        // Nodes on one side of the axis do not keep a curved side or face there.
+        let dips = |e: &[NodeId]| {
+            signed(e).0.iter().all(|at| {
+                e.iter().zip(at).any(|(n, &r)| r <= 0.0 && !still.contains(n)) || crosses_axis(zone.kind, at)
+            })
+        };
+        if zone.elements().any(dips) {
+            return Err(mesh_error("VOLU ROTA : cote ou face courbe qui traverse l'axe entre ses noeuds"));
+        }
+    }
+    Ok(())
+}
+
+/// The solid that an element with corners on the axis sweeps over one layer, or none
+/// when its place is not handled. [`check_profile`] has accepted its sides. `at(i, level)` is the node `i` of the element at the
+/// start, halfway or at the end of the layer.
+fn around_axis(
+    kind: ElemKind,
+    on: &[bool],
+    at: impl Fn(usize, usize) -> NodeId,
+) -> Result<Vec<(ElemKind, Vec<NodeId>)>> {
+    let face = kind.linear();
+    let corners = kind.corners();
+    let n = corners.len();
+    let fixed: Vec<usize> = (0..n).filter(|&i| on[corners[i]]).collect();
+    // Corner `i` of the element, turned so that the axis holds the first ones.
+    let first = match fixed[..] {
+        [a] => a,
+        [a, b] if b == a + 1 => a,
+        [0, b] if b == n - 1 => b,
+        [_, _] => return Err(mesh_error("VOLU ROTA : la surface passe d'un cote a l'autre de l'axe")),
+        _ => return Err(mesh_error("VOLU ROTA : element plat sur l'axe de rotation")),
+    };
+    let step = if kind.is_quadratic() { 2 } else { 1 };
+    let turned = |i: usize| (first * step + i) % kind.nodes();
+    let low = |i: usize| at(turned(i), 0);
+    let middle = |i: usize| at(turned(i), 1);
+    let high = |i: usize| at(turned(i), 2);
+    let edge_on_axis = fixed.len() == 2;
+    use ElemKind::{Pr15, Pri6, Py13, Pyr5, Te10, Tet4};
+    Ok(match (face, edge_on_axis, kind.is_quadratic()) {
+        (ElemKind::Tri3, false, false) => vec![(Pyr5, vec![low(1), low(2), high(2), high(1), low(0)])],
+        (ElemKind::Tri3, true, false) => vec![(Tet4, vec![low(0), low(1), low(2), high(2)])],
+        (ElemKind::Qua4, true, false) => {
+            vec![(Pri6, vec![low(0), low(3), high(3), low(1), low(2), high(2)])]
+        }
+        // Two pyramids from the corner on the axis to the two sides away from it.
+        (ElemKind::Qua4, false, false) => vec![
+            (Pyr5, vec![low(1), low(2), high(2), high(1), low(0)]),
+            (Pyr5, vec![low(2), low(3), high(3), high(2), low(0)]),
+        ],
+        (ElemKind::Tri3, false, true) => {
+            let ring = [low(2), low(3), low(4), middle(4), high(4), high(3), high(2), middle(2)];
+            let apex = [low(1), low(5), high(5), high(1), low(0)];
+            vec![(Py13, ring.into_iter().chain(apex).collect())]
+        }
+        (ElemKind::Tri3, true, true) => {
+            let base = [low(0), low(1), low(2), low(3), low(4), low(5)];
+            vec![(Te10, base.into_iter().chain([high(5), high(3), middle(4), high(4)]).collect())]
+        }
+        (ElemKind::Qua4, true, true) => {
+            let lower = [low(0), low(7), low(6), middle(6), high(6), high(7)];
+            let upright = [low(1), low(5), high(5)];
+            let upper = [low(2), low(3), low(4), middle(4), high(4), high(3)];
+            vec![(Pr15, lower.into_iter().chain(upright).chain(upper).collect())]
+        }
+        _ => {
+            return Err(Error::unsupported(
+                "VOLU ROTA : QUA8 avec un seul sommet sur l'axe, mailler la surface en TRI6",
+            ));
+        }
+    })
 }
 
 /// `ROTA` on a line: the surface it sweeps.
@@ -78,6 +241,9 @@ pub fn revolve_line(
     style: &Style,
 ) -> Result<Mesh> {
     let chain = side_chain(base, style)?;
+    if !on_axis(nodes, &chain, path)?.is_empty() {
+        return Err(Error::unsupported("balayage d'un noeud situe sur l'axe de rotation"));
+    }
     let fractions = grading.fractions(path.length(nodes, &chain)?)?;
     let start: Vec<_> = chain.iter().map(|&n| nodes.xyz(n)).collect();
     // A full turn ends on the line it started from.
@@ -176,14 +342,34 @@ pub fn sweep_surface(
     let base = &without_empty_zones(base);
     check_swept(base, tetrahedra)?;
     let base_nodes = base.nodes();
+    let still = on_axis(nodes, &base_nodes, path)?;
+    check_profile(nodes, base, path, &still)?;
     let fractions = grading.fractions(path.length(nodes, &base_nodes)?)?;
     // A full turn ends on the surface it started from.
     let last = path.is_full_turn().then(|| base_nodes.iter().map(|&n| (n, n)).collect());
     if last.is_some() && fractions.len() < 4 {
         return Err(mesh_error("un tour complet demande au moins 3 elements"));
     }
-    let style = Solids { tetrahedra, color, checked: false };
-    extrude(nodes, base, last, &fractions, &style, |_, xyz, t| path.at(xyz, t))
+    if let Path::Rotation { angle, .. } = path
+        && !still.is_empty()
+        && fractions.windows(2).any(|w| (w[1] - w[0]) * angle.abs() >= 180.0 - 1e-9)
+    {
+        return Err(mesh_error(
+            "VOLU ROTA : contre l'axe, chaque couche doit tourner de moins de 180 degres",
+        ));
+    }
+    let style = Solids { tetrahedra, color, checked: false, still: &still };
+    let volume = extrude(nodes, base, last, &fractions, &style, |_, xyz, t| path.at(xyz, t))?;
+    // The cuts of a layer across its curved sides may fold where the profile is sound.
+    if matches!(path, Path::Rotation { .. }) {
+        let check = SolidCheck::new(ElemKind::Te10);
+        let folded =
+            |e: &[NodeId]| check.sign(&e.iter().map(|&n| nodes.xyz(n)).collect::<Vec<_>>()).is_none();
+        if volume.zones.iter().any(|z| z.kind == ElemKind::Te10 && z.elements().any(folded)) {
+            return Err(mesh_error("VOLU ROTA : cotes trop courbes, un element TE10 serait retourne"));
+        }
+    }
+    Ok(volume)
 }
 
 fn is_solid(mesh: &Mesh) -> bool {
@@ -290,7 +476,7 @@ pub fn ruled_volume(
     let start = base.zones[0].conn[0];
     let fractions = grading.fractions(nodes.distance(start, last[&start]))?;
     let ends: HashMap<NodeId, [f64; 3]> = last.iter().map(|(&a, &b)| (a, nodes.xyz(b))).collect();
-    let style = Solids { tetrahedra, color, checked: true };
+    let style = Solids { tetrahedra, color, checked: true, still: &HashSet::new() };
     extrude(nodes, base, Some(last), &fractions, &style, |n, xyz, t| {
         Ok(add(xyz, scale(sub(ends[&n], xyz), t)))
     })
@@ -303,6 +489,8 @@ struct Solids<'a> {
     /// Refuse the elements whose Jacobian changes sign, and neighbours of opposite
     /// orientations.
     checked: bool,
+    /// Nodes of the base that do not move, those on the axis of a rotation.
+    still: &'a HashSet<NodeId>,
 }
 
 /// Layers of solids over a surface that [`check_swept`] accepts. `at` places a node of
@@ -313,7 +501,7 @@ fn extrude(
     base: &Mesh,
     last: Option<HashMap<NodeId, NodeId>>,
     fractions: &[f64],
-    &Solids { tetrahedra, color, checked }: &Solids,
+    &Solids { tetrahedra, color, checked, still }: &Solids,
     at: impl Fn(NodeId, [f64; 3], f64) -> Result<[f64; 3]>,
 ) -> Result<Mesh> {
     let quadratic = base.zones.iter().any(|z| z.kind.is_quadratic());
@@ -345,6 +533,9 @@ fn extrude(
     let mut lift = |from: &[NodeId], t: f64| -> Result<HashMap<NodeId, NodeId>> {
         from.iter()
             .map(|&n| {
+                if still.contains(&n) {
+                    return Ok((n, n));
+                }
                 let (xyz, density) = (at(n, nodes.xyz(n), t)?, nodes.density(n));
                 Ok((n, nodes.add(xyz, density)?))
             })
@@ -363,20 +554,46 @@ fn extrude(
     let mut out = Mesh::default();
     // Of the elements over each one of the base, before any is turned.
     let mut signs: Vec<f64> = Vec::new();
+    // Solids of the elements with a corner on the axis, which have kinds of their own.
+    let mut pointed: Vec<(ElemKind, Vec<NodeId>)> = Vec::new();
     for (zone, (kind, elements)) in base.zones.iter().zip(sizes) {
         let mut conn = connectivity(kind, elements)?;
         // Of each prism cut in three.
         let mut turned_over: Vec<bool> = Vec::new();
         for (pair, middle) in layers.windows(2).zip(&middles) {
             for e in zone.elements() {
+                let on: Vec<bool> = e.iter().map(|n| still.contains(n)).collect();
+                if !tetrahedra && on.contains(&true) {
+                    let level = |i: usize, level: usize| match level {
+                        0 => pair[0][&e[i]],
+                        2 => pair[1][&e[i]],
+                        _ => middle[&e[i]],
+                    };
+                    pointed.extend(around_axis(zone.kind, &on, level)?);
+                    continue;
+                }
                 if kind == ElemKind::Te10 {
                     // Positions in the prism: corner of the TRI6 and level.
                     let ranks = [0, 2, 4].map(|i| rank[&e[i]]);
                     turned_over.push(split_turns(ranks));
                     let split = split_prism([0, 1, 2, 3, 4, 5], ranks);
                     for corners in split {
+                        // A corner on the axis is the same node at both levels.
+                        let tops = [0, 1, 2, 3].map(|i| corners[i]);
+                        if tops.iter().enumerate().any(|(i, &a)| {
+                            tops[..i].iter().any(|&b| a % 3 == b % 3 && (a == b || on[[0, 2, 4][a % 3]]))
+                        }) {
+                            continue;
+                        }
                         conn.extend(TE10_PAIRS.map(|ends| {
-                            let [(a, low), (b, high)] = ends.map(|i| (corners[i] % 3, corners[i] / 3));
+                            let [(a, mut low), (b, mut high)] =
+                                ends.map(|i| (corners[i] % 3, corners[i] / 3));
+                            // An edge from the axis is in the level of its other end.
+                            if a != b && on[[0, 2, 4][a]] {
+                                low = high;
+                            } else if a != b && on[[0, 2, 4][b]] {
+                                high = low;
+                            }
                             // Two corners of the triangle: 0 1 2 at 0 2 4, middles between.
                             let n = e[if a.abs_diff(b) == 2 { 5 } else { a + b }];
                             [&pair[0], middle, &pair[1]][low + high][&n]
@@ -400,7 +617,12 @@ fn extrude(
                     let prism = [0, 1, 2, 3, 4, 5].map(|i| pair[i / 3][&tri[i % 3]]);
                     let ranks = tri.map(|n| rank[&n]);
                     turned_over.push(split_turns(ranks));
-                    conn.extend(split_prism(prism, ranks).concat());
+                    for tet in split_prism(prism, ranks) {
+                        // Against the axis some have the same node twice: they are empty.
+                        if (1..4).all(|i| !tet[..i].contains(&tet[i])) {
+                            conn.extend(tet);
+                        }
+                    }
                 }
             }
         }
@@ -419,23 +641,64 @@ fn extrude(
                 }
             }
         }
-        for element in conn.chunks_exact_mut(kind.nodes()) {
-            if signed_volume(nodes, kind, element) < 0.0 {
-                let turned = reverse(&Mesh::single(Zone::new(kind, color, element.to_vec())));
-                element.copy_from_slice(&turned.zones[0].conn);
+        turn_outward(nodes, kind, color, &mut conn);
+        out = out.union(&Mesh::single(Zone::new(kind, color, conn)));
+    }
+    for (kind, mut conn) in pointed {
+        turn_outward(nodes, kind, color, &mut conn);
+        out = out.union(&Mesh::single(Zone::new(kind, color, conn)));
+    }
+    out.zones.retain(|z| !z.is_empty());
+    if !still.is_empty() {
+        for zone in &out.zones {
+            if zone.elements().any(|e| {
+                signed_volume(nodes, zone.kind, e).partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater)
+            }) {
+                return Err(mesh_error("VOLU ROTA : element de volume nul"));
             }
         }
-        out = out.union(&Mesh::single(Zone::new(kind, color, conn)));
     }
     if checked {
         check_same_side(base, &signs)?;
     }
-    let first = if tetrahedra { cut_like_solids(base, &rank) } else { base.clone() };
+    let first = if tetrahedra { cut_like_solids(base, &rank) } else { cut_at_axis(base, still) };
     let end = &layers[layers_count];
     let image = |z: &Zone| Zone { conn: z.conn.iter().map(|n| end[n]).collect(), ..z.clone() };
     let top = Mesh { zones: first.zones.iter().map(image).collect(), sides: Vec::new() };
     out.sides = vec![Rc::new(Mesh { sides: Vec::new(), ..first }), Rc::new(top)];
     Ok(out)
+}
+
+/// Turns the elements of negative volume over.
+fn turn_outward(nodes: &NodeStore, kind: ElemKind, color: &str, conn: &mut [NodeId]) {
+    for element in conn.chunks_exact_mut(kind.nodes()) {
+        if signed_volume(nodes, kind, element) < 0.0 {
+            let turned = reverse(&Mesh::single(Zone::new(kind, color, element.to_vec())));
+            element.copy_from_slice(&turned.zones[0].conn);
+        }
+    }
+}
+
+/// A quadrilateral with one corner on the axis is the base of two pyramids from that
+/// corner: its face is cut in two through it.
+fn cut_at_axis(base: &Mesh, still: &HashSet<NodeId>) -> Mesh {
+    let mut out = Mesh::default();
+    for zone in &base.zones {
+        let (mut whole, mut halves) = (Vec::new(), Vec::new());
+        for e in zone.elements() {
+            let on: Vec<usize> = (0..e.len()).filter(|&i| still.contains(&e[i])).collect();
+            match (zone.kind, &on[..]) {
+                (ElemKind::Qua4, &[a]) => halves.extend([0, 1, 2, 0, 2, 3].map(|i| e[(a + i) % 4])),
+                _ => whole.extend_from_slice(e),
+            }
+        }
+        out.zones.push(Zone { conn: whole, ..zone.clone() });
+        if !halves.is_empty() {
+            out.zones.push(Zone { kind: ElemKind::Tri3, conn: halves, ..zone.clone() });
+        }
+    }
+    out.zones.retain(|z| !z.is_empty());
+    out
 }
 
 fn twisted() -> Error {
@@ -632,7 +895,7 @@ const MAX_CONTOUR: usize = 5_000;
 
 /// Halvings of a curved side before it is taken as straight: its chord is then off
 /// by 4^-10 of its height.
-const HALVINGS: usize = 10;
+pub(crate) const HALVINGS: usize = 10;
 
 type P2 = [f64; 2];
 
@@ -791,7 +1054,7 @@ fn segments_meet([a, b]: [P2; 2], [c, d]: [P2; 2]) -> bool {
 }
 
 /// A side of a contour as a parabola: its ends, and the point where its end tangents meet.
-type Side = [P2; 3];
+pub(crate) type Side = [P2; 3];
 
 /// The two halves of a side.
 fn halves([a, m, b]: Side) -> [Side; 2] {
@@ -802,7 +1065,7 @@ fn halves([a, m, b]: Side) -> [Side; 2] {
 }
 
 /// Do two sides that share no end meet? `depth` halvings bring each one close to its chord.
-fn sides_meet(a: Side, b: Side, depth: usize) -> bool {
+pub(crate) fn sides_meet(a: Side, b: Side, depth: usize) -> bool {
     let bounds = |s: Side, k: usize| (s[0][k].min(s[1][k]).min(s[2][k]), s[0][k].max(s[1][k]).max(s[2][k]));
     let apart = |k: usize| {
         let ((a0, a1), (b0, b1)) = (bounds(a, k), bounds(b, k));
@@ -818,7 +1081,7 @@ fn sides_meet(a: Side, b: Side, depth: usize) -> bool {
 }
 
 /// Does a side meet the next one elsewhere than at the end they share?
-fn neighbours_meet(a: Side, b: Side, depth: usize) -> bool {
+pub(crate) fn neighbours_meet(a: Side, b: Side, depth: usize) -> bool {
     let ([far, near], [next, beyond]) = (halves(a), halves(b));
     depth > 0
         && (sides_meet(far, next, depth)

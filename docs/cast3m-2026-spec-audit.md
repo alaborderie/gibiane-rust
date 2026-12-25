@@ -5,20 +5,20 @@ Cast3M 2026 macOS arm64 notices (`dd882fe9…`). `inventory/notices-2026/build.p
 verifies all 1,099 `.notice` files against `SHA256SUMS` and `inventory.json`.
 The metadata reconciliation is in
 [`reconciliation.json`](../inventory/notices-2026/reconciliation.json). Of the
-1,099 notice names, **166 reach the Rust operator of the same name**: 165 by an
+1,099 notice names, **167 reach the Rust operator of the same name**: 166 by an
 exact name and one, `PASAPAS`, by its intended four-letter form `PASA`. The
 others are not coverage:
 
 | `dispatch_status` | Notices | Meaning |
 | --- | ---: | --- |
-| `exact_match` | 165 | Same name as a registered operator. |
+| `exact_match` | 166 | Same name as a registered operator. |
 | `intended_four_letter_alias` | 1 | `PASAPAS` to `PASA`. |
 | `exact_name_semantic_conflict` | 1 | `DIAG`: same name, different operation. |
 | `refused_prefix_collision` | 41 | An unrelated name that the four-letter rule would send to another operator, e.g. `CONTINU` to `CONT`, `LIREFLOT` to `LIRE`, `TABLO2D` to `TABL`, `TRANSFER` to `TRAN`. Since Wave 11-A the dispatch refuses each by name as unavailable. |
 | `four_letter_prefix_collision` | 0 | The same, not refused. The tests require zero. |
-| `not_in_rust` | 891 | No registered operator. |
+| `not_in_rust` | 890 | No registered operator. |
 
-The raw lookup result (167 hits: 166 exact, 1 by four letters) is kept per
+The raw lookup result (168 hits: 167 exact, 1 by four letters) is kept per
 notice in `raw_rust_lookup_kind` and `raw_rust_lookup_target` as a diagnostic.
 `exact_match` is a name match only and says nothing about behaviour. Separately,
 108 of the 207 v1 baseline items have an exact notice-stem match.
@@ -628,3 +628,41 @@ is compared with Cast3M.
   `DYNAMIQUE` and `GRANDS_DEPLACEMENTS` run but have no test.
 - **Limits of the hardening curves:** `TRAC` needs its first slope to be `YOUN`
   everywhere, so a variable `YOUN` needs `ECRO`; `CINEMATIQUE` refuses `ECRO`.
+
+## Wave 20-B: TRIA, on-axis VOLU ROTA, CHAN cuts
+
+Written from the syntax of the `tria`, `volu` and `chan` notices. Checked by
+analytical and property tests (`crates/gibiane-interp/tests/wave20b.rs`,
+`crates/gibiane-mesh/tests/tria.rs`), never against Cast3M: node placement and
+connectivity are our own choices.
+
+- **`SURF = TRIA LIG (N1)`** is a constrained Delaunay triangulation of the
+  domain that the closed lines of `LIG` bound (holes by the even-odd rule), with
+  exact orientation and circle tests. No node is added on the lines.
+  Circumcentres are added inside while a triangle has a smallest angle below
+  about 20.7 degrees, except against a line, so sharp or tightly squeezed
+  corners stay poor. `N1` is the most nodes of the result. Open lines inside the
+  domain are kept. `SEG3` or `OPTI ELEM TRI6` give `TRI6`. Triangles flat within
+  the rounding of their coordinates are flipped or dropped, so far from the
+  origin the result is Delaunay only to that rounding.
+- **`GEO = TRIA MAIL ('CONV')`** of `POI1` in one plane of constant `z`, in 2D,
+  gives the Delaunay `TRI3`. `'CONV'` changes nothing: the hull is always convex.
+- **Refused**: the 3D forms (`TET4`), a target size (`FLOT1`), `'TOPO'`, a
+  surface as operand, lines that touch or branch (a wall from one side to another
+  included), crossed, open or non-planar contours.
+- **`VOLU ROTA` with nodes on the axis** (surfaces only, lines are still
+  refused): `TRI3` gives `PYR5` (one corner) or `TET4` (a side), `QUA4` gives
+  `PRI6` (a side) or two `PYR5` (one corner), under `TET4` the empty tetrahedra
+  are left out; `TRI6` gives `PY13` or `TE10`, `QUA8` with a side gives `PR15`.
+  `FACE 1` and `2` cut a quadrangle with one corner on the axis into two `TRI3`.
+  The surface must lie in one meridian half plane and each layer turn by less
+  than 180 degrees. Refused: `QUA8` with one corner on the axis, curved sides
+  against it, profiles across it. The `PR15` and `PY13` so made have no finite
+  element yet. The volume of the linear mesh is that of its flat faces, which
+  tends to the theorem of Pappus with the number of layers.
+- **`CHAN 'TET4'`** cuts `CUB8` in 6, `PRI6` in 3, `PYR5` in 2 and `CU27` in 48:
+  each quadrilateral face is cut through its node of lowest number, so neighbours
+  agree. **`CHAN 'TRI6'`** cuts a `QUA8` along its shorter sound diagonal and
+  adds one node. Warped faces change the volume by what lies between the cuts.
+  Flat, non-convex or too warped cells are refused. `CU20` to `TET4` or `TE10`
+  stays refused.
