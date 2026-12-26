@@ -6,6 +6,7 @@ show how the harness judges a run, not how Cast3M behaves.
 """
 import contextlib
 import fcntl
+import hashlib
 import io
 import json
 import os
@@ -85,9 +86,18 @@ if mode == "rejected":
 if mode == "rejected_fatal":
     body = [" ***** ERREUR 5 *****", "fatal runtime error: abort"]
     banner, status = {banner!r}.format(2), 70
+if mode.startswith("continued"):
+    body.insert(0, " ***** ERREUR 5 *****")
+    banner, end, status = {banner!r}.format(2), "CAST3M_EXIT=8", 8
+if mode == "continued_modified": path.write_text(path.read_text() + "\\n")
 if mode == "neg_echo": body = [" $  * ***** ERREUR 5 *****"]
 if mode == "neg_late": body, tail = [], [" ***** ERREUR 5 *****"]
 if mode == "bad_exit": end, status = "CAST3M_EXIT=139", 139
+if mode == "signed_stop": print("STOP -3", file=sys.stderr)
+if mode == "private_stop": print("STOP {secret}", file=sys.stderr)
+if mode == "rejected_signed_stop":
+    body, banner, status = [" ***** ERREUR 7 *****"], {banner!r}.format(2), 70
+    print("STOP +3", file=sys.stderr)
 for line in ["CAST3M_START" if start else ""] + [
         " $  * " + s for s in path.read_text().splitlines()
         ] + body + [banner] + after + [fpe, end] + tail:
@@ -163,9 +173,8 @@ class SimulatedVmTests(VmCase):
             self.assertEqual(r["oracle_warnings"], ["IEEE_INVALID_FLAG"])
             self.assertEqual(r["timing"]["oracle"]["samples"], [])
             self.assertIsNone(r["timing"]["oracle"]["wall_time_s"])
-            self.assertIn("CAST3M_START",
-                          (cast3m_vm.RAW_DIR / oracle["stdout_log"])
-                          .read_text())
+            self.assertTrue("CAST3M_START" in (
+                cast3m_vm.RAW_DIR / oracle["stdout_log"]).read_text())
         summary = json.loads((run_dir / "summary.json").read_text())
         self.assertEqual(summary["performance_comparison"],
                          "REFUSED: emulated oracle")
@@ -174,7 +183,8 @@ class SimulatedVmTests(VmCase):
         # The raw listing stays outside the evidence folder.
         for path in run_dir.rglob("*"):
             if path.is_file():
-                self.assertNotIn("CAST3M_START", path.read_text())
+                self.assertFalse("CAST3M_START" in path.read_text(),
+                                 "the listing was copied to the evidence")
 
     def test_unreliable_or_wrong_runs_earn_no_credit(self):
         wanted = {
@@ -191,7 +201,9 @@ class SimulatedVmTests(VmCase):
             "fatal": "crash message",
             "private_value": "unreadable value for u_tip",
             "private_name": "does not declare",
-            "private_error": "codes [27]"}
+            "private_error": "codes [27]",
+            "signed_stop": "unrecognized STOP line",
+            "private_stop": "unrecognized STOP line"}
         for mode, reason in wanted.items():
             with self.subTest(mode):
                 self.install(mode)
@@ -216,13 +228,332 @@ class SimulatedVmTests(VmCase):
         self.assertEqual(record["runs"]["oracle"]["cast3m_error_codes"], [5])
 
     def test_no_rejection_from_an_echo_a_late_line_or_a_crash(self):
-        for mode in ("neg_echo", "neg_late", "rejected_fatal", "ok"):
+        for mode in ("neg_echo", "neg_late", "rejected_fatal", "ok",
+                     "rejected_signed_stop"):
             with self.subTest(mode):
                 code, record = self.negative(mode)
                 self.assertEqual(code, 1)
                 self.assertEqual(record["oracle_compatibility"], "FAIL")
                 self.assertEqual(record["engine_rejection"],
                                  "category_demonstrated")
+
+    def test_a_run_continued_after_an_error_is_named_and_earns_nothing(self):
+        code, record = self.negative("continued")
+        self.assertEqual(code, 1)
+        oracle = record["runs"]["oracle"]
+        self.assertEqual(oracle["status"], "cast3m_error_continued")
+        self.assertEqual(oracle["cast3m_error_codes"], [5])
+        self.assertEqual(record["oracle_warnings"], ["IEEE_INVALID_FLAG"])
+        self.assertNotIn("crash", oracle["reason"])
+        self.assertIn("continued to the end marker", oracle["reason"])
+        self.assertEqual(record["status"], "FAIL")
+        self.assertEqual(record["oracle_compatibility"], "FAIL")
+        self.assertEqual({c["check"]: c["status"] for c in record["checks"]},
+                         {"engine_vs_analytical": "PASS",
+                          "oracle_vs_analytical": "FAIL",
+                          "engine_vs_oracle": "FAIL"})
+
+    def test_right_numbers_after_an_error_earn_nothing(self):
+        self.install("continued")
+        code, _, records, _ = self.compare("--case", "bar_axial")
+        self.assertEqual(code, 1)
+        self.assertEqual(records[0]["runs"]["oracle"]["status"],
+                         "cast3m_error_continued")
+        self.assertEqual(records[0]["oracle_compatibility"], "FAIL")
+
+    def test_a_modified_input_establishes_no_continuation(self):
+        _, record = self.negative("continued_modified")
+        oracle = record["runs"]["oracle"]
+        self.assertEqual(oracle["status"], "crash")
+        self.assertIn("input file modified", oracle["reason"])
+        self.assertEqual(record["oracle_compatibility"], "FAIL")
+
+    def test_only_an_established_error_then_the_marker_is_a_continuation(self):
+        start, end = "CAST3M_START", " GBM_END"
+        error = " ***** ERREUR 42 ***** dans l'operateur ZZZZ"
+        value, last, stop = " GBM reached = 1.0", BANNER.format(2), "STOP 3"
+
+        def judged(lines, code=3, printed=None, timed_out=False, err=b""):
+            shown = code if printed is None else printed
+            lines = [*lines, f"CAST3M_EXIT={shown}"]
+            run = cast3m_vm.read_run("\n".join(lines).encode("latin-1"), err,
+                                     code, timed_out, {"reached"})
+            self.assertFalse(run["ok"])
+            return run["status"], compare.expect_error(run)["ok"]
+
+        good = [start, error, value, end, last, stop]
+        for name, lines in {
+                "error, metric, marker": good,
+                "metric before the error": [start, value, error, end, last],
+                "two errors": [start, error, " *** ERROR 9 ***", *good[2:]],
+                "unnumbered line too": [start, error, " ERREUR DE CALCUL",
+                                        *good[2:]],
+                "echo after the marker": [
+                    *good[:4], " $  * ***** ERREUR 5 *****", last],
+                "other level": [*good[:4], BANNER.format(1)]}.items():
+            with self.subTest(name):
+                self.assertEqual(judged(lines), (cast3m_vm.CONTINUED, False))
+
+        # Stopped before the marker: a rejection, as before.
+        for name, lines in {
+                "stopped": [start, error, last, stop],
+                "marker only echoed": [
+                    start, error, " $  * 'MESS' 'GBM_END' ;", last]}.items():
+            with self.subTest(name):
+                self.assertEqual(judged(lines), ("cast3m_error", True))
+
+        doubtful = {
+            "error only echoed": [start, " $  *" + error, end, last],
+            "error after the marker": [start, end, error, last],
+            "errors on both sides": [*good[:4], error, last],
+            "error on the marker line": [start, error, end + error, last],
+            "error after the banner": [*good[:5], error],
+            "error before the start": [error, *good],
+            "level 0": [*good[:4], BANNER.format(0)],
+            "level without error": [start, value, end, last],
+            "no numbered diagnostic": [start, " ERREUR DE CALCUL", end, last],
+            "number zero": [start, " ***** ERREUR 0 *****", end, last],
+            "quoted in a message": [start, " vu ***** ERREUR 5 *****", end,
+                                    last],
+            "marker twice": [start, error, end, end, last],
+            "marker on both sides": [start, end, error, end, last],
+            "marker after the banner": [start, error, last, end],
+            "ambiguous marker": [start, error, end + " ?", last],
+            "metric after the marker": [start, error, end, value, last],
+            "metric twice": [start, error, value, *good[2:]],
+            "undeclared metric": [start, error, " GBM other = 1.0", end, last],
+            "unreadable metric": [start, error, " GBM reached = x", end, last],
+            "no start": good[1:], "two starts": [start, *good],
+            "no banner": good[:4], "two banners": [*good[:5], last],
+            "STOP disagrees": [*good[:5], "STOP 4"],
+            "guest failure": [start, "[ 1.0] Kernel panic - not syncing",
+                              *good[1:]],
+            "crash": [start, error, "Segmentation fault", *good[2:]],
+            "fatal": [start, error, "fatal runtime error: x", *good[2:]]}
+        for name, lines in doubtful.items():
+            with self.subTest(name):
+                self.assertEqual(judged(lines), ("crash", False))
+        for name, extra in {
+                "exit 0": {"code": 70, "printed": 0},
+                "launcher disagrees": {"code": 4, "printed": 3},
+                "Rust panic code": {"code": 101},
+                "signal death": {"code": 139},
+                "error on stderr": {"err": error.encode()}}.items():
+            with self.subTest(name):
+                self.assertEqual(judged(good[:5], **extra), ("crash", False))
+        self.assertEqual(judged(good, timed_out=True), ("timeout", False))
+        # No exit marker, whatever the launcher returned.
+        cut = "\n".join(good).encode()
+        self.assertEqual(cast3m_vm.read_run(cut, b"", 70, False, {"reached"})[
+            "status"], "crash")
+
+    def judged(self, lines, code=8, err=()):
+        out = "\n".join([*lines, f"CAST3M_EXIT={code}"]).encode()
+        run = cast3m_vm.read_run(out, "\n".join(err).encode(), code, False,
+                                 {"reached"})
+        return run["status"], compare.expect_error(run)["ok"], \
+            run["cast3m_error_codes"]
+
+    def test_both_streams_must_tell_the_same_story(self):
+        start, error = "CAST3M_START", " ***** ERREUR 42 *****"
+        banner, end = BANNER.format(2), " GBM_END"
+        continued = [start, error, end, banner]
+        stopped = [start, error, banner]
+        for name, err in {
+                "nothing": [], "blank": ["", "  "], "IEEE note": [FPE],
+                "same STOP": ["STOP 8"],
+                "same STOP, padded": [" STOP 008"]}.items():
+            with self.subTest(name):
+                self.assertEqual(self.judged(continued, err=err)[:2],
+                                 (cast3m_vm.CONTINUED, False))
+                self.assertEqual(self.judged(stopped, err=err)[:2],
+                                 ("cast3m_error", True))
+        for name, line in {
+                "other STOP": "STOP 3", "long STOP": "STOP 9999999999",
+                "ERROR STOP": "ERROR STOP 8",
+                "end marker": end, "metric": " GBM reached = 1.0",
+                "bare GBM": "GBM", "start marker": start,
+                "exit marker": "CAST3M_EXIT=8", "banner": banner,
+                "other level": BANNER.format(1), "diagnostic": error}.items():
+            for shape, lines in (("continued", continued),
+                                 ("stopped", stopped)):
+                with self.subTest(name, shape=shape):
+                    self.assertEqual(self.judged(lines, err=[line])[:2],
+                                     ("crash", False))
+        with self.subTest("other STOP on stdout"):
+            self.assertEqual(self.judged([*stopped, "STOP 3"])[:2],
+                             ("crash", False))
+        clean = [start, end, BANNER.format(0)]
+        self.assertEqual(self.judged(clean, 0, ["STOP 0"])[0], "ok")
+        for err in ("STOP 3", end):
+            with self.subTest("clean run", err=err):
+                self.assertEqual(self.judged(clean, 0, [err])[0], "crash")
+
+    def stop_runs(self, out=(), err=(), code=8):
+        """Each listing shape with `out` lines before its exit marker."""
+        start, error = "CAST3M_START", " ***** ERREUR {} *****"
+        for name, number, tail in (("stopped 7", 7, []),
+                                   ("continued 7", 7, [" GBM_END"]),
+                                   ("continued 1128", 1128, [" GBM_END"])):
+            lines = [start, error.format(number), *tail, BANNER.format(2), FPE,
+                     *out]
+            yield name, self.judged(lines, code, err)[:2], (
+                (cast3m_vm.CONTINUED, False) if tail
+                else ("cast3m_error", True))
+
+    def test_only_one_plain_stop_line_of_the_exit_code_is_read(self):
+        for line in ("STOP 8", " STOP 008", "STOP\t8  ", "  STOP   8",
+                     "STOP 000000008"):
+            for stream in ("out", "err"):
+                for name, got, wanted in self.stop_runs(**{stream: [line]}):
+                    with self.subTest(line, stream=stream, shape=name):
+                        self.assertEqual(got, wanted)
+        refused = (
+            "STOP -8", "STOP +8", "STOP -3", "STOP +3", "STOP - 8",
+            "STOP 3", "STOP 0", "STOP 0000000008", "STOP 9999999999",
+            "STOP " + "0" * 5000 + "8", "STOP", "STOP8", "STOP-8",
+            "STOP:8", "STOP=8", "STOP_8", "STOP 8.0", "STOP 8,0",
+            "STOP 0x8", "STOP 8e0", "STOP eight", "STOP 8 8", "STOP '8'",
+            "STOP 8 STOP 8", "STOP 8\x0cSTOP 3", "STOP\xa08", "\x0cSTOP 8",
+            "STOP \xb3", "stop 8", "Stop 3", "ERROR STOP 8",
+            "ERROR STOP 3", "ERRORSTOP 8", "error stop", "x STOP 3",
+            "[ 1.0] STOP 8", "IEEE_DENORMALSTOP 3", SECRET + " STOP")
+        for line in refused:
+            for stream in ("out", "err"):
+                for name, got, _ in self.stop_runs(**{stream: [line]}):
+                    with self.subTest(line[:40], stream=stream, shape=name):
+                        self.assertEqual(got, ("crash", False))
+        for name, out, err in (
+                ("twice on stdout", ["STOP 8"] * 2, []),
+                ("twice on stderr", [], ["STOP 8"] * 2),
+                ("once on each", ["STOP 8"], ["STOP 8"]),
+                ("padded repeat", ["STOP 8", "STOP 008"], []),
+                ("contradiction", ["STOP 8"], ["STOP 3"]),
+                ("contradiction, reversed", ["STOP 3"], ["STOP 8"]),
+                ("good then unknown", ["STOP 8", "STOP -8"], [])):
+            for shape, got, _ in self.stop_runs(out, err):
+                with self.subTest(name, shape=shape):
+                    self.assertEqual(got, ("crash", False))
+
+    def test_a_stop_line_on_stdout_sits_between_banner_and_exit(self):
+        start, error = "CAST3M_START", " ***** ERREUR 7 *****"
+        banner, exit_ = BANNER.format(2), "CAST3M_EXIT=8"
+        for tail in ([], [" GBM_END"]):
+            body = [start, error, *tail, banner]
+            for name, lines in {
+                    "before the start": ["STOP 8", *body, exit_],
+                    "before the banner": [*body[:-1], "STOP 8", banner, exit_],
+                    "after the exit": [*body, exit_, "STOP 8"]}.items():
+                with self.subTest(name, tail=tail):
+                    run = cast3m_vm.read_run("\n".join(lines).encode(), b"",
+                                             8, False, {"reached"})
+                    self.assertEqual(run["status"], "crash")
+                    self.assertIn("STOP line out of order", run["reason"])
+
+    def test_other_words_and_echoed_stops_are_not_stop_lines(self):
+        for line in (" $  STOP -3 ;", " $ * ERROR STOP 3", " STOPPED",
+                     " NONSTOP solver"):
+            for name, got, wanted in self.stop_runs(out=[line]):
+                with self.subTest(line, shape=name):
+                    self.assertEqual(got, wanted)
+
+    def test_a_refused_stop_line_is_not_quoted(self):
+        private_stop = f"STOP {SECRET}"
+        listing = ["CAST3M_START", " GBM_END", BANNER.format(0)]
+        exit_line = "CAST3M_EXIT=0"
+        for stream, out, err in (
+                ("stdout", [*listing, private_stop, exit_line], []),
+                ("stderr", [*listing, exit_line], [private_stop])):
+            with self.subTest(stream):
+                run = cast3m_vm.read_run("\n".join(out).encode(),
+                                         "\n".join(err).encode(), 0, False,
+                                         set())
+                self.assertEqual(run["status"], "crash")
+                self.assertNotIn(SECRET.lower(), json.dumps(run).lower())
+
+    def test_a_launcher_marker_is_exact_and_unique(self):
+        start, exit_ = "CAST3M_START", "CAST3M_EXIT=8"
+        error, banner = " ***** ERREUR 7 *****", BANNER.format(2)
+
+        def judged(out, err=()):
+            run = cast3m_vm.read_run("\n".join(out).encode(),
+                                     "\n".join(err).encode(), 8, False,
+                                     {"reached"})
+            self.assertNotIn(SECRET.lower(), json.dumps(run).lower())
+            return run["status"], compare.expect_error(run)["ok"]
+
+        extras = (
+            start, exit_, " " + start, "\t" + start, start + " ",
+            "  CAST3M_EXIT=3", "\tCAST3M_EXIT=3", "CAST3M_EXIT=3 ",
+            "CAST3M_EXIT=8\t", "\x0cCAST3M_EXIT=3", "CAST3M_EXIT = 3",
+            "CAST3M_EXIT=-3", "CAST3M_EXIT=+3", "CAST3M_EXIT=",
+            "CAST3M_EXIT=\xb3", "cast3m_exit=3", "x CAST3M_EXIT=3",
+            f"{exit_} {exit_}", f"{start} {exit_}", "CAST3M_EXIT " + SECRET)
+        for tail, wanted in (([], ("cast3m_error", True)),
+                             ([" GBM_END"], (cast3m_vm.CONTINUED, False))):
+            body = [error, *tail, banner]
+            good = [start, *body, exit_]
+            echoed = [" $  " + start, " $ CAST3M_EXIT=3", "\t$ " + exit_]
+            for name, lines in {
+                    "plain": good, "CRLF": [line + "\r" for line in good],
+                    "echoed": [start, *echoed, *body, exit_]}.items():
+                with self.subTest(name, tail=tail):
+                    self.assertEqual(judged(lines), wanted)
+            for extra in extras:
+                for name, out, err in (
+                        ("before", [extra, *good], []),
+                        ("inside", [start, extra, *body, exit_], []),
+                        ("after", [*good, extra], []),
+                        ("stderr", good, [extra])):
+                    with self.subTest(extra, where=name, tail=tail):
+                        self.assertEqual(judged(out, err), ("crash", False))
+            for name, lines in {
+                    "start padded": [" " + start, *body, exit_],
+                    "exit padded": [start, *body, "\t" + exit_],
+                    "swapped": [exit_, *body, start],
+                    "exit before banner": [start, error, *tail, exit_,
+                                           banner]}.items():
+                with self.subTest(name, tail=tail):
+                    self.assertEqual(judged(lines), ("crash", False))
+
+    def test_an_error_number_is_extracted_or_the_run_refused(self):
+        def lines(header, tail):
+            return ["CAST3M_START", header, *tail, BANNER.format(2)]
+
+        for text, number in (("7", 7), ("00007", 7), ("1128", 1128),
+                             ("99999", 99999)):
+            header = f" ***** ERREUR {text} ***** dans l'operateur ZZZZ"
+            with self.subTest(text):
+                self.assertEqual(self.judged(lines(header, [" GBM_END"])),
+                                 (cast3m_vm.CONTINUED, False, [number]))
+                self.assertEqual(self.judged(lines(header, [])),
+                                 ("cast3m_error", True, [number]))
+        for text in ("000007", "123456", "-7", "+7", "7.5", "7,5", "7A"):
+            for word in ("ERREUR", "erreur", "ERROR"):
+                header = f" ***** {word} {text} *****"
+                for tail in ([], [" GBM_END"]):
+                    with self.subTest(header, tail=tail):
+                        run = self.judged(lines(header, tail))
+                        self.assertEqual(run, ("crash", False, []))
+
+    def test_output_after_an_error_needs_the_end_marker(self):
+        start, error = "CAST3M_START", " ***** ERREUR 7 *****"
+        value, banner = " GBM reached = 1.0", BANNER.format(2)
+        for name, body in {
+                "metric after": [error, " message", value],
+                "after an unnumbered error": [" ERREUR DE CALCUL", value],
+                "between errors": [error, value, error],
+                "on the error line": [value + " " + error]}.items():
+            with self.subTest(name):
+                self.assertEqual(self.judged([start, *body, banner])[:2],
+                                 ("crash", False))
+        for name, body in {
+                "metric before": [value, error],
+                "echo after": [error, " $  * 'MESS' 'GBM reached =' x ;"],
+                "plain text after": [error, " message"]}.items():
+            with self.subTest(name):
+                self.assertEqual(self.judged([start, *body, banner])[:2],
+                                 ("cast3m_error", True))
 
     def test_an_error_text_in_the_echo_does_not_fail_a_clean_run(self):
         self.install("echo_error")
@@ -273,7 +604,7 @@ class SimulatedVmTests(VmCase):
 
     def test_no_listing_text_or_private_path_is_published(self):
         for mode in ("ok", "private_value", "private_name", "private_error",
-                     "private_flag"):
+                     "private_flag", "private_stop"):
             with self.subTest(mode):
                 self.install(mode)
                 _, run_dir, records, printed = self.compare(
@@ -282,12 +613,15 @@ class SimulatedVmTests(VmCase):
                          if p.is_file() and p.suffix != ".dgibi"]
                 self.assertEqual(len(texts), 5)
                 for text in [*texts, printed.split("evidence: ")[0]]:
-                    self.assertNotIn(SECRET.lower(), text.lower())
+                    self.assertFalse(SECRET.lower() in text.lower(),
+                                     "listing text was published")
                     for private in (cast3m_vm.HOME, self.tmp, compare.REPO):
-                        self.assertNotIn(str(private), text)
+                        self.assertFalse(str(private) in text,
+                                         "a private folder was published")
                 raw = cast3m_vm.RAW_DIR / records[0]["runs"]["oracle"][
                     "stdout_log"]
-                self.assertEqual(SECRET in raw.read_text(), mode != "ok")
+                both = raw.read_text() + raw.with_name("stderr.log").read_text()
+                self.assertEqual(SECRET in both, mode != "ok")
 
     def test_publishable_shortens_folders_and_nothing_else(self):
         home, repo = cast3m_vm.HOME, compare.REPO
@@ -471,6 +805,75 @@ class SimulatedVmTests(VmCase):
             time.sleep(0.1)
         else:
             self.fail("the child survived the timeout")
+
+
+# SHA256 of the listings of the five real runs at 07056c3, and the launcher's
+# exit code. Published in report/evidence/arm64-vm-07056c3 (commit 19b58c77).
+REAL_RUNS = {
+    "bar_axial": (
+        "b496ff92a799e9e2ea78633106d9c5377dff81c438019d9f5d421fe22221faa8", 0),
+    "beam_cantilever": (
+        "4373f9147e49dad94d1afe4d0034224f99dc0b3de5d3f95d84fb9fe2535d54f8", 0),
+    "thermal_1d": (
+        "ad16fab0636947381c4fa56e58c3179234b799b3452b9146dff0c77ae5dfbffd", 0),
+    "neg_singular_no_bc": (
+        "04413b06ef53329678b0a580af817149a2986e2df45ac596739f7f05de9d83b3", 8),
+    "neg_type_mismatch": (
+        "16f05ba795b8f512de87ac36a12952c8b71496895d85bee5348d7f71fbfb7d63", 8),
+}
+
+
+@unittest.skipUnless({"CAST3M_VM_REPLAY", "GIBIANE_BIN"} <= set(os.environ),
+                     "needs CAST3M_VM_REPLAY (private listings) and "
+                     "GIBIANE_BIN")
+class RealListingReplay(VmCase):
+    """Judge the private listings again, against a real engine. No VM starts:
+    `_launch` returns the saved streams."""
+
+    def replay(self, corpus, *names):
+        folder = Path(os.environ["CAST3M_VM_REPLAY"])
+        engine = Path(os.environ["GIBIANE_BIN"]).resolve()
+
+        def launch(copy, *_):
+            sha, code = REAL_RUNS[copy.stem]
+            for log in folder.glob(f"{copy.stem}-*/stdout.log"):
+                out = log.read_bytes()
+                if hashlib.sha256(out).hexdigest() == sha:
+                    err = log.with_name("stderr.log").read_bytes()
+                    self.assertEqual(len(err), 0,
+                                     "a saved stderr is not empty")
+                    return out, err, code, False
+            self.fail(f"no saved listing of {copy.stem} has the pinned SHA256")
+
+        self.patch("_launch", launch)
+        cases = [arg for name in names for arg in ("--case", name)]
+        code, _, records, _ = self.compare(*cases, corpus=corpus,
+                                           engine=str(engine))
+        self.assertEqual({r["id"] for r in records}, set(names))
+        return code, records
+
+    def test_the_three_positive_runs_keep_their_42_checks(self):
+        code, records = self.replay(CORPUS, "bar_axial", "beam_cantilever",
+                                    "thermal_1d")
+        self.assertEqual(code, 0)
+        self.assertEqual(sum(len(r["runs"]["oracle"]["metrics"])
+                             for r in records), 14)
+        self.assertEqual([c["status"] for r in records for c in r["checks"]],
+                         ["PASS"] * 42)
+        for r in records:
+            self.assertEqual(r["runs"]["oracle"]["status"], "ok")
+            self.assertEqual(r["oracle_warnings"], ["IEEE_INVALID_FLAG"])
+
+    def test_the_two_negative_runs_continued_and_still_fail(self):
+        code, records = self.replay(NEGATIVE, "neg_singular_no_bc",
+                                    "neg_type_mismatch")
+        self.assertEqual(code, 1)
+        for r in records:
+            self.assertEqual(r["runs"]["oracle"]["status"],
+                             cast3m_vm.CONTINUED)
+            self.assertEqual((r["status"], r["oracle_compatibility"]),
+                             ("FAIL", "FAIL"))
+            self.assertIn("IEEE_INVALID_FLAG", r["oracle_warnings"])
 
 
 if __name__ == "__main__":

@@ -309,13 +309,18 @@ def crash_reason(run):
 
 
 def expect_error(run):
-    """Re-judge a run of a negative case: it is ok only if it reported one."""
+    """Re-judge a run of a negative case: it is ok only if it reported one.
+
+    An emulated Cast3M that went on to the end marker did not reject the
+    input: that run keeps its own status and earns no credit.
+    """
     if run.get("blocked"):
         return run
     reported = bool(run.get("errors") or run.get("business_error")
                     or (run.get("exit_code") or 0) > 0)
     crash = crash_reason(run)
-    if not crash and reported and not run.get("modified"):
+    if (not crash and reported and not run.get("modified")
+            and run.get("status") != cast3m_vm.CONTINUED):
         return {**run, "ok": True, "reason": ""}
     why = "; ".join(filter(None, (crash, run.get("reason")))) \
         or "no error reported"

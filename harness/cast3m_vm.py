@@ -49,12 +49,27 @@ GUEST_TIMEOUT = 600
 TIMEOUT = GUEST_TIMEOUT + 60
 # The value of --oracle-cmd's slot when this module is the oracle.
 ORACLE = object()
+# Status of a run where Cast3M reported an error, then executed the rest of
+# the program up to its end marker. It is neither a success nor a rejection.
+CONTINUED = "cast3m_error_continued"
 
 _ECHO = re.compile(r"\s*\$(\s|$)")
-_EXIT = re.compile(r"CAST3M_EXIT=(\d{1,9})")
+_EXIT = re.compile(r"CAST3M_EXIT=([0-9]{1,9})")
+# Any line naming a launcher marker, well formed or not.
+_LAUNCHER_LIKE = re.compile(r"CAST3M_(?:START|EXIT)", re.I)
 _LEVEL = re.compile(r"\s*\*+\s+Arret du programme Cast3M\. "
                     r"Niveau d'erreur:\s*(\d{1,9})\s+\*+\s*")
-_CODE = re.compile(r"\*{3,}\s*(?:ERREUR|ERROR)\s+(\d{1,5})\b")
+# The one grammar of an error header. Its number has 1 to 5 digits, ended by a
+# space, a star or the line. Any other numbered header refuses the run.
+_HEADER = r"\*{3,}\s*(?:ERREUR|ERROR)\s+"
+_NUMBERED = re.compile(_HEADER + r"[-+]?\d", re.I)
+_CODE = re.compile(_HEADER + r"(\d{1,5})(?![^\s*])", re.I)
+# A whole diagnostic header, as opposed to any line that mentions an error.
+_DIAGNOSTIC = re.compile(r"\s*" + _CODE.pattern + r"\s*\*{3,}(?:\s.*)?", re.I)
+# Any line that may report a STOP, and the only form that is read.
+_STOP_LIKE = re.compile(r"(?<![a-z])(?:ERROR)?STOP(?![a-z])|STOP\s*[-+]?\d",
+                        re.I)
+_STOP = re.compile(r"[ \t]*STOP[ \t]+([0-9]{1,9})[ \t]*")
 _FPE = re.compile(r"floating-point exceptions are signalling:(.*)")
 _IEEE_FLAGS = {f"IEEE_{name}" for name in (
     "INVALID_FLAG", "DIVIDE_BY_ZERO", "OVERFLOW_FLAG", "UNDERFLOW_FLAG",
@@ -228,14 +243,74 @@ def _read_metrics(plain, first, last, names):
     return metrics, END_MARKER in seen, problems
 
 
+def _marker(line):
+    """Whether a line has the shape of a line the harness reads as structure."""
+    return bool(_LAUNCHER_LIKE.search(line) or _LEVEL.fullmatch(line)
+                or _GBM.match(line))
+
+
+def _stop_doubts(plain, err_lines, ends, exits):
+    """Why the STOP lines of the two streams cannot be trusted.
+
+    At most one line of both streams may look like a STOP. It must read
+    `STOP N`, with 1 to 9 digits equal to the exit code, and on stdout stand
+    between the end banner and the exit marker.
+    """
+    on_out = [(i, line) for i, line in plain if _STOP_LIKE.search(line)]
+    lines = [line for _, line in on_out]
+    lines += [line for line in err_lines if _STOP_LIKE.search(line)]
+    read = [m for line in lines if (m := _STOP.fullmatch(line))]
+    doubts = []
+    if len(read) < len(lines):
+        doubts.append("unrecognized STOP line")
+    if len(lines) > 1:
+        doubts.append("STOP line repeated")
+    if len(exits) == 1 and any(int(m[1]) != exits[0][1] for m in read):
+        doubts.append("STOP code and exit code disagree")
+    if len(ends) == len(exits) == 1 and any(
+            not ends[0][0] < i < exits[0][0] for i, _ in on_out):
+        doubts.append("STOP line out of order")
+    return doubts
+
+
+def _continuation_doubts(plain, failed, code):
+    """Why a complete listing with an error does not prove a continuation.
+
+    `failed` holds the error lines. All must come before the end marker, and
+    one must be a numbered Cast3M diagnostic: only then was the marker
+    executed after an established error. The process must have reported the
+    failure with an ordinary exit code, the same everywhere it is printed.
+    """
+    doubts = []
+    marker = next(i for i, line in plain
+                  if (m := _GBM.match(line)) and m[0].strip() == END_MARKER)
+    if any(i >= marker for i, _ in failed):
+        doubts.append("error line after the end marker")
+    if not any(i < marker and (m := _DIAGNOSTIC.fullmatch(line)) and int(m[1])
+               for i, line in failed):
+        doubts.append("no numbered diagnostic before the end marker")
+    if code is not None and (not 1 <= code <= 125 or code == 101):
+        doubts.append(f"exit code {code} is not that of a reported error")
+    return doubts
+
+
 def read_run(out, err, wrapper_code, timed_out, names):
     """Judge one launcher run from its two streams and exit code.
 
+    Both streams must agree. The listing is stdout: stderr may hold no marker
+    and no error line. `_stop_doubts` says which STOP line either may hold.
+    A line that names a launcher marker must be exactly that marker: no
+    padding, sign or other text.
+
     A listing goes: start marker, output (metrics, then the end marker), end
-    banner, exit marker. Only two shapes are conclusive. "ok" has level 0,
+    banner, exit marker. Only three shapes are conclusive. "ok" has level 0,
     exit 0 and no error line. "cast3m_error" has a non-zero level and an error
-    line inside the listing, and never reached the end marker. Every other
-    run is "crash" or "timeout", which no case accepts, negative or not.
+    line inside the listing, and never reached the end marker. CONTINUED has
+    the same error, established before an end marker that was still reached;
+    no case accepts it. A metric after an error without the end marker does not
+    say whether the program stopped or went on. Every other run is "crash" (it
+    crashed or cannot be trusted) or "timeout", which no case accepts either,
+    negative or not.
     """
     # Only newlines end a line: other control characters may sit in an echo.
     lines, err_lines = ([line.rstrip("\r") for line in
@@ -253,6 +328,9 @@ def read_run(out, err, wrapper_code, timed_out, names):
                         ("end banner", ends)):
         if len(found) != 1:
             unreliable.append(f"{what} {'missing' if not found else 'repeated'}")
+    if sum(bool(_LAUNCHER_LIKE.search(line)) for _, line in plain) != len(
+            starts) + len(exits):
+        unreliable.append("malformed launcher marker")
     code = exits[0][1] if len(exits) == 1 else None
     level = ends[0][1] if len(ends) == 1 else None
     if not unreliable:
@@ -273,18 +351,28 @@ def read_run(out, err, wrapper_code, timed_out, names):
     errors = [line for i, line in failed if first < i < last]
     if len(errors) < len(failed) or find_errors("\n".join(err_lines)):
         unreliable.append("error line outside the listing")
+    if any(map(_marker, err_lines)):
+        unreliable.append("listing marker on stderr")
+    unreliable += _stop_doubts(plain, err_lines, ends, exits)
+    if any(len(_NUMBERED.findall(line)) != len(_CODE.findall(line))
+           for _, line in failed):
+        unreliable.append("error number outside the grammar")
+    if failed and not completed and any(
+            i >= failed[0][0] and _GBM.match(line) for i, line in plain):
+        unreliable.append("metric after an error, without the end marker")
     panicked = any(sign in line.lower() for sign in _CRASHES
                    for line in [*(line for _, line in plain), *err_lines])
     if panicked:
         unreliable.append("crash message in the output")
     codes = sorted({int(n) for line in errors for n in _CODE.findall(line)})
+    continued = bool(level and errors and completed)
     if level is not None:
         if bool(level) != bool(errors):
             unreliable.append("error level and error lines disagree")
         elif not level and code:
             unreliable.append("exit code without a Cast3M error")
-        elif level and completed:
-            unreliable.append("end marker printed despite an error")
+        elif continued:
+            unreliable += _continuation_doubts(plain, failed, code)
 
     business = []
     if level:
@@ -300,12 +388,15 @@ def read_run(out, err, wrapper_code, timed_out, names):
 
     reasons = [f"timeout after {GUEST_TIMEOUT}s"] if timed_out else []
     reasons += [f"unreliable run: {r}" for r in unreliable] + business
+    if continued and not (timed_out or unreliable or problems):
+        reasons.append("execution continued to the end marker after the error")
     if code:
         reasons.append(f"Cast3M exit code {code}")
     if not completed:
         reasons.append("end marker missing")
     reasons += problems
     status = ("timeout" if timed_out else "crash" if unreliable or problems
+              else CONTINUED if continued
               else "cast3m_error" if business else "ok")
     return {"ok": not reasons, "reason": "; ".join(reasons), "status": status,
             "exit_code": wrapper_code if code is None else code,
@@ -415,6 +506,8 @@ def run(case_file, case):
     if modified:
         result.update(ok=False, reason="; ".join(
             filter(None, (result["reason"], "input file modified"))))
+        if result["status"] == CONTINUED:
+            result["status"] = "crash"  # not established for this input
     result.update(modified=modified, input_sha256=expected_sha,
                   oracle_verified=True, oracle_version=VERSION, emulated=True,
                   command=[LAUNCHER.name])

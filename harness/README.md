@@ -24,7 +24,8 @@ case met what it expects), 1 (FAIL) or 2 (BLOCKED). Evidence goes to `evidence/<
 `--oracle-mode arm64-vm` uses the emulated Cast3M launcher instead, on
 `.dgibi` cases and tolerances of committed `corpus/<set>/manifest.json` files
 only, with no timing. See
-[`docs/cast3m-arm64-vm-oracle.md`](../docs/cast3m-arm64-vm-oracle.md).
+[`docs/cast3m-arm64-vm-oracle.md`](../docs/cast3m-arm64-vm-oracle.md) and
+[Emulated run status](#emulated-run-status).
 
 Interfaces:
 
@@ -58,6 +59,76 @@ Gibiane's. It is never applied to Cast3M and states no Cast3M code.
 `engine_rejection` in `result.json` is `category_demonstrated` when the
 diagnostic names the case's category (`demonstrates_category`), `generic` when
 it only shows some error, and `null` when the case did not pass.
+
+## Emulated run status
+
+With `--oracle-mode arm64-vm`, `runs.oracle.status` in `result.json` is one of:
+
+| Status | Meaning | Credit |
+| --- | --- | --- |
+| `ok` | level 0, exit 0, no error, end marker | numbers are compared |
+| `cast3m_error` | error reported, end marker never reached | rejection |
+| `cast3m_error_continued` | error reported, then the program ran on to its end marker | none, the case is `FAIL` |
+| `crash` | crash, fatal error, guest failure, or a listing that cannot be trusted; `reason` says which | none |
+| `timeout` | stopped by a time limit | none |
+| `blocked` | the VM was not started | none |
+
+`cast3m_error_continued` needs all of this, else the run is `crash`:
+
+- a numbered diagnostic header (`***** ERREUR N *****`) in the output, and
+  every error line before the single `GBM_END`. Echoed source is ignored;
+- a non-zero error level and an exit code from 1 to 125 other than 101, equal
+  to the launcher's;
+- the usual marker, metric, crash and unmodified-input checks.
+
+These refuse any run as `crash`, whatever it would otherwise be:
+
+- a line of stdout, echoed source apart, that names `CAST3M_START` or
+  `CAST3M_EXIT` in any case and is not exactly that marker. Padding with spaces
+  or tabs, a sign or other text on the line is not allowed;
+- a STOP-like line other than the single one allowed below;
+- on stderr, a line with the shape of a start, exit, end banner or `GBM`
+  marker, or an error line. Blank lines, IEEE notes and the allowed `STOP` pass;
+- an error header whose number is not 1 to 5 digits, such as `000007`, `-7`
+  or `7.5`;
+- a `GBM` line at or after the first error line, with no `GBM_END`. It does not
+  say whether the program stopped or went on. Metrics printed before the error
+  leave a rejection as it is.
+
+A line is STOP-like when it is not echoed source and holds the word `STOP` or
+`ERRORSTOP` in any case, or `STOP` followed by a number, even glued to other
+text. One such line may appear in the two streams together. It must read
+`STOP N`: upper case, only spaces or tabs around, `N` being 1 to 9 ASCII digits
+(leading zeros count in the 9) equal to the exit code. On stdout it must stand
+between the end banner and the exit marker. So a signed or non-integer value,
+`ERROR STOP`, a bare or glued `STOP`, and a repeated or contradicting line all
+refuse the run, as does a `MESS` text with the word `STOP`.
+
+No case name, message or error code is special. Cast3M 2026.0 did this on
+`neg_type_mismatch` and `neg_singular_no_bc`, where Gibiane stops at the error.
+Results recorded before this status existed show `crash` for them, with the
+same `FAIL`. The native mode does not have this status.
+
+Replay the five saved listings of the `07056c3` campaign, without a VM. They
+are private and stay outside git; the test checks their SHA256 first:
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1 GIBIANE_BIN=/path/to/gibiane
+CAST3M_VM_REPLAY=~/.local/share/gibiane-benchmark/runs-rust/arm64-vm \
+  python3 -m unittest discover -v harness -p test_cast3m_vm.py -k RealListing
+```
+
+Limits:
+
+- A listing shows printed lines, not executed statements. A program that prints
+  a diagnostic header itself with `MESS` cannot be told from Cast3M, though the
+  error level must still agree.
+- A program that goes on after an error but prints no `GBM` line cannot be told
+  from one that stopped: it stays `cast3m_error` and is credited as a
+  rejection. Echoed source, IEEE notes and `MESS` text are not read as proof
+  either way.
+- Only two real continued runs exist, both level 2 and exit 8. No real run that
+  stops at the error has been seen.
 
 ## Stages
 
