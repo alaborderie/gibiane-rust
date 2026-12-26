@@ -32,8 +32,26 @@ Created in [T3 Code](https://t3.codes).
 ## Results and limits
 
 [`paper.html`](paper.html) (French, offline) gives the replayed cases, the coverage of the
-207-item inventory, the timings and the remaining gaps. No result has been compared with
-Cast3M yet ([oracle status](docs/oracle-status.md)). See [how it is built](report/README.md).
+207-item inventory, the timings and the remaining gaps. See
+[how it is built](report/README.md).
+
+Cast3M comparison on 2026-12-26 ([current results](docs/oracle-results.md),
+[emulated oracle protocol](docs/cast3m-arm64-vm-oracle.md); the
+[2026-12-24 oracle sheet](docs/oracle-status.md) is historical and superseded):
+
+- Direct measurement on an emulated Cast3M 2026.0 (macOS ARM64 under QEMU and Darling):
+  the three `corpus/v1` cases and one arithmetic witness, run once each, agree with the
+  Rust engine `5cc1dd0`. Cast3M raised `IEEE_INVALID_FLAG` on every run, cause unknown.
+- Through the harness mode `--oracle-mode arm64-vm` (2026-12-26): the same three cases
+  pass 42 of 42 checks on 14 values. The two negative cases fail, because Cast3M reports
+  the error and then keeps executing, while Rust stops.
+- The native oracle is still `BLOCKED`.
+- The 1,545 external scripts are not validated: 66 reach `FIN` with exit 0 at `5cc1dd0`,
+  none compared with Cast3M.
+
+Three elementary cases do not show general compatibility. Every "not checked against
+Cast3M" note below still holds. Evidence lives in `report/evidence/` of the working
+repository; a published copy may be older and may not contain it.
 
 ## Installation
 
