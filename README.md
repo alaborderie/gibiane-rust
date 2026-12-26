@@ -45,11 +45,13 @@ Cast3M comparison on 2026-12-26 ([current results](docs/oracle-results.md),
 - Through the harness mode `--oracle-mode arm64-vm` (2026-12-26): the same three cases
   pass 42 of 42 checks on 14 values. The two negative cases fail, because Cast3M reports
   the error and then keeps executing, while Rust stops.
+- The 15 `corpus/analytical-variants` (same three problems) pass 207 of 207 comparisons on
+  69 values. Three of them are byte for byte the `corpus/v1` cases, so do not add the runs.
 - The native oracle is still `BLOCKED`.
 - The 1,545 external scripts are not validated: 66 reach `FIN` with exit 0 at `5cc1dd0`,
   none compared with Cast3M.
 
-Three elementary cases do not show general compatibility. Every "not checked against
+Three elementary problems do not show general compatibility. Every "not checked against
 Cast3M" note below still holds. Evidence lives in `report/evidence/` of the working
 repository; a published copy may be older and may not contain it.
 
