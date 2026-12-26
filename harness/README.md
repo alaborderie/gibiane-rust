@@ -21,6 +21,11 @@ this repository's `scripts/run_cast3m_oracle.sh` marks `oracle_verified` can
 make them `PASS`. Exit status is 0 (every
 case met what it expects), 1 (FAIL) or 2 (BLOCKED). Evidence goes to `evidence/<run>/`.
 
+`--oracle-mode arm64-vm` uses the emulated Cast3M launcher instead, on
+`.dgibi` cases and tolerances of committed `corpus/<set>/manifest.json` files
+only, with no timing. See
+[`docs/cast3m-arm64-vm-oracle.md`](../docs/cast3m-arm64-vm-oracle.md).
+
 Interfaces:
 
 - oracle: `scripts/run_cast3m_oracle.sh [--timeout SEC] <case.dgibi>

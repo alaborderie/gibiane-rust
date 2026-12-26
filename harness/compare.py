@@ -25,8 +25,9 @@ import tempfile
 import time
 from pathlib import Path
 
+import cast3m_vm
 from analytical import REFERENCES
-from parse_output import find_errors, parse_output
+from parse_output import PANIC_MARKERS, find_errors, parse_output
 
 REPO = Path(__file__).resolve().parent.parent
 PASS, FAIL, BLOCKED = "PASS", "FAIL", "BLOCKED"
@@ -35,7 +36,6 @@ ACCEPTANCE_ONLY, REJECTION_ONLY = "ACCEPTANCE_ONLY", "REJECTION_ONLY"
 RUNNER_NAME = "run_cast3m_oracle.sh"
 # The only program whose JSON may claim a verified oracle.
 TRUSTED_RUNNER = (REPO / "scripts" / RUNNER_NAME).resolve()
-PANIC_MARKERS = (b"panicked at", b"fatal runtime error")
 # Runner status -> its exit code. Anything else (usage, plumbing) is an error.
 RUNNER_EXITS = {"ok": 0, "cast3m_error": 1, "crash": 3, "timeout": 4}
 PARSE_ONLY_OPTION = "--engine-parse-only-flag"
@@ -406,7 +406,9 @@ def rejection_of(case, problem):
 def run_once(label, argv, case, path, out_dir, timeout, repeat):
     """Run one side once; return (run, timing sample or None)."""
     suffix = "" if repeat == 1 else f".r{repeat}"
-    if label == "oracle" and Path(argv[0]).resolve() == TRUSTED_RUNNER:
+    if argv is cast3m_vm.ORACLE:
+        run = cast3m_vm.run(path, case)
+    elif label == "oracle" and Path(argv[0]).resolve() == TRUSTED_RUNNER:
         # Never execute through a symlink: the script finds its helpers
         # next to the path it was started from.
         sub_dir = out_dir
@@ -676,8 +678,17 @@ def run_case(case, corpus, engines, out_dir, timeout, repeats,
         status = case_status(checks)
         record.update(status=FAIL if parse_failed else status, runs=shown,
                       timing=timing, checks=checks, repeat_results=results)
+        warnings = sorted({w for r in runs.get("oracle", [])
+                           for w in r.get("warnings", ())})
+        if warnings:
+            record["oracle_warnings"] = warnings
     record.update(stages=stages,
                   oracle_compatibility=stages["oracle_numeric_compare"])
+    if engines["oracle"][0] is cast3m_vm.ORACLE:
+        record = cast3m_vm.publishable(record)
+        for log in out_dir.glob("*.log"):
+            log.write_bytes(cast3m_vm.publishable(
+                log.read_bytes().decode("latin-1")).encode("latin-1"))
     (out_dir / "result.json").write_text(json.dumps(record, indent=2) + "\n")
     return record
 
@@ -713,8 +724,12 @@ def main(args=None):
                     help="gibiane command; {file} or appended as last arg")
     ap.add_argument(
         "--oracle-cmd",
-        default=str(REPO / "scripts" / RUNNER_NAME),
-        help="real Cast3M wrapper; comparisons are BLOCKED if absent")
+        help="real Cast3M wrapper; comparisons are BLOCKED if absent "
+             f"(default: scripts/{RUNNER_NAME})")
+    ap.add_argument(
+        "--oracle-mode", choices=("native", "arm64-vm"), default="native",
+        help="arm64-vm runs committed corpus/ cases through the pinned local "
+             "emulator; see docs/cast3m-arm64-vm-oracle.md")
     ap.add_argument("--case", action="append", help="run only these ids")
     ap.add_argument("--evidence-dir", type=Path, default=REPO / "evidence")
     ap.add_argument("--timeout", type=float, default=300)
@@ -734,10 +749,20 @@ def main(args=None):
     opts = ap.parse_args([a for a in args if a is not None])
     if opts.repeats < 1:
         ap.error("--repeats must be at least 1")
+    emulated = opts.oracle_mode == "arm64-vm"
+    if emulated and opts.oracle_cmd is not None:
+        ap.error("--oracle-cmd cannot be used with --oracle-mode arm64-vm")
+    if opts.oracle_cmd is None:
+        opts.oracle_cmd = str(TRUSTED_RUNNER)
 
     manifest_path = opts.manifest or opts.corpus / "manifest.json"
     corpus = manifest_path.parent
-    manifest = json.loads(manifest_path.read_text())
+    manifest_bytes = manifest_path.read_bytes()
+    if emulated:
+        untrusted = cast3m_vm.manifest_problem(manifest_path, manifest_bytes)
+        if untrusted:
+            ap.error(f"--oracle-mode arm64-vm: {untrusted}")
+    manifest = json.loads(manifest_bytes)
     cases = manifest["cases"]
     if opts.case:
         unknown = set(opts.case) - {c["id"] for c in cases}
@@ -752,6 +777,13 @@ def main(args=None):
                             ("engine", opts.engine_cmd)):
         argv, why, info[label] = engine_info(template, label)
         engines[label] = (argv, why)
+    if emulated:
+        engines["oracle"] = (cast3m_vm.ORACLE, "")
+        info["oracle"] = {
+            "available": cast3m_vm.LAUNCHER.is_file(), "mode": "arm64-vm",
+            "emulated": True, "command": [str(cast3m_vm.LAUNCHER)],
+            "version": cast3m_vm.VERSION,
+            "program_sha256": cast3m_vm.PINS["launcher"]}
 
     stamp = datetime.datetime.now(datetime.timezone.utc)
     opts.evidence_dir.mkdir(parents=True, exist_ok=True)
@@ -762,7 +794,7 @@ def main(args=None):
                         opts.engine_parse_only_flag) for c in cases]
     # Versions are asked last: `--version` runs the engine too.
     for label, (argv, _) in engines.items():
-        if argv is not None:
+        if argv is not None and argv is not cast3m_vm.ORACLE:
             info[label]["version"] = version_of(argv)
     counts = {s: collections.Counter(r["stages"][s] for r in records)
               for s in STAGES}
@@ -771,7 +803,7 @@ def main(args=None):
         "git": git_state(),
         "corpus": str(corpus.resolve()),
         "corpus_version": manifest["corpus_version"],
-        "manifest_sha256": sha256(manifest_path),
+        "manifest_sha256": hashlib.sha256(manifest_bytes).hexdigest(),
         "engines": info,
         "repeats": opts.repeats,
         "parse_only_flag": opts.engine_parse_only_flag,
@@ -782,11 +814,19 @@ def main(args=None):
                     "oracle_compatibility", "engine_rejection")}
                   for r in records],
     }
+    if emulated:
+        summary["performance_comparison"] = "REFUSED: emulated oracle"
+        for case, r in zip(summary["cases"], records):
+            case["oracle_warnings"] = r.get("oracle_warnings", [])
+        summary = cast3m_vm.publishable(summary)
     (run_dir / "summary.json").write_text(
         json.dumps(summary, indent=2) + "\n")
     for r in records:
         print(f"{r['status']:8} {r['id']}  "
               + " ".join(f"{s}={r['stages'][s]}" for s in STAGES))
+        if r.get("oracle_warnings"):
+            print(f"WARNING  {r['id']}  Cast3M signalled "
+                  + " ".join(r["oracle_warnings"]))
     for stage in STAGES:
         print(f"stage {stage}: "
               + " ".join(f"{k}={v}" for k, v in sorted(counts[stage].items())))

@@ -7,6 +7,7 @@ import math
 import re
 
 END_MARKER = "GBM_END"
+PANIC_MARKERS = (b"panicked at", b"fatal runtime error")
 
 # Anchored at line start so an echoed `'MESS' 'GBM x ='` source line is not
 # mistaken for output.
