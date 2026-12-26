@@ -1763,3 +1763,86 @@ fn a_hardening_field_is_refused() {
         assert!(!out.status.success() && all.contains("attend une EVOLUTIO, pas MCHAML"), "{all}");
     }
 }
+
+/// Beam theory and Lame's cylinder: `BBAR` elements are right within what their mesh
+/// allows where the standard ones lock.
+#[test]
+fn incompressible_elements_do_not_lock() {
+    let programs = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/programs");
+    let out = succeeds(programs.join("bbar_flexion_lame.dgibi").to_str().unwrap());
+    let [bent, locked] = ["FBBAR", "FSTD"].map(|n| scalar(&out, n));
+    assert!((bent - 1.0).abs() < 0.015 && locked < 0.2, "{bent} {locked}");
+    let [lame, stiff] = ["LBBAR", "LSTD"].map(|n| scalar(&out, n));
+    assert!(lame < 5e-4 && stiff > 0.5, "{lame} {stiff}");
+
+    for (name, mode) in [("barre", "POUT 'BBAR'"), ("autre", "'ICT3'")] {
+        let source = format!(
+            "OPTI DIME 2 ELEM QUA4 MODE PLAN DEFO ; L = DROI 1 (0. 0.) (1. 0.) ; V = L TRAN 1 (0. 1.) ;
+             MO = MODE {} MECANIQUE ELASTIQUE {mode} ;",
+            if name == "barre" { "L" } else { "V" }
+        );
+        let out = gibiane(&[&program(&format!("bbar_{name}.dgibi"), source.as_bytes())]);
+        let all = text(&out.stdout) + &text(&out.stderr);
+        let kind = if name == "barre" { "NON DISPONIBLE" } else { "OPERANDE" };
+        assert!(!out.status.success() && all.contains(kind), "{all}");
+    }
+}
+
+#[test]
+fn comp_repeats_the_steps_of_pasapas() {
+    let programs = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/programs");
+    let path = programs.join("comp_chaboche_bbar.dgibi");
+    let out = succeeds(path.to_str().unwrap());
+    assert!(scalar(&out, "ECART") < 1e-13 && scalar(&out, "P") > 1e-3, "{out}");
+    let source = std::fs::read_to_string(path).unwrap().replace("ET (ZERO MO 'VARINTER')", "");
+    let out = gibiane(&[&program("comp_sans_etat.dgibi", source.as_bytes())]);
+    let all = text(&out.stdout) + &text(&out.stderr);
+    assert!(!out.status.success() && all.contains("OPERANDE") && all.contains("EPSE"), "{all}");
+}
+
+#[test]
+fn comp_reads_every_zone_of_its_fields_or_refuses() {
+    let programs = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/programs");
+    let path = programs.join("comp_multizone.dgibi");
+    let out = succeeds(path.to_str().unwrap());
+    let [free, held] = ["NM", "NW"].map(|n| scalar(&out, n));
+    assert!(free < 1e-12 && (held - 5.0).abs() < 1e-12, "{free} {held}");
+
+    // `W` is not of the model `M`: what a state gives on it must not be left aside,
+    // neither temperatures nor an unknown component.
+    let run = |name: &str, start: &str, end: &str| {
+        let source = format!(
+            "OPTI DIME 2 ELEM SEG2 ;
+             M = MODE (DROI 1 (0. 0.) (1. 0.)) MECANIQUE ELASTIQUE BARR ;
+             W = MODE (DROI 1 (0. 1.) (1. 1.)) MECANIQUE ELASTIQUE BARR ;
+             A = (MANU CHML M 'EPSS' 0. 'EFFX' 0.) {start} ;
+             B = (MATE M YOUN 1000. SECT 1. ALPH 1.E-4) ET (MANU CHML M 'EPSS' 0.01) {end} ;
+             R = COMP M A B ;"
+        );
+        let out = gibiane(&[&program(&format!("comp_etranger_{name}.dgibi"), source.as_bytes())]);
+        assert!(!out.status.success());
+        text(&out.stdout) + &text(&out.stderr)
+    };
+    let (cold, hot) = ("ET (MANU CHML W 'T' 0.)", "ET (MANU CHML W 'T' 100.)");
+    let unknown = "ET (MANU CHML W 'BIDO' 0.)";
+    for (name, start, end, side) in
+        [("temperatures", cold, hot, "CHE2"), ("finale", "", hot, "CHE3"), ("inconnue", unknown, "", "CHE2")]
+    {
+        let all = run(name, start, end);
+        assert!(all.contains("hors du maillage") && all.contains(side), "{name}: {all}");
+    }
+}
+
+#[test]
+fn g_theta_refuses_bbar_in_both_plane_modes() {
+    let programs = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/programs");
+    let path = programs.join("gtheta_contraintes_planes.dgibi");
+    assert!(scalar(&succeeds(path.to_str().unwrap()), "J").abs() < 1e-12);
+    let source = std::fs::read_to_string(path).unwrap().replace("ELASTIQUE ;", "ELASTIQUE BBAR ;");
+    for mode in ["CONT", "DEFO"] {
+        let source = source.replace("PLAN CONT", &format!("PLAN {mode}"));
+        let out = gibiane(&[&program(&format!("gtheta_bbar_{mode}.dgibi"), source.as_bytes())]);
+        let all = text(&out.stdout) + &text(&out.stderr);
+        assert!(!out.status.success() && all.contains("G_THETA avec BBAR"), "{mode}: {all}");
+    }
+}

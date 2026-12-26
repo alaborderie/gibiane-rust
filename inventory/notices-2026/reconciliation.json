@@ -12,8 +12,8 @@
   "sha256sums_sha256": "9e8b95ddf0920a1ef89315c94b62bb270850cc4e18f5639b6a08dca9f0591955",
   "rust_dispatch": {
    "file": "crates/gibiane-interp/src/ops/mod.rs",
-   "sha256": "276d0152c41b3c1b9805b8bdf60ee5849e7c92f2a58fb9e4b83be890bee1fe39",
-   "registered_operators": 186
+   "sha256": "31d024df9bbd147a28fce9f2f9ea7be325dbf22ce0ee0771e52db88c85cf6f39",
+   "registered_operators": 187
   },
   "coverage": {
    "file": "inventory/coverage-v1.json",
@@ -26,15 +26,15 @@
   "notice_files": 1099,
   "v1_items": 207,
   "dispatch_status": {
-   "exact_match": 166,
+   "exact_match": 167,
    "exact_name_semantic_conflict": 1,
    "intended_four_letter_alias": 1,
    "refused_prefix_collision": 41,
    "four_letter_prefix_collision": 0,
-   "not_in_rust": 890
+   "not_in_rust": 889
   },
-  "intended_name_dispatch": 167,
-  "raw_lookup_hits": 168,
+  "intended_name_dispatch": 168,
+  "raw_lookup_hits": 169,
   "v1_items_with_notice": 108,
   "v1_items_by_match": {
    "name_match": 106,
@@ -2529,8 +2529,8 @@
    "name": "comp",
    "file": "comp.notice",
    "sha256": "1ac8cbe31bf667c8525d24b0ceadb4c345dbc3066c3e40f3acd2d5071c62bf24",
-   "dispatch_status": "not_in_rust",
-   "raw_rust_lookup_kind": "unavailable",
+   "dispatch_status": "exact_match",
+   "raw_rust_lookup_kind": "exact",
    "raw_rust_lookup_target": "COMP",
    "v1_ids": []
   },

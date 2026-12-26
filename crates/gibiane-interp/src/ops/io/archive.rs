@@ -431,11 +431,14 @@ impl Writer {
                 }
             }
             Value::Model(m) => {
-                self.token("MO");
                 // Taken apart, here and below, so that a new field cannot be forgotten.
                 let Model { zones } = &**m;
+                // `MB` adds the flag of `BBAR` to each zone. Older readers refuse it
+                // rather than restore standard elements.
+                let averages = zones.iter().any(|z| z.mean_dilatation);
+                self.token(if averages { "MB" } else { "MO" });
                 self.token(zones.len());
-                for ModelZone { support, physics, space, behaviour } in zones {
+                for ModelZone { support, physics, space, behaviour, mean_dilatation } in zones {
                     self.zone(support);
                     self.token(physics.code());
                     self.token(space.code());
@@ -445,6 +448,9 @@ impl Writer {
                         self.word(species.dual);
                     }
                     self.pole(*space);
+                    if averages {
+                        self.token(u8::from(*mean_dilatation));
+                    }
                 }
             }
             Value::Stiffness(k) => {
@@ -921,7 +927,7 @@ impl<'a> Reader<'a> {
                 })?;
                 Value::ElemField(Rc::new(ElemField { zones, subtype }))
             }
-            "MO" => {
+            "MO" | "MB" => {
                 let zones = self.many(|r| {
                     let support = Rc::new(r.zone()?);
                     let (mut physics, space) = (r.pick()?, r.pick::<Space>()?);
@@ -935,7 +941,12 @@ impl<'a> Reader<'a> {
                     if whole != space.pole().is_some() {
                         return Err(corrupt());
                     }
-                    Ok(ModelZone { support, physics, space, behaviour })
+                    let mean_dilatation = match if tag == "MB" { r.token()? } else { "0" } {
+                        "0" => false,
+                        "1" if physics == Physics::Elastic => true,
+                        _ => return Err(corrupt()),
+                    };
+                    Ok(ModelZone { support, physics, space, behaviour, mean_dilatation })
                 })?;
                 Value::Model(Rc::new(Model { zones }))
             }
@@ -1143,13 +1154,19 @@ mod tests {
                         other => other,
                     };
                     for behaviour in all::<Behaviour>() {
-                        let zone = ModelZone { support: support.clone(), physics, space, behaviour };
-                        let model = Model { zones: vec![zone] };
-                        let Value::Model(back) = round_trip(&Value::Model(Rc::new(model.clone()))) else {
-                            panic!("not a model");
-                        };
-                        assert_eq!(*back, model);
-                        models += 1;
+                        for mean_dilatation in [false, true] {
+                            if mean_dilatation && physics != Physics::Elastic {
+                                continue;
+                            }
+                            let support = support.clone();
+                            let zone = ModelZone { support, physics, space, behaviour, mean_dilatation };
+                            let model = Model { zones: vec![zone] };
+                            let Value::Model(back) = round_trip(&Value::Model(Rc::new(model.clone()))) else {
+                                panic!("not a model");
+                            };
+                            assert_eq!(*back, model);
+                            models += 1;
+                        }
                     }
                 }
             }
@@ -1185,7 +1202,37 @@ mod tests {
                 assert_eq!(back[2].data(), matrix[2].data());
             }
         }
-        assert_eq!(models, 27 * 14 * 9 * 12);
+        assert_eq!(models, 27 * (14 + 1) * 9 * 12);
+    }
+
+    /// Models without `BBAR` are written as before, and files that lack the flag are
+    /// read. A flag that no element can have is refused.
+    #[test]
+    fn mean_dilatation_has_its_own_tag() {
+        let support = Rc::new(Zone::new(ElemKind::Qua4, "ROUG", vec![0, 1, 2, 3]));
+        let plain = ModelZone::new(support, Physics::Elastic, Space::PlaneStrain);
+        let averaged = ModelZone { mean_dilatation: true, ..plain.clone() };
+        let written = |zones: Vec<ModelZone>| {
+            let model = Model { zones };
+            let Value::Model(back) = round_trip(&Value::Model(Rc::new(model.clone()))) else {
+                panic!("not a model");
+            };
+            assert_eq!(*back, model);
+            let mut w = Writer::default();
+            w.value(&Value::Model(Rc::new(model))).unwrap();
+            w.body.trim().to_owned()
+        };
+        let former = written(vec![plain.clone()]);
+        assert!(former.starts_with("MO 1 "), "{former}");
+        let both = written(vec![averaged, plain]);
+        assert!(both.starts_with("MB 2 ") && both.ends_with(" 0"), "{both}");
+        let read = |body: &str| Reader { nodes: vec![0, 1, 2, 3], ..Reader::new(body) }.value();
+        assert!(read(&former).is_ok());
+        let flagged = format!("MB{} 1", &former[2..]);
+        assert!(read(&flagged).is_ok());
+        for bad in [former.replacen("MO", "MB", 1), format!("MB{} 2", &former[2..])] {
+            assert!(read(&bad).is_err(), "{bad}");
+        }
     }
 
     /// Neither the names of a species nor their pairing are lost, and the codes

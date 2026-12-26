@@ -11,6 +11,7 @@ mod algebra;
 mod balance;
 mod body;
 mod column;
+mod constitutive;
 mod constraint;
 mod damage;
 mod dd;
@@ -61,6 +62,7 @@ pub use algebra::{
 };
 pub use body::{Body, Tangent, geometric_stiffness, tangent_stiffness};
 pub use column::{Control, Layer, Motion, Place, Share, deconvolve, rayleigh};
+pub use constitutive::integrate;
 pub use constraint::{ImposedValue, block, impose, linear_relation, reactions, rigid_body, same_value};
 pub use element::{
     capacity, conductivity, convection, damping, mass, nodal_matrix, rayleigh_damping, stiffness,

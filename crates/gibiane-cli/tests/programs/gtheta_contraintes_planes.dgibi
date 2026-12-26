@@ -1,0 +1,10 @@
+* G_THETA en contraintes planes, sans BBAR : traction uniforme, deplacement
+* impose, J nul car le champ est homogene et la face y = 0 libre de contrainte.
+OPTI DIME 2 ELEM QUA4 MODE PLAN CONT ;
+O = 0. 0. ;
+V = (DROI 8 (-1. 0.) (1. 0.)) TRAN 4 (0. 1.) ;
+MO = MODE V MECANIQUE ELASTIQUE ;
+MA = MATE MO YOUN 1000. NU 0.25 ;
+U = MANU CHPO V 2 UX 0. UY 0. ;
+J = G_THETA MO MA U O 0.2 0.8 'SYME' ;
+FIN ;

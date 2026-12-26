@@ -177,7 +177,10 @@ fn assemble_scaled<'a>(
         let one = computed(zone, data);
         let one = match props.origin() {
             Some((parameters, error)) => {
-                let formula = format!("{kind:?} {:?} {:?} {:?}", zone.physics, zone.space, zone.behaviour);
+                let formula = format!(
+                    "{kind:?} {:?} {:?} {:?} {}",
+                    zone.physics, zone.space, zone.behaviour, zone.mean_dilatation
+                );
                 let source = Source::of(&(formula, zone.support.kind, parameters));
                 ElementBlock { source, error: one.error + error, ..one }
             }
@@ -538,7 +541,43 @@ pub fn strain_columns(zone: &ModelZone, p: &GaussPoint) -> Vec<Tensor> {
     if zone.space.pole().is_some() {
         out.extend(plan_gene::columns(p));
     }
+    for (column, change) in out.iter_mut().zip(&p.dilatation) {
+        column[..3].iter_mut().for_each(|normal| *normal += change);
+    }
     out
+}
+
+/// The integration points of an element where its strains are taken.
+///
+/// For a zone of mean dilatation (Hughes, 1980) the part `1/3 m m^T B` of
+/// [`strain_columns`] becomes its mean over the volume of the element. The mean is
+/// taken with the points and the weights of the stiffness, circumference included.
+pub fn strain_points(
+    nodes: &NodeStore,
+    zone: &ModelZone,
+    rule: &[RulePoint],
+    elem: &[NodeId],
+) -> Result<Vec<GaussPoint>> {
+    let mut points = gauss_points(zone.support.kind, rule, nodes, elem, zone.space)?;
+    if !zone.averages_dilatation() {
+        return Ok(points);
+    }
+    let volume: f64 = points.iter().map(|p| p.weight).sum();
+    if !(volume > 0.0 && volume.is_finite()) {
+        return Err(model_error(format!(
+            "BBAR : element {} de volume {volume:E} nul ou non fini",
+            zone.support.kind.name()
+        )));
+    }
+    let traces: Vec<Vec<f64>> =
+        points.iter().map(|p| strain_columns(zone, p).iter().map(|c| c[0] + c[1] + c[2]).collect()).collect();
+    let shares: Vec<f64> = points.iter().map(|p| p.weight / volume / 3.0).collect();
+    for (p, own) in points.iter_mut().zip(&traces) {
+        // From the differences, so that a uniform dilatation changes nothing.
+        let mean = |i: usize| shares.iter().zip(&traces).map(|(w, t)| w * (t[i] - own[i])).sum();
+        p.dilatation = (0..own.len()).map(mean).collect();
+    }
+    Ok(points)
 }
 
 /// Cross-section or thickness that completes the dimension of the element.
@@ -572,13 +611,12 @@ pub fn material_stiffness(
     props: &Properties,
     law: impl Fn(usize, usize) -> Result<Matrix6>,
 ) -> Result<Vec<f64>> {
-    let kind = zone.support.kind;
     let rule = stiffness_rule(zone);
     let depth = thickness(zone, props, &rule)?;
     let size = zone_dofs(zone).len();
     let mut out = vec![0.0; zone.support.len() * size * size];
     for (e, (elem, k)) in zone.support.elements().zip(out.chunks_exact_mut(size * size)).enumerate() {
-        for (g, p) in gauss_points(kind, &rule, nodes, elem, zone.space)?.iter().enumerate() {
+        for (g, p) in strain_points(nodes, zone, &rule, elem)?.iter().enumerate() {
             add_upper(k, &strain_columns(zone, p), &law(e, g)?, p.weight * depth(e, g));
         }
         mirror(k, size);

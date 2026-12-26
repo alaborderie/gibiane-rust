@@ -624,9 +624,10 @@ pub fn list(it: &mut Interp, args: &mut Args) -> Out {
             for z in &m.zones {
                 let pole = z.space.pole().map(|n| format!(" support POINT {}", it.nodes.number(n)));
                 lines.push(format!(
-                    "  {} {} {}{} : {} element(s)",
+                    "  {} {}{} {}{} : {} element(s)",
                     z.support.kind.name(),
                     z.physics.name(),
+                    if z.mean_dilatation { " BBAR" } else { "" },
                     z.space.name(),
                     pole.unwrap_or_default(),
                     z.support.len()

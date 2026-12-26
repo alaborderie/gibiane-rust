@@ -1,0 +1,26 @@
+* Matiere presque incompressible : flexion pure (deformations planes), puis
+* cylindre epais sous pression interne. BBAR contre l'element standard.
+OPTI ECHO 0 ; OPTI DIME 2 ELEM QUA4 MODE PLAN DEFO ;
+E1 = 1000. ; NU1 = 0.4999 ;
+A = 0. -0.5 ; B = 10. -0.5 ; V = (DROI 40 A B) TRAN 16 (0. 1.) ;
+D = COTE 2 V ; O = V POIN PROC (0. 0.) ; F = V POIN PROC (10. 0.) ;
+CL = (BLOQ UX (COTE 4 V)) ET (BLOQ UY O) ;
+P = NOMC 'SCAL' (-1. * (COOR 2 D)) ;
+W0 = (1. - (NU1 ** 2)) / E1 * 50. ;
+MO = MODE V MECANIQUE ELASTIQUE 'BBAR' ; MA = MATE MO YOUN E1 NU NU1 ;
+U = RESO ((RIGI MO MA) ET CL) (PRES 'MASS' MO P D) ;
+FBBAR = (ABS (EXTR U UY F)) / W0 ;
+MO = MODE V MECANIQUE ELASTIQUE ; MA = MATE MO YOUN E1 NU NU1 ;
+U = RESO ((RIGI MO MA) ET CL) (PRES 'MASS' MO P D) ;
+FSTD = (ABS (EXTR U UY F)) / W0 ;
+
+OPTI MODE AXIS ; NU1 = 0.49999 ;
+C = (DROI 16 (1. 0.) (2. 0.)) TRAN 1 (0. 0.2) ; R = COOR 1 C ;
+W = (1. + NU1) / E1 / 3. * (((1. - (2. * NU1)) * R) + (4. / R)) ;
+MO = MODE C MECANIQUE ELASTIQUE 'ICQ4' ; MA = MATE MO YOUN E1 NU NU1 ;
+U = RESO ((RIGI MO MA) ET (BLOQ UZ C)) (PRES 'MASS' MO 1. (COTE 4 C)) ;
+LBBAR = (MAXI (ABS ((NOMC 'SCAL' (EXCO U UR)) - W))) / (MAXI W) ;
+MO = MODE C MECANIQUE ELASTIQUE ; MA = MATE MO YOUN E1 NU NU1 ;
+U = RESO ((RIGI MO MA) ET (BLOQ UZ C)) (PRES 'MASS' MO 1. (COTE 4 C)) ;
+LSTD = (MAXI (ABS ((NOMC 'SCAL' (EXCO U UR)) - W))) / (MAXI W) ;
+FIN ;

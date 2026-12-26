@@ -7,7 +7,9 @@
 //! strains themselves are small.
 
 use crate::damage::{Damage, Mazars};
-use crate::element::{add_upper, block, dot, mirror, stiffness, strain_columns, thickness, zone_dofs};
+use crate::element::{
+    add_upper, block, dot, mirror, stiffness, strain_columns, strain_points, thickness, zone_dofs,
+};
 use crate::material::{Elasticity, Matrix6, Properties, Tensor};
 use crate::model_error;
 use crate::plan_gene;
@@ -30,7 +32,7 @@ pub const DAMAGE_VARIABLES: &[&str] = &["D", "KAPP"];
 
 /// What the material of one point remembers.
 #[derive(Clone, Debug, PartialEq)]
-enum Past {
+pub(crate) enum Past {
     Plastic(Inelastic),
     Damaged(Damage),
     Viscous(visco::State),
@@ -103,6 +105,9 @@ impl Body {
         }
         if large && model.zones.iter().any(|z| matches!(z.space, Space::Fourier(_))) {
             return Err(Error::unsupported("GRANDS_DEPLACEMENTS en mode FOUR"));
+        }
+        if large && model.zones.iter().any(|z| z.mean_dilatation) {
+            return Err(Error::unsupported("GRANDS_DEPLACEMENTS avec BBAR ou un element incompressible"));
         }
         Ok(Self { model, material, large })
     }
@@ -272,8 +277,7 @@ impl Body {
             let at = element_values(&dofs, &elem, u)?;
             let (mut f, mut expansion) = (vec![0.0; size], vec![0.0; size]);
             let mut cancelled = vec![0.0; size];
-            for (g, p) in gauss_points(zone.support.kind, &rule, nodes, &elem, zone.space)?.iter().enumerate()
-            {
+            for (g, p) in strain_points(nodes, zone, &rule, &elem)?.iter().enumerate() {
                 let motion = Motion::new(zone, p, &at, self.large)?;
                 let free = free.as_ref().map(|f| f.at(e, g));
                 let strain = match free {
@@ -522,7 +526,7 @@ fn shell_response(
     Ok(out)
 }
 
-enum Law<'a> {
+pub(crate) enum Law<'a> {
     Elastic(Elasticity<'a>),
     Plastic(Plasticity<'a>),
     Damage(Mazars<'a>),
@@ -531,18 +535,18 @@ enum Law<'a> {
 }
 
 /// Answer of the material of one point to a strain.
-struct Answer {
-    stress: Tensor,
+pub(crate) struct Answer {
+    pub stress: Tensor,
     tangent: Matrix6,
     /// See [`crate::damage::Damaged::growth`].
     growth: Option<[Tensor; 2]>,
     /// The tangent is the elastic stiffness.
     linear: bool,
-    past: Option<Past>,
+    pub past: Option<Past>,
 }
 
 impl<'a> Law<'a> {
-    fn new(zone: &'a ModelZone, props: &Properties<'a>, large: bool) -> Result<Self> {
+    pub fn new(zone: &'a ModelZone, props: &Properties<'a>, large: bool) -> Result<Self> {
         let rule = stiffness_rule(zone);
         if zone.behaviour.is_plastic() {
             Plasticity::new(zone, props, &rule).map(Self::Plastic)
@@ -557,7 +561,14 @@ impl<'a> Law<'a> {
         }
     }
 
-    fn update(&self, e: usize, g: usize, strain: &Tensor, old: Option<&Past>, lapse: f64) -> Result<Answer> {
+    pub fn update(
+        &self,
+        e: usize,
+        g: usize,
+        strain: &Tensor,
+        old: Option<&Past>,
+        lapse: f64,
+    ) -> Result<Answer> {
         Ok(match self {
             Self::Elastic(law) => {
                 let hooke = law.at(e, g)?;

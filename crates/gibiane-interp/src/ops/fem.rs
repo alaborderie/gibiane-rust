@@ -89,6 +89,89 @@ fn check_generalized(space: Space, physics: Physics, behaviour: Behaviour, kind:
     Ok(())
 }
 
+/// The elements that `mode.notice` calls incompressible, and what they stand on.
+const INCOMPRESSIBLE: [(&str, ElemKind); 12] = [
+    ("ICT3", ElemKind::Tri3),
+    ("ICQ4", ElemKind::Qua4),
+    ("ICT6", ElemKind::Tri6),
+    ("ICQ8", ElemKind::Qua8),
+    ("ICC8", ElemKind::Cub8),
+    ("ICT4", ElemKind::Tet4),
+    ("ICP6", ElemKind::Pri6),
+    ("ICY5", ElemKind::Pyr5),
+    ("IC20", ElemKind::Cu20),
+    ("IC10", ElemKind::Te10),
+    ("IC15", ElemKind::Pr15),
+    ("IC13", ElemKind::Py13),
+];
+
+/// What `MODE` asks of the dilatation of its elements.
+#[derive(Default)]
+struct Dilatation {
+    /// `'BBAR'`: every element not named otherwise.
+    generic: bool,
+    /// The `IC..` elements named.
+    named: Vec<(&'static str, ElemKind)>,
+}
+
+impl Dilatation {
+    /// Takes `BBAR` or the name of an incompressible element.
+    fn take(&mut self, word: &str) -> bool {
+        if word == "BBAR" {
+            self.generic = true;
+            return true;
+        }
+        let found = INCOMPRESSIBLE.iter().find(|i| i.0 == word);
+        self.named.extend(found);
+        found.is_some()
+    }
+
+    fn is_asked(&self) -> bool {
+        self.generic || !self.named.is_empty()
+    }
+
+    fn names(&self, kind: ElemKind) -> bool {
+        self.named.iter().any(|n| n.1 == kind)
+    }
+
+    /// Refuses the names that no element of the mesh can take, and an element asked
+    /// for both ways.
+    fn check(&self, mesh: &Mesh, standard: &[ElemKind]) -> Result<()> {
+        let lacks = |kind: ElemKind| !mesh.zones.iter().any(|z| !z.is_empty() && z.kind == kind);
+        if let Some((name, kind)) = self.named.iter().find(|n| lacks(n.1)) {
+            return Err(Error::operand(format!(
+                "MODE : l'element incompressible {name} s'appuie sur {}, absent du maillage",
+                kind.name()
+            )));
+        }
+        match standard.iter().find(|k| self.names(**k)) {
+            Some(kind) => Err(Error::operand(format!(
+                "MODE : {} demande a la fois standard et incompressible",
+                kind.name()
+            ))),
+            None => Ok(()),
+        }
+    }
+
+    /// Whether the elements of a zone take their mean dilatation. `standard` lists
+    /// the elements asked for by their own name.
+    fn of(&self, physics: Physics, space: Space, kind: ElemKind, standard: &[ElemKind]) -> Result<bool> {
+        if !self.names(kind) && (!self.generic || standard.contains(&kind)) {
+            return Ok(false);
+        }
+        if physics != Physics::Elastic || matches!(space, Space::Fourier(_)) {
+            return Err(Error::unsupported(format!(
+                "MODE BBAR (element incompressible) pour {} sur {} en mode {} : seulement les massifs \
+                 MECANIQUE, hors FOUR",
+                physics.name(),
+                kind.name(),
+                space.name()
+            )));
+        }
+        Ok(true)
+    }
+}
+
 /// `MODE geometry formulation behaviour... elements... ('DPGE' P1)`
 pub fn model(it: &mut Interp, args: &mut Args) -> Out {
     let named = args.items.iter().filter_map(Item::as_word).any(|w| short(w) == "DPGE");
@@ -129,6 +212,7 @@ pub fn model(it: &mut Interp, args: &mut Args) -> Out {
     let mut shells: Vec<Physics> = Vec::new();
     let mut exchange = None;
     let mut kinds: Vec<ElemKind> = Vec::new();
+    let mut dilatation = Dilatation::default();
     while let Some((w, whole)) = words.next() {
         let plastic = behaviour.is_plastic();
         let timed = behaviour.is_viscoelastic() || behaviour.is_viscoplastic();
@@ -188,6 +272,7 @@ pub fn model(it: &mut Interp, args: &mut Args) -> Out {
             ("COQ2", _) if !thermal => line = Some(Physics::Coq2),
             ("DKT", _) if !thermal => shells.push(Physics::Dkt),
             ("COQ4", _) if !thermal => shells.push(Physics::Coq4),
+            (w, _) if !thermal && dilatation.take(w) => {}
             (_, Some(kind)) => kinds.push(kind),
             _ => return Err(Error::unsupported(format!("comportement ou element {w} dans MODE"))),
         }
@@ -198,6 +283,7 @@ pub fn model(it: &mut Interp, args: &mut Args) -> Out {
     if creep && behaviour == Behaviour::Isotropic {
         return Err(Error::unsupported("FLUAGE : seuls NORTON, MAXWELL et KELVIN sont disponibles"));
     }
+    dilatation.check(&mesh, &kinds)?;
     let space = if thermal { without_pole(space) } else { space };
     if it.options.dim == 0 {
         return Err(model_error("donner OPTI DIME avant MODE"));
@@ -212,13 +298,14 @@ pub fn model(it: &mut Interp, args: &mut Args) -> Out {
             _ => None,
         };
         let shell = shell.filter(|p| shells.contains(p));
-        let named = !kinds.is_empty() || !shells.is_empty();
-        if named && !kinds.contains(&kind) && line.is_none() && shell.is_none() {
+        let massif = kinds.contains(&kind) || dilatation.names(kind);
+        let named = !kinds.is_empty() || !shells.is_empty() || !dilatation.named.is_empty();
+        if named && !massif && !dilatation.generic && line.is_none() && shell.is_none() {
             return Err(model_error(format!("aucun element fini demande ne s'appuie sur {name}")));
         }
         // Without this, a surface would silently become a continuum. One whose
         // element is named outright was asked for.
-        let surface_asked = kinds.contains(&kind) || shell.is_some();
+        let surface_asked = massif || shell.is_some();
         if line.is_some() && kind.dim() != 1 && !surface_asked {
             return Err(model_error(format!("une formulation de ligne ne s'appuie pas sur {name}")));
         }
@@ -277,7 +364,9 @@ pub fn model(it: &mut Interp, args: &mut Args) -> Out {
         if !thermal {
             check_generalized(space, physics, behaviour, kind)?;
         }
-        out.zones.push(ModelZone { behaviour, ..ModelZone::new(Rc::new(zone.clone()), physics, space) });
+        let mean_dilatation = dilatation.is_asked() && dilatation.of(physics, space, kind, &kinds)?;
+        let one = ModelZone::new(Rc::new(zone.clone()), physics, space);
+        out.zones.push(ModelZone { behaviour, mean_dilatation, ..one });
     }
     if out.zones.is_empty() {
         return Err(model_error("maillage vide"));

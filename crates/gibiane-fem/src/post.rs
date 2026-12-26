@@ -1,13 +1,13 @@
 //! Fields derived from a nodal solution, and forces derived from stresses.
 
-use crate::element::{beam_frame, beam_rows, dot, strain_columns, thickness, zone_dofs};
+use crate::element::{beam_frame, beam_rows, dot, strain_columns, strain_points, thickness, zone_dofs};
 use crate::material::{
     Conduction, Elasticity, Properties, Property, Tensor, free_thickness_strain, simplex_fit,
 };
 use crate::model_error;
 use crate::porous::{Porous, displacements};
 use crate::property_law::{at_temperature, follows_temperature, law_follows};
-use crate::shape::{GaussPoint, TETRAHEDRON, centre, gauss_points, quadrature, shape, stiffness_rule};
+use crate::shape::{GaussPoint, TETRAHEDRON, centre, quadrature, shape, stiffness_rule};
 use crate::shell::{self, ShellLaw, Strains};
 use gibiane_core::matrix::dual_of;
 use gibiane_core::{
@@ -498,7 +498,7 @@ fn solid_forces(
     let mut out = Vec::new();
     for (e, elem) in zone.support.elements().enumerate() {
         let mut f = vec![0.0; size];
-        for (g, p) in gauss_points(zone.support.kind, &rule, nodes, elem, zone.space)?.iter().enumerate() {
+        for (g, p) in strain_points(nodes, zone, &rule, elem)?.iter().enumerate() {
             let weight = p.weight * depth.as_ref().map_or(1.0, |d| d(e, g));
             let s = field.at(e, g);
             for (f, b) in f.iter_mut().zip(strain_columns(zone, p)) {
@@ -579,7 +579,9 @@ pub fn gradient(nodes: &NodeStore, model: &Model, solution: &NodeField) -> Resul
         at_gauss(nodes, zone, solution, &names, |_, _, p, u, out| {
             out.extend(gradients(p, u).iter().flat_map(|g| g[..axes.len()].iter().copied()));
             if hoop {
-                out.push(strain_at(zone, p, u)[2]);
+                // That of the displacement itself, whatever the element does of its dilatation.
+                let radial: f64 = p.n.iter().zip(u.iter().step_by(2)).map(|(n, u)| n / p.radius * u).sum();
+                out.push(radial);
             }
             Ok(())
         })
@@ -628,7 +630,7 @@ fn at_gauss(
     let mut values = Vec::new();
     for (e, elem) in zone.elements().enumerate() {
         let u = element_values(&dofs, &elem, field)?;
-        for (g, p) in gauss_points(zone.support.kind, &rule, nodes, &elem, zone.space)?.iter().enumerate() {
+        for (g, p) in strain_points(nodes, zone, &rule, &elem)?.iter().enumerate() {
             values.clear();
             f(e, g, p, &u, &mut values)?;
             for (comp, v) in out.comps.iter_mut().zip(&values) {

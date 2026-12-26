@@ -2,6 +2,7 @@
 
 mod arithmetic;
 mod clock;
+mod comp;
 mod ecro;
 mod empty;
 mod evol_integral;
@@ -214,6 +215,7 @@ const OPERATORS: &[Operator] = &[
     op("EPTH", fem::thermal_strain),
     op("THET", fem::thermal_stress),
     op("ELAS", fem::hooke_law),
+    op("COMP", comp::integrate),
     op("BSIG", fem::internal_forces),
     op("PRES", nonlinear::pressure),
     op("VMIS", nonlinear::von_mises),
@@ -251,7 +253,7 @@ const OPERATORS: &[Operator] = &[
 
 /// Real Cast3M operators this engine lacks. Naming them gives a clear refusal
 /// instead of a confusing operand error.
-const MISSING: &[&str] = &["ACCR", "CAPI", "COMP", "ELFE", "FILT", "INCL"];
+const MISSING: &[&str] = &["ACCR", "CAPI", "ELFE", "FILT", "INCL"];
 
 /// Cast3M 2026 names whose first four letters are those of an unrelated operator
 /// above. `CONTINU` is not `CONT`: without this list it would run as such.

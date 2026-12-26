@@ -1,0 +1,16 @@
+* COMP sur deux zones de modele, chacune avec sa temperature. Deux barres de
+* module 1000 et de section 1, ALPH 1.E-4, deformation totale 0.01 : la barre M,
+* chauffee de 100, se dilate librement ; la barre W, chauffee de 50, porte
+* 1000 (0.01 - 0.005) = 5.
+OPTI DIME 2 ELEM SEG2 ;
+M = MODE (DROI 1 (0. 0.) (1. 0.)) MECANIQUE ELASTIQUE BARR ;
+W = MODE (DROI 1 (0. 1.) (1. 1.)) MECANIQUE ELASTIQUE BARR ;
+MW = M ET W ;
+A = (MANU CHML MW 'EPSS' 0. 'EFFX' 0.)
+    ET (MANU CHML M 'T' 0.) ET (MANU CHML W 'T' 0.) ;
+B = (MATE MW YOUN 1000. SECT 1. ALPH 1.E-4) ET (MANU CHML MW 'EPSS' 0.01)
+    ET (MANU CHML M 'T' 100.) ET (MANU CHML W 'T' 50.) ;
+R = COMP MW A B ;
+NM = MAXI ABS (EXCO (REDU R M) EFFX) ;
+NW = MAXI (EXCO (REDU R W) EFFX) ;
+FIN ;

@@ -413,6 +413,9 @@ fn j_integral(
                 "G_THETA : elasticite plane isotrope (contraintes ou deformations planes) seulement",
             ));
         }
+        if zone.mean_dilatation {
+            return Err(Error::unsupported("G_THETA avec BBAR ou un element incompressible"));
+        }
         let kind = zone.support.kind;
         let points = rule(kind)?;
         let data = material

@@ -244,11 +244,21 @@ pub struct ModelZone {
     pub physics: Physics,
     pub space: Space,
     pub behaviour: Behaviour,
+    /// `'BBAR'` and the `IC..` elements: the dilatation of each element is replaced
+    /// by its mean, so that a nearly incompressible material does not lock.
+    pub mean_dilatation: bool,
 }
 
 impl ModelZone {
     pub fn new(support: Rc<Zone>, physics: Physics, space: Space) -> Self {
-        Self { support, physics, space, behaviour: Behaviour::Isotropic }
+        Self { support, physics, space, behaviour: Behaviour::Isotropic, mean_dilatation: false }
+    }
+
+    /// Whether strains take the mean dilatation of their element. In plane stress
+    /// the thickness is free to balance the dilatation, so nothing locks: the
+    /// strains stay those of the displacements.
+    pub fn averages_dilatation(&self) -> bool {
+        self.mean_dilatation && self.space != Space::PlaneStress
     }
 
     /// Nodes of each element, then the support point of the unknowns of the whole

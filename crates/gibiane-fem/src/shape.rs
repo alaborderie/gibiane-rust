@@ -19,6 +19,9 @@ pub struct GaussPoint {
     pub radius: f64,
     /// Position relative to the support point of a generalized plane strain.
     pub arm: [f64; 2],
+    /// What the mean dilatation of the element adds to each normal strain, per
+    /// unknown. Empty for a standard element: see `element::strain_points`.
+    pub dilatation: Vec<f64>,
 }
 
 /// Values and reference derivatives of the shape functions.
@@ -412,7 +415,10 @@ pub fn map_point(
     let xyz: Vec<[f64; 3]> = elem.iter().map(|&e| nodes.xyz(e)).collect();
     let radius = n.iter().zip(&xyz).map(|(n, x)| n * x[0]).sum();
     if d == 0 {
-        return Ok((GaussPoint { n, grad: vec![[0.0; 3]], weight, radius, arm: [0.0; 2] }, 1.0));
+        return Ok((
+            GaussPoint { n, grad: vec![[0.0; 3]], weight, radius, arm: [0.0; 2], dilatation: Vec::new() },
+            1.0,
+        ));
     }
     let mut jac = tangents(&xyz, &dn);
     // Completing with unit normals makes lines and surfaces invertible too,
@@ -440,7 +446,10 @@ pub fn map_point(
     let grad = dn.iter().map(|g| [0, 1, 2].map(|i| (0..d).map(|k| g[k] * dual[k][i]).sum())).collect();
     // A plane element is signed by its orientation in the plane.
     let signed = if d == 2 { det * jac[2][2].signum() } else { det };
-    Ok((GaussPoint { n, grad, weight: weight * det.abs(), radius, arm: [0.0; 2] }, signed))
+    Ok((
+        GaussPoint { n, grad, weight: weight * det.abs(), radius, arm: [0.0; 2], dilatation: Vec::new() },
+        signed,
+    ))
 }
 
 #[cfg(test)]

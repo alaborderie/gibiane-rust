@@ -1439,12 +1439,7 @@ mod tests {
         let (first, second) = (quad([0, 1, 4, 3]), quad([1, 2, 5, 4]));
         let assemble = |conn: Vec<NodeId>| {
             let model = Model {
-                zones: vec![ModelZone {
-                    support: Rc::new(zone(conn)),
-                    physics: Physics::Elastic,
-                    space: Space::PlaneStrain,
-                    behaviour: gibiane_core::Behaviour::Isotropic,
-                }],
+                zones: vec![ModelZone::new(Rc::new(zone(conn)), Physics::Elastic, Space::PlaneStrain)],
             };
             let mut material = ElemField::default();
             for z in &model.zones {

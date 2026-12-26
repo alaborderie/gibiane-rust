@@ -666,3 +666,41 @@ connectivity are our own choices.
   adds one node. Warped faces change the volume by what lies between the cuts.
   Flat, non-convex or too warped cells are refused. `CU20` to `TET4` or `TE10`
   stays refused.
+
+## Wave 22-A: `MODE ... 'BBAR'` and `COMP`
+
+Written from the syntax of the `mode`, `comp` and `mate` notices. Checked by
+analytical and property tests (`crates/gibiane-fem/tests/bbar.rs`,
+`crates/gibiane-interp/tests/wave22a.rs`, two CLI programs), never against
+Cast3M.
+
+- **`'BBAR'`** replaces the dilatation of each solid element by its mean over the
+  volume of the element (Hughes, 1980). `ICT3 ICQ4 ICT6 ICQ8` (2D) and `ICC8 ICT4
+  ICP6 ICY5 IC20 IC10` (3D) name the same elements; an IC name that the mesh lacks
+  or that contradicts another is refused. `RIGI`, `EPSI`, `SIGM`, `BSIG`, the
+  tangents and `PASAPAS` all read one corrected strain, so forces and matrices
+  agree. `GRAD` and `KSIG` keep the true displacement gradients.
+- **Our choices**: `PLAN GENE` is accepted although the notice does not list it.
+  In `PLAN CONT` the thickness is free, nothing locks and the element stays the
+  standard one. So do `TRI3` and `TET4` with their single Gauss point (`PLAN GENE`
+  `TRI3` changes, it has three): they still lock.
+- **Accuracy**: one mean per element makes `ICQ8` second order in bending (4.9 %
+  too soft with 4 cells through the thickness, 1.2 % with 8), and `ICQ4` keeps the
+  parasitic shear of `QUA4` (5 % too stiff with 8 cells).
+- **Refused with `BBAR`**: `FOUR`, bars, beams, shells, thermal and porous models,
+  `GRANDS_DEPLACEMENTS`, `G_THETA`. `IC15` and `IC13` are refused because `PR15`
+  and `PY13` have no finite element here.
+- **`SAUV`** gives models with `BBAR` their own tag. Files without it are unchanged
+  and old files still open; an older binary refuses the new tag.
+- **`CHE1 = COMP MOD1 CHE2 CHE3`** integrates the laws of `PASAPAS` over one step.
+  `CHE2` holds the stresses, total strains, internal variables, inelastic strains
+  (`EIXX`...), and the temperature and `TEMP` when they matter; `CHE3` the final
+  strains, material, temperature and `TEMP`. The result adds what `CHE3` holds, so
+  it can be the next `CHE2`. It repeats the stresses of `PASAPAS` to 2e-14.
+- **`COMP` conventions**: `PASAPAS` stores inelastic strains as `EPXX`..., to be
+  renamed `EIXX`... with `NOMC`. A strain at the start that neither stress,
+  inelastic strain nor temperature explains is kept constant over the step.
+- **`COMP` refuses** missing, unknown, duplicate or non-finite components, a
+  field zone on a mesh outside the model (reduce the field first), a negative
+  `EPSE` or time step, `MAZARS`, `MAXWELL`, `KELVIN` and models that are not
+  solids or bars.
