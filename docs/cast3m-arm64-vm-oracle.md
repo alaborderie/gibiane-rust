@@ -4,13 +4,12 @@ The harness can use the local launcher `~/.local/bin/cast3m-mac-arm64` as its
 oracle. It runs the macOS ARM64 Cast3M 2026.0 binary under Darling in a
 throwaway QEMU guest. The default stays `native`, which is unchanged.
 
-**Status: the adapter itself has never started the real VM.** Its tests use a
-synthetic launcher and synthetic listings. Its parser was also replayed offline
-on three saved Cast3M 2026.0 listings, from runs made without this adapter
-(`report/evidence/oracle-emulated-5cc1dd0`, commit `f55497fc`). The stream
-SHA256 match and all 14 metrics are read back exactly. That replay confirms the
-listing format of a successful run. It is not a run of this adapter. No real
-rejection has been seen yet.
+**Status: run on the real VM at `07056c3`** on five cases
+(`report/evidence/arm64-vm-07056c3`). The three `corpus/v1` cases pass with all
+14 metrics. The two negative cases fail: Cast3M reports the error, then keeps
+executing to `GBM_END`, which the rejection rule below does not accept. That
+evidence holds for the harness, VM and engine of that campaign only. The
+adapter's offline tests use a synthetic launcher and synthetic listings.
 
 ## Commands
 
@@ -63,8 +62,9 @@ timeout, a `GBM` name the case does not declare, and a crash message such as
 `fatal runtime error`.
 
 `IEEE_INVALID_FLAG` does not fail a case. It is printed as a `WARNING` and
-recorded in `oracle_warnings`. It has been seen on runs with error level 0, so
-check sensitive numbers independently.
+recorded in `oracle_warnings`. It has been seen on runs with error level 0. The
+flag does not say which operation was invalid, nor whether a result depends on
+it, so check sensitive numbers independently.
 
 ## Limits
 
@@ -82,8 +82,9 @@ check sensitive numbers independently.
 - Cast3M's external procedures are not installed and no file leaves the guest.
 - The lock only serialises programs that take it. Calling the launcher by hand
   does not; wrap it in `flock` on the same file.
-- The rejection rule is an assumption until a real Cast3M rejection is
-  recorded. A real one that breaks it is reported as unusable, so the case
-  fails instead of earning credit.
+- The rejection rule does not match the two real rejections recorded so far
+  (errors 7 and 1128, level 2, exit 8). With the program on standard input,
+  Cast3M continued past the error and printed `GBM_END`. The adapter reports
+  such a run as unusable (`crash`), so negative cases cannot pass through it.
 - Crash messages are matched by a fixed list. A program that prints one of them
   with `MESS` is refused.
